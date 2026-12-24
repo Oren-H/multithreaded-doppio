@@ -16,7 +16,8 @@ import ConLecheX86.Prove.View.RBitsIntern
 import ConLecheX86.F2.Compose.Bridge.Inst1
 import ConLecheX86.F2.Compose.Bridge.WkGen
 import ConLecheX86.F2.Compose.Bridge.Wk
-import ConLecheX86.Compose.Bridge.RappK
+import ConLecheX86.Compose.Bridge.RfvK
+import ConLecheX86.Prove.F11.RappPolicy
 import ConLecheX86.F2.Compose.Bridge.MentAnyI
 import ConLecheX86.Compose.Bridge.MentAnyH
 import ConLecheX86.F2.Compose.Bridge.MakerLeaf
@@ -86,7 +87,7 @@ import ConLecheX86.F2.Prove.Kept.FreshStep
 import ConLecheX86.F2.Prove.Kept.FreshUse
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.Prove.Kept.PmGet
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas

@@ -1,5 +1,5 @@
 import AsmRead
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Prove.F11.Drv.CheckBlockSpec
 import ConLecheX86.Prove.F11.Drv.ReduceMembersSpec
 import ConLecheX86.Prove.F7.Whnf
@@ -30,7 +30,7 @@ variable [XHost]
 
 theorem ccvE_supply (T : TierI) (K : ColdI T.core) (hlb : Store → Handle → Bool)
     (hf : CcvFactsR T K hlb) {nc : Nat} (hnc : ccvNeed ≤ nc) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.check_constant_val k)
     (hF : ∀ cap, (CcvI.envFindW (T.toCcvE K hlb hf cap)).Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : ∀ cap, (CcvI.litShapeW (T.toCcvE K hlb hf cap)).Meets 0
       (Kraken.Labels.label! "lit_shape_ok"))

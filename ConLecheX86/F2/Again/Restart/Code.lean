@@ -22,7 +22,7 @@ cap_restart__w:
 
 def z1 : Program := ⸨prog|
   leaq 2490368(%r14), %rdi
-  movl $147456, %esi
+  movl $151552, %esi
   callq cap_zero_seen⸩
 
 def z2 : Program := ⸨prog|
@@ -113,11 +113,6 @@ def z18 : Program := ⸨prog|
   movl $134217728, %esi
   callq cap_zero_seen⸩
 
-def z19 : Program := ⸨prog|
-  leaq 1056964608(%r14), %rdi
-  movl $16777216, %esi
-  callq cap_zero_seen⸩
-
 def z20 : Program := ⸨prog|
   movabsq $2751463424, %rdi
   addq %r14, %rdi
@@ -156,7 +151,7 @@ def z25 : Program := ⸨prog|
 
 def z26 : Program := ⸨prog|
   leaq 58265664(%r14), %rdi
-  movl $64, %esi
+  movl $262208, %esi
   callq cap_zero_seen⸩
 
 def z27 : Program := ⸨prog|
@@ -209,7 +204,7 @@ def zB : Program := z9 ++ z10 ++ z11 ++ z12 ++ z13 ++ z14 ++ z15
 
 def zC : Program := z16
 
-def zD : Program := z17 ++ z18 ++ z19 ++ z20 ++ z21 ++ z22 ++ z23
+def zD : Program := z17 ++ z18 ++ z20 ++ z21 ++ z22 ++ z23
 
 def zE : Program := z24 ++ z25 ++ z26 ++ z27 ++ z28 ++ z29 ++ z30 ++ z31
 

@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Walk.ClModel
+import ConLecheX86.F2.Prove.Walk.ClMemo
 import ConLecheX86.F2.Prove.Ctx.PlaceTab
 import ConLecheX86.F2.Prove.Ctx.CtxRel
 import ConLecheX86.F2.Prove.Walk.CtxCode
@@ -34,7 +35,6 @@ def PlaceOK (us cw : List (BitVec 32)) (d : Nat) (vs : List Handle) (w idx : Nat
   (InPlace us cw d vs.length w ∧ farNum idx = false ∧ vs.idxOf? w = some ((us.getD (w + 5) 0#32).toNat - d)) ∨
   (¬ InPlace us cw d vs.length w ∧ (farNum idx = true ∨ vs.idxOf? w = none))
 
-/-- The words of the table of the largest places, with the number of entries of the open context. -/
 structure PW where
   top : BitVec 64
   first : BitVec 32
@@ -42,12 +42,43 @@ structure PW where
   ser : BitVec 64
   sers : List (BitVec 64)
   tab : List (BitVec 64)
+  nst : Wn.NumSt
+  d : Nat
+  vs : List Handle
 
-/-- Their cells. -/
-def PwCells (S : BitVec 64) (pw : PW) : SepProp := ((S + 3672#64) ↦₆₄ pw.top) ∗ ConLecheX86.F2.Prove.Ctx.PlaceCells S pw.first pw.left pw.ser pw.sers pw.tab
+def PW.fix (pw : PW) := (pw.top, pw.d, pw.vs, pw.nst.num, pw.nst.old, pw.nst.wn, pw.nst.wk.mark)
 
-/-- **The table says what is so** of the store `st` and the names `opened`. -/
-abbrev PwOK (st : Store) (opened : List Handle) (pw : PW) : Prop := ConLecheX86.F2.Prove.Ctx.PlaceTab st opened pw.ser pw.sers pw.tab
+theorem PW.top_of {a b : PW} (h : a.fix = b.fix) : a.top = b.top := congrArg Prod.fst h
+
+def PwCells (S lim : BitVec 64) (pw : PW) : SepProp := ((S + 3672#64) ↦₆₄ pw.top) ∗ ConLecheX86.F2.Prove.Ctx.PlaceFl S lim pw.first pw.left pw.ser pw.sers pw.tab ∗
+  Wn.NumCells S pw.nst
+
+def PwCellsB (S : BitVec 64) (pw : PW) : SepProp := ((S + 3672#64) ↦₆₄ pw.top) ∗ ConLecheX86.F2.Prove.Ctx.PlaceCells S pw.first pw.left pw.ser pw.sers pw.tab ∗
+  Wn.NumCells S pw.nst
+
+structure PwOK (st : Store) (opened : List Handle) (pw : PW) : Prop where
+  tab : ConLecheX86.F2.Prove.Ctx.PlaceTab st opened pw.ser pw.sers pw.tab
+  num : Wn.NumOK pw.nst
+  pos : 1 ≤ pw.nst.num
+  inv : Wn.Key.Second (ClQ pw.d pw.vs opened st pw.nst.num) pw.nst.wk
+
+theorem PwOK.asks {st : Store} {opened : List Handle} {pw : PW} (h : PwOK st opened pw) (a b : BitVec 32) : PwOK st opened { pw with first := a, left := b } :=
+  ⟨h.tab, h.num, h.pos, h.inv⟩
+
+theorem PwOK.asked {st : Store} {opened : List Handle} {pw : PW} (h : PwOK st opened pw) {ser : BitVec 64} {sers tab : List (BitVec 64)} {w : ConLecheX86.Hand.Kept.WkTab.WkSt}
+    (ht : ConLecheX86.F2.Prove.Ctx.PlaceTab st opened ser sers tab) (hw : ConLecheX86.Hand.Kept.WkTab.WkOK pw.nst.num w)
+    (hi : Wn.Key.Second (ClQ pw.d pw.vs opened st pw.nst.num) w) (a b : BitVec 32) :
+    PwOK st opened ⟨pw.top, a, b, ser, sers, tab, Wn.Look.setWk pw.nst w, pw.d, pw.vs⟩ :=
+  ⟨ht, ⟨h.num.num, h.num.old, h.num.len, h.num.fresh, hw⟩, h.pos, hi⟩
+
+theorem PW.fix_asked {pw : PW} {ser : BitVec 64} {sers tab : List (BitVec 64)} {w : ConLecheX86.Hand.Kept.WkTab.WkSt} (hm : w.mark = pw.nst.wk.mark) (a b : BitVec 32) :
+    PW.fix ⟨pw.top, a, b, ser, sers, tab, Wn.Look.setWk pw.nst w, pw.d, pw.vs⟩ = pw.fix := by
+  show (pw.top, pw.d, pw.vs, pw.nst.num, pw.nst.old, pw.nst.wn, w.mark) = _
+  rw [hm]; rfl
+
+/-- **The store grows.** -/
+theorem PwOK.ext {st st' : Store} {opened : List Handle} {pw : PW} (hwf : st.WF) (hwf' : st'.WF) (hx : Ext st st') (h : PwOK st opened pw) : PwOK st' opened pw :=
+  ⟨h.tab.ext hwf hx, h.num, h.pos, h.inv.mono (ClQ.ext hwf hwf' hx)⟩
 
 /-- The ghost values of a call of `ctx_go`: `b`, `bi` the store and its image at the closing's beginning; `vs` the nest, opened from the depth `d` on; `low` the word
 of the cut; `cw` the open context's entries, four units each; `opened`, `lows` the names given; `pw` the words of the largest places. -/
@@ -71,7 +102,15 @@ structure CtxArgs (V : Tables2) where
 
 /-- The walk's words, the cut's word and the open context's entries. -/
 def CxCells (S lim : BitVec 64) (gen : BitVec 32) (wbase : BitVec 64) (ws : List (BitVec 64)) (low : BitVec 32) (cw : List (BitVec 32)) (pw : PW) : SepProp :=
-  LiftCells S lim gen wbase ws ∗ (((S + 3680#64) ↦₃₂ low) ∗ X86WP.Heap.pointsToWords32 (S + 277872640#64) cw ∗ PwCells S pw)
+  LiftCells S lim gen wbase ws ∗ (((S + 3680#64) ↦₃₂ low) ∗ X86WP.Heap.pointsToWords32 (S + 277872640#64) cw ∗ PwCells S lim pw)
+
+def CxCellsB (S lim : BitVec 64) (gen : BitVec 32) (wbase : BitVec 64) (ws : List (BitVec 64)) (low : BitVec 32) (cw : List (BitVec 32)) (pw : PW) : SepProp :=
+  LiftCells S lim gen wbase ws ∗ (((S + 3680#64) ↦₃₂ low) ∗ X86WP.Heap.pointsToWords32 (S + 277872640#64) cw ∗ PwCellsB S pw)
+
+theorem CxCells.bytes (S lim : BitVec 64) (gen : BitVec 32) (wbase : BitVec 64) (ws : List (BitVec 64)) (low : BitVec 32) (cw : List (BitVec 32)) (pw : PW) :
+    CxCells S lim gen wbase ws low cw pw ⊢ CxCellsB S lim gen wbase ws low cw pw :=
+  SepProp.sepConj_mono_right (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right (SepProp.sepConj_mono_left
+    (ConLecheX86.F2.Prove.Ctx.PlaceFl_cells S lim _ _ _ _ _)))))
 
 variable [XHost]
 
@@ -93,6 +132,7 @@ structure Nest {V : Tables2} (x : CtxArgs V) (S : BitVec 64) (h c : Nat) : Prop 
   opn : 0 < x.vs.length → x.d < ctxN → min (x.d + x.vs.length) ctxN ≤ x.opened.length
   plc : PwOK x.st x.opened x.pw
   pacc : ConLecheX86.F2.Prove.Ctx.PlaceAcc S
+  wacc : ConLecheX86.Hand.Kept.WkTab.WkAcc S
 
 /-- **The contract of `ctx_go`** at the reservation `dd`, the makers' reservation `m`. -/
 def ctxGoC (V : Tables2) (m dd : Nat) : Contract (CtxArgs V) where
@@ -110,7 +150,7 @@ def ctxGoC (V : Tables2) (m dd : Nat) : Contract (CtxArgs V) where
     ⌜clGoF2 x.d x.vs t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
       ws'.length = aWords ∧ MemoOK (ClP x.d x.vs st') absWalkKind x.gen ws' ∧ StampsLe x.gen ws' ∧
-      (∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws x.gen ws') ∧ pw'.top = x.pw.top ∧ PwOK st' x.opened pw'⌝ ∗
+      (∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws x.gen ws') ∧ pw'.fix = x.pw.fix ∧ PwOK st' x.opened pw'⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
       CxCells t.regs.r14.toBitVec x.lim x.gen x.wbase ws' x.low x.cw pw')
   ends _ t a s := GiveUpAt t a s

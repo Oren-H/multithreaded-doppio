@@ -45,7 +45,7 @@ theorem tabsZero_after (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOute
     (hp : M3Pure (theFlushCM M F11 Front Lw L DF) W RV (dataCM M F11 Front Lw L scan) promote S B s' g' w) :
     TabsZeroOK2 (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img
       (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.tv.gen := by
-  obtain ⟨-, hafter, -, -, hM2, hPP, hVQ⟩ := hp
+  obtain ⟨-, hafter, -, -, hM2, hPP, hVQ, -⟩ := hp
   have hg' : g' = ConLecheX86.F2.Prove.Cap16.PartStep.afterG w.g
       (ConLecheX86.F2.Prove.Cap16.DataCM.wOfCM M F11 Front Lw S B w.s w.g w.img2 w.vi2 w.e2 w.st2) w.st2.top :=
     congrArg Prod.snd hafter

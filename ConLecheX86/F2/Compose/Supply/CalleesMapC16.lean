@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Head.KnotB
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.Env.EnvFind
 import ConLecheX86.Prove.Env.TableLemmas
@@ -410,7 +410,7 @@ theorem callees_at (P : MapAt) (n : Nat) (s : Supplied P n) (h : Rest P n) : Cal
   ofRed := s.ofRed
   ind := h.ind
 
-theorem armsX_IM_rest {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem armsX_IM_rest {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (keepsDecl_AW_closed : ∀ V : ConLecheX86.F2.Compose.Views,
       KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
     (s : ∀ a : CallArgs, Supplied (mapAtOf a) a.b.size)

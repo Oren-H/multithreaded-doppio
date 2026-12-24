@@ -26,16 +26,12 @@ infer:
   je infer__gmiss
   retq⸩
 
-/-- `infer__t1m:` (11 instructions). -/
+/-- `infer__t1m:` (7 instructions). -/
 def b1 : Program := ⸨prog|
 infer__t1m:
   movl %edi, %eax
-  shrl $6, %eax
-  movl -268435456(%r15,%rax,4), %eax
-  movl %edi, %ecx
-  shrl %ecx
-  shrl %cl, %eax
-  testb $1, %al
+  shrl $4, %eax
+  cmpb $0, -268435456(%r15,%rax)
   je infer__t1no
   leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
@@ -133,16 +129,12 @@ infer__pnew:
   addq $1, %rcx
   movq %rcx, 1560(%r14)⸩
 
-/-- `infer__pstore:` (11 instructions). -/
+/-- `infer__pstore:` (7 instructions). -/
 def b4p3 : Program := ⸨prog|
 infer__pstore:
   movl %ebx, %r10d
-  shrl $6, %r10d
-  movl %ebx, %ecx
-  shrl %ecx
-  movl $1, %r9d
-  shll %cl, %r9d
-  orl %r9d, -268435456(%r15,%r10,4)
+  shrl $4, %r10d
+  movb $1, -268435456(%r15,%r10)
   movl %eax, %ecx
   shlq $32, %rcx
   orq %rbx, %rcx
@@ -207,7 +199,7 @@ infer__slow:
   movq %r12, %rdx
   jmp infer__bcall⸩
 
-/-- `infer__io:` (15 instructions). -/
+/-- `infer__io:` (19 instructions). -/
 def b8 : Program := ⸨prog|
 infer__io:
   movl $1, %esi
@@ -224,7 +216,11 @@ infer__io:
   movl %eax, %edx
   callq kr_x_put
   movl %ebp, %eax
-  jmp infer__out⸩
+  jmp infer__out
+  movabsq $0, %rax
+  movabsq $0, %rax
+  xorl %eax, %eax
+  retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b3n ++ b3g ++ b4 ++ b4p0 ++ b4p1 ++ b4p2 ++ b4p3 ++ b4p4 ++ b4c ++ b5 ++ b6 ++ b6g ++ b7 ++ b8
 
@@ -248,16 +244,12 @@ infer_nio:
   je infer_nio__miss
   retq⸩
 
-/-- `infer_nio__t1m:` (11 instructions). -/
+/-- `infer_nio__t1m:` (7 instructions). -/
 def b1 : Program := ⸨prog|
 infer_nio__t1m:
   movl %edi, %eax
-  shrl $6, %eax
-  movl -268435456(%r15,%rax,4), %eax
-  movl %edi, %ecx
-  shrl %ecx
-  shrl %cl, %eax
-  testb $1, %al
+  shrl $4, %eax
+  cmpb $0, -268435456(%r15,%rax)
   je infer_nio__t1no
   leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
@@ -305,13 +297,15 @@ infer_nio__miss:
   xorl %esi, %esi
   jmp infer__miss⸩
 
-/-- `infer_nio__slow:` (4 instructions). -/
+/-- `infer_nio__slow:` (6 instructions). -/
 def b5 : Program := ⸨prog|
 infer_nio__slow:
   cmpq 56(%r14), %rsp
   jb cl_exhausted
   xorl %esi, %esi
-  jmp infer__slow⸩
+  jmp infer__slow
+  movabsq $0, %rax
+  retq⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b3n ++ b4 ++ b5
 
@@ -996,11 +990,8 @@ infer_body__app:
   movq %rsp, %r9
   movl %ebx, %edi⸩
 
-/-- `infer_body__sp:` (25 instructions). -/
 def b27s : Program := ⸨prog|
 infer_body__sp:
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
   subq $16, %rsp
   movl 8(%r15,%rdi,4), %eax
   movl 4(%r15,%rdi,4), %edi
@@ -1021,7 +1012,11 @@ infer_body__sp:
   movl 4(%r15,%rdi,4), %edi
   movl %eax, 0(%rsp)
   cmpb $5, 0(%r15,%rdi,4)
-  je infer_body__sp
+  jne infer_body__sp4
+  cmpq 56(%r14), %rsp
+  jb cl_exhausted
+  jmp infer_body__sp
+infer_body__sp4:
   movq %rsp, %rsi
   jmp infer_body__spd⸩
 
@@ -1042,11 +1037,9 @@ def b27t1 : Program := ⸨prog|
 infer_body__sp1:
   leaq 12(%rsp), %rsi⸩
 
-/-- `infer_body__spd:` (22 instructions). -/
+/-- `infer_body__spd:` (20 instructions). -/
 def b27k : Program := ⸨prog|
 infer_body__spd:
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
   subq $48, %rsp
   movq %r9, 0(%rsp)
   subq %rsi, %r9
@@ -1091,7 +1084,7 @@ infer_body__sloop:
   cmpq 8(%rsp), %r13
   jae infer_body__send⸩
 
-/-- `infer_body__sstep:` (18 instructions). -/
+/-- `infer_body__sstep:` (14 instructions). -/
 def b28s : Program := ⸨prog|
 infer_body__sstep:
   movl (%rbp,%r13,4), %edi
@@ -1102,12 +1095,8 @@ infer_body__sstep:
   cmpl $2, %eax
   ja infer_body__ni_w2
   movl %edi, %eax
-  shrl $6, %eax
-  movl -268435456(%r15,%rax,4), %eax
-  movl %edi, %ecx
-  shrl %ecx
-  shrl %cl, %eax
-  testb $1, %al
+  shrl $4, %eax
+  cmpb $0, -268435456(%r15,%rax)
   je infer_body__ni_no
   leaq 5120(,%rdi,4), %rax
   andq 1544(%r14), %rax
@@ -1770,7 +1759,7 @@ infer_body__ptype:
   addq %r12, %rsp
   jmp infer_body__ret⸩
 
-/-- `infer_body__pmiss:` (29 instructions). -/
+/-- `infer_body__pmiss:` (37 instructions). -/
 def b35 : Program := ⸨prog|
 infer_body__pmiss:
   movq 16(%rsp), %rdi
@@ -1801,7 +1790,15 @@ infer_body__pmiss:
   movl 28(%rax), %ecx
   cmpq %rcx, 24(%r15,%rbx,4)
   jb cl_decline
-  jmp cl_reject⸩
+  jmp cl_reject
+  xorl %eax, %eax
+  xorl %eax, %eax
+  xorl %eax, %eax
+  retq
+  xorl %eax, %eax
+  xorl %eax, %eax
+  xorl %eax, %eax
+  xorl %eax, %eax⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b3a ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b10n ++ b10c ++ b10d ++ b10l ++ n_lets_ty_put ++
   n_lets_val_put ++ b10f ++ n_lets_end_put ++ b11 ++ b12 ++ b12f ++ b12n ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b19c ++ b20 ++ b21 ++

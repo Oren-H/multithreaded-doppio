@@ -31,9 +31,83 @@ abs_range:
   addl $1, 532(%r14)
   jb abs_range__wrap⸩
 
-/-- `abs_range__run:` (9 instructions). -/
+/-- `abs_range__run:` (6 instructions). -/
 def b1 : Program := ⸨prog|
 abs_range__run:
+  cmpq $65533, %rcx
+  ja abs_range__old
+  testb $1, 96(%r14)
+  jne abs_range__old
+  addl $65536, 3640(%r14)
+  jb abs_range__turn⸩
+
+def bNum : Program := ⸨prog|
+abs_range__num:
+  pushq %rbx
+  pushq %rbp
+  pushq %r12
+  pushq %r13
+  pushq %rdi
+  pushq %rsi
+  pushq %rdx
+  pushq %rcx
+  subq $8, %rsp
+  movl 3908(%r14), %eax
+  movl %eax, 3912(%r14)
+  movl $0, 3908(%r14)
+  leaq -8(%rsp), %rax
+  movq %rax, 3920(%r14)
+  shlq $32, %rdx
+  orq %rdx, %rsi
+  movq %rsi, %r13
+  movq %rcx, %rsi
+  cmpl $8, %r13d
+  jae abs_range__numh
+  callq abs_gn⸩
+
+def bNumn1 : Program := ⸨prog|
+abs_range__came:
+  cmpq $0, 3920(%r14)
+  je abs_range__full
+  movl 3912(%r14), %ecx
+  movl %ecx, 3908(%r14)
+  addq $40, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  retq⸩
+
+def bNumh : Program := ⸨prog|
+abs_range__numh:
+  callq abs_gnh
+  jmp abs_range__came⸩
+
+def bNumhn1 : Program := ⸨prog|
+abs_range__full:
+  movl 3912(%r14), %ecx
+  movl %ecx, 3908(%r14)
+  subq $1, 96(%r14)
+  addq $8, %rsp
+  popq %rcx
+  popq %rdx
+  popq %rsi
+  popq %rdi
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp abs_range__old⸩
+
+def bTurn : Program := ⸨prog|
+abs_range__turn:
+  subq $8, %rsp
+  callq bw_clear
+  addq $8, %rsp
+  jmp abs_range__num⸩
+
+def bOld : Program := ⸨prog|
+abs_range__old:
   pushq %r13
   shlq $32, %rdx
   orq %rdx, %rsi
@@ -63,6 +137,13 @@ abs_range__wrap:
   callq walk_wrap
   addq $8, %rsp
   jmp abs_range__run⸩
+
+def b3F : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq
+  retq
+  retq⸩
 
 /-- `abs1:` (6 instructions). -/
 def b4 : Program := ⸨prog|
@@ -594,6 +675,6 @@ abs_goh__proj:
   callq st_mk_proj
   jmp abs_goh__out5⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ bHi ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ bAppMk ++ b9 ++ bOut2 ++ bSame ++ bOut5 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ bBinMk ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ bLetMk ++ b21 ++ hb5 ++ hb6 ++ hb7 ++ hb8 ++ hbAppMk ++ hb9 ++ hbOut2 ++ hbSame ++ hbOut5 ++ hb10 ++ hb11 ++ hb12 ++ hb13 ++ hb14 ++ hb15 ++ hbBinMk ++ hb16 ++ hb17 ++ hb18 ++ hb19 ++ hb20 ++ hbLetMk ++ hb21
+def code : Program := b0 ++ b1 ++ bNum ++ bNumn1 ++ bNumh ++ bNumhn1 ++ bTurn ++ bOld ++ b2 ++ bHi ++ b3 ++ b3F ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ bAppMk ++ b9 ++ bOut2 ++ bSame ++ bOut5 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ bBinMk ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ bLetMk ++ b21 ++ hb5 ++ hb6 ++ hb7 ++ hb8 ++ hbAppMk ++ hb9 ++ hbOut2 ++ hbSame ++ hbOut5 ++ hb10 ++ hb11 ++ hb12 ++ hb13 ++ hb14 ++ hb15 ++ hbBinMk ++ hb16 ++ hb17 ++ hb18 ++ hb19 ++ hb20 ++ hbLetMk ++ hb21
 
 end ConLecheX86.F2.Prove.Walk.AbsCode

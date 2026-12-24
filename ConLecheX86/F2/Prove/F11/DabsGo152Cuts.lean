@@ -2,6 +2,8 @@ import X86WP.Loop.Tactic
 import X86WP.Heap.Pick
 import Kraken.X64.Parser
 import ConLecheX86.F2.Prove.F11.DabsArms
+import ConLecheX86.F2.Prove.F11.DabsLeft
+import ConLecheX86.F2.Prove.Walk.WholeCall
 import ConLecheX86.Prove.F11.DabsSlot
 import ConLecheX86.F2.Prove.F11.Code.IbTargetAbs
 import ConLecheX86.Prove.F11.Slot
@@ -49,6 +51,9 @@ namespace Go152
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.Code.IbTargetAbs (code)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace keyP keyP_of)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Says.mkP putK putK_old putK_mark)
+open ConLecheX86.F2.Prove.Walk.Whole (OutcomeW MeetsW wpS_callW)
 
 /-! ## The node's tag, read from the header byte -/
 
@@ -60,16 +65,6 @@ def IsComp : NodeE → Prop
 variable {names : List Handle} {lvls : Handle} {holes : List Handle}
 
 /-! ## Addresses and words -/
-
-/-- The slot offset of kind 13 as one offset from the area's base. -/
-theorem slot13 (wbase key : BitVec 64) :
-    wbase + BitVec.ofNat 64 (16 * slotOf key) + 13631488#64 =
-      wbase + BitVec.ofNat 64 (16 * slotOf key + 13631488) := by
-  rw [BitVec.add_assoc, BitVec.ofNat_add_ofNat]
-
-theorem off_eq (wbase : BitVec 64) {J : Nat} (hJ : J < 2 ^ 64) :
-    (wbase + BitVec.ofNat 64 J - wbase).toNat = J := by
-  rw [X86WP.bv_add_sub_cancel_left, BitVec.toNat_ofNat, Nat.mod_eq_of_lt hJ]
 
 theorem pack_lo32 {p q : Nat} (hp : p < 2 ^ 32) (hq : q < 2 ^ 32) :
     BitVec.setWidth 64 (BitVec.setWidth 32 (pack p q >>> 0)) = BitVec.ofNat 64 p := by
@@ -201,56 +196,55 @@ def goCn (V : Tables2) (dm : Nat) (n : Nat) : Contract (GoArgs V) where
   ends := (goC V dm).ends
   acc := (goC V dm).acc
 
-def AfterW {V : Tables2} (x : GoArgs V) (st' : Store) (mws' : List (BitVec 64)) : Prop :=
-  mws'.length = aWords ∧ MemoOK (AbsP x.names x.lvls x.holes st') absKind x.gen mws' ∧
-    StampsLe x.gen mws' ∧ ∀ k, k < 16 → k ≠ absKind → LiveFrom k x.gen x.ws x.gen mws'
+def AfterW {V : Tables2} (x : GoArgs V) (st' : Store) (c' : NumSt) : Prop :=
+  AbsM x.names x.lvls x.holes st' x.num c' ∧ c'.old = x.nst.old ∧ c'.wk.mark = x.nst.wk.mark
 
-/-- **The put of a finished visit keeps `AfterW`**: kind 13's slot `i` takes the key and the result, every
-other kind's slots are untouched, and the stamp written is the generation. -/
-theorem AfterW.put {V : Tables2} {x : GoArgs V} {st' : Store} {m : List (BitVec 64)} (h : AfterW x st' m)
-    {i : Nat} (hi : i < kSlots) {key : BitVec 64} {res : BitVec 32}
-    (hp : AbsP x.names x.lvls x.holes st' key res) :
-    AfterW x st' (wPut m (kslot absKind i) key x.gen res) := by
-  obtain ⟨hl, hmo, hs, hlv⟩ := h
-  have hj : 2 * kslot absKind i + 1 < m.length := by
-    rw [hl]; simp only [kslot, kSlots, aWords, kWords, absKind] at *; lia
-  refine ⟨by rw [length_wPut]; exact hl, memo_put hmo hl (by decide) hi hp,
-    stamps_put hs _ hj key res, ?_⟩
-  intro j hj16 hjk
-  exact LiveFrom.put_ne (hlv j hj16 hjk) hjk hi key x.gen res
+theorem AfterW.put {V : Tables2} {x : GoArgs V} {st' : Store} {c : NumSt} (h : AfterW x st' c) {i : Place} (hi : IsPlace i) {e : Nat} (he : e < 2 ^ 32) {res : BitVec 32}
+    (hp : AbsP x.names x.lvls x.holes st' e 0 res) : AfterW x st' (putK c i (keyP e 0 x.num) res) :=
+  ⟨h.1.put hi (keyP_of he (Nat.zero_le _) h.1.pos h.1.lt) (Says.mkP he (Nat.zero_le _) h.1.pos h.1.lt hp), (putK_old ..).trans h.2.1, (putK_mark ..).trans h.2.2⟩
 
-/-- The memo slot of the entry's handle (kind 13). -/
-abbrev slotA {V : Tables2} (x : GoArgs V) (t : MachineData) : BitVec 64 :=
-  x.wbase + BitVec.ofNat 64 (16 * slotOf t.regs.rdi.toBitVec + 13631488)
+def AbsWhole {V : Tables2} (x : GoArgs V) (B S rsp : BitVec 64) (e : Nat) : SepProp :=
+  ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ nst' : NumSt,
+    ⌜AbsLeft x.names x.lvls x.holes e x.st st' ∧ StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc S vi' ∧ Grow2 x.img img' ∧ AfterW x st' nst'⌝ ∗
+    (StoreCells2 B S img' ∗ V.cells S vi' ∗ KWalkCells S x.lim nst' ∗ x.ctxCells ∗ memRegion x.lo (rsp.toNat - x.lo.toNat))
+
+def AbsFull {V : Tables2} (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (st : MachineState) : Prop :=
+  st.pc = Kraken.Labels.label! "wk_own_full" ∧ st.data.regs.r14 = t.regs.r14 ∧ st.data.regs.r15 = t.regs.r15 ∧ st.data.df = false ∧
+    (st.data.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
+      (AbsWhole x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsp.toBitVec t.regs.rdi.toBitVec.toNat ∗ R))
+
+abbrev AbsOut (V : Tables2) (dm : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (st : MachineState) : Prop := OutcomeW (goC V dm) AbsFull 0 x R ra t st
+
+abbrev keyA {V : Tables2} (x : GoArgs V) (t : MachineData) : BitVec 64 := keyP t.regs.rdi.toBitVec.toNat 0 x.num
 
 /-- The memory while a miss is worked: the five pushed words, the return cell, the store's cells with the image
 `img1`, the other tables with `vi1`, the walk words with `mws1`, the lent records, the callee's return cell and
 the stack area below it, the frame. -/
 def MissMem {V : Tables2} (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (img1 : StoreImg2)
-    (vi1 : V.Img) (mws1 : List (BitVec 64)) : SepProp :=
+    (vi1 : V.Img) (mws1 : NumSt) : SepProp :=
   ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ t.regs.r12.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
-    ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ slotA x t) ∗
-    ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rdi.toBitVec) ∗
+    ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ x.pl.off) ∗
+    ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyA x t) ∗
     (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
     ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img1 ∗
       V.cells t.regs.r14.toBitVec vi1 ∗
-      WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase mws1 ∗ x.ctxCells ∗
+      KWalkCells t.regs.r14.toBitVec x.lim mws1 ∗ x.ctxCells ∗
       memRegion (t.regs.rsp.toBitVec - 48#64) 8 ∗
         memRegion x.lo ((t.regs.rsp.toBitVec - 48#64).toNat - x.lo.toNat)) ∗ R)
 
 /-- `MissMem` with the five pushed words and the return cell addressed from the stack pointer `r` of the miss. -/
 theorem missMem_at {V : Tables2} {x : GoArgs V} {R : SepProp} {ra : Int64} {t : MachineData}
-    {img1 : StoreImg2} {vi1 : V.Img} {mws1 : List (BitVec 64)} {r : BitVec 64}
+    {img1 : StoreImg2} {vi1 : V.Img} {mws1 : NumSt} {r : BitVec 64}
     (hr : r = t.regs.rsp.toBitVec - 40#64) :
     MissMem x R ra t img1 vi1 mws1 = ((r ↦₆₄ t.regs.r12.toBitVec) ∗
       ((r + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((r + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
-      ((r + 24#64) ↦₆₄ slotA x t) ∗ ((r + 32#64) ↦₆₄ t.regs.rdi.toBitVec) ∗
+      ((r + 24#64) ↦₆₄ x.pl.off) ∗ ((r + 32#64) ↦₆₄ keyA x t) ∗
       ((r + 40#64) ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img1 ∗
         V.cells t.regs.r14.toBitVec vi1 ∗
-        WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase mws1 ∗ x.ctxCells ∗
+        KWalkCells t.regs.r14.toBitVec x.lim mws1 ∗ x.ctxCells ∗
         memRegion (t.regs.rsp.toBitVec - 48#64) 8 ∗
           memRegion x.lo ((t.regs.rsp.toBitVec - 48#64).toNat - x.lo.toNat)) ∗ R)) := by
   have e1 : r + 8#64 = t.regs.rsp.toBitVec - 32#64 := by subst hr; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
@@ -262,12 +256,12 @@ theorem missMem_at {V : Tables2} {x : GoArgs V} {R : SepProp} {ra : Int64} {t : 
 
 /-- At the return: the five pushed words and the callee's return cell go back into the stack area. -/
 theorem missMem_ret {V : Tables2} {x : GoArgs V} {R : SepProp} {ra : Int64} {t : MachineData}
-    {img1 : StoreImg2} {vi1 : V.Img} {mws1 : List (BitVec 64)} {m : DataMem}
+    {img1 : StoreImg2} {vi1 : V.Img} {mws1 : NumSt} {m : DataMem}
     (hlo : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) (h : m ⊨ MissMem x R ra t img1 vi1 mws1) :
     m ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img1 ∗
         V.cells t.regs.r14.toBitVec vi1 ∗
-        WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase mws1 ∗ x.ctxCells ∗
+        KWalkCells t.regs.r14.toBitVec x.lim mws1 ∗ x.ctxCells ∗
         memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R) := by
   rw [area_top6 _ _ hlo]
   unfold MissMem at h
@@ -278,7 +272,7 @@ theorem missMem_ret {V : Tables2} {x : GoArgs V} {R : SepProp} {ra : Int64} {t :
 
 /-- **A return of `ib_target_abs_go`**: what the outcome asks, from the cells after the walk. -/
 theorem go_ret {V : Tables2} {dm : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
-    (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img) (mws1 : List (BitVec 64))
+    (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img) (mws1 : NumSt)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hrun : taw x.names x.lvls x.holes t.regs.rdi.toBitVec.toNat x.st =
@@ -288,20 +282,66 @@ theorem go_ret {V : Tables2} {dm : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img1 ∗
         V.cells t.regs.r14.toBitVec vi1 ∗
-        WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase mws1 ∗ x.ctxCells ∗
+        KWalkCells t.regs.r14.toBitVec x.lim mws1 ∗ x.ctxCells ∗
         memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) :
-    (goC V dm).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
+    AbsOut V dm x R ra t ⟨st, ra⟩ := by
+  refine Or.inl (Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩)
   apply sysv_ret_mem (by decide)
   rw [memRegion_zero, emp_sepConj]
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left ?_)) hm
-  exact fun h hp => ⟨st1, img1, vi1, mws1, (pure_intro ⟨hrun, hok, hvok, hva, hgr, haf.1, haf.2.1,
-    haf.2.2.1, haf.2.2.2⟩) h hp⟩
+  exact fun h hp => ⟨st1, img1, vi1, mws1, (pure_intro ⟨hrun, hok, hvok, hva, hgr, haf.1, haf.2.1, haf.2.2⟩) h hp⟩
 
 /-- A give-up of the walk: its end. -/
 theorem go_end {V : Tables2} {dm : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
     {a : Int64} (h : GiveUpAt t a st) (hm : st.dmem ⊨ anyHeap ∗ R) :
-    (goC V dm).Outcome 0 x R ra t ⟨st, a⟩ := Or.inr ⟨h, hm⟩
+    AbsOut V dm x R ra t ⟨st, a⟩ := Or.inl (Or.inr ⟨h, hm⟩)
+
+theorem abs_left {V : Tables2} {x : GoArgs V} {R : SepProp} {ra : Int64} {t : MachineData} {st : MachineState} {st1 : Store} {img1 : StoreImg2} {vi1 : V.Img} {ws1 : NumSt}
+    (hpc : st.pc = Kraken.Labels.label! "wk_own_full") (h14 : st.data.regs.r14 = t.regs.r14) (h15 : st.data.regs.r15 = t.regs.r15) (hdf : st.data.df = false)
+    (hl : AbsLeft x.names x.lvls x.holes t.regs.rdi.toBitVec.toNat x.st st1) (hok : StoreImgOK2 st1 img1) (hvok : V.ok st1 img1 vi1) (hva : V.acc t.regs.r14.toBitVec vi1) (hgr : Grow2 x.img img1)
+    (haf : AfterW x st1 ws1)
+    (hm : st.data.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img1 ∗ V.cells t.regs.r14.toBitVec vi1 ∗
+      KWalkCells t.regs.r14.toBitVec x.lim ws1 ∗ x.ctxCells ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R)) : AbsFull x R ra t st := by
+  refine ⟨hpc, h14, h15, hdf, ?_⟩
+  rw [memRegion_zero, emp_sepConj]
+  refine Satisfies.mono (sepConj_mono_right (sepConj_mono_left ?_)) hm
+  exact fun h hp => ⟨st1, img1, vi1, ws1, (pure_intro ⟨hl, hok, hvok, hva, hgr, haf⟩) h hp⟩
+
+theorem abs_left_up {V : Tables2} {x : GoArgs V} {R F : SepProp} {ra ra' : Int64} {t t' : MachineData} {st : MachineState} {st1 : Store} {img1 : StoreImg2} {vi1 : V.Img} {ws1 : NumSt} {c : Handle}
+    (hlo : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) (hsp : t'.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 48#64) (h14 : t'.regs.r14 = t.regs.r14) (h15 : t'.regs.r15 = t.regs.r15)
+    (hc : t'.regs.rdi.toBitVec.toNat = c) (hl : ∀ stp, AbsLeft x.names x.lvls x.holes c st1 stp → AbsLeft x.names x.lvls x.holes t.regs.rdi.toBitVec.toNat x.st stp)
+    (hgr : Grow2 x.img img1) (hold : ws1.old = x.nst.old) (hmark : ws1.wk.mark = x.nst.wk.mark)
+    (hF : F ⊢ ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ t.regs.r12.toBitVec) ∗ ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+      ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ x.pl.off) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyA x t) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ R)
+    (h : AbsFull { x with st := st1, img := img1, vi := vi1, nst := ws1 } F ra' t' st) : AbsFull x R ra t st := by
+  obtain ⟨hpc, hr14, hr15, hdf, hm⟩ := h
+  rw [hsp, h14, h15, hc] at hm
+  obtain ⟨st2, img2, vi2, ws2, ⟨hl2, hok2, hvok2, hva2, hgr2, haf2⟩, hm⟩ := sat_open4 hm
+  refine abs_left hpc (hr14.trans h14) (hr15.trans h15) hdf (hl st2 hl2) hok2 hvok2 hva2 (ConLecheX86.Prove.Store.Grow2.comp hgr hgr2)
+    ⟨haf2.1, haf2.2.1.trans hold, haf2.2.2.trans hmark⟩ (missMem_ret hlo ?_)
+  refine Satisfies.mono (entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right (sepConj_mono_right hF))) ?_) hm
+  rw [memRegion_zero, emp_sepConj]
+  unfold MissMem
+  show _ ∗ ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img2 ∗ V.cells t.regs.r14.toBitVec vi2 ∗ KWalkCells t.regs.r14.toBitVec x.lim ws2 ∗ x.ctxCells ∗ _) ∗ _) ⊢ _
+  exact Entails.of_eq (by ac_rfl)
+
+theorem wpS_callGo {α : Type} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P : SepProp} {e : Int64}
+    (htgt : ∀ m, Satisfies P m → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := m } pr e.toBitVec)
+    {c : Contract α} {X : α → SepProp → Int64 → MachineData → MachineState → Prop} (hc : MeetsW c X 0 e) {x : α} {F : SepProp}
+    (hmem : P ⊢ memRegion (s.regs.get64 .rsp - 8) 8 ∗ memRegion (s.regs.get64 .rsp - 8 - BitVec.ofNat 64 0) 0 ∗ (c.pre x (callEntry s 0).noMem ∗ F))
+    (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false) (hargs : c.args x (callEntry s 0).noMem)
+    (hret : ∀ s' : MachineData, c.res x (callEntry s 0).noMem (afterCall s s').noMem → wpS rest Q E (afterCall s s') (Satisfies
+      (memRegion (s.regs.get64 .rsp - 8) 8 ∗ memRegion (s.regs.get64 .rsp - 8 - BitVec.ofNat 64 0) 0 ∗ (c.post x (callEntry s 0).noMem (afterCall s s').noMem ∗ F))))
+    (hend : ∀ (ra a' : Int64) (s' : MachineData), c.ends x (callEntry s ra).noMem a' s'.noMem → (s'.dmem ⊨ anyHeap ∗ F) → E a' s')
+    (hway : ∀ (m : Mem 64) (ra : Int64) (st : MachineState), X x F ra (callEntry { s with dmem := m } ra) st → E st.pc st.data)
+    (hacc : c.acc x (callEntry s 0).noMem) (hstk : StackAt 0 (s.regs.get64 .rsp - 8)) :
+    wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
+  have e8 : memRegion (s.regs.get64 .rsp - BitVec.ofNat 64 8) 8 = memRegion (s.regs.get64 .rsp - 8) 8 := rfl
+  simp only [memRegion_zero, emp_sepConj] at hmem hret
+  refine wpS_callW htgt hc (x := x) (F := F) (D := 8) (by decide) (by decide) (by rw [e8]; exact hmem) hal hdf hargs (fun s' hr => by rw [e8]; exact hret s' hr) hend (fun m ra st h => hway m ra st ?_)
+    hacc hstk
+  rw [show 8 - 8 - 0 = 0 from rfl, memRegion_zero, emp_sepConj] at h
+  exact h
 
 /-! ## The cut table -/
 
@@ -315,7 +355,7 @@ inductive Cut (V : Tables2)
   | armLam
   | armPi
   | armLet
-  | out (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img) (mws1 : List (BitVec 64))
+  | out (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img) (mws1 : NumSt)
 
 /-- What every cut of `ib_target_abs_go` keeps: the entry's stack pointer, handle and saved registers; the
 arguments and access facts at the entry `t`; the handle below the bound. -/
@@ -333,7 +373,7 @@ def InnerOK (V : Tables2) (dm : Nat) (n : Nat) (x : GoArgs V) (t s : MachineData
     x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧ t.regs.rdi.toBitVec.toNat < n
 
 def OutOK (V : Tables2) (dm : Nat) (x : GoArgs V) (t s : MachineData) (st1 : Store) (img1 : StoreImg2)
-    (vi1 : V.Img) (mws1 : List (BitVec 64)) : Prop :=
+    (vi1 : V.Img) (mws1 : NumSt) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 40#64 ∧ s.regs.r13 = t.regs.r13 ∧
     s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧ s.df = false ∧ Kept t s ∧
     t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (goC V dm).args x t ∧ (goC V dm).acc x t ∧
@@ -371,7 +411,7 @@ def cuts (V : Tables2) (dm : Nat) (n : Nat) (x : GoArgs V) (R : SepProp) (ra : I
     | .miss => fun s => Keeps V dm n x t s ∧ x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧
         (∃ v, x.st.viewE? t.regs.rdi.toBitVec.toNat = some v ∧ IsComp v ∧
           s.regs.rax.toBitVec = BitVec.ofNat 64 (ConLecheX86.Prove.Store.tagOf (.e v))) ∧
-        s.regs.rdx.toBitVec = t.regs.rdi.toBitVec ∧ s.regs.rcx.toBitVec = slotA x t
+        s.regs.rdx.toBitVec = keyA x t ∧ s.regs.rcx.toBitVec = x.pl.off
     | .armProj => fun s => InnerOK V dm n x t s ∧
         ∃ sn i y, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.proj sn i y)
     | .armApp => fun s => InnerOK V dm n x t s ∧
@@ -392,11 +432,11 @@ def cuts (V : Tables2) (dm : Nat) (n : Nat) (x : GoArgs V) (R : SepProp) (ra : I
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((goC V dm).pre x t.noMem ∗ R))
     | .miss => fun s => SepProp.Satisfies ((s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((goC V dm).pre x t.noMem ∗ R))
-    | .armProj => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws)
-    | .armApp => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws)
-    | .armLam => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws)
-    | .armPi => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws)
-    | .armLet => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws)
+    | .armProj => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst)
+    | .armApp => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst)
+    | .armLam => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst)
+    | .armPi => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst)
+    | .armLet => fun _ => SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst)
     | .out st1 img1 vi1 mws1 => fun s => SepProp.Satisfies (MissMem x R ra t img1 vi1 mws1)
   meas
     | .entry => fun _ => 2 * x.p.k + 8
@@ -433,7 +473,7 @@ theorem cuts_pre_miss (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (r
     (cuts V dm n x R ra t).pre .miss s = (Keeps V dm n x t s ∧ x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat ∧
       (∃ v, x.st.viewE? t.regs.rdi.toBitVec.toNat = some v ∧ IsComp v ∧
         s.regs.rax.toBitVec = BitVec.ofNat 64 (ConLecheX86.Prove.Store.tagOf (.e v))) ∧
-      s.regs.rdx.toBitVec = t.regs.rdi.toBitVec ∧ s.regs.rcx.toBitVec = slotA x t) := rfl
+      s.regs.rdx.toBitVec = keyA x t ∧ s.regs.rcx.toBitVec = x.pl.off) := rfl
 
 theorem cuts_pre_proj (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
     (t s : MachineData) :
@@ -461,7 +501,7 @@ theorem cuts_pre_let (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra
       ∃ tt vv bb, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.letE tt vv bb)) := rfl
 
 theorem cuts_pre_out (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
-    (t s : MachineData) (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img) (mws1 : List (BitVec 64)) :
+    (t s : MachineData) (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img) (mws1 : NumSt) :
     (cuts V dm n x R ra t).pre (.out st1 img1 vi1 mws1) s = OutOK V dm x t s st1 img1 vi1 mws1 := rfl
 
 theorem cuts_mem_name (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
@@ -480,7 +520,7 @@ theorem cuts_mem_miss (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (r
       memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ ((goC V dm).pre x t.noMem ∗ R)) m := rfl
 
 theorem cuts_mem_out (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
-    (t s : MachineData) (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img) (mws1 : List (BitVec 64))
+    (t s : MachineData) (st1 : Store) (img1 : StoreImg2) (vi1 : V.Img) (mws1 : NumSt)
     (m : DataMem) : (cuts V dm n x R ra t).mem (.out st1 img1 vi1 mws1) s m =
       SepProp.Satisfies (MissMem x R ra t img1 vi1 mws1) m := rfl
 
@@ -494,11 +534,8 @@ theorem kid_lt' {st : Store} (hwf : st.WF) {h : Handle} {v : NodeE} (hv : st.vie
     {c : Handle} (hc : c ∈ (Node.e v).kids) : c < h :=
   hwf.kids_lt (node_of_viewE hv) c hc
 
-/-- The memo area a finished visit left is still right at a larger store (`AbsP.mono`). -/
-theorem AfterW.ext {V : Tables2} {x : GoArgs V} {st' st'' : Store} {m : List (BitVec 64)}
-    (h : AfterW x st' m) (hwf : st'.WF) (hl : HolesLive x.holes st') (hx : Ext st' st'')
-    (hwf2 : st''.WF) : AfterW x st'' m :=
-  ⟨h.1, fun i hi hg => (h.2.1 i hi hg).mono hwf hl hx hwf2, h.2.2.1, h.2.2.2⟩
+theorem AfterW.ext {V : Tables2} {x : GoArgs V} {st' st'' : Store} {m : NumSt} (h : AfterW x st' m) (hwf : st'.WF) (hl : HolesLive x.holes st') (hx : Ext st' st'') (hwf2 : st''.WF) :
+    AfterW x st'' m := ⟨h.1.mono hwf hl hx hwf2, h.2⟩
 
 omit [XHost] in
 /-- The two units of a packed word. -/

@@ -20,11 +20,11 @@ theorem r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k)
     (ra : Int64) (t : MachineData) (ctx : NestCtx) (prog : List NestHole) (N : Nat) (mw cw : List (BitVec 64))
     (nvs pvs : List (BitVec 32)) (he : EF V dm dd x t)
     (hr : Recs ctx N t.regs.rbx.toBitVec mw cw nvs pvs) (lv : Nat) :
-    (cuts V dd x R ra t ctx prog mw cw nvs pvs).Region ((holeC V dm dd).Outcome dd x R ra t) (.loop lv) := by
+    (cuts V dd x R ra t ctx prog mw cw nvs pvs).Region (HoleOut V dm dd x R ra t) (.loop lv) := by
   xenter hk
   obtain ⟨hsp, ⟨hbx, h14, h15, hdf, hkept, hge⟩, hbp, h13, hmn, hinv⟩ := hpre
   obtain ⟨hmlen, hm0, hm3, hmrd, hclen, hK, hNP, hplen, hlv, hcrd, hnv, hnrd, hpv, hprd⟩ := hr
-  have h12lt : t.regs.r12.toBitVec.toNat < 2 ^ 32 := he.args.1.2.2.2.2.1
+  have h12lt : t.regs.r12.toBitVec.toNat < 2 ^ 32 := Nat.lt_of_le_of_lt he.args.1.2.2.2.2.1 (by decide)
   rw [← hbx] at hmrd
   have hA : (BitVec.setWidth 64 (BitVec.setWidth 32 (cw.getD 0 0#64 >>> 0))).toNat = ctx.names.length := by
     rw [ld_lo, ← hK, lo32_toNat]

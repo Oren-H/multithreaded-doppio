@@ -99,9 +99,9 @@ theorem callees_promote_M2W {Q : Parts I F} (L : PromoLaws F W RV D Q.promote) (
       rw [← K.ghost_eq y.S y.B y.s y.g gen' aws' w.1 w.2 y.lo]
       simp only [capPromoteC2, partC, sepExists_sepConj]
       refine sepExists_elim fun img2 => sepExists_elim fun vi2 => sepExists_elim fun e2 =>
-        sepExists_elim fun st2 => sepExists_elim fun rho => ?_
+        sepExists_elim fun st2 => sepExists_elim fun rho => sepExists_elim fun sus => ?_
       rw [sepConj_assoc]
-      refine Entails.pure_left fun hΦ => ?_
+      refine Entails.pure_left fun ⟨hsus, hΦ⟩ => ?_
       have hP : PostPure y.S (ghost W RV D y.S y.B y.s (K.bump y.g gen' aws') w.1 w.2 y.lo) img2 vi2 e2 st2 rho := by
         rw [hS] at hΦ
         obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, p17, p18, f1, f2, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29⟩ := hΦ
@@ -118,7 +118,7 @@ theorem callees_promote_M2W {Q : Parts I F} (L : PromoLaws F W RV D Q.promote) (
       rw [hpd] at hp hlo
       refine Entails.trans ?_ (sepExists_intro p)
       rw [pure_sepConj_of_true ⟨K.step _ _ _ _ _ _ hp, hlo⟩, hM3]
-      have hE : PostCells y.S y.B (ghost W RV D y.S y.B y.s (K.bump y.g gen' aws') w.1 w.2 y.lo) img2 vi2 e2 st2 ∗
+      have hE : PostCells y.S y.B (ghost W RV D y.S y.B y.s (K.bump y.g gen' aws') w.1 w.2 y.lo) img2 vi2 e2 st2 sus ∗
           frame D y.S y.B y.d y.s (K.bump y.g gen' aws') ⊢ M3 W RV D Q.promote y.S y.B y.d p.1 p.2 := by
         unfold M3
         refine Entails.trans ?_ (sepExists_intro y.s)
@@ -131,7 +131,8 @@ theorem callees_promote_M2W {Q : Parts I F} (L : PromoLaws F W RV D Q.promote) (
         refine Entails.trans ?_ (sepExists_intro e2)
         refine Entails.trans ?_ (sepExists_intro st2)
         refine Entails.trans ?_ (sepExists_intro rho)
-        rw [pure_sepConj_of_true ⟨hp, hpd.symm, h1', h2', h4', hP, K.vq y.S y.B y.s y.g gen' aws' hlen' hst' hvq⟩]
+        refine Entails.trans ?_ (sepExists_intro sus)
+        rw [pure_sepConj_of_true ⟨hp, hpd.symm, h1', h2', h4', hP, K.vq y.S y.B y.s y.g gen' aws' hlen' hst' hvq, hsus⟩]
         exact Entails.refl _
       refine Entails.trans ?_ (sepConj_mono_left hE)
       simp only [PostCells, ghost, hS, hB, stack_eq]

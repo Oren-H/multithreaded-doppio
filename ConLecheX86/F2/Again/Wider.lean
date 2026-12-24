@@ -277,19 +277,6 @@ theorem wide_runs {k : Nat} (hk : XInfixAt moreWide k) {x : CallArgs} {F : SepPr
       ((gOf q).o.2.tlamMark + BitVec.ofNat 64 14680064) ((gOf q).o.2.tpiMark + BitVec.ofNat 64 14680064)
     rw [← room_add hl.limit, ← room_add hp.limit, BitVec.ofNat_add (gOf q).w.img.tlam.limit, BitVec.ofNat_add (gOf q).w.img.tpi.limit, BitVec.ofNat_add (gOf q).w.tv.gen.limit]
 
-theorem wide_go [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} {k : Nat} (hk : XInfixAt moreWide k) (P : ConLecheX86.F2.Compose.C.PartsF2 code ro k0 k1) {x : CallArgs}
-    (hst : FoldView P x = StartAt x) (hw : WrOK (Wof x) 4096) {t : MachineData} {Fr : SepProp} (hs : GoRegs P x t) (hm : t.dmem ⊨ GoMem P x ∗ Fr) {T : MachineState → Prop}
-    (hT : ∀ s : MachineData, GoRegs P x s → s.dmem ⊨ GoMem P x ∗ Fr → Runs (Kraken.Labels.label! "cl_again__go") s T) : Runs (Kraken.Labels.label! "cl_again_more__wide") t T := by
-  have e : GoMem P x ∗ Fr = StartAt x ∗ ((memRegion (P.top x - 8#64) 8 ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ anyHeap) ∗ Fr) := by
-    rw [← hst]
-    unfold GoMem FoldView
-    generalize ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE _ _ _ _ _ _ _ _ = V
-    generalize ConLecheX86.Prove.F9.PinsC.NatOpTblCells = N
-    ac_rfl
-  rw [e] at hm hT
-  obtain ⟨h14, h15, hsp, hdf⟩ := hs
-  exact wide_runs hk h14 hw hm fun s hr hd h => hT s ⟨by rw [hr]; exact h14, by rw [hr]; exact h15, by rw [hr]; exact hsp, hd.trans hdf⟩ h
-
 end Start
 
 end ConLecheX86.F2.Again

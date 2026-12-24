@@ -351,9 +351,8 @@ theorem stable_mono {f : FvMap} {h r : Handle} {st st2 : Store} (hs : Stable f s
     (hx : Ext st st2) (hw2 : st2.WF2) : Stable f st2 h r :=
   rfv_st f h st r hw hs st2 hx hw2
 
-/-- **The memo invariant of kind 10 moves along `Ext`** (every level of the top map). -/
 theorem rfvP_mono {F : FvMap} {st st2 : Store} (hw : st.WF2) (hx : Ext st st2) (hw2 : st2.WF2) :
-    ∀ key res, RfvP F st key res → RfvP F st2 key res :=
-  fun _ _ hp h n hh hn hk => stable_mono (hp h n hh hn hk) hw hx hw2
+    ∀ e d r, RfvP F st e d r → RfvP F st2 e d r :=
+  fun _ _ _ h => stable_mono h hw hx hw2
 
 end ConLecheX86.F2.Prove.F11.Rfv.HoleM

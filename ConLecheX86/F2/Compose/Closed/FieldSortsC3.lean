@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -35,12 +35,12 @@ open ConLecheX86.F2.Compose.Placed3
 
 namespace ConLecheX86.F2.Compose.Closed.FieldSortsC3
 
-theorem leq_wTg_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem leq_wTg_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (lvl_leq_closed : ∀ {code ro : Program} [ConLecheX86.Compose.HostOf code ro],
-      ConLecheX86.Text.F2.fn.lvl_simplify <:+: code → ConLecheX86.Text.Version30.fn.lvl_subst_m <:+: code →
-      ConLecheX86.Text.Version30.fn.st_mk_lzero <:+: code → ConLecheX86.Text.Version30.fn.st_mk_lsucc <:+: code →
-      ConLecheX86.Text.Version30.fn.st_mk_lmax <:+: code → ConLecheX86.Text.Version30.fn.st_mk_limax <:+: code →
-      ConLecheX86.Text.Version30.fn.st_gen_fix <:+: code →
+      ConLecheX86.Text.F2.fn.lvl_simplify <:+: code → ConLecheX86.Text.Version37.fn.lvl_subst_m <:+: code →
+      ConLecheX86.Text.Version37.fn.st_mk_lzero <:+: code → ConLecheX86.Text.Version37.fn.st_mk_lsucc <:+: code →
+      ConLecheX86.Text.Version37.fn.st_mk_lmax <:+: code → ConLecheX86.Text.Version37.fn.st_mk_limax <:+: code →
+      ConLecheX86.Text.Version37.fn.st_gen_fix <:+: code →
       ∀ {T : Tables2} (_G : ConLecheX86.F2.Compose.Bridge.B11.GenPart T)
         (_hkeep : ConLecheX86.F2.Prove.Lvl.LvlC.LKeep T) {k : Nat}
         (_hk : XInfixAt ConLecheX86.F2.Prove.Lvl.Leq.leqText k),

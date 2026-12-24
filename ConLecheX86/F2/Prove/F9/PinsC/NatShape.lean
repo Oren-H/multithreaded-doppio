@@ -89,9 +89,9 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     | some c =>
       rw [hfv] at hres
       obtain ⟨o, ⟨hax, hdx1, hc⟩ | ⟨hax, hdx1, hc⟩⟩ := hres
-      · exact found_env hk hsp hsaved hdf hkept hal h14 h15 hdi hnv hsi hkd hdx ht32 hcx hlp hrep hsacc htacc heacc hhacc hwacc
+      · exact found_env hk hsp hsaved hdf hkept hal h14 h15 hdi hnv hsi hkd hdx ht32 hcx hlp hrep hsacc htacc heacc hhacc hwacc.1
           hroom32 harea' hsr hsw h14' h15' hf' hfv hax hdx1 hc
-      · exact found_ovl hk hsp hsaved hdf hkept hal h14 h15 hdi hnv hsi hkd hdx ht32 hcx hlp hrep hsacc htacc heacc hhacc hwacc
+      · exact found_ovl hk hsp hsaved hdf hkept hal h14 h15 hdi hnv hsi hkd hdx ht32 hcx hlp hrep hsacc htacc heacc hhacc hwacc.1
           hroom32 harea' hsr hsw h14' h15' hf' hfv hax hdx1 hc
 
 set_option maxHeartbeats 4000000 in

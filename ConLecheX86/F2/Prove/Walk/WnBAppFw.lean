@@ -117,7 +117,7 @@ theorem r_appFw {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_
         show t.regs.rsp.toBitVec.toNat ≤ (s.regs.rsp.toBitVec - 8).toNat + 48
         rw [hsp]
         ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
-      ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+      ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_ ?_
     · simp only [cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
@@ -142,6 +142,16 @@ theorem r_appFw {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_
       subst h1
       exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4 (ConLecheX86.F2.Prove.Walk.GoM.Kept.trans' hkept h5)
         (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))
+    ·
+      intro s' c' hpc h1 h2 h3 hc' hl hm'
+      refine Runs.done (Or.inl (go_back3 (c := c') (key := keyOf x t) (sa := slotAddr x t) (bx := t.regs.rbx.toBitVec) (by lia) hdd hpc
+        (h1.trans h14) (h2.trans h15) h3 (hc.of_kid (E := ea) (by rw [← h14]; exact hc')) ?_ ?_))
+      · show Left _ _ _ _ _ _ _
+        refine left_app2 (args_size x ▸ Nat.le_refl _) hkn hok.wf hAD hv hfh hah hef hen (by rw [← hbp]; exact hna) hea' ?_
+        rw [← hlo, ← hbp]; exact hl
+      · rw [hsp, h14, h15] at hm'
+        simp only [frame3]
+        xsep hm'
     · intro s2 st' img' vi' gen' ws' hrun hok' hvok' hva' hgr hwl' hm' hsl'
       try simp only [] at hrun
       rw [hlo] at hrun

@@ -68,7 +68,7 @@ def termGuardA : Contract (AArgsR A EFl) :=
   amCR A
     { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.e ∧ LiveER A x.σ x.a.e ∧
         FlOK (stOR A x.σ) (fvxR A x) x.a.fl
-      res := resZ, need := 32 }
+      res := resZ, need := 64 }
     (fun x => coreM A (NatPins.termGuardH A.C (fvxR A x) x.a.fl x.a.e) x.σ)
 
 /-- `consts_resolve(rdi = e)`: `constsResolveH`. -/
@@ -76,7 +76,7 @@ def resolvesA : Contract (AArgsR A EFl) :=
   amCR A
     { regs := fun x t => t.regs.rdi.toBitVec.toNat = x.a.e ∧ LiveER A x.σ x.a.e ∧
         FlOK (stOR A x.σ) (fvxR A x) x.a.fl
-      res := resZ, need := 32 }
+      res := resZ, need := 64 }
     (fun x => coreM A (NatPins.constsResolveH A.C (fvxR A x) x.a.fl x.a.e) x.σ)
 
 /-- A name's handle, a value's handle, a term's handle. -/
@@ -127,7 +127,7 @@ def tpGuardA (W : BitVec 64) : Contract (AArgsR A BlkA) :=
   amCR A
     { regs := fun x t => BlkOK A W x.σ x.a.k x.a.f x.a.q t.regs.rdi.toBitVec ∧
         FlOK (stOR A x.σ) (fvxR A x) x.a.fl
-      res := resZ, need := 64 }
+      res := resZ, need := 96 }
     (fun x => coreM A (NatPins.typePinsGuardHF2 A.C (fvxR A x) x.a.fl
       (ConLecheX86.Prove.F9.PinsC.C16.tpsOf x.a.q x.a.f)) x.σ)
 

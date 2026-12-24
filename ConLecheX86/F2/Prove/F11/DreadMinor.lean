@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.DreadMinorL
 import ConLecheX86.F2.Prove.F11.DreadMinorN
 import ConLecheX86.F2.Prove.F11.ClassOfMotiveVar
@@ -68,7 +68,7 @@ theorem minor_meets_code {k : Nat} (hk : XInfixAt code k) {no nd : Nat} (hnd : n
 whenever `ib_open_pis` meets `openPisC T no` and `ib_alloc` meets `ibAllocC` (`no + 96 ≤ nd`): for every model state
 the bytes stand for, the call returns with M4b's `classReadMinor nP motPos d dom` run from that state (on `some` the
 SLOT at `r9` and the ih pairs in the room's new bytes), or ends at a give-up. -/
-theorem minor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_class_read_minor k)
+theorem minor_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_class_read_minor k)
     {no nd : Nat} (hnd : no + 96 ≤ nd)
     (hop : (openPisC T no).Meets 0 (Kraken.Labels.label! "ib_open_pis"))
     (hal0 : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) :

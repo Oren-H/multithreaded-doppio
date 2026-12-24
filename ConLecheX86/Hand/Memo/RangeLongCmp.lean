@@ -17,7 +17,7 @@ variable [XHost]
 set_option maxHeartbeats 4000000 in
 /-- The region `klcmp`: the pair `i` compared. -/
 theorem r_klcmp : r_klcmp_stmt := by
-  intro V G dm dd k lows hk x R ra t Y i
+  intro V G en dm dd k lows hk x R ra t Y i
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, hr9, hr11, hi1, hin, hkey⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -36,7 +36,7 @@ theorem r_klcmp : r_klcmp_stmt := by
   have hlb : LongAcc s.regs.r14.toBitVec := hla
   rw [← h14] at hr9
   have hwB : WrOK (s.regs.r14.toBitVec + 2490368#64) 147456 := hla.1
-  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+  simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
   rw [← hsiv]
   refine wpS_r9r11 hr9 hr11 ?_
   generalize hB : s.regs.r14.toBitVec + 2490368#64 = B at hwB ⊢
@@ -64,7 +64,7 @@ theorem r_klcmp : r_klcmp_stmt := by
     xcut (.klput Y i x.vi.2.ws3)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], hr.symm, hi1, hin,
         rfl, fun _ _ => rfl, hkey⟩
-    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB, hH]
       xsep hm
     · lia
@@ -89,7 +89,7 @@ theorem r_klcmp : r_klcmp_stmt := by
     · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], ?_, by lia,
         by lia, hkey'⟩
       rw [← hr]; exact negN_succ hi1 (by lia)
-    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       xsep hm
     · lia
@@ -106,7 +106,7 @@ theorem r_klcmp : r_klcmp_stmt := by
       rw [hsp]
     · rw [hres, rd_word _ (by lia) (show 8 = 8 * 1 from rfl)]
     · rw [← hsp, ← h14', ← h15, cells_vi]
-      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+      simp only [tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       xsep hm
 

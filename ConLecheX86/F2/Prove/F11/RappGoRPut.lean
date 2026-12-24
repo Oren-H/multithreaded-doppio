@@ -48,66 +48,51 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rapp Co
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace ConLecheX86.F2.Prove.F11.Rapp
 
-variable [XHost]
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace wnWords wnSlots oWn numW)
+open ConLecheX86.F2.Prove.Walk.Wn (keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK)
+open ConLecheX86.Hand.Kept.WkTab (WkAcc WkSt WkOK)
 
-omit [XHost] in
-/-- The slot's byte offset: a multiple of 16 inside the area. -/
-theorem slotJ_facts (t : MachineData) :
-    slotJ t % 16 = 0 ∧ slotJ t / 16 = kslot rappKind (slotOf t.regs.rdi.toBitVec) ∧ slotJ t + 16 ≤ 8 * aWords := by
-  have := slotOf_lt t.regs.rdi.toBitVec
-  unfold slotJ kslot rappKind at *
-  simp only [kSlots, aWords, kWords] at *
-  lia
+variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 theorem r_put {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k) (V : Tables2) (dm dd : Nat) (x : PA V) (R : SepProp)
     (ra : Int64) (t : MachineData) (r : Nat) (g : GS V) :
-    (ConLecheX86.F2.Prove.F11.Rapp.GoM.cuts V dm dd x R ra t).Region ((rgoC V dm dd).Outcome dd x R ra t) (.put r g) := by
+    (ConLecheX86.F2.Prove.F11.Rapp.GoM.cuts V dm dd x R ra t).Region (RappOut V dm dd x R ra t) (.put r g) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hB⟩, hrun, hrax, hr32, hg⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  obtain ⟨hJ16, hJdiv, hJlt⟩ := slotJ_facts t
-  have hlen2 : g.ws.length = 2097152 := hg.len
-  obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hlen, hnw, hmemo, hst, hlim48, hres⟩ := hB.entry
-  obtain ⟨hwS, hvacc, hr56, hw532, hr928, hwA⟩ := hB.acc
-  have hwA : WrOK x.wbase 16777216 := hwA
-  have hnw : x.wbase.toNat + 16777216 ≤ 2 ^ 64 := hnw
+  obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hmemo, hmk, hpl, hlim48, hres⟩ := hB.entry
+  obtain ⟨hwS, hvacc, hr56, hwT, hwK⟩ := hB.acc
   have hgd := hB.guard
   have hdd32 : 32 ≤ dd := by have := hres hgd; lia
   obtain ⟨hrs, hws⟩ := stack_top hB.stk (n := 24) (by lia)
   rw [← hsp] at hrs hws
-  rw [← h14] at hw532
-  simp only [Mem3, GCells, PCells, WalkCells, slotA]
-  rw [slot_split x.wbase g.ws hJ16 (by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia)]
-  have hrcx : (x.wbase + BitVec.ofNat 64 (slotJ t)).toNat = x.wbase.toNat + slotJ t := by
-    rw [BitVec.toNat_add, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; lia
-  have ho0 : (x.wbase + BitVec.ofNat 64 (slotJ t) - x.wbase).toNat = slotJ t := by
-    have e : x.wbase + BitVec.ofNat 64 (slotJ t) - x.wbase = BitVec.ofNat 64 (slotJ t) := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-    rw [e, BitVec.toNat_ofNat]; simp only [aWords, kWords] at hJlt; lia
-  generalize hrc : x.wbase + BitVec.ofNat 64 (slotJ t) = rc at hrcx ho0 ⊢
+  rw [← h14] at hwT hwK
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by
     rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm
-  rw [ht, ← h14, ← h15, ← hbx]
-  xnormt
-  obtain ⟨hf1, hf2, hf3, hf4⟩ := put_facts hiok hB.h32 hrun hr32 hg
-  have hJ' : slotJ t / 8 + 1 < g.ws.length := by rw [hlen2]; simp only [aWords, kWords] at hJlt; lia
-  have hres : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 r := by
+  obtain ⟨hf1, hf2, hf3⟩ := put_facts hiok hB.h32 hpl hrun hr32 hg
+  have hr' : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 r := by
     apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth, BitVec.toNat_ofNat, hrax]
   have hd64 := hB.dd64
-  as_aux_lemma =>
-    xrunH hk
-    xend
-    rw [hres] at hm
-    refine go_ret (by show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
-      hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by lia) ?_
-    rw [ht, frame3 _ hdd32 hd64]
-    refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
-      (SepProp.sepConj_mono_left (post_of g.st g.img g.vi _
-        ⟨by rw [hrax]; exact hrun, hg.img, hg.vok, hg.vacc, hg.grow, hf3, hf1, hf2, hf4⟩)))) ?_
-    simp only [PCells, WalkCells]
-    rw [← hJdiv, ← slot_join x.wbase g.ws hJ16 hJ' t.regs.rdi.toBitVec x.gen (BitVec.ofNat 32 r), hrc,
-      ← h14, ← h15, ← hbx]
-    xnormt
-    xsep hm
+  simp only [Mem3, GCells, PCells, RCells]
+  rw [ht, ← h14, ← h15, ← hbx]
+  xnormt
+  xstep 4
+  refine ConLecheX86.F2.Prove.Walk.Wn.Key.wpS_putK (c := g.ws) (i := x.pl) (F := ?F) (S := s.regs.r14.toBitVec) rfl hg.memo.ok hpl rfl hwT hwK ?hF ?_
+  case hF => xent
+  xstep 1
+  refine exit_runs (fun m hm => X86WP.Runs.done (Or.inl ?_))
+  rw [hr'] at hm
+  refine go_ret (by show s.regs.rsp.toBitVec + 32#64 = t.regs.rsp.toBitVec + 8#64; rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+    hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (by lia) ?_
+  rw [ht, frame3 _ hdd32 hd64]
+  refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
+    (SepProp.sepConj_mono_left (post_of g.st g.img g.vi _
+      ⟨by rw [hrax]; exact hrun, hg.img, hg.vok, hg.vacc, hg.grow, hf1, hf2, hf3⟩)))) ?_
+  simp only [PCells, RCells, GS.put]
+  rw [← h14, ← h15, ← hbx]
+  xnormt
+  xsep hm
 
 end ConLecheX86.F2.Prove.F11.Rapp.GoM

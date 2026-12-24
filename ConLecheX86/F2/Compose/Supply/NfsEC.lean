@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part1
@@ -41,10 +41,10 @@ namespace ConLecheX86.F2.Compose.Supply.NfsEC
 /-! ## The theorems -/
 
 theorem nfs_supply_c3 {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) (n : Nat), 336 ≤ n →
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) (n : Nat), 464 ≤ n →
       (ConLecheX86.F2.Prove.F11.lvlEqListK T 96).Meets 0 (Kraken.Labels.label! "lvl_equiv_list") →
       (ConLecheX86.F2.Prove.F7.mkFVarK T.V 0).Meets 0 (Kraken.Labels.label! "st_mk_fvar") →
-      (ConLecheX86.F2.Prove.F11.Dmatch.TcmEC.tpdEC T 192).Meets 0
+      (ConLecheX86.F2.Prove.F11.Dmatch.TcmEC.tpdEC T 320).Meets 0
         (Kraken.Labels.label! "ib_target_params_defeq") →
       (ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfsE.nfsEC T n).Meets 0 (Kraken.Labels.label! "ib_classes_nfs") := by
   intro _ _ T n hn hlv hfv htpd
@@ -53,13 +53,13 @@ theorem nfs_supply_c3 {ro : Program} :
   obtain ⟨_, hmnk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_target_major_nfs
   obtain ⟨_, htcmk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_target_class_match
   have halloc := ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 hal
-  have htcm : (ConLecheX86.F2.Prove.F11.Dmatch.TcmEC.tcmEC T 272).Meets 0
+  have htcm : (ConLecheX86.F2.Prove.F11.Dmatch.TcmEC.tcmEC T 400).Meets 0
       (Kraken.Labels.label! "ib_target_class_match") :=
-    ConLecheX86.F2.Prove.F11.Dmatch.TcmEC.tcm_meets_env htcmk T 272 96 0 192 (by lia) (by lia) (by lia)
+    ConLecheX86.F2.Prove.F11.Dmatch.TcmEC.tcm_meets_env htcmk T 400 96 0 320 (by lia) (by lia) (by lia)
       hlv halloc hfv htpd
   have hmn : (ConLecheX86.F2.Prove.F11.G4T.MajorNfs.majorNfsEC T n).Meets 0
       (Kraken.Labels.label! "ib_target_major_nfs") :=
-    ConLecheX86.F2.Prove.F11.G4T.MajorNfs.ib_target_major_nfs_meetsE T hmnk n 272 (by lia) halloc htcm
+    ConLecheX86.F2.Prove.F11.G4T.MajorNfs.ib_target_major_nfs_meetsE T hmnk n 400 (by lia) halloc htcm
   exact ConLecheX86.F2.Prove.F11.G4.P3.ClassesNfsE.ib_classes_nfs_meetsEC T hk n halloc hmn
 
 end ConLecheX86.F2.Compose.Supply.NfsEC

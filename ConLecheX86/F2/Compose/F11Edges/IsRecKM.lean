@@ -1,4 +1,7 @@
+import ConLecheX86.F2.Compose.Bridge.MentAnyDoor
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Bridge.MentAnyKM
+import ConLecheX86.F2.Compose.Supply.BlockWalks
 import ConLecheX86.F2.Prove.F11.MentionsAny
 import ConLecheX86.F2.Prove.F11.G2.IsRecK
 import ConLecheX86.F2.Compose.Bridge.WalkFitM
@@ -176,7 +179,6 @@ import ConLecheX86.F2.Prove.Kept.LeqvGet
 import ConLecheX86.F2.Prove.Kept.LeqvPut
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.Prove.Kept.PmGet
-import ConLecheX86Text.Version30
 import ConLecheX86.F2.Prove.Kept.PmPut
 import ConLecheX86.F2.Prove.Kept.PmPutWrite
 import ConLecheX86.F2.Prove.Kept.PutLemmas
@@ -314,7 +316,8 @@ import ConLecheX86.Compose.Bridge.B14
 import ConLecheX86.Prove.F11.StreamPre
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.F2.Prove.F11.G2.IsRecKText
-import ConLecheX86.F2.Prove.F11.MentionsAnyText
+import ConLecheX86.F2.Prove.F11.MentionsAnyCodeText
+import ConLecheX86Text.F2
 
 open Kraken.X64
 
@@ -335,31 +338,29 @@ open ConLecheX86.Compose (Views)
 
 variable [XHost]
 
-theorem ib_is_rec_closedKM (M : LMap) {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
+theorem ib_is_rec_closedKM [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] (M : LMap) {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = F2.Prove.View.WholeM.wholeKView M L)
     {k k_ma k_lh k_ww : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_is_rec k)
-    (h_ma : XInfixAt ConLecheX86.Text.F2.fn.ib_mentions_any k_ma)
+    (h_ma : XInfixAt ConLecheX86.Text.Version37.fn.ib_mentions_any k_ma)
     (h_lh : XInfixAt ConLecheX86.Text.F2.fn.lps_has k_lh)
     (h_ww : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_ww)
-    (nd : Nat) (hnd : nd + 8 ≤ cStackSlack) (hnd32 : 32 ≤ nd) :
+    (nd : Nat) (hnd : nd + 8 ≤ cStackSlack) (hnd80 : 80 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.G2.isRecKC T).Meets 0 (Kraken.Labels.label! "ib_is_rec") :=
   ConLecheX86.F2.Prove.F11.G2.IsRec.ib_is_rec_meetsK T hk nd hnd
-    (ConLecheX86.F2.Compose.Bridge.MentAnyKM.mentionsAnyG_of_mentAnyCM M L T hV hnd32
+    (ConLecheX86.F2.Compose.Bridge.MentAnyTwo.mentionsAnyG_of_door M L T hV hnd80
       (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M L)
-      (ConLecheX86.F2.Prove.F11.MentionsAny.mentAnyMeets _ h_ma
-        (ConLecheX86.Prove.F9.LpsHas.lps_has_meets h_lh)
-        (F2.Prove.Walk.Wrap.walk_wrap_meets_fn h_ww)))
+      (ConLecheX86.F2.Compose.Bridge.MentAnyTwo.mentDoor_of h_ma (ConLecheX86.Prove.F9.LpsHas.lps_has_meets h_lh)))
 
 /-- **The tail's `h_isRec` at the map**: the same at the composition's tier
 `TierM.tierOfM M V`, whose view is the map's whole view by `TierM.theTierM_V_whole`. -/
-theorem ib_is_rec_closedKM_tierOfM (M : LMap) (V : Views)
+theorem ib_is_rec_closedKM_tierOfM [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] (M : LMap) (V : Views)
     {k k_ma k_lh k_ww : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_is_rec k)
-    (h_ma : XInfixAt ConLecheX86.Text.F2.fn.ib_mentions_any k_ma)
+    (h_ma : XInfixAt ConLecheX86.Text.Version37.fn.ib_mentions_any k_ma)
     (h_lh : XInfixAt ConLecheX86.Text.F2.fn.lps_has k_lh)
     (h_ww : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_ww)
-    (nd : Nat) (hnd : nd + 8 ≤ cStackSlack) (hnd32 : 32 ≤ nd) :
+    (nd : Nat) (hnd : nd + 8 ≤ cStackSlack) (hnd80 : 80 ≤ nd) :
     (G2.isRecKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0 (Kraken.Labels.label! "ib_is_rec") :=
   ib_is_rec_closedKM M V.WL (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
-    (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL) hk h_ma h_lh h_ww nd hnd hnd32
+    (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL) hk h_ma h_lh h_ww nd hnd hnd80
 
 end ConLecheX86.F2.Compose.F11Edges.IsRecKM

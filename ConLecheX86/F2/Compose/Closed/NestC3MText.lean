@@ -14,14 +14,14 @@ open ConLecheX86.F2.Prove.View (WholeLaws)
 open ConLecheX86.F2.Prove.F11 (TierI)
 
 theorem mkFVarIK_atM [XHost] {code ro : Program} {V : ConLecheX86.F2.Compose.Views}
-    (A2_st_mk_fvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k →
+    (A2_st_mk_fvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_fvar k →
       ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
     (leafMkFVarIK_of_mkFVarCM : ∀ [XHost] (M : LMap) {L2 : ConLecheX86.Model.Lim2} (L : WholeLaws L2) (T : TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ {entry : Int64},
       ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 entry → ∀ (nd : Nat),
       (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK T nd).Meets 0 entry)
     [HostOf code ro] {k : Nat}
-    (hkfv : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k) (M : LMap)
+    (hkfv : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_fvar k) (M : LMap)
     (T : TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK T nd).Meets 0 (Kraken.Labels.label! "st_mk_fvar") :=
   leafMkFVarIK_of_mkFVarCM M V.WL T hV (A2_st_mk_fvar hkfv) nd
@@ -29,14 +29,14 @@ theorem mkFVarIK_atM [XHost] {code ro : Program} {V : ConLecheX86.F2.Compose.Vie
 /-- **The same at the composition's own tier over the map**, where `hV` is `rfl`. -/
 theorem edge_ib_class_read_slots__st_mk_fvar_tierM [XHost] {code ro : Program}
     {V : ConLecheX86.F2.Compose.Views}
-    (A2_st_mk_fvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k →
+    (A2_st_mk_fvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_fvar k →
       ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
     (leafMkFVarIK_of_mkFVarCM : ∀ [XHost] (M : LMap) {L2 : ConLecheX86.Model.Lim2} (L : WholeLaws L2) (T : TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ {entry : Int64},
       ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 entry → ∀ (nd : Nat),
       (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK T nd).Meets 0 entry)
     [HostOf code ro] {k : Nat}
-    (hkfv : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k) (M : LMap) (nf : Nat) :
+    (hkfv : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_fvar k) (M : LMap) (nf : Nat) :
     (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nf).Meets 0
       (Kraken.Labels.label! "st_mk_fvar") :=
   mkFVarIK_atM (code := code) (ro := ro) A2_st_mk_fvar leafMkFVarIK_of_mkFVarCM hkfv M
@@ -47,18 +47,18 @@ theorem mkFVarIK_c3M {ro : Program} {V : ConLecheX86.F2.Compose.Views} [XHost]
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L → ∀ {entry : Int64},
       ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 entry → ∀ (nd : Nat),
       (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK T nd).Meets 0 entry)
-    [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) (nf : Nat) :
+    [HostOf ConLecheX86.Text.Version37.code ro] (M : LMap) (nf : Nat) :
     (ConLecheX86.F2.Prove.F11.Leaf.mkFVarIK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nf).Meets 0
       (Kraken.Labels.label! "st_mk_fvar") := by
   obtain ⟨_, hkfv⟩ :=
     ConLecheX86.Compose.HostOf.placed (ro := ro)
       ConLecheX86.F2.Compose.Placed3.inf3t_F2GenD10_st_mk_fvar
-  exact edge_ib_class_read_slots__st_mk_fvar_tierM (code := ConLecheX86.Text.Version30.code) (ro := ro) (V := V)
+  exact edge_ib_class_read_slots__st_mk_fvar_tierM (code := ConLecheX86.Text.Version37.code) (ro := ro) (V := V)
     (fun hk => ConLecheX86.F2.Compose.Values.F2C3.st_mk_fvar_c3 (ro := ro) hk)
     leafMkFVarIK_of_mkFVarCM hkfv M nf
 
 theorem mkPiK_c3M {ro : Program} {V : ConLecheX86.F2.Compose.Views} [XHost]
-    [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) (nd : Nat) :
+    [HostOf ConLecheX86.Text.Version37.code ro] (M : LMap) (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.G4.mkPiK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
       (Kraken.Labels.label! "st_mk_pi") := by
   obtain ⟨_, hk⟩ :=

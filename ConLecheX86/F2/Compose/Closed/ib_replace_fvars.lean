@@ -1,4 +1,6 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Bridge.RfvDoor
+import ConLecheX86.F2.Compose.Supply.BlockWalks
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.walk_wrap
@@ -12,9 +14,9 @@ open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
 
 namespace ConLecheX86.F2.Compose.Closed
 
-theorem ib_replace_fvars_closed [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
-    (P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_replace_fvars k) (W : Tables2) (dm dd : Nat)
+theorem ib_replace_fvars_closed [XHost] [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
+    (_P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
+    {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_replace_fvars k) (W : Tables2) (dm dd : Nat)
     (h_app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (h_lam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
     (h_pi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
@@ -29,10 +31,9 @@ theorem ib_replace_fvars_closed [XHost] {code ro : Program} [ConLecheX86.Compose
     (h_appN : (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC W).Meets dm (Kraken.Labels.label! "mk_app_n"))
     (h_decl : ∀ st img vi, W.ok st img vi → DeclWordOK2 st img.us)
     (h_dm : dm < 2 ^ 32) :
-    (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC W dm dd).Meets (dd + 32) (Kraken.Labels.label! "ib_replace_fvars") := by
-  obtain ⟨_, h_walk_wrap⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro) P_walk_wrap
-  exact ConLecheX86.F2.Prove.F11.Rfv.Row.ib_replace_fvars_meets hk W dm
+    ConLecheX86.F2.Compose.Bridge.RfvTwo.RfvDoor W dm dd := by
+  exact ConLecheX86.F2.Compose.Bridge.RfvTwo.rfvDoor_of hk W dm
     ⟨h_app, h_lam, h_pi, h_keep, h_let, h_proj, h_sort, h_const, h_fvar, h_lzero, h_appN,
-      walk_wrap_closed h_walk_wrap, h_decl, h_dm⟩ dd
+      ConLecheX86.F2.Compose.Supply.ZeroWords.bw_ok, ConLecheX86.F2.Compose.Supply.ZeroWords.look_ok, h_decl, h_dm⟩ dd
 
 end ConLecheX86.F2.Compose.Closed

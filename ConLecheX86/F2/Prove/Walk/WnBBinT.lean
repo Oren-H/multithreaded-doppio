@@ -146,12 +146,12 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_i
         show t.regs.rsp.toBitVec.toNat ≤ (s.regs.rsp.toBitVec - 8).toNat + 48
         rw [hsp]
         ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
-      ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+      ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_ ?_
     · simp only [afterCall, cellsAtW, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_open]
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
       rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-    · refine kid_argsB hargs hc (by have h := hc.noLPb hargs hv (kid_binR lam ty b) heb heb'; exact (congrArg (fun n => Bnd x.r (n + x.b) eb) hrp1).mpr h) ?_ ?_ ?_ ?_ ?_ (key13B hargs (a := s.regs.r13.toBitVec) (by rw [h13]) hrp1)
+    · refine kid_argsB hargs hc (by have h := hc.noLPb hargs hv (kid_binR lam ty b) heb heb'; exact (congrArg (fun n => Bnd x.r (n + x.b) eb) hrp1).mpr h) ?_ ?_ ?_ ?_ ?_ (key13B hargs (a := s.regs.r13.toBitVec) (by rw [h13]) hrp1 hd1')
       · show (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat < 2 ^ 32
         rw [hhi]; exact hb32
       · exact hdecb
@@ -170,6 +170,17 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_i
       subst h1
       exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4 (ConLecheX86.F2.Prove.Walk.GoM.Kept.trans' hkept h5)
         (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))))
+    ·
+      intro s' c' hpc h1 h2 h3 hc' hl hm'
+      refine Runs.done (Or.inl (go_back5 (c := c') (key := keyOf x t) (sa := slotAddr x t) (bx := t.regs.rbx.toBitVec) (bp := t.regs.rbp.toBitVec) (r12 := t.regs.r12.toBitVec) (by lia) hdd hpc
+        (h1.trans h14) (h2.trans h15) h3 (hc.of_kid (E := eb) (by rw [← h14]; exact hc')) ?_ ?_))
+      · show Left _ _ _ _ _ _ _
+        refine left_bin2 (args_size x ▸ Nat.le_refl _) hkn hok.wf hAD hv hth hbh hbpL het hen (by rw [← hrp1]; exact hnb) heb' ?_
+        rw [← hhi, ← hrp1]; exact hl
+      · simp only [cellsAtW] at hm'
+        rw [hsp, h14, h15] at hm'
+        simp only [frame5]
+        xsep hm'
     · intro s2 st' img' vi' gen' ws' hrun hok' hvok' hva' hgr hwl' hm' hsl'
       have hrun' : instRevGoF2 memoNever x.args x.vs.length x.k b (s.regs.rbp.toBitVec + 1#64).toNat
           { st := c.st } = some (s2.regs.rax.toBitVec.toNat, { st := st' }) := by
@@ -265,7 +276,7 @@ theorem r_binT {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_i
       have hen2 : Enter x b (t.regs.rbp.toBitVec.toNat + 1) c.st s2.regs.rax.toBitVec.toNat st' := by
         rw [hsat, Enter, enter_go hnb]; exact hrun'
       have hr32 : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := handle_lt32 hc1.ok.wf hE'
-      have hr13 := r13_edge (rbp := s.regs.rbp.toBitVec + 1#64) hc1 (d := t.regs.rbp.toBitVec.toNat) (by unfold satLbr at hbpL; lia) hrp1
+      have hr13 := r13_edge (rbp := s.regs.rbp.toBitVec + 1#64) hc1 (d := t.regs.rbp.toBitVec.toNat) (by unfold satLbr at hbpL; lia) hrp1 (by rw [hrp1, hsat]; exact Nat.le_refl _)
       have hrt := key13 hargs (a := t.regs.r13) (b := t.regs.rbp) rfl rfl
       simp only [afterWay, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_open]
       xrun hk

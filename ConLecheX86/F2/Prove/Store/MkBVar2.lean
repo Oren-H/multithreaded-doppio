@@ -30,7 +30,7 @@ st_mk_bvar:
   je st_mk_bvar__miss
   retq⸩
 
-/-- `st_mk_bvar__miss:` (22 instructions). -/
+/-- `st_mk_bvar__miss:` (25 instructions). -/
 def b1 : Program := ⸨prog|
 st_mk_bvar__miss:
   movq 72(%r14), %rcx
@@ -52,11 +52,24 @@ st_mk_bvar__miss:
   orl $4097, %eax
   movq %rax, 0(%r15,%rcx,4)
   movq %rdi, 8(%r15,%rcx,4)
+  xorl %eax, %eax
+  subl %edi, %eax
+  movl %eax, 4(%r15,%rcx,4)
   movq $0, 16(%r15,%rcx,4)
   movl %ecx, %eax
   retq⸩
 
-def code : Program := b0 ++ b1
+def b2 : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  xorl %eax, %eax
+  xorl %eax, %eax
+  retq⸩
+
+def code : Program := b0 ++ b1 ++ b2
 
 /-- The ghost values of a call: the abstract store, its machine image (second form), the bvar table, the index. -/
 structure Args where
@@ -126,12 +139,10 @@ theorem mk_ret {x : Args} {R : SepProp} {ra : Int64} {t st : MachineData} (st' :
 
 /-! ## The miss path's units -/
 
-/-- The units after the miss path: unit `top` := 0 (the pad when `top` is odd), the header halves at the placement
-`p = top + top % 2` (`(top + 1) & -2`), `i`'s halves at `p+2`, `p+3`, 0 at `p+4`, `p+5`, in the text's order. -/
 def missUs (us : List (BitVec 32)) (top : Nat) (r : BitVec 64) : List (BitVec 32) :=
-  ((((((us.set top 0#32).set (top + top % 2) ((hdrBVar r).extractLsb' 0 32)).set (top + top % 2 + 1)
+  (((((((us.set top 0#32).set (top + top % 2) ((hdrBVar r).extractLsb' 0 32)).set (top + top % 2 + 1)
     ((hdrBVar r).extractLsb' 32 32)).set (top + top % 2 + 2) (r.extractLsb' 0 32)).set (top + top % 2 + 2 + 1)
-    (r.extractLsb' 32 32)).set (top + top % 2 + 4) 0#32).set (top + top % 2 + 4 + 1) 0#32
+    (r.extractLsb' 32 32)).set (top + top % 2 + 1) (0#32 - r.setWidth 32)).set (top + top % 2 + 4) 0#32).set (top + top % 2 + 4 + 1) 0#32
 
 /-- The image after the miss path: the units of `missUs`, the top six units above the placement. -/
 def missImg2 (img : StoreImg2) (r : BitVec 64) : StoreImg2 :=
@@ -147,22 +158,29 @@ theorem missUs_old {us : List (BitVec 32)} {top m : Nat} {r : BitVec 64} (hm : m
     (missUs us top r).getD m 0 = us.getD m 0 := by
   simp only [missUs]
   rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
-    getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
+    getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
 
 omit [XHost] in
 theorem missUs_hdr {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hc : top + top % 2 + 1 < us.length) :
     (missUs us top r).getD (top + top % 2) 0 = (hdrBVar r).extractLsb' 0 32 := by
   simp only [missUs]
   rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
-    getD_set_ne2 (by lia)]
+    getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
   exact getD_set_self2 (by simp only [List.length_set]; lia)
 
 omit [XHost] in
 theorem missUs_w1 {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hc : top + top % 2 + 3 < us.length) :
     u64At (missUs us top r) (top + top % 2 + 2) = r := by
   simp only [missUs]
-  rw [u64At_set_ne2 (by lia) (by lia), u64At_set_ne2 (by lia) (by lia)]
+  rw [u64At_set_ne2 (by lia) (by lia), u64At_set_ne2 (by lia) (by lia), u64At_set_ne2 (by lia) (by lia)]
   exact u64At_set_halvesU _ _ _ (by simp only [List.length_set]; lia)
+
+omit [XHost] in
+theorem missUs_neg {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hc : top + top % 2 + 1 < us.length) :
+    (missUs us top r).getD (top + top % 2 + 1) 0 = 0#32 - r.setWidth 32 := by
+  simp only [missUs]
+  rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
+  exact getD_set_self2 (by simp only [List.length_set]; lia)
 
 omit [XHost] in
 theorem missUs_w2 {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hc : top + top % 2 + 5 < us.length) :
@@ -176,7 +194,7 @@ theorem missUs_pad {us : List (BitVec 32)} {top : Nat} {r : BitVec 64} (hp : top
     (ht : top < us.length) : (missUs us top r).getD top 0 = 0 := by
   simp only [missUs]
   rw [getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia),
-    getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
+    getD_set_ne2 (by lia), getD_set_ne2 (by lia), getD_set_ne2 (by lia)]
   exact getD_set_self2 ht
 
 omit [XHost] in
@@ -319,11 +337,15 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args) (R : SepProp) (ra : 
             rw [missUs_hdr (by lia)]
             exact cls_bvar_word hi
         · rw [hP]
-          show u64At (missUs x.img.us x.img.top s.regs.rdi.toBitVec) (x.img.top + x.img.top % 2 + 2) =
-            BitVec.ofNat 64 x.i
-          rw [missUs_w1 (by lia), ← hdi]
-          apply BitVec.eq_of_toNat_eq
-          rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt s.regs.rdi.toBitVec.isLt]
+          refine ⟨?_, ?_⟩
+          · show u64At (missUs x.img.us x.img.top s.regs.rdi.toBitVec) (x.img.top + x.img.top % 2 + 2) =
+              BitVec.ofNat 64 x.i
+            rw [missUs_w1 (by lia), ← hdi]
+            apply BitVec.eq_of_toNat_eq
+            rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt s.regs.rdi.toBitVec.isLt]
+          · show (missUs x.img.us x.img.top s.regs.rdi.toBitVec).getD (x.img.top + x.img.top % 2 + 1) 0 = -BitVec.ofNat 32 x.i
+            rw [missUs_neg (by lia), ← hdi, BitVec.zero_sub]
+            congr 1
       have hok' : StoreImgOK2 (ConLecheX86.Link.addNode2 x.st (.e (.bvar x.i))) (missImg2 x.img s.regs.rdi.toBitVec) :=
         StoreImgOK2.addNode_other hok trivial (hbv.index_none hwf hs)
           (by simp only [Node.fits]; exact decide_eq_true hi') hroom' harena

@@ -86,14 +86,13 @@ structure Marked1 {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) 
   len : ws.length = 512
   block : exactly (hT.union hE) ⊢ (Wof x ↦₆₄* ws) ∗ anyHeap
 
-/-- The frame of the first fold: all but the view's heap, the return cell below the stack's top and the lent table. -/
-def FirstFrame (code ro : Program) (k0 k1 : Nat) (x : CallArgs) (w : Saved) (ra : BitVec 64) (hE : Heap) (ws : List (BitVec 64)) (R : SepProp) : SepProp :=
-  exactly hE ∗ ((Wof x + 57737216#64) ↦₆₄* ws) ∗ Flag (Wof x) (ws.getD 273 0#64) ∗ RO2 code ro k0 k1 x ∗ ((w.ersp ↦₆₄ ra) ∗ R)
+def FirstFrame (code ro : Program) (k0 k1 : Nat) (x : CallArgs) (w : Saved) (ra v : BitVec 64) (hE : Heap) (ws : List (BitVec 64)) (R : SepProp) : SepProp :=
+  exactly hE ∗ ((Wof x + 57737216#64) ↦₆₄* ws) ∗ Flag (Wof x) v ∗ RO2 code ro k0 k1 x ∗ ((w.ersp ↦₆₄ ra) ∗ R)
 
 /-- **The state at the first fold's start**, the entry of `cap_tiers`; `k`: the place of what stands behind the call. -/
 def AtFirst {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (x : CallArgs) (w : Saved) (ra : BitVec 64) (R : SepProp) (st : MachineState) : Prop :=
   st.pc = Kraken.Labels.label! "cap_tiers" ∧ GoRegsAt P x st.data ∧ ∃ k, XInfixAt foldRest k ∧ ∃ (hT hE : Heap) (ws : List (BitVec 64)), Marked1 P x w hT hE ws ∧
-    st.data.dmem ⊨ (exactly hT ∗ ((P.top x - 8#64) ↦₆₄ (Host.addrOf k).toBitVec) ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells) ∗ FirstFrame code ro k0 k1 x w ra hE ws R
+    st.data.dmem ⊨ (exactly hT ∗ ((P.top x - 8#64) ↦₆₄ (Host.addrOf k).toBitVec) ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells) ∗ FirstFrame code ro k0 k1 x w ra (ws.getD 273 0#64) hE ws R
 
 /-! ## The block's words, out of the two heaps -/
 

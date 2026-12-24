@@ -167,7 +167,7 @@ theorem ctors_step (V : Tables2) : CtorsStep V := by
       keeps_low := ?_, entries := hok'.wf.span, index := hok'.wf.index, wf := hok'.wf,
       children := fun h w _ _ hn => kids_live hok'.wf hn,
       grow := TopValue.grow_trans hinv.grow hgr', imgok := hok', litres := hlr', thm_low := ?_,
-      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc',
+      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', src_is := hinv.src_is, sc_old := hinv.sc_old,
       img_top := hok'.top, img_limit := ?_, in_zone := ?_, rep := hrep,
       geom := ⟨g1, hw.len.trans g2, g3, g4, g5, g6, g7, g8⟩, et := hinv.et,
       off := hinv.off, word0 := ?_, tails := ?_,

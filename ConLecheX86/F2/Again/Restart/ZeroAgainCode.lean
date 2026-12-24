@@ -17,7 +17,7 @@ cap_zero_again:
   addq $8, %rsp
   movabsq $6979325952, %rdi
   addq %r14, %rdi
-  movl $134217728, %esi
+  movl $420474880, %esi
   jmp cap_zero_seen⸩
 
 end ConLecheX86.F2.Again.Restart

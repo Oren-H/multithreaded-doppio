@@ -458,7 +458,7 @@ theorem zavTRel
       T89Rel (szOf M F11 Front Lw L S B d s' g' w).rs (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.us ∧
       T11Rel (szOf M F11 Front Lw L S B d s' g' w).rs (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.us := by
   have hK := ConLecheX86.F2.Prove.Cap16.PartZeroCM.keptOKOf M F11 Front Lw L W DF scan RV promote S B s' g' w hp
-  obtain ⟨-, hafter, hT, -, -, hPP, hVQ⟩ := hp
+  obtain ⟨-, hafter, hT, -, -, hPP, hVQ, -⟩ := hp
   have hT' : TiledW (capViewCM F11 Front M Lw) w.s w.g := hT
   obtain ⟨-, -, -, -, -, -, -, -, harena, -, -, -, -, -, -, -, -, -, -, hagree, -, -, -, -, hSI2, -⟩ := hPP
   obtain ⟨⟨⟨hSO, -, -, -, -⟩, -⟩, -⟩ := hVQ

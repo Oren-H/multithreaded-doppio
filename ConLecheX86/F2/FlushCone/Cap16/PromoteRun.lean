@@ -134,7 +134,7 @@ theorem wpS_open3 {α β γ : Type} {p : Program} {Q : MachineData → Prop}
 
 /-- The scratch facts of a run's cut, relative to the head `x`. -/
 structure Inv2 {V : Tables2} (x : RunArgs V) (st : Store) (img : StoreImg2) : Prop where
-  scr : ScratchOK x.src img.us x.sus
+  scr : ScratchOK x.src img.us x.sus.old
   agree : SrcAgree x.src st x.sb
   lim : img.limit = x.img.limit
   decl : st.decl = x.st.decl
@@ -146,7 +146,7 @@ structure Inv2 {V : Tables2} (x : RunArgs V) (st : Store) (img : StoreImg2) : Pr
 
 omit [XHost] in
 /-- At the head. -/
-theorem Inv2.init {V : Tables2} {x : RunArgs V} (hscr : ScratchOK x.src x.img.us x.sus)
+theorem Inv2.init {V : Tables2} {x : RunArgs V} (hscr : ScratchOK x.src x.img.us x.sus.old)
     (hag : SrcAgree x.src x.st x.sb) (hpz : ConLecheX86.Model.Store.PadsOK2 x.st x.img.us) : Inv2 x x.st x.img where
   scr := hscr
   agree := hag
@@ -160,7 +160,7 @@ omit [XHost] in
 /-- One callee further: its post's four facts, composed with the cut's. -/
 theorem Inv2.step {V : Tables2} {x : RunArgs V} {st st1 : Store} {img img1 : StoreImg2}
     (hI : Inv2 x st img) (hok : StoreImgOK2 st img) (hok1 : StoreImgOK2 st1 img1) (hg : Grow2 img img1)
-    (he : ConLecheX86.Model.Store.Ext st st1) (hscr : ScratchOK x.src img1.us x.sus)
+    (he : ConLecheX86.Model.Store.Ext st st1) (hscr : ScratchOK x.src img1.us x.sus.old)
     (hag : SrcAgree x.src st1 x.sb) (hd : st1.decl = st.decl)
     (hnw : ∀ (hh : Handle) (v : NodeN), st1.node? hh = some (.n v) → st.node? hh = none →
       F2.Prove.Env.nw img1.us hh = 0)
@@ -241,7 +241,7 @@ abbrev IPre (V : Tables2) (x : RunArgs V) (t : MachineData) (st : Store) (img : 
 
 def IMem (V : Tables2) (x : RunArgs V) (R : SepProp) (img : StoreImg2) (vi : V.Img) (done : List (BitVec 32))
     (s : MachineData) : SepProp :=
-  x.toGoArgs.cells s.regs.r15.toBitVec s.regs.r14.toBitVec img vi s.regs.rsp.toBitVec ∗
+  x.toCallArgs.cells s.regs.r15.toBitVec s.regs.r14.toBitVec img vi s.regs.rsp.toBitVec ∗
     ((ConLecheX86.Prove.Store.pointsToWords32 x.a done ∗
       ConLecheX86.Prove.Store.pointsToWords32 (x.a + BitVec.ofNat 64 (4 * done.length))
         (x.hs.drop done.length)) ∗ R)
@@ -319,7 +319,7 @@ set_option maxHeartbeats 4000000 in
 /-- **`cap_promote_fire__lev`, the region**: from the cut `done`, every run reaches `cap_promote_fire__pins`
 with `runC`'s post, a give-up end of `kid`, or the cut one word further. -/
 theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote_fire k) (V : Tables2)
-    (hkid : (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
+    (hkid : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
     (x : RunArgs V) (R : SepProp) (t : MachineData) (Q : MachineState → Prop)
     (hout : ∀ s : MachineData, IOut t s → s.regs.r12.toBitVec = BitVec.ofNat 64 x.hs.length →
       s.dmem ⊨ (runC V needIdx).post x t.noMem s.noMem ∗ R →
@@ -362,7 +362,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
     have hi1 : s.regs.r12.toBitVec + 1#64 = BitVec.ofNat 64 (done.length + 1) := by rw [hi]; exact add1_ofNat _
     have htake := take_succ_of_drop hdrop
     have hdrop1 := drop_succ_of_drop hdrop
-    simp only [IMem, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, hdrop, ConLecheX86.Prove.Store.pointsToWords32_cons]
+    simp only [IMem, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, hdrop, ConLecheX86.Prove.Store.pointsToWords32_cons]
     rw [haddr, memRegion_split_below (n := 24) (by rw [hsp']; lia)]
     xrun hk stops ["cap_promote_fire__pins"]
     ·
@@ -370,10 +370,10 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
       rw [hult] at hb
       exact Bool.noConfusion hb
     ·
-      xcallHe hkid with ({ x.toGoArgs with st := st, img := img, vi := vi } : GoArgs V) (frame := F)
+      xcallHe hkid with ({ x.toCallArgs with st := st, img := img, vi := vi } : CallArgs V) (frame := F)
       case hd => lia
       case hmem =>
-        simp only [kidC, goC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, callEntry, MachineData.noMem, Reg64s.get64,
+        simp only [kidCallC, goCallC, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, callEntry, MachineData.noMem, Reg64s.get64,
           Reg64s.set64, hI.lim]
         rw [memRegion_zero, SepProp.emp_sepConj, sub16_8, subN (r := s.regs.rsp.toBitVec) (n := 24) h24]
         xent
@@ -382,12 +382,12 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
         rw [subN (by lia), hsp']; lia
       case hdf => exact hdf
       case hargs =>
-        simp only [kidC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hw64]
+        simp only [kidCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hw64]
         refine ⟨hok, hvok, hwf, hsb, hlr, hI.scr, hI.agree, hI.lim_le hlimsb, by lia,
           fun hsbw => hlive0 w hwmem hsbw, ?_, hI.pads⟩
         rw [hsp']; exact fit_kid hfit
       case hacc =>
-        simp only [kidC, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hI.lim]
+        simp only [kidCallC, goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hI.lim]
         rw [hsp', h14', h15', sub16_8]
         exact ⟨hsa, hva, hSA'.below hlo24, hscA⟩
       case hstk =>
@@ -409,7 +409,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
         have hI1 := Inv2.step hI hok hok1 hgr1 (PromotedW.ext hP) hscr1 hsrc1 hdecl1 hnw1 hwf
           (PromotedW.wf hP hwf) (PromotedW.keeps hP) hcache1 hpz1
         have hres1 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := by
-          have h := hres; simp only [kidC, goC] at h; xnorm_at h; exact h
+          have h := hres; simp only [kidCallC, goCallC] at h; xnorm_at h; exact h
         have hP' : PromotedW x.src st st1 x.sb w.toNat (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat := by
           have e1 : (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat = s'.regs.rax.toBitVec.toNat := by
             simp only [BitVec.toNat_setWidth]; lia
@@ -419,7 +419,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
             ((done ++ [BitVec.setWidth 32 s'.regs.rax.toBitVec]).map (·.toNat)) := by
           rw [htake, List.map_append, List.map_append]
           exact PromotedList.snoc hpl hP'
-        simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hI.lim]
+        simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hI.lim]
         rw [memRegion_zero, SepProp.emp_sepConj, sub16_8, subN (r := s.regs.rsp.toBitVec) (n := 24) h24]
         xrun hk
         xcut (.loop st1 img1 vi1 (done ++ [BitVec.setWidth 32 s'.regs.rax.toBitVec]))
@@ -429,7 +429,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
           · simp only [List.length_append, List.length_singleton]; exact hi1
           · simp only [List.length_append, List.length_singleton]; lia
           · simp only [List.length_append, List.length_singleton]; exact hpl1
-        · simp only [IMem, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, List.length_append, List.length_singleton, hdrop1,
+        · simp only [IMem, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, List.length_append, List.length_singleton, hdrop1,
             ConLecheX86.Prove.Store.pointsToWords32_append, ConLecheX86.Prove.Store.pointsToWords32_cons,
             ConLecheX86.Prove.Store.pointsToWords32_nil, SepProp.sepConj_emp]
           rw [← rbx_step (a := x.a) (i := done.length) rfl, haddr]
@@ -442,7 +442,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
     have hd0 : x.hs.drop done.length = [] := List.drop_eq_nil_of_le hge
     have htk : x.hs.take done.length = x.hs := List.take_of_length_le hge
     have hdl : done.length = x.hs.length := by lia
-    simp only [IMem, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, hd0, ConLecheX86.Prove.Store.pointsToWords32_nil,
+    simp only [IMem, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, hd0, ConLecheX86.Prove.Store.pointsToWords32_nil,
       SepProp.sepConj_emp]
     xrun hk stops ["cap_promote_fire__pins"]
     · refine exit_runs (fun m hm => Runs.mono
@@ -450,7 +450,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
         (fun _ h => Or.inl h))
       rw [htk] at hpl
       refine sat_intro4 st img vi done ⟨hpl, hok, hvok, hva, hgr, hlr, hI.scr, hI.agree, hI.decl, hI.nw, hI.cache, hI.pads⟩ ?_
-      simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, MachineData.noMem]
+      simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, MachineData.noMem]
       rw [← hsp', ← h14', ← h15']
       xnorm_at hm
       xsep hm
@@ -462,7 +462,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
 `rbp` their count and `r12 = 0`): every run reaches `cap_promote_fire__pins` with `runC`'s post, `r12` at the
 count and the head's other registers, or one of `kid`'s give-up ends. -/
 theorem runLev_runs {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote_fire k) (V : Tables2)
-    (hkid : (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
+    (hkid : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
     (x : RunArgs V) (R : SepProp) (t : MachineData) (Q : MachineState → Prop)
     (hout : ∀ s : MachineData, IOut t s → s.regs.r12.toBitVec = BitVec.ofNat 64 x.hs.length →
       s.dmem ⊨ (runC V needIdx).post x t.noMem s.noMem ∗ R →
@@ -495,7 +495,7 @@ set_option maxHeartbeats 1000000 in
 /-- **`cap_promote_fire__pin`, the region**: from the cut `done`, every run reaches `cap_promote_fire__out`
 with `runC`'s post, a give-up end of `kid`, or the cut one word further. -/
 theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote_fire k) (V : Tables2)
-    (hkid : (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
+    (hkid : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
     (x : RunArgs V) (R : SepProp) (t : MachineData) (Q : MachineState → Prop)
     (hout : ∀ s : MachineData, IOut t s → s.regs.r12.toBitVec = BitVec.ofNat 64 x.hs.length →
       s.dmem ⊨ (runC V needIdx).post x t.noMem s.noMem ∗ R →
@@ -538,7 +538,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
     have hi1 : s.regs.r12.toBitVec + 1#64 = BitVec.ofNat 64 (done.length + 1) := by rw [hi]; exact add1_ofNat _
     have htake := take_succ_of_drop hdrop
     have hdrop1 := drop_succ_of_drop hdrop
-    simp only [IMem, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, hdrop, ConLecheX86.Prove.Store.pointsToWords32_cons]
+    simp only [IMem, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, hdrop, ConLecheX86.Prove.Store.pointsToWords32_cons]
     rw [haddr, memRegion_split_below (n := 24) (by rw [hsp']; lia)]
     xrun hk stops ["cap_promote_fire__out"]
     ·
@@ -546,10 +546,10 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
       rw [hult] at hb
       exact Bool.noConfusion hb
     ·
-      xcallHe hkid with ({ x.toGoArgs with st := st, img := img, vi := vi } : GoArgs V) (frame := F)
+      xcallHe hkid with ({ x.toCallArgs with st := st, img := img, vi := vi } : CallArgs V) (frame := F)
       case hd => lia
       case hmem =>
-        simp only [kidC, goC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, callEntry, MachineData.noMem, Reg64s.get64,
+        simp only [kidCallC, goCallC, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, callEntry, MachineData.noMem, Reg64s.get64,
           Reg64s.set64, hI.lim]
         rw [memRegion_zero, SepProp.emp_sepConj, sub16_8, subN (r := s.regs.rsp.toBitVec) (n := 24) h24]
         xent
@@ -558,12 +558,12 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
         rw [subN (by lia), hsp']; lia
       case hdf => exact hdf
       case hargs =>
-        simp only [kidC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hw64]
+        simp only [kidCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hw64]
         refine ⟨hok, hvok, hwf, hsb, hlr, hI.scr, hI.agree, hI.lim_le hlimsb, by lia,
           fun hsbw => hlive0 w hwmem hsbw, ?_, hI.pads⟩
         rw [hsp']; exact fit_kid hfit
       case hacc =>
-        simp only [kidC, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hI.lim]
+        simp only [kidCallC, goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hI.lim]
         rw [hsp', h14', h15', sub16_8]
         exact ⟨hsa, hva, hSA'.below hlo24, hscA⟩
       case hstk =>
@@ -585,7 +585,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
         have hI1 := Inv2.step hI hok hok1 hgr1 (PromotedW.ext hP) hscr1 hsrc1 hdecl1 hnw1 hwf
           (PromotedW.wf hP hwf) (PromotedW.keeps hP) hcache1 hpz1
         have hres1 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := by
-          have h := hres; simp only [kidC, goC] at h; xnorm_at h; exact h
+          have h := hres; simp only [kidCallC, goCallC] at h; xnorm_at h; exact h
         have hP' : PromotedW x.src st st1 x.sb w.toNat (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat := by
           have e1 : (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat = s'.regs.rax.toBitVec.toNat := by
             simp only [BitVec.toNat_setWidth]; lia
@@ -595,7 +595,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
             ((done ++ [BitVec.setWidth 32 s'.regs.rax.toBitVec]).map (·.toNat)) := by
           rw [htake, List.map_append, List.map_append]
           exact PromotedList.snoc hpl hP'
-        simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hI.lim]
+        simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, hI.lim]
         rw [memRegion_zero, SepProp.emp_sepConj, sub16_8, subN (r := s.regs.rsp.toBitVec) (n := 24) h24]
         xrun hk
         xcut (.loop st1 img1 vi1 (done ++ [BitVec.setWidth 32 s'.regs.rax.toBitVec]))
@@ -605,7 +605,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
           · simp only [List.length_append, List.length_singleton]; exact hi1
           · simp only [List.length_append, List.length_singleton]; lia
           · simp only [List.length_append, List.length_singleton]; exact hpl1
-        · simp only [IMem, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, List.length_append, List.length_singleton, hdrop1,
+        · simp only [IMem, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, List.length_append, List.length_singleton, hdrop1,
             ConLecheX86.Prove.Store.pointsToWords32_append, ConLecheX86.Prove.Store.pointsToWords32_cons,
             ConLecheX86.Prove.Store.pointsToWords32_nil, SepProp.sepConj_emp]
           rw [← rbx_step (a := x.a) (i := done.length) rfl, haddr]
@@ -618,7 +618,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
     have hd0 : x.hs.drop done.length = [] := List.drop_eq_nil_of_le hge
     have htk : x.hs.take done.length = x.hs := List.take_of_length_le hge
     have hdl : done.length = x.hs.length := by lia
-    simp only [IMem, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, hd0, ConLecheX86.Prove.Store.pointsToWords32_nil,
+    simp only [IMem, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, hd0, ConLecheX86.Prove.Store.pointsToWords32_nil,
       SepProp.sepConj_emp]
     xrun hk stops ["cap_promote_fire__out"]
     · refine exit_runs (fun m hm => Runs.mono
@@ -626,7 +626,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
         (fun _ h => Or.inl h))
       rw [htk] at hpl
       refine sat_intro4 st img vi done ⟨hpl, hok, hvok, hva, hgr, hlr, hI.scr, hI.agree, hI.decl, hI.nw, hI.cache, hI.pads⟩ ?_
-      simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, scr_off, MachineData.noMem]
+      simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, scr_off, MachineData.noMem]
       rw [← hsp', ← h14', ← h15']
       xnorm_at hm
       xsep hm
@@ -638,7 +638,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_
 `rbp` their count and `r12 = 0`): every run reaches `cap_promote_fire__out` with `runC`'s post, `r12` at the
 count and the head's other registers, or one of `kid`'s give-up ends. -/
 theorem runPin_runs {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote_fire k) (V : Tables2)
-    (hkid : (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
+    (hkid : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
     (x : RunArgs V) (R : SepProp) (t : MachineData) (Q : MachineState → Prop)
     (hout : ∀ s : MachineData, IOut t s → s.regs.r12.toBitVec = BitVec.ofNat 64 x.hs.length →
       s.dmem ⊨ (runC V needIdx).post x t.noMem s.noMem ∗ R →

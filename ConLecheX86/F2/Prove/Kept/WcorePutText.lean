@@ -16,7 +16,7 @@ namespace ConLecheX86.F2.Prove.Kept.WcorePut
 open_if_ns ConLecheX86.Prove.Kept.WcorePut ConLecheX86.Prove.Kept ConLecheX86.Prove
 variable [XHost]
 
-theorem kr_wcore_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_wcore_put k)
+theorem kr_wcore_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.kr_wcore_put k)
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh"))
     (hx : XPut.xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put"))
     (hl : LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put"))

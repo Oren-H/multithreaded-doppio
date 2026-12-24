@@ -58,12 +58,12 @@ def code_inst_lr_lc : Program :=
 def g0 : Program := ⸨prog|
 inst_lr_go:
   leaq (%r13,%rdi), %rdx
-  imulq $-1640531535, %rdx, %rcx
-  shrq $26, %rcx
-  andl $2097136, %ecx
-  cmpq %rdx, 278921216(%r14,%rcx)
-  jne inst_lr_go__miss
-  movl 278921224(%r14,%rcx), %eax
+  leal (%rdx,%rdx), %ecx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb inst_lr_go__miss
+  ja wk_over_l
+  movl 278921224(%r14,%rcx,8), %eax
   retq⸩
 
 /-- `inst_lr_go__miss:` (16 instructions). -/
@@ -71,8 +71,8 @@ def g1 : Program := ⸨prog|
 inst_lr_go__miss:
   cmpb $240, 1(%r15,%rdi,4)
   jb inst_lr_go_b__miss
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  cmpq 96(%r14), %rsp
+  jb inst_lr_go_d
   pushq %rdx
   pushq %rcx
   pushq %rbx
@@ -84,7 +84,7 @@ inst_lr_go__miss:
   je inst_lr_go__fn
   cmpw %bp, 2(%r15,%rdi,4)
   jbe inst_lr_go__fl
-  callq inst_lr_go⸩
+  callq inst_lr_go_t⸩
 
 /-- `inst_lr_go__fw:` (7 instructions). -/
 def g2 : Program := ⸨prog|
@@ -97,7 +97,7 @@ inst_lr_go__fw:
   jbe inst_lr_go__al
   callq inst_lr_go⸩
 
-/-- `inst_lr_go__app:` (10 instructions). -/
+/-- `inst_lr_go__app:` (9 instructions). -/
 def g3 : Program := ⸨prog|
 inst_lr_go__app:
   imulq $1073741824, %rax, %rcx
@@ -128,8 +128,8 @@ inst_lr_go__out:
   popq %rbx
   popq %rcx
   popq %rdx
-  movq %rdx, 278921216(%r14,%rcx)
-  movl %eax, 278921224(%r14,%rcx)
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq⸩
 
 /-- `inst_lr_go__fn:` (4 instructions). -/
@@ -216,8 +216,8 @@ inst_lr_go__nbehk:
   popq %rbx
   popq %rcx
   popq %rdx
-  movq %rdx, 278921216(%r14,%rcx)
-  movl %eax, 278921224(%r14,%rcx)
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq
   retq⸩
 
@@ -257,9 +257,8 @@ inst_lr_go__nnew:
   popq %rbx
   popq %rcx
   popq %rdx
-  movq %rdx, 278921216(%r14,%rcx)
-  movl %eax, 278921224(%r14,%rcx)
-  retq
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq
   retq⸩
 
@@ -271,7 +270,7 @@ inst_lr_go__notapp:
   cmpl $11, %eax
   je inst_lr_go__proj
   cmpq $65534, %rbp
-  jae inst_lr_go__edge
+  jae cl_exhausted
   cmpl $8, %eax
   je inst_lr_go__let
   movl 4(%r15,%rbx,4), %edi
@@ -584,19 +583,18 @@ inst_lr_go__ws:
   movl %edi, %eax
   jmp inst_lr_go__ww⸩
 
-/-- `inst_lr_go__wl:` (2 instructions). -/
+/-- `inst_lr_go__wl:` (6 instructions). -/
 def g57 : Program := ⸨prog|
 inst_lr_go__wl:
   callq inst_lr_lc
-  jmp inst_lr_go__ww⸩
-
-/-- `inst_lr_go__edge:` (1 instructions). -/
-def g58 : Program := ⸨prog|
-inst_lr_go__edge:
-  jmp cl_exhausted⸩
+  jmp inst_lr_go__ww
+  movl $0, %eax
+  retq
+  retq
+  retq⸩
 
 /-- `inst_lr_go`. -/
 def code_inst_lr_go : Program :=
-  g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5 ++ g6 ++ g7 ++ g8 ++ g9 ++ g10 ++ g11 ++ g12 ++ g13 ++ g14 ++ g15 ++ g16 ++ g16k ++ g16o ++ g17 ++ g18 ++ g19 ++ g20 ++ g21 ++ g22 ++ g23 ++ g24 ++ g25 ++ g26 ++ g27 ++ g28 ++ g29 ++ g30 ++ g31 ++ g32 ++ g33 ++ g34 ++ g35 ++ g36 ++ g37 ++ g38 ++ g39 ++ g40 ++ g41 ++ g42 ++ g43 ++ g44 ++ g45 ++ g46 ++ g47 ++ g48 ++ g49 ++ g50 ++ g51 ++ g52 ++ g53 ++ g54 ++ g55 ++ g56 ++ g57 ++ g58
+  g0 ++ g1 ++ g2 ++ g3 ++ g4 ++ g5 ++ g6 ++ g7 ++ g8 ++ g9 ++ g10 ++ g11 ++ g12 ++ g13 ++ g14 ++ g15 ++ g16 ++ g16k ++ g16o ++ g17 ++ g18 ++ g19 ++ g20 ++ g21 ++ g22 ++ g23 ++ g24 ++ g25 ++ g26 ++ g27 ++ g28 ++ g29 ++ g30 ++ g31 ++ g32 ++ g33 ++ g34 ++ g35 ++ g36 ++ g37 ++ g38 ++ g39 ++ g40 ++ g41 ++ g42 ++ g43 ++ g44 ++ g45 ++ g46 ++ g47 ++ g48 ++ g49 ++ g50 ++ g51 ++ g52 ++ g53 ++ g54 ++ g55 ++ g56 ++ g57
 
 end ConLecheX86.F2.Prove.Walk.LrCode

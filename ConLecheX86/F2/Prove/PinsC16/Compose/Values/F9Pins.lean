@@ -7,7 +7,7 @@ import ConLecheX86.F2.Prove.F9.PinsC.DmTpGuard
 import ConLecheX86.F2.Prove.F9.PinsC.DmCertGuard
 import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.DmCertCheck
 import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.MkQAll
-import ConLecheX86.F2.Compose.Bridge.CrC
+import ConLecheX86.F2.Compose.Bridge.CrDoor
 import ConLecheX86.F2.Compose.Bridge.ScaHyps
 import ConLecheX86.F2.Prove.PinsC16.Compose.Bridge.ScaHypsDw
 import ConLecheX86.F2.Compose.Bridge.MkFQStore
@@ -65,9 +65,9 @@ section Helpers
 
 variable (T : Tables2)
 
-theorem crC_val (hCR : F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve")) :
+theorem crC_val (hCR : ConLecheX86.F2.Compose.Bridge.CrDoor) :
     (crC T).Meets 0 (Kraken.Labels.label! "consts_resolve") :=
-  F2.Compose.Bridge.CrC.crC_of_crTopC T hCR
+  hCR.crC T
 
 end Helpers
 

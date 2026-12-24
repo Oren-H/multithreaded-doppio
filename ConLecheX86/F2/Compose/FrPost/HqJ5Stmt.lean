@@ -175,7 +175,7 @@ structure XgJS {T : F2.Prove.F10.BiInit.BiTabs} {c : Nat} {H : F2.Prove.F10.Prep
   bs : x.bi.bs = ConLecheX86.Model.Builtin.biStrs
   inB : x.inB = ConLecheX86.Check.bytesOf a.b
   slim : (x.wi : ConLecheX86.Prove.F1.PgView.LImg).c.slim =
-    Wof a + BitVec.ofNat 64 (ConLecheX86.Model.Layout.W_STACK_LO + ConLecheX86.Model.Layout.C_STACK_SLACK)
+    Wof a + BitVec.ofNat 64 (ConLecheX86.F2.Model.Layout.W_STACK_LO + ConLecheX86.Model.Layout.C_STACK_SLACK)
   dcap : (x.wi : ConLecheX86.Prove.F1.PgView.LImg).d.cap = (F2.Prove.F9.ClCheck.ELM.mapOf a).cDecl
   ob : x.o.ob = Wof a + BitVec.ofNat 64 (F2.Prove.F9.ClCheck.ELM.mapOf a).order
 

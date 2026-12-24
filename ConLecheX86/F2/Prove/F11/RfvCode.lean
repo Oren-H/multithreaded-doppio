@@ -7,44 +7,84 @@ open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F11.RfvCode
 
+def t0 : Program := ⸨prog|
+ib_replace_fvars:
+  testb $1, 96(%r14)
+  jne ib_replace_fvars_b⸩
+
 /-- `ib_replace_fvars:` (2 instructions). -/
 def b0 : Program := ⸨prog|
-ib_replace_fvars:
-  addl $1, 532(%r14)
+ib_replace_fvars__door:
+  addl $65536, 3640(%r14)
   jb ib_replace_fvars__wrap⸩
 
-/-- `ib_replace_fvars__run:` (10 instructions). -/
+/-- `ib_replace_fvars__run:` (13 instructions). -/
 def b1 : Program := ⸨prog|
 ib_replace_fvars__run:
   pushq %rbx
+  pushq %rbp
   pushq %r12
+  pushq %r13
+  pushq %rdi
+  pushq %rsi
   movq %rdi, %rbx
   xorl %r12d, %r12d
   cmpq $0, 0(%rbx)
   jne ib_replace_fvars__go
   movq 24(%rbx), %r12
-  movq %r12, %rax
-  shrq $32, %rax
-  jne cl_exhausted⸩
+  cmpq $65534, %r12
+  ja cl_exhausted⸩
 
-/-- `ib_replace_fvars__go:` (7 instructions). -/
+/-- `ib_replace_fvars__go:` (17 instructions). -/
 def b2 : Program := ⸨prog|
 ib_replace_fvars__go:
   movl %esi, %edi
-  subq $8, %rsp
+  movl 3908(%r14), %eax
+  pushq %rax
+  movl $0, 3908(%r14)
+  leaq -8(%rsp), %rax
+  movq %rax, 3920(%r14)
   callq ib_replace_fvars_go
-  addq $8, %rsp
+  cmpq $0, 3920(%r14)
+  je ib_replace_fvars__full
+  popq %rcx
+  movl %ecx, 3908(%r14)
+  addq $16, %rsp
+  popq %r13
   popq %r12
+  popq %rbp
   popq %rbx
   retq⸩
+
+def b2n1 : Program := ⸨prog|
+ib_replace_fvars__full:
+  popq %rcx
+  movl %ecx, 3908(%r14)
+  subq $1, 96(%r14)
+  popq %rsi
+  popq %rdi
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp ib_replace_fvars_b⸩
 
 /-- `ib_replace_fvars__wrap:` (4 instructions). -/
 def b3 : Program := ⸨prog|
 ib_replace_fvars__wrap:
   subq $8, %rsp
-  callq walk_wrap
+  callq bw_clear
   addq $8, %rsp
   jmp ib_replace_fvars__run⸩
+
+def b3F : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq⸩
 
 /-- `ib_replace_fvars_go:` (17 instructions). -/
 def b4 : Program := ⸨prog|
@@ -85,24 +125,20 @@ def b6 : Program := ⸨prog|
 ib_replace_fvars_go__ret:
   retq⸩
 
-/-- `ib_replace_fvars_go__memo:` (16 instructions). -/
+/-- `ib_replace_fvars_go__memo:` (12 instructions). -/
 def b7 : Program := ⸨prog|
 ib_replace_fvars_go__memo:
-  movq %r12, %rdx
+  movl 3640(%r14), %edx
+  leal -65534(%rdx,%r12), %edx
   shlq $32, %rdx
-  orq %rdi, %rdx
-  movabsq $11400714819323198485, %rcx
-  imulq %rdx, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq 928(%r14), %rcx
-  addq $10485760, %rcx
-  cmpq %rdx, 0(%rcx)
-  jne ib_replace_fvars_go__miss
-  movl 532(%r14), %esi
-  cmpl %esi, 8(%rcx)
-  jne ib_replace_fvars_go__miss
-  movl 12(%rcx), %eax
+  addq %rdi, %rdx
+  imulq $-1640531535, %rdx, %rcx
+  shrq $29, %rcx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb ib_replace_fvars_go__miss
+  ja ib_replace_fvars_go__over
+  movl 278921224(%r14,%rcx,8), %eax
   retq⸩
 
 /-- `ib_replace_fvars_go__miss:` (25 instructions). -/
@@ -176,7 +212,7 @@ ib_replace_fvars_go__proj:
   movq 24(%r15,%rax,4), %rsi
   callq st_mk_proj⸩
 
-/-- `ib_replace_fvars_go__put:` (10 instructions). -/
+/-- `ib_replace_fvars_go__put:` (8 instructions). -/
 def b13 : Program := ⸨prog|
 ib_replace_fvars_go__put:
   popq %r13
@@ -184,11 +220,23 @@ ib_replace_fvars_go__put:
   popq %rdx
   popq %rcx
   popq %rdi
-  movq %rdx, 0(%rcx)
-  movl 532(%r14), %esi
-  movl %esi, 8(%rcx)
-  movl %eax, 12(%rcx)
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq⸩
+
+def b13o : Program := ⸨prog|
+ib_replace_fvars_go__over:
+  callq wk_look
+  testl %eax, %eax
+  je ib_replace_fvars_go__again
+  retq⸩
+
+def b13a : Program := ⸨prog|
+ib_replace_fvars_go__again:
+  cmpl $-1, 3908(%r14)
+  jae wk_own_full
+  movl 0(%r15,%rdi,4), %eax
+  jmp ib_replace_fvars_go__miss⸩
 
 /-- `ib_fv_map_at:` (10 instructions). -/
 def b14 : Program := ⸨prog|
@@ -362,6 +410,6 @@ ib_nest_hole_img__out:
   popq %rbp
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24 ++ b25 ++ b26 ++ b27
+def code : Program := t0 ++ b0 ++ b1 ++ b2 ++ b2n1 ++ b3 ++ b3F ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b13o ++ b13a ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24 ++ b25 ++ b26 ++ b27
 
 end ConLecheX86.F2.Prove.F11.RfvCode

@@ -27,10 +27,12 @@ def GoArgs.sub {V : Tables2} (x : GoArgs V) (ls : LS V) : GoArgs V :=
 @[simp] theorem GoArgs.sub_cs {V : Tables2} (x : GoArgs V) (ls : LS V) : (GoArgs.sub x ls).cs = x.cs := rfl
 @[simp] theorem GoArgs.sub_top {V : Tables2} (x : GoArgs V) (ls : LS V) : (GoArgs.sub x ls).top = x.top := rfl
 
+theorem LS.OK.memo' {V : Tables2} {x : GoArgs V} {S : BitVec 64} {ls : LS V} (hls : LS.OK x S ls) : ILMemo x.vs ls.st ls.gen.nst ls.gen := hls.memo.self
+
 /-- The entry's ghost state is OK. -/
 theorem LS.OK.ofArgs {V : Tables2} {x : GoArgs V} {S : BitVec 64} (hiok : StoreImgOK2 x.st x.img)
     (hvok : V.ok x.st x.img x.vi) (hvacc : V.acc S x.vi) (hlen : x.ws.length = aWords)
-    (hmemo : MemoOK (ILiftP x.vs x.st) ilKind x.gen.own x.ws) (hst : ILStamps x.gen x.ws) :
+    (hmemo : ILMemo x.vs x.st x.gen.nst x.gen) (hst : StampsLe x.gen.walk x.ws) :
     LS.OK x S (LS.ofArgs x) :=
   ⟨hiok, hvok, hvacc, Grow2.refl _, Ext.refl _, hlen, hmemo, hst,
     fun k _ _ _ => LiveFrom.refl k x.gen.walk x.ws⟩
@@ -40,12 +42,12 @@ theorem LS.OK.after_go {V : Tables2} {x : GoArgs V} {S : BitVec 64} {ls : LS V} 
     {ws' : List (BitVec 64)} (hvs : VsOK ls.st x.vs) (hd : (ls.st.decodeE h).isSome)
     (hrun : ilw x.vs h c ls.st = some (r, st'))
     (hok : StoreImgOK2 st' img') (hvok : V.ok st' img' vi') (hvacc : V.acc S vi') (hgr : Grow2 ls.img img')
-    (hlen : ws'.length = aWords) (hmemo : MemoOK (ILiftP x.vs st') ilKind gen'.own ws')
-    (hst : ILStamps gen' ws')
+    (hlen : ws'.length = aWords) (hmemo : ILMemo x.vs st' ls.gen.nst gen')
+    (hst : StampsLe gen'.walk ws')
     (hlive : ∀ k, k < 16 → k ≠ liftKind → k ≠ ilKind → LiveFrom k ls.gen.walk ls.ws gen'.walk ws') :
     LS.OK x S ⟨st', img', vi', gen', ws'⟩ ∧ (st'.decodeE r).isSome ∧ Ext ls.st st' := by
   have hg := ilw_grows x.vs h c ls.st r st' hls.img.wf hvs hd hrun
-  exact ⟨⟨hok, hvok, hvacc, il_grow_tr hls.grow hgr, Ext.trans hls.ext hg.2.1, hlen, hmemo, hst,
+  exact ⟨⟨hok, hvok, hvacc, il_grow_tr hls.grow hgr, Ext.trans hls.ext hg.2.1, hlen, hls.memo.trans hmemo, hst,
     fun k hk h3 h4 => (hls.live k hk h3 h4).trans (hlive k hk h3 h4)⟩, hg.2.2, hg.2.1⟩
 
 /-- **After a maker call** from the ghost state `ls` (the area and the generation untouched): the new ghost
@@ -55,7 +57,7 @@ theorem LS.OK.after_mk {V : Tables2} {x : GoArgs V} {S : BitVec 64} {ls : LS V} 
     (hok : StoreImgOK2 st' img') (hvok : V.ok st' img' vi') (hvacc : V.acc S vi') (hgr : Grow2 ls.img img') :
     LS.OK x S ⟨st', img', vi', ls.gen, ls.ws⟩ :=
   ⟨hok, hvok, hvacc, il_grow_tr hls.grow hgr, Ext.trans hls.ext hx, hls.len,
-    hls.memo.mono (fun _ _ hp => ILiftP.mono hls.img.wf hvs hx hok.wf hp), hls.stamps, hls.live⟩
+    hls.memo.mono hls.img.wf hvs hx hok.wf, hls.stamps, hls.live⟩
 
 /-- A run of `ilwE` (cut or walk) from a decodable handle grows the store and its result decodes. -/
 theorem ilwE_grows' {vs : Array Handle} {y : Handle} {c : Nat} {st : Store} {r : Handle} {st1 : Store}

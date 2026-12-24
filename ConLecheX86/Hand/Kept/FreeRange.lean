@@ -214,10 +214,14 @@ theorem fr_zero_split (S : BitVec 64) :
 /-- **The third memo table's zero words** (LONGV, 18,432 words at `S + 2490368`). -/
 def longWords (S : BitVec 64) : SepProp := (S + 2490368#64) ↦₆₄* List.replicate 18432 0#64
 
-/-- Its zero bytes give them. -/
-theorem long_entry_words (S : BitVec 64) : zeroAreas S [(2490368, 147456)] ⊢ longWords S ∗ anyHeap := by
-  rw [zeroAreas, zeroAreas, sepConj_emp, show 147456 = 8 * 18432 from rfl, ← words64_zero]
-  refine entails_trans (Entails.of_eq (sepConj_emp _).symm) (sepConj_mono_right (entails_anyHeap _))
+def frontWords (S : BitVec 64) : SepProp := ConLecheX86.F2.Prove.Ctx.FvCells S (List.replicate 1024 0#32)
+
+theorem long_entry_words (S : BitVec 64) : zeroAreas S [(2490368, 151552)] ⊢ (longWords S ∗ frontWords S) ∗ anyHeap := by
+  rw [zeroAreas, zeroAreas, sepConj_emp, show 151552 = 8 * 18432 + 8 * 512 from rfl, zbytes_add, ← words64_zero, ← words64_zero]
+  refine entails_trans (Entails.of_eq (sepConj_emp _).symm) (sepConj_mono (Entails.of_eq ?_) (entails_anyHeap _))
+  unfold longWords frontWords
+  rw [ConLecheX86.F2.Prove.Ctx.FvCells_zero, at'_add]
+  rfl
 
 /-- The entry's zero bytes of the free range, of the two tables and of the third memo table, with LX's base word, are
 the first four tenants' entry cells, the tags' zero words and the third memo table's; what no tenant names
@@ -225,38 +229,37 @@ goes to `anyHeap`. -/
 theorem fr4_entry_cells (S : BitVec 64) :
     zeroAreas S [(FR_BASE, FR_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC,
         ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ,
-        ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)] ∗ FrLx.entryExtra S ⊢
+        ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 151552)] ∗ FrLx.entryExtra S ⊢
       ((FrLpu.cells S FrLpu.entry ∗ FrLx.cells S FrLx.entry ∗ FrWsc.cells S FrWsc.entry ∗ FrLlq.cells S FrLlq.entry) ∗
-        FrLpu.tagWords S ∗ FrLpu.ctxWords S ∗ longWords S) ∗ anyHeap := by
+        FrLpu.tagWords S ∗ (FrLpu.ctxWords S ∗ frontWords S) ∗ longWords S) ∗ anyHeap := by
   have e : zeroAreas S [(FR_BASE, FR_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC,
         ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ,
-        ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)] =
+        ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 151552)] =
       zeroAreas S [(FR_BASE, FR_BYTES)] ∗ (zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES)] ∗
-        (zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)] ∗ zeroAreas S [(2490368, 147456)])) := by
+        (zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)] ∗ zeroAreas S [(2490368, 151552)])) := by
     simp only [zeroAreas, sepConj_emp]
   rw [e, fr_zero_split, show FR_BASE = FrLpu.dictOff from rfl]
   refine entails_trans (Entails.of_eq (show (((at' S FrLpu.dictOff ↦₆₄* List.replicate FR_LPU_WORDS (0 : BitVec 64)) ∗
         (at' S FR_LX_BASE ↦₆₄* List.replicate FR_LX_WORDS (0 : BitVec 64))) ∗
         (zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES)] ∗
-          (zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)] ∗ zeroAreas S [(2490368, 147456)]))) ∗
+          (zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)] ∗ zeroAreas S [(2490368, 151552)]))) ∗
         FrLx.entryExtra S =
       (at' S FrLpu.dictOff ↦₆₄* List.replicate FR_LPU_WORDS (0 : BitVec 64)) ∗
         ((at' S FR_LX_BASE ↦₆₄* List.replicate FR_LX_WORDS (0 : BitVec 64)) ∗ FrLx.entryExtra S) ∗
         zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES)] ∗
-          zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)] ∗ zeroAreas S [(2490368, 147456)]
+          zeroAreas S [(ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES)] ∗ zeroAreas S [(2490368, 151552)]
       by ac_rfl)) ?_
   refine entails_trans (sepConj_mono (FrLpu.cells_entry_ctx S) (sepConj_mono (FrLx.cells_entry S)
     (sepConj_mono (FrWsc.cells_entry S) (sepConj_mono (FrLlq.cells_entry S) (long_entry_words S))))) ?_
   refine entails_trans (Entails.of_eq (show ((FrLpu.cells S FrLpu.entry ∗ FrLpu.tagWords S ∗ FrLpu.ctxWords S) ∗ anyHeap) ∗
       (FrLx.cells S FrLx.entry ∗ anyHeap) ∗ (FrWsc.cells S FrWsc.entry ∗ anyHeap) ∗
-      (FrLlq.cells S FrLlq.entry ∗ anyHeap) ∗ (longWords S ∗ anyHeap) =
+      (FrLlq.cells S FrLlq.entry ∗ anyHeap) ∗ ((longWords S ∗ frontWords S) ∗ anyHeap) =
       ((FrLpu.cells S FrLpu.entry ∗ FrLx.cells S FrLx.entry ∗ FrWsc.cells S FrWsc.entry ∗ FrLlq.cells S FrLlq.entry) ∗
-        FrLpu.tagWords S ∗ FrLpu.ctxWords S ∗ longWords S) ∗ (anyHeap ∗ anyHeap ∗ anyHeap ∗ anyHeap ∗ anyHeap) by
+        FrLpu.tagWords S ∗ (FrLpu.ctxWords S ∗ frontWords S) ∗ longWords S) ∗ (anyHeap ∗ anyHeap ∗ anyHeap ∗ anyHeap ∗ anyHeap) by
     ac_rfl)) ?_
   exact sepConj_mono_right (entails_anyHeap _)
 
-/-- The open context's zero words of the window's hole and the seventh tenant's own zero words are its cells at the entry. -/
-theorem ctx_entry_cells (S : BitVec 64) : FrLpu.ctxWords S ∗ FrCtx.entryExtra S ⊢ FrCtx.cells S FrCtx.entry ∗ anyHeap := by
+theorem ctx_entry_cells (S : BitVec 64) : (FrLpu.ctxWords S ∗ frontWords S) ∗ FrCtx.entryExtra S ⊢ FrCtx.cells S FrCtx.entry ∗ anyHeap := by
   unfold FrLpu.ctxWords
   rw [FrLpu.words64_zero_halves, show 2 * 131072 = FrCtx.CTX_WORDS from FrCtx.CTX_WORDS_eq.symm]
   exact FrCtx.cells_entry S
@@ -266,7 +269,7 @@ theorem fr_entry_cells (S pb xb xl ab hb : BitVec 64) :
         (ConLecheX86.Hand.Prove.F0.CellsLayout.W_FMASK, ConLecheX86.Hand.Prove.F0.CellsLayout.C_FMASK_BYTES)] ∗
       ((zeroAreas S [(FR_BASE, FR_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC,
         ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ,
-        ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)] ∗ FrLx.entryExtra S) ∗
+        ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 151552)] ∗ FrLx.entryExtra S) ∗
       ((pb ↦₆₄* List.replicate FrPwm.PWM_WORDS 0#64) ∗ FrPwm.entryExtra S pb)) ∗ (FrCtx.entryExtra S ∗ FrXs.entryExtra S) ∗
       (((ab ↦₆₄* List.replicate FrAsk.ASK_WORDS 0#64) ∗ FrAsk.entryExtra S ab) ∗ ((hb ↦₆₄* List.replicate FrHome.HOME_WORDS 0#64) ∗ FrHome.entryExtra S hb) ∗
         FrLater.entryZ S ∗ ((S + 3888#64) ↦₃₂ 0#32)) ⊢
@@ -277,9 +280,9 @@ theorem fr_entry_cells (S pb xb xl ab hb : BitVec 64) :
   rw [FrXs.cnt_entry S xb xl]
   refine entails_trans (Entails.of_eq (show FrXs.tabCells S (FrXs.entry xb xl) ∗
       ((((FrLpu.cells S FrLpu.entry ∗ FrLx.cells S FrLx.entry ∗
-      FrWsc.cells S FrWsc.entry ∗ FrLlq.cells S FrLlq.entry) ∗ FrLpu.tagWords S ∗ FrLpu.ctxWords S ∗ longWords S) ∗ anyHeap) ∗
+      FrWsc.cells S FrWsc.entry ∗ FrLlq.cells S FrLlq.entry) ∗ FrLpu.tagWords S ∗ (FrLpu.ctxWords S ∗ frontWords S) ∗ longWords S) ∗ anyHeap) ∗
         (FrPwm.cells S (FrPwm.entry pb) ∗ anyHeap)) ∗ FrCtx.entryExtra S ∗ ((FrAsk.cells S (FrAsk.entry ab) ∗ anyHeap) ∗ (FrHome.cells S (FrHome.entry hb) ∗ anyHeap) ∗ (FrLater.cells S FrLater.entry ∗ anyHeap) ∗ ((S + 3888#64) ↦₃₂ 0#32)) =
-      (FrLpu.ctxWords S ∗ FrCtx.entryExtra S) ∗ (FrXs.tabCells S (FrXs.entry xb xl) ∗ (FrLpu.cells S FrLpu.entry ∗ FrLx.cells S FrLx.entry ∗
+      ((FrLpu.ctxWords S ∗ frontWords S) ∗ FrCtx.entryExtra S) ∗ (FrXs.tabCells S (FrXs.entry xb xl) ∗ (FrLpu.cells S FrLpu.entry ∗ FrLx.cells S FrLx.entry ∗
       FrWsc.cells S FrWsc.entry ∗ FrLlq.cells S FrLlq.entry) ∗ FrPwm.cells S (FrPwm.entry pb) ∗ FrAsk.cells S (FrAsk.entry ab) ∗ FrHome.cells S (FrHome.entry hb) ∗ FrLater.cells S FrLater.entry ∗ ((S + 3888#64) ↦₃₂ 0#32) ∗ FrLpu.tagWords S ∗
       longWords S) ∗ (anyHeap ∗ anyHeap ∗ anyHeap ∗ anyHeap ∗ anyHeap) by
     ac_rfl)) ?_

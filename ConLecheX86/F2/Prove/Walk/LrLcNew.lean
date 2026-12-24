@@ -24,8 +24,8 @@ theorem LOK.wm [XHost] {V : Tables2} {p : PinP} {x : LrArgs V (lvSide p)} {B S :
     LOK x B S ⟨st', img', vi', ⟨gen', ws', c.ws.c48, { c.ws.nst with old := 0 }⟩, lxws'⟩ := by
   have h1 := h.step hok hvok hva hg hx
   have hs : SideOK p st' img' c.lxw := h1.lok
-  obtain ⟨n1, n2, n3, n4, -⟩ := h1.memo
-  refine ⟨hok, hvok, hva, h1.grow, hwl, ⟨⟨n1.num, Nat.zero_le _, n1.len, n1.fresh⟩, n2, n3, n4, fun e => ?_⟩, hsl, h1.ext, h1.args, ?_, h.lacc⟩
+  obtain ⟨n1, n2, n3, n4, -, n6⟩ := h1.memo
+  refine ⟨hok, hvok, hva, h1.grow, hwl, ⟨⟨n1.num, Nat.zero_le _, n1.len, n1.fresh, n1.wk⟩, n2, n3, n4, fun e => ?_, n6⟩, hsl, h1.ext, h1.args, ?_, h.lacc⟩
   · have e' : 0 = c.ws.nst.num := e
     rw [n2] at e'; lia
   exact (⟨hs.fix, hs.lv, hs.view, hs.link, hs.lvls, hlx, fun h0 => absurd (hp.symm.trans h0) (by decide), hs.nid, hna⟩ : SideOK p st' img' lxws')
@@ -144,6 +144,7 @@ theorem r_lc_new {dm dd k : Nat} (hk : XInfixAt LrCode.code_inst_lr_lc k) (hlv :
       rw [hrsp]
     · simp only [lcAt, lcMem, restMem, Wn.NumCells, Wn.numW_zero]
       rw [ConLecheX86.Hand.Prove.F5c.ILPXTop2.stack2 h16, ← hr14, ← hr15, ← h12, ← hrsp]
+      simp only [GoN.MarkLaw] at hm ⊢
       xsep hm
 
 end ConLecheX86.F2.Prove.Walk.Lr

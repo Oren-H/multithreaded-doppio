@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part2
@@ -20,6 +20,8 @@ import ConLecheX86.F2.Compose.Supply.StepEdges
 import ConLecheX86.F2.Compose.Closed.walk_wrap
 import ConLecheX86.F2.Prove.F9.LpsHas
 import ConLecheX86.F2.Prove.F11.NestOccGo
+import ConLecheX86.F2.Compose.Supply.ZeroWords
+import ConLecheX86.F2.Compose.Supply.ZeroWordsText
 
 open Kraken.X64
 
@@ -32,15 +34,16 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Compose.Closed.G4TPremsC3
 
 theorem nativeNestOcc_c3 {ro : Program}
-    (ib_nest_occ_closed : ∀ [XHost] {code ro : Program} [HostOf code ro],
+    (ib_nest_occ_closed : ∀ [XHost] {code ro : Program} [HostOf code ro] [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK],
       ConLecheX86.Text.F2.fn.lps_has <:+: code → ConLecheX86.Text.F2.fn.walk_wrap <:+: code →
-      ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_nest_occ k →
+      ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.ib_nest_occ k →
         ConLecheX86.F2.Prove.F11.nestOccK.Meets 0 (Kraken.Labels.label! "ib_nest_occ")) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro],
       ConLecheX86.F2.Prove.F11.nestOccK.Meets 0 (Kraken.Labels.label! "ib_nest_occ") := by
   intro _ _
   obtain ⟨_, h_no⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_nest_occ
-  exact ib_nest_occ_closed (code := ConLecheX86.Text.Version30.code) (ro := ro)
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
+  exact ib_nest_occ_closed (code := ConLecheX86.Text.Version37.code) (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3_lps_has ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap h_no
 
 end ConLecheX86.F2.Compose.Closed.G4TPremsC3

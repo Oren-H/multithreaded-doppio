@@ -17,9 +17,10 @@ open ConLecheX86.Prove.Exit (GiveUpAt Saved ExitCells)
 
 namespace ConLecheX86.F2.Again
 
-/-- What stands behind the first routine's return. -/
-def foldRest : Program := ⸨prog|
-  callq drv_fold
+def drvCall : Program := ⸨prog|
+  callq drv_fold⸩
+
+def outTail : Program := ⸨prog|
   movl $0, %eax
   movq 8(%r14), %rbx
   movq 16(%r14), %rbp
@@ -29,6 +30,8 @@ def foldRest : Program := ⸨prog|
   movq 0(%r14), %rsp
   movq 40(%r14), %r14
   retq⸩
+
+def foldRest : Program := drvCall ++ outTail
 
 variable [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
@@ -90,6 +93,29 @@ def GoUp (x : CallArgs) (B : BitVec 64) (Fr : SepProp) (a : Int64) (s : MachineD
 def GoEnd (x : CallArgs) (B : BitVec 64) (w : Saved) (ra : BitVec 64) (F Fr : SepProp) (st : MachineState) : Prop :=
   GoBack x w ra F st.pc st.data ∨ GoUp x B Fr st.pc st.data
 
+def OutRegs (w : Saved) (ra : BitVec 64) (a : Int64) (s : MachineData) : Prop :=
+  a = Int64.ofBitVec ra ∧ s.regs.rax.toBitVec = 0#64 ∧ s.regs.rsp.toBitVec = w.ersp + 8#64 ∧ s.regs.rbx.toBitVec = w.rbx ∧ s.regs.rbp.toBitVec = w.rbp ∧ s.regs.r12.toBitVec = w.r12 ∧
+    s.regs.r13.toBitVec = w.r13 ∧ s.regs.r14.toBitVec = w.r14 ∧ s.regs.r15.toBitVec = w.r15 ∧ s.df = false
+
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
+def TailOK (tl : Program) : Prop :=
+  ∀ {k : Nat}, XInfixAt tl k → ∀ {w : Saved} {ra : BitVec 64} {F : SepProp} {Q : MachineData → Prop} {T : MachineState → Prop} {s : MachineData}, s.df = false → RdOK s.regs.r14.toBitVec 56 → RdOK w.ersp 8 →
+    (∀ a s', OutRegs w ra a s' → s'.dmem ⊨ (w.ersp ↦₆₄ ra) ∗ (anyHeap ∗ F) → T ⟨s', a⟩) →
+    wpS tl Q (fun a s' => Runs a s' T) s (Satisfies (ExitCells s.regs.r14.toBitVec w ∗ ((w.ersp ↦₆₄ ra) ∗ (anyHeap ∗ F))))
+
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
+theorem outTail_ok : TailOK outTail := by
+  intro k hk w ra F Q T s hdf hrs hrR hT
+  unfold ExitCells outTail
+  unfold outTail at hk
+  xrun hk
+  intro m hm
+  refine Runs.done (hT _ _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hdf⟩ (Satisfies.mono ?_ hm))
+  refine entails_trans (Entails.of_eq (by ac_rfl : _ = (w.ersp ↦₆₄ ra) ∗ (((s.regs.r14.toBitVec ↦₆₄ w.ersp) ∗ ((s.regs.r14.toBitVec + 8#64) ↦₆₄ w.rbx) ∗
+    ((s.regs.r14.toBitVec + 16#64) ↦₆₄ w.rbp) ∗ ((s.regs.r14.toBitVec + 24#64) ↦₆₄ w.r12) ∗ ((s.regs.r14.toBitVec + 32#64) ↦₆₄ w.r13) ∗
+    ((s.regs.r14.toBitVec + 40#64) ↦₆₄ w.r14) ∗ ((s.regs.r14.toBitVec + 48#64) ↦₆₄ w.r15) ∗ anyHeap) ∗ F))) ?_
+  exact sepConj_mono_right (sepConj_mono_left (entails_anyHeap _))
+
 /-- The memory behind the first routine's return; `e` is the state at its entry. -/
 def Tiered {code' ro : Program} {k0 k1 : Nat} (P : PartsF2 code' ro k0 k1) (x : CallArgs) (e : MachineData) (Fr : SepProp) : SepProp :=
   memRegion (P.top x - 8#64) 8 ∗ (ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ (FrontOutT (P.M x).I (P.tier x) (P.TierOk x) (P.L x).LiveF
@@ -97,12 +123,14 @@ def Tiered {code' ro : Program} {k0 k1 : Nat} (P : PartsF2 code' ro k0 k1) (x : 
 
 set_option maxHeartbeats 4000000 in
 /-- **The walk behind the first routine**: `drv_fold` and the return. -/
-theorem rest_walk {code' ro : Program} {k0 k1 : Nat} [HostOf code' ro] {k : Nat} (hk : XInfixAt foldRest k) (P : PartsF2 code' ro k0 k1) {x : CallArgs} (H : GoOK P x) {w : Saved} {ra : BitVec 64} {Fr F : SepProp}
-    (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8) {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s e : MachineData} (hs : GoRegs P x s)
-    (he : e.regs.rsp.toBitVec = P.top x - 8#64) (hb : ∀ a s', GoBack x w ra F a s' → E a s') (hu : ∀ a s', GoUp x (P.B x) Fr a s' → E a s') :
-    wpS foldRest Q E s (Satisfies (Tiered P x e Fr)) := by
+theorem rest_walk {code' ro : Program} {k0 k1 : Nat} [HostOf code' ro] {tl : Program} (hTl : TailOK tl) {k : Nat} (hk : XInfixAt (drvCall ++ tl) k) (P : PartsF2 code' ro k0 k1) {x : CallArgs} (H : GoOK P x) {w : Saved} {ra : BitVec 64} {Fr F : SepProp}
+    (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8) {Q : MachineData → Prop} {T : MachineState → Prop} {s e : MachineData} (hs : GoRegs P x s)
+    (he : e.regs.rsp.toBitVec = P.top x - 8#64) (hb : ∀ a s', GoBack x w ra F a s' → T ⟨s', a⟩) (hu : ∀ a s', GoUp x (P.B x) Fr a s' → T ⟨s', a⟩) :
+    wpS (drvCall ++ tl) Q (fun a s' => Runs a s' T) s (Satisfies (Tiered P x e Fr)) := by
   obtain ⟨g14, g15, gsp, gdf⟩ := hs
-  unfold Tiered ConLecheX86.Prove.F9.ClCheckCap.FrontOutT foldRest
+  have hkt : XInfixAt tl (k + 1) := XInfixAt.append_right (a := drvCall) hk
+  unfold Tiered ConLecheX86.Prove.F9.ClCheckCap.FrontOutT drvCall
+  simp only [List.cons_append, List.nil_append]
   refine ConLecheX86.Prove.F9.Decl.wpS_open1 (fun q hq => ?_)
   obtain ⟨⟨σf, hfront, htok, hσ⟩, hshape, hlen, hrecs, hlive, hlo, hacD, hob, htl⟩ := hq
   xcallHe (P.fold x) with (⟨Wof x, P.B x, q.d, q.σ0, q.g0, q.ob, q.os, q.rs, P.lo x⟩ : ConLecheX86.Prove.F9.Decl.DArgs (P.M x).I) (frame := F3)
@@ -128,7 +156,7 @@ theorem rest_walk {code' ro : Program} {k0 k1 : Nat} [HostOf code' ro] {k : Nat}
   case hend =>
     intro ra' a' s' hends hm'
     have hg : GiveUpAt _ a' s'.noMem := hends
-    refine hu a' s' ⟨hg.1, ?_, ?_, hg.2.2.2.1, ?_⟩
+    refine Runs.done (hu a' s' ⟨hg.1, ?_, ?_, hg.2.2.2.1, ?_⟩)
     · rw [show s'.regs.r14 = s.regs.r14 from hg.2.1]; exact g14
     · rw [show s'.regs.r15 = s.regs.r15 from hg.2.2.1]; exact g15
     · refine Satisfies.mono ?_ hm'
@@ -146,16 +174,9 @@ theorem rest_walk {code' ro : Program} {k0 k1 : Nat} [HostOf code' ro] {k : Nat}
     · rw [k14]
       refine entails_trans (?_ : _ ⊢ anyHeap ∗ Fr) (entails_trans (sepConj_mono_right hFr) (Entails.of_eq (by ac_rfl)))
       repeat first | exact entails_refl _ | refine absorb ?_
-    unfold ExitCells
-    have hrs : RdOK s.regs.r14.toBitVec 56 := by rw [g14]; exact H.saves
-    xrun hk
-    intro m hm
-    refine hb _ _ ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
-      P.acceptT x σf q.rs q.g0 _ _ hfront htok (by rw [← hσ]; exact hlive) (by rw [← hσ]; exact hp), Satisfies.mono ?_ hm⟩
-    refine entails_trans (Entails.of_eq (by ac_rfl : _ = (w.ersp ↦₆₄ ra) ∗ (((s.regs.r14.toBitVec ↦₆₄ w.ersp) ∗ ((s.regs.r14.toBitVec + 8#64) ↦₆₄ w.rbx) ∗
-      ((s.regs.r14.toBitVec + 16#64) ↦₆₄ w.rbp) ∗ ((s.regs.r14.toBitVec + 24#64) ↦₆₄ w.r12) ∗ ((s.regs.r14.toBitVec + 32#64) ↦₆₄ w.r13) ∗
-      ((s.regs.r14.toBitVec + 40#64) ↦₆₄ w.r14) ∗ ((s.regs.r14.toBitVec + 48#64) ↦₆₄ w.r15) ∗ anyHeap) ∗ F))) ?_
-    exact sepConj_mono_right (sepConj_mono_left (entails_anyHeap _))
+    have hrs : RdOK (afterCall s s4).regs.r14.toBitVec 56 := by rw [k14]; exact H.saves
+    refine hTl hkt rfl hrs hrR fun a s' ho hm => hb a s' ⟨ho.1, ho.2.1, ho.2.2.1, ho.2.2.2.1, ho.2.2.2.2.1, ho.2.2.2.2.2.1, ho.2.2.2.2.2.2.1, ho.2.2.2.2.2.2.2.1, ho.2.2.2.2.2.2.2.2.1, ho.2.2.2.2.2.2.2.2.2,
+      P.acceptT x σf q.rs q.g0 _ _ hfront htok (by rw [← hσ]; exact hlive) (by rw [← hσ]; exact hp), hm⟩
 
 /-- The memory at the first routine's entry: `GoMem` with the return address on the stack. -/
 def GoMemAt {code' ro : Program} {k0 k1 : Nat} (P : PartsF2 code' ro k0 k1) (x : CallArgs) (rb : BitVec 64) : SepProp :=
@@ -166,7 +187,7 @@ def GoRegsAt {code' ro : Program} {k0 k1 : Nat} (P : PartsF2 code' ro k0 k1) (x 
   s.regs.r14.toBitVec = Wof x ∧ s.regs.r15.toBitVec = P.B x ∧ s.regs.rsp.toBitVec = P.top x - 8#64 ∧ s.df = false
 
 /-- **A fold, from the entry of its first routine**, whose return address is the place of what stands behind it. -/
-theorem fold_runs {code' ro : Program} {k0 k1 : Nat} [HostOf code' ro] {k : Nat} (hk : XInfixAt foldRest k) (P : PartsF2 code' ro k0 k1) {x : CallArgs} (H : GoOK P x) {w : Saved} {ra : BitVec 64} {Fr F : SepProp}
+theorem fold_runs {code' ro : Program} {k0 k1 : Nat} [HostOf code' ro] {tl : Program} (hTl : TailOK tl) {k : Nat} (hk : XInfixAt (drvCall ++ tl) k) (P : PartsF2 code' ro k0 k1) {x : CallArgs} (H : GoOK P x) {w : Saved} {ra : BitVec 64} {Fr F : SepProp}
     (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8) {s : MachineData} (hs : GoRegsAt P x s) (hm : s.dmem ⊨ GoMemAt P x (Host.addrOf k).toBitVec ∗ Fr) :
     Runs (Kraken.Labels.label! ConLecheX86.F2.Flush.Tiers.tiersLab) s (GoEnd x (P.B x) w ra F Fr) := by
   obtain ⟨h14, h15, hsp, hdf⟩ := hs
@@ -205,7 +226,7 @@ theorem fold_runs {code' ro : Program} {k0 k1 : Nat} [HostOf code' ro] {k : Nat}
         refine entails_trans (Entails.of_eq (by ac_rfl : _ = ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ (FrontOutT (P.M x).I (P.tier x) (P.TierOk x) (P.L x).LiveF
           (fun σ g => ConLecheX86.Prove.F9.Decl.Cap16Fold.FoldStart (P.M x).I (P.L x) (Wof x) (P.B x) σ g) x.b x.pb (Wof x) (P.B x) (P.lo x) s.noMem ∗ ((anyHeap ∗ anyHeap) ∗ Fr)))) ?_
         exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _)))
-      exact runs_of_wpS_cont hk (s := s') hm3 (rest_walk hk P H hFr hrR hgo hsp (fun a s2 h => Runs.done (Or.inl h)) (fun a s2 h => Runs.done (Or.inr h)))
+      exact runs_of_wpS_cont hk (s := s') hm3 (rest_walk hTl hk P H hFr hrR hgo hsp (fun a s2 h => Or.inl h) (fun a s2 h => Or.inr h))
     · have hg := P.ct_ends _ _ _ _ hends
       dsimp only at hg hm'
       refine Eventually.done _ (Or.inr ⟨hg.1, ?_, ?_, hg.2.2.2.1, ?_⟩)

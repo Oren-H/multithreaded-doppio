@@ -1,5 +1,6 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteFromGen
 import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsTstr
+import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsTop
 import ConLecheX86.F2.FlushCone.Cap16.MakersDwlC16Text
 
 open Kraken.X64
@@ -10,17 +11,20 @@ open ConLecheX86.Prove.Store (Tables2)
 
 namespace ConLecheX86.F2.Prove.Cap16.FlushAll
 
-/-- **`cap_promote` behind its prologue, at the flush view with the memo beside it**: for the store the promotion reads,
-the new generation and the walk area's base, from the makers' lifts. -/
-theorem fromGen_pv [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
-    (LF : ConLecheX86.F2.Prove.Cap16.Makers54C16.Lifts) (src : Store) (gen : BitVec 32) (wb : BitVec 64) :
-    ConLecheX86.F2.Prove.Cap16.Top.FromGen (memT ConLecheX86.F2.Prove.Cap16.Part119.PV src gen wb) :=
-  (ConLecheX86.F2.Prove.Cap16.Whole648C16.capPromote_whole_648_c16_tstr (memT ConLecheX86.F2.Prove.Cap16.Part119.PV src gen wb)
-    (ro := ConLecheX86.Text.Version30.rodata)
-    (fun hv => ConLecheX86.F2.Prove.Cap16.Makers54C16.payloadLaw_pv hv.1)
-    ((ConLecheX86.F2.Prove.Cap16.Makers54C16.makers_pv_f2 (ro := ConLecheX86.Text.Version30.rodata) LF).mem src gen wb)
-    (fun y => internBytes_mem
-      (ConLecheX86.F2.Prove.Cap16.Makers54C16.hint_pv_f2 (ro := ConLecheX86.Text.Version30.rodata) LF y))
-    (ConLecheX86.F2.Prove.Cap16.Top.Units.above_memT ConLecheX86.F2.Prove.Cap16.Top.Units.above_PV src gen wb)).2
+theorem goKid_pv [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
+    (LF : ConLecheX86.F2.Prove.Cap16.Makers54C16.Lifts) :
+    ConLecheX86.F2.Prove.Cap16.Top.Meets110.GoM ConLecheX86.F2.Prove.Cap16.Part119.PV ∧
+      ConLecheX86.F2.Prove.Cap16.Top.Meets110.KidM ConLecheX86.F2.Prove.Cap16.Part119.PV :=
+  ConLecheX86.F2.Prove.Cap16.Whole648C16.goKid_c16 ConLecheX86.F2.Prove.Cap16.Part119.PV
+    (ro := ConLecheX86.Text.Version37.rodata)
+    (ConLecheX86.F2.Prove.Cap16.Makers54C16.makers_pv_f2 (ro := ConLecheX86.Text.Version37.rodata) LF)
+    (ConLecheX86.F2.Prove.Cap16.Makers54C16.hint_pv_f2 (ro := ConLecheX86.Text.Version37.rodata) LF)
+
+theorem fromGen_pv [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
+    (src : Store) (sb : Nat) (old : List (BitVec 32)) :
+    ConLecheX86.F2.Prove.Cap16.Top.FromGen (movT ConLecheX86.F2.Prove.Cap16.Part119.PV src sb old) :=
+  ConLecheX86.F2.Prove.Cap16.Whole648C16.fromGen_c16 (movT ConLecheX86.F2.Prove.Cap16.Part119.PV src sb old)
+    (ro := ConLecheX86.Text.Version37.rodata) payloadLaw_movT
+    (ConLecheX86.F2.Prove.Cap16.Top.Units.above_movT ConLecheX86.F2.Prove.Cap16.Top.Units.above_PV src sb old)
 
 end ConLecheX86.F2.Prove.Cap16.FlushAll

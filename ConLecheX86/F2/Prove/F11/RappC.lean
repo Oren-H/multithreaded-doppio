@@ -35,6 +35,11 @@ import ConLecheX86.F2.Prove.Walk.LiftModel
 import ConLecheX86.F2.Prove.Store.MkApp2C
 import ConLecheX86.F2.Store.GenView2
 import ConLecheX86.F2.Store.Store2
+import ConLecheX86.F2.Prove.Walk.WholeCall
+import ConLecheX86.F2.Prove.Walk.KeyMemo
+import ConLecheX86.F2.Prove.Walk.KeyLook
+import ConLecheX86.F2.Prove.Walk.KeyRule
+import ConLecheX86.F2.Prove.Walk.BwClear
 import ConLecheX86.F2.Gen.OpenIf
 
 open Kraken.X64
@@ -52,15 +57,17 @@ open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace
 
 variable [XHost]
 
-/-! ## The memo of `ib_replace_apps` (T14 kind 11) -/
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace wnWords oWn numW)
+open ConLecheX86.F2.Prove.Walk.Wn (keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK)
+open ConLecheX86.Hand.Kept.WkTab (WkAcc WkSt WkOK)
 
-/-- The T14 kind of `ib_replace_apps` (R0 `WM_OFF_RAPP` = 11 * C_WALK_BYTES). -/
-abbrev rappKind : Nat := 11
+def RappP (names : List Handle) (us : Handle) (n : Nat) (st : Store) (e _d : Nat) (res : BitVec 32) : Prop :=
+  ConLecheX86.F2.Prove.F11.Replace.rapp names us 0 n e st = some (res.toNat, st)
 
-/-- **What a live slot of kind 11 holds** at the store `st`, for the call's `(names, us, n)`: for the handle `h`
-its key is, the memo-free walk returns the slot's result from `st`, leaving `st` as it is. -/
-def RappP (names : List Handle) (us : Handle) (n : Nat) (st : Store) (key : BitVec 64) (res : BitVec 32) : Prop :=
-  ∀ h, h < 2 ^ 32 → key = BitVec.ofNat 64 h → ConLecheX86.F2.Prove.F11.Replace.rapp names us 0 n h st = some (res.toNat, st)
+abbrev RappM (names : List Handle) (us : Handle) (n : Nat) (st : Store) (N : Nat) (c : NumSt) : Prop := ConLecheX86.F2.Prove.Walk.Wn.Key.Memo (ConLecheX86.F2.Prove.Walk.Wn.Key.Says (2 ^ 32) 65535 N (RappP names us n st)) N c
+
+def RCells (S lim : BitVec 64) (c : NumSt) : SepProp := ((S + 56#64) ↦₆₄ lim) ∗ NumCells S c
 
 /-! ## `ib_ph_app` (a leaf) -/
 
@@ -117,8 +124,6 @@ def csC (V : Tables2) : Contract (CsA V) where
 
 /-! ## `ib_replace_apps_go` -/
 
-/-- The ghost values of a call of `ib_replace_apps_go`: the store, its image, the other tables' image, the names,
-`us`, `n`, the T14 area, its base, the generation, the stack limit. -/
 structure PA (V : Tables2) where
   st : Store
   img : StoreImg2
@@ -126,48 +131,75 @@ structure PA (V : Tables2) where
   names : List Handle
   us : Handle
   n : Nat
-  ws : List (BitVec 64)
-  wbase : BitVec 64
-  gen : BitVec 32
+  nst : NumSt
+  num : Nat
   lim : BitVec 64
+  mark : BitVec 64
+  pl : Place
 
 /-- The memory of a call of the cycle at `S` (`r14`), `B` (`r15`), the names at `P` (`rbx`). -/
-def PCells {V : Tables2} (S B P : BitVec 64) (x : PA V) (img : StoreImg2) (vi : V.Img) (ws : List (BitVec 64)) :
+def PCells {V : Tables2} (S B P : BitVec 64) (x : PA V) (img : StoreImg2) (vi : V.Img) (ws : NumSt) :
     SepProp :=
-  StoreCells2 B S img ∗ V.cells S vi ∗ WalkCells S x.lim x.gen x.wbase ws ∗ HsRO P x.names
+  StoreCells2 B S img ∗ V.cells S vi ∗ RCells S x.lim ws ∗ HsRO P x.names
 
 /-- What `ib_replace_apps_go` asks at its entry `t` (besides `rdi`). -/
 def PEntry {V : Tables2} (dm dd : Nat) (x : PA V) (t : MachineData) : Prop :=
   StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧
     t.regs.rbp.toBitVec.toNat = x.names.length ∧ t.regs.r12.toBitVec.toNat = x.us ∧ x.us < 2 ^ 32 ∧
     t.regs.r13.toBitVec.toNat = x.n ∧ x.n + x.names.length ≤ 2 ^ 64 ∧
-    x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧
-    MemoOK (RappP x.names x.us x.n x.st) rappKind x.gen x.ws ∧ StampsLe x.gen x.ws ∧ 48 + dm ≤ x.lim.toNat ∧
+    RappM x.names x.us x.n x.st x.num x.nst ∧ x.nst.wk.mark = x.mark ∧ IsPlace x.pl ∧ 48 + dm ≤ x.lim.toNat ∧
     (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + x.lim.toNat)
 
 def PAfter {V : Tables2} (S : BitVec 64) (x : PA V) (st' : Store) (img' : StoreImg2) (vi' : V.Img)
-    (ws' : List (BitVec 64)) : Prop :=
+    (ws' : NumSt) : Prop :=
   StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc S vi' ∧ Grow2 x.img img' ∧
-    ws'.length = aWords ∧ MemoOK (RappP x.names x.us x.n st') rappKind x.gen ws' ∧ StampsLe x.gen ws' ∧
-    ∀ k, k < 16 → k ≠ rappKind → LiveFrom k x.gen x.ws x.gen ws'
+    RappM x.names x.us x.n st' x.num ws' ∧ ws'.old = x.nst.old ∧ ws'.wk.mark = x.mark
 
 /-- The access facts of `ib_replace_apps_go`. -/
 def PAcc {V : Tables2} (x : PA V) (t : MachineData) : Prop :=
   StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
-    RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧ WrOK (t.regs.r14.toBitVec + 532#64) 4 ∧
-    RdOK (t.regs.r14.toBitVec + 928#64) 8 ∧ WrOK x.wbase (8 * aWords)
+    RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧ WrOK (t.regs.r14.toBitVec + oWn) (8 * wnWords) ∧ WkAcc t.regs.r14.toBitVec
 
 /-- **`ib_replace_apps_go(rdi h)`** at the reservation `dd`: the memo-free walk `rapp names us 0 n h`. -/
 def rgoC (V : Tables2) (dm dd : Nat) : Contract (PA V) where
-  pre x t := PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x x.img x.vi x.ws
+  pre x t := PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x x.img x.vi x.nst
   args x t := PEntry dm dd x t ∧ t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧
     (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome
-  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : List (BitVec 64),
+  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : NumSt,
     ⌜ConLecheX86.F2.Prove.F11.Replace.rapp x.names x.us 0 x.n t.regs.rdi.toBitVec.toNat x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
       PAfter t.regs.r14.toBitVec x st' img' vi' ws'⌝ ∗
     PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x img' vi' ws'
   ends _ t a s := GiveUpAt t a s
   acc x t := PAcc x t
+
+open ConLecheX86.F2.Prove.Walk.Whole (OutcomeW MeetsW)
+
+structure RappLeft (names : List Handle) (us : Handle) (n : Nat) (h : Handle) (st stp : Store) : Prop where
+  wf : stp.WF
+  ext : Ext st stp
+  run : ConLecheX86.F2.Prove.F11.Replace.rapp names us 0 n h stp = ConLecheX86.F2.Prove.F11.Replace.rapp names us 0 n h st
+
+def RappFull {V : Tables2} (dd : Nat) (x : PA V) (R : SepProp) (ra : Int64) (t : MachineData) (s : MachineState) : Prop :=
+  s.pc = Kraken.Labels.label! "wk_own_full" ∧ s.data.regs.r14 = t.regs.r14 ∧ s.data.regs.r15 = t.regs.r15 ∧ s.data.df = false ∧
+    ∃ (st' : Store) (img' : StoreImg2) (vi' : V.Img) (ws' : NumSt), PAfter t.regs.r14.toBitVec x st' img' vi' ws' ∧
+      RappLeft x.names x.us x.n t.regs.rdi.toBitVec.toNat x.st st' ∧
+      (s.data.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
+        (PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x img' vi' ws' ∗ R)))
+
+abbrev RappOut (V : Tables2) (dm dd : Nat) (x : PA V) (R : SepProp) (ra : Int64) (t : MachineData) : MachineState → Prop :=
+  OutcomeW (rgoC V dm dd) (RappFull dd) dd x R ra t
+
+def RappWhole {V : Tables2} (S B P : BitVec 64) (h : Handle) (x : PA V) : SepProp :=
+  ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : NumSt,
+    ⌜PAfter S x st' img' vi' ws' ∧ RappLeft x.names x.us x.n h x.st st'⌝ ∗ PCells S B P x img' vi' ws'
+
+theorem RappFull.whole {V : Tables2} {dd : Nat} {x : PA V} {R : SepProp} {ra : Int64} {t : MachineData} {s : MachineState} (h : RappFull dd x R ra t s) :
+    s.pc = Kraken.Labels.label! "wk_own_full" ∧ s.data.regs.r14 = t.regs.r14 ∧ s.data.regs.r15 = t.regs.r15 ∧ s.data.df = false ∧
+      (s.data.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
+        (RappWhole t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec t.regs.rdi.toBitVec.toNat x ∗ R))) := by
+  obtain ⟨h1, h2, h3, h4, st', img', vi', ws', hp, hl, hm⟩ := h
+  exact ⟨h1, h2, h3, h4, Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (Entails.sepExists_right st' (Entails.sepExists_right img'
+    (Entails.sepExists_right vi' (Entails.sepExists_right ws' (pure_intro ⟨hp, hl⟩)))))))) hm⟩
 
 /-- **What the cycle calls**, as hypotheses (each discharged where the callee is proved). -/
 structure RappCallees (V : Tables2) (dm : Nat) : Prop where
@@ -180,14 +212,14 @@ structure RappCallees (V : Tables2) (dm : Nat) : Prop where
   sort : (mkSortVC V).Meets dm (Kraken.Labels.label! "st_mk_sort")
   fvar : (mkFVarVC V).Meets dm (Kraken.Labels.label! "st_mk_fvar")
   lzero : (mkVC2 V (fun _ _ _ => True) (fun st _ => st.mkLZero2) [2]).Meets dm (Kraken.Labels.label! "st_mk_lzero")
-  /-- `walk_wrap`, called by the top only -/
-  wrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")
+  look : ConLecheX86.F2.Prove.Walk.Wn.Key.KLookRuns
+  clear : ConLecheX86.F2.Prove.Walk.Wn.Key.bwClearC.Meets 64 (Kraken.Labels.label! "bw_clear")
   decl : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us
   dm_lt : dm < 2 ^ 32
 
 /-- `ib_replace_apps_go` at every reservation below `dd` (the induction hypothesis). -/
 def RappBelow (V : Tables2) (dm dd : Nat) : Prop :=
-  ∀ dd', dd' < dd → (rgoC V dm dd').Meets dd' (Kraken.Labels.label! "ib_replace_apps_go")
+  ∀ dd', dd' < dd → MeetsW (rgoC V dm dd') (RappFull dd') dd' (Kraken.Labels.label! "ib_replace_apps_go")
 
 /-! ## The top: `ib_replace_apps(rdi p, rsi k, rdx us, rcx n, r8 e)` -/
 
@@ -197,35 +229,28 @@ structure PTA (V : Tables2) where
   img : StoreImg2
   vi : V.Img
   names : List Handle
-  ws : List (BitVec 64)
-  wbase : BitVec 64
-  gen : BitVec 32
+  nst : NumSt
   lim : BitVec 64
 
-/-- **The contract of `ib_replace_apps`** at the reservation `dd + 48` (`dd` the walk's): `rax` and the store are
-the memo-free walk's (`rapp names us 0 n e`, `us` = `rdx`, `n` = `rcx`); the walk bumps the generation (or wraps),
-so after it no slot of another kind is live unless it was before with the same contents. -/
 def rappTopC (V : Tables2) (dm dd : Nat) : Contract (PTA V) where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
-    WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.ws ∗ HsRO t.regs.rdi.toBitVec x.names
+    RCells t.regs.r14.toBitVec x.lim x.nst ∗ memRegion (t.regs.r14.toBitVec + 3920#64) 8 ∗ HsRO t.regs.rdi.toBitVec x.names
   args x t := StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧
     t.regs.rsi.toBitVec.toNat = x.names.length ∧ t.regs.rdx.toBitVec.toNat < 2 ^ 32 ∧
     t.regs.rcx.toBitVec.toNat + t.regs.rsi.toBitVec.toNat ≤ 2 ^ 64 ∧
     t.regs.r8.toBitVec.toNat < 2 ^ 32 ∧ (x.st.decodeE t.regs.r8.toBitVec.toNat).isSome ∧
-    x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧ StampsLe x.gen x.ws ∧ 48 + dm ≤ x.lim.toNat ∧
-    (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 48 + dm ≤ dd + x.lim.toNat) ∧
-    48 ≤ t.regs.rsp.toBitVec.toNat
-  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : BitVec 32,
-    ∃∗ ws' : List (BitVec 64),
+    NumOK x.nst ∧ 48 + dm ≤ x.lim.toNat ∧
+    (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + dm ≤ dd + x.lim.toNat) ∧
+    96 ≤ t.regs.rsp.toBitVec.toNat
+  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : NumSt,
     ⌜ConLecheX86.F2.Prove.F11.Replace.rapp x.names t.regs.rdx.toBitVec.toNat 0 t.regs.rcx.toBitVec.toNat t.regs.r8.toBitVec.toNat x.st =
         some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws' ∧ ∀ k, k < 16 → k ≠ rappKind → LiveFrom k x.gen x.ws gen' ws'⌝ ∗
+      NumOK ws'⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
-      WalkCells t.regs.r14.toBitVec x.lim gen' x.wbase ws' ∗ HsRO t.regs.rdi.toBitVec x.names)
+      RCells t.regs.r14.toBitVec x.lim ws' ∗ memRegion (t.regs.r14.toBitVec + 3920#64) 8 ∗ HsRO t.regs.rdi.toBitVec x.names)
   ends _ t a s := GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
-    RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧ WrOK (t.regs.r14.toBitVec + 532#64) 4 ∧
-    RdOK (t.regs.r14.toBitVec + 928#64) 8 ∧ WrOK x.wbase (8 * aWords)
+    RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧ ConLecheX86.F2.Prove.Walk.Wn.NumAcc t.regs.r14.toBitVec
 
 end ConLecheX86.F2.Prove.F11.Rapp

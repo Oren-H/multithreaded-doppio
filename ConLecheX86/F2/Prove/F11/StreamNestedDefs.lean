@@ -40,7 +40,6 @@ section ModelT
 
 variable {σ : Type} [IndCtx σ]
 
-/-- The lift of the pins (`lift_loose(pin, n, 0)`). -/
 noncomputable abbrev liftF (n : Nat) : Handle → AM σ Handle := liftLooseBVarsFastF2 coreWalkFuel n 0
 
 /-- The bvars (`st_mk_bvar(n - 1 - i)`). -/

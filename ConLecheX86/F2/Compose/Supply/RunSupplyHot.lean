@@ -26,8 +26,8 @@ open ConLecheX86.F2.Compose.Bridge.RangeTabK (wmW)
 
 namespace ConLecheX86.F2.Compose.Supply.RunSupply
 
-local notation "CODE" => ConLecheX86.Text.Version30.code
-local notation "RO" => ConLecheX86.Text.Version30.rodata
+local notation "CODE" => ConLecheX86.Text.Version37.code
+local notation "RO" => ConLecheX86.Text.Version37.rodata
 
 /-- The table of the heads that come back is none of the numbered walk's. -/
 theorem hotFree_whole [XHost] (M : LMap) (V : ConLecheX86.F2.Compose.Views) : HotFree (wholeStk M V.WL) (wmW M V.WL) := fun _ _ => ⟨rfl, rfl⟩

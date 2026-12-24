@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Hand.F2.Prove.Kept.NamesLater.FirstMeets
 import ConLecheX86.Hand.F2.Prove.Kept.LpMark.Text
 import ConLecheX86.Hand.Prove.Lpu.Meets
@@ -21,13 +21,13 @@ def firstGap : Program := ⸨prog|
 
 set_option maxRecDepth 8192 in
 /-- The blocks, and between the two routines the bytes that no run reaches, are the text of `names_first.s`. -/
-theorem code_eq_text : ConLecheX86.Text.Version30.fn.names_first = firstCode ++ firstGap ++ replayCode := by rfl
+theorem code_eq_text : ConLecheX86.Text.Version37.fn.names_first = firstCode ++ firstGap ++ replayCode := by rfl
 
 variable [XHost]
 
 /-- **`names_first` meets `firstC`** at every placement of the four texts. -/
-theorem names_first_meets {kF kM kL k2 : Nat} (hkF : XInfixAt ConLecheX86.Text.Version30.fn.names_first kF) (hkM : XInfixAt ConLecheX86.Text.Version30.fn.lp_mark kM)
-    (hkL : XInfixAt ConLecheX86.Text.Version30.fn.lpu kL) (hk2 : XInfixAt ConLecheX86.Text.Version30.fn.lpu2 k2) (hw : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
+theorem names_first_meets {kF kM kL k2 : Nat} (hkF : XInfixAt ConLecheX86.Text.Version37.fn.names_first kF) (hkM : XInfixAt ConLecheX86.Text.Version37.fn.lp_mark kM)
+    (hkL : XInfixAt ConLecheX86.Text.Version37.fn.lpu kL) (hk2 : XInfixAt ConLecheX86.Text.Version37.fn.lpu2 k2) (hw : wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     firstC.Meets 0 (Kraken.Labels.label! "names_first") := by
   rw [code_eq_text] at hkF
   exact names_first_meets_code hkF.append_left.append_left hkF.append_right hw (fun ans => LpMark.lp_mark_meets hkM ans) (ConLecheX86.Hand.Prove.Lpu.lpu_go_set_meets hkL)

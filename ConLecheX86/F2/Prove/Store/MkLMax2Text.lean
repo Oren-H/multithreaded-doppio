@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Store.MkLMax2
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -13,9 +13,9 @@ namespace ConLecheX86.F2.Prove.Store.MkLMax
 variable [XHost]
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.st_mk_lmax := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.st_mk_lmax := by rfl
 
-theorem st_mk_lmax_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k)
+theorem st_mk_lmax_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lmax k)
     (hfix : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax") :=
   mkLMax_meets_code (code_eq_text ▸ hk) hfix

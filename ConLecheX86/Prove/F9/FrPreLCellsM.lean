@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Model.Layout
 import ConLecheX86.Prove.F9.FrPreLCells
 import ConLecheX86.Prove.F1.PgView
 import ConLecheX86.Prove.F1.ObjView
@@ -42,7 +43,7 @@ areas empty at their bases, STRBUF zero, XSTK at its base and limit, the literal
 (another row). -/
 def wiOf (M : LMap) (W : BitVec 64) (d : DeclImg) : LImg where
   lr := [0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64, 0#64]
-  c := ⟨at' W (W_STACK_LO + C_STACK_SLACK), 4611686018427387904#64, areaOf M W M.listbuf, areaOf M W M.indbuf,
+  c := ⟨at' W (ConLecheX86.F2.Model.Layout.W_STACK_LO + C_STACK_SLACK), 4611686018427387904#64, areaOf M W M.listbuf, areaOf M W M.indbuf,
     areaOf M W M.rulebuf⟩
   sbase := at' W M.strbuf
   sbuf := List.replicate M.cStrbuf 0#8
@@ -57,7 +58,7 @@ def wiOf (M : LMap) (W : BitVec 64) (d : DeclImg) : LImg where
 
 /-- **The single words taken** over the map, offset and value. -/
 def ownWords (M : LMap) (W : BitVec 64) : List (Nat × BitVec 64) :=
-  [(S_STACK_LIMIT, at' W (W_STACK_LO + C_STACK_SLACK)), (S_FUEL, 4611686018427387904#64),
+  [(S_STACK_LIMIT, at' W (ConLecheX86.F2.Model.Layout.W_STACK_LO + C_STACK_SLACK)), (S_FUEL, 4611686018427387904#64),
    (S_XSTK_TOP, at' W M.xstk), (S_XSTK_LIMIT, at' W (M.xstk + M.cXstk)), (S_LIT_RES, 0#64),
    (S_LIST_BASE, at' W M.listbuf), (S_LIST_TOP, at' W M.listbuf), (S_LIST_LIMIT, at' W (M.listbuf + M.cPbuf)),
    (S_IND_BASE, at' W M.indbuf), (S_IND_TOP, at' W M.indbuf), (S_IND_LIMIT, at' W (M.indbuf + M.cPbuf)),

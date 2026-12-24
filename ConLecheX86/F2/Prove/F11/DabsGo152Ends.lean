@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Walk.KeyRule
 import ConLecheX86.F2.Prove.F11.DabsGo152Cuts
 
 open Kraken.X64
@@ -20,6 +21,7 @@ namespace Go152
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.Code.IbTargetAbs (code)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK wpS_putK)
 
 variable {names : List Handle} {lvls : Handle} {holes : List Handle}
 
@@ -31,12 +33,12 @@ the slot, and the return meets the contract — the area after the put still hol
 (`AfterW.put`) because the visit's result satisfies `AbsP` (`AbsP.of_run`). -/
 theorem r_out {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (st1 : Store) (img1 : StoreImg2)
-    (vi1 : V.Img) (mws1 : List (BitVec 64)) :
-    (cuts V dm n x R ra t).Region ((goC V dm).Outcome 0 x R ra t) (.out st1 img1 vi1 mws1) := by
+    (vi1 : V.Img) (mws1 : ConLecheX86.F2.Prove.Walk.Wn.NumSt) :
+    (cuts V dm n x R ra t).Region (AbsOut V dm x R ra t) (.out st1 img1 vi1 mws1) := by
   xenter hk
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hlim, hrun, hres32, hok1, hvok1, hva1,
     hgr, haf⟩ := hpre
-  obtain ⟨-, hok, hvok, hn32, hve, hmsn, hpk32, hlv32, hhv60, hhl, hwl, hwb, hmok, hmst, hslack⟩ := id hargs
+  obtain ⟨-, hok, hvok, hn32, hve, hmsn, hpk32, hlv32, hhv60, hhl, hmem, hpl, hslack⟩ := id hargs
   obtain ⟨hsa, hva, hW, hrctx, hrms, hrhl, hSA⟩ := id hacc
   have hlolo : x.lo.toNat ≤ t.regs.rsp.toBitVec.toNat := hSA.1
   have hr8 := t.regs.rsp.toBitVec.isLt
@@ -47,42 +49,24 @@ theorem r_out {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
   have hRs : RdOK s.regs.rsp.toBitVec 48 := RdOK.of_wr hWs
   rw [← h14] at hS
   rw [missMem_at hsp]
-  simp only [WalkCells, slotA]
+  simp only [KWalkCells]
   rw [← h14]
-  have hsl : slotOf t.regs.rdi.toBitVec < 65536 := slotOf_lt t.regs.rdi.toBitVec
-  have hml' : mws1.length = 2097152 := haf.1
-  have hW' : WrOK x.wbase 16777216 := hW
-  have hwb' : x.wbase.toNat + 16777216 ≤ 2 ^ 64 := hwb
-  have hJ16 : (16 * slotOf t.regs.rdi.toBitVec + 13631488) % 16 = 0 := by lia
-  have hJ2 : 16 * slotOf t.regs.rdi.toBitVec + 13631488 + 16 ≤ 16777216 := by lia
-  generalize hJ : 16 * slotOf t.regs.rdi.toBitVec + 13631488 = J at hJ16 hJ2 ⊢
-  have hJl : J / 8 + 1 < mws1.length := by lia
-  have hj : J / 16 = kslot absKind (slotOf t.regs.rdi.toBitVec) := by
-    simp only [kslot, kSlots, absKind]; lia
-  rw [tslot_split x.wbase mws1 hJ16 hJl]
-  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by lia)]; lia)
-  have hAr : RdOK (x.wbase + BitVec.ofNat 64 J) 16 := RdOK.of_wr hAw
-  generalize hA : x.wbase + BitVec.ofNat 64 J = A at hAw hAr ⊢
+  xstep 6
+  refine wpS_putK (S := s.regs.r14.toBitVec) (c := mws1) (i := x.pl) rfl haf.1.ok hpl rfl (by rw [h14]; exact hW.1) (by rw [h14]; exact hW.2.2) (by xent) ?_
   xrun hk
   xend
-  have hm2 : m ⊨ MissMem x R ra t img1 vi1 (wPut mws1 (J / 16) t.regs.rdi.toBitVec x.gen
-      (BitVec.setWidth 32 s.regs.rax.toBitVec)) := by
-    rw [missMem_at hsp]
-    simp only [WalkCells, slotA]
-    rw [← h14, hJ, ← tslot_join x.wbase mws1 hJ16 hJl, hA]
-    xsep hm
-  have hp : AbsP x.names x.lvls x.holes st1 t.regs.rdi.toBitVec
-      (BitVec.setWidth 32 s.regs.rax.toBitVec) := by
-    have hkey : t.regs.rdi.toBitVec = BitVec.ofNat 64 t.regs.rdi.toBitVec.toNat := by
-      apply BitVec.eq_of_toNat_eq
-      rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt t.regs.rdi.toBitVec.isLt]
-    have hr : BitVec.setWidth 32 s.regs.rax.toBitVec =
-        BitVec.ofNat 32 s.regs.rax.toBitVec.toNat := by
+  have hp : AbsP x.names x.lvls x.holes st1 t.regs.rdi.toBitVec.toNat 0 (BitVec.setWidth 32 s.regs.rax.toBitVec) := by
+    have hr : BitVec.setWidth 32 s.regs.rax.toBitVec = BitVec.ofNat 32 s.regs.rax.toBitVec.toNat := by
       apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
-    rw [hkey, hr]
-    exact AbsP.of_run hok.wf hhl hrun (Ext.refl st1) hok1.wf hn32 hres32
+    rw [hr]
+    exact AbsP.of_run hok.wf hhl hrun (Ext.refl st1) hok1.wf hres32
+  have hm2 : m ⊨ MissMem x R ra t img1 vi1 (putK mws1 x.pl (keyA x t) (BitVec.setWidth 32 s.regs.rax.toBitVec)) := by
+    rw [missMem_at hsp]
+    simp only [KWalkCells]
+    rw [← h14]
+    xsep hm
   refine go_ret st1 img1 vi1 _ ?_ ?_ ?_ ?_ ?_ hok1 hvok1 hva1 hgr
-    (hj ▸ AfterW.put haf hsl hp) ?_ (missMem_ret hlo48 hm2)
+    (AfterW.put haf hpl hn32 hp) ?_ (missMem_ret hlo48 hm2)
   · xnormt; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   · xn hdf
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -204,8 +188,8 @@ theorem g3_const_units (nm us : Handle) : 4 ≤ (Node.e (.const nm us)).units :=
 theorem go_exh152 {V : Tables2} {dm : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64}
     {t s : MachineData} {m : DataMem} (h14 : s.regs.r14 = t.regs.r14)
     (h15 : s.regs.r15 = t.regs.r15) (hdf : s.df = false) (hk : Kept t s) (hm : m ⊨ anyHeap ∗ R) :
-    (goC V dm).Outcome 0 x R ra t ⟨{ s with dmem := m }, Kraken.Labels.label! "cl_exhausted"⟩ :=
-  Or.inr ⟨⟨GiveUp.exhausted, h14, h15, hdf, hk⟩, hm⟩
+    AbsOut V dm x R ra t ⟨{ s with dmem := m }, Kraken.Labels.label! "cl_exhausted"⟩ :=
+  Or.inl (Or.inr ⟨⟨GiveUp.exhausted, h14, h15, hdf, hk⟩, hm⟩)
 
 /-- At a give-up: any heap, the caller's frame `R` kept. -/
 private theorem any_of152 {P Q R : SepProp} {m : DataMem} (h : P ⊢ R ∗ Q) (hm : m ⊨ P) :
@@ -232,11 +216,11 @@ theorem keeps_of {V : Tables2} {dm n : Nat} {x : GoArgs V} {t s s' : MachineData
 /-- **The entry region** (`ib_target_abs_go`): the stack guard, the tag byte and the six tag tests, the leaf and constant returns, the names loop and the memo probe. -/
 theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V dm n x R ra t).Region ((goC V dm).Outcome 0 x R ra t) .entry := by
+    (cuts V dm n x R ra t).Region (AbsOut V dm x R ra t) .entry := by
   xenter hk
   have hE := hpre
   obtain ⟨hsp, hrdi, hsaved, hdf, hkept, hal, hargs, hacc, hrR, hn⟩ := hpre
-  obtain ⟨h13, hio, hvok, h32, hdec, hmsn, hk32, hl32, hhl, hhd, hml, hwb, hmok, hmst, hslack⟩ :=
+  obtain ⟨h13, hio, hvok, h32, hdec, hmsn, hk32, hl32, hhl, hhd, hmem, hpl, hslack⟩ :=
     id hargs
   obtain ⟨hsa, hva, hW, hrc, hrm, hrh, hSA⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13', h14, h15⟩ := id hsaved
@@ -260,7 +244,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
   have hX := g3_tag32 htag
   have hcl : [x.ms, BitVec.ofNat 64 x.p.k, BitVec.ofNat 64 x.lvls, x.hl, BitVec.ofNat 64 x.hv.length].length = 5 :=
     rfl
-  simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+  simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
   rw [← h14, ← h15, ← hr13]
   rw [← hr13] at hrc
   xrun hk
@@ -288,7 +272,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
         rw [g3_setWidth8_eq, htag]
         exact widen_tag (tagOf_lt v)
     · rw [cuts_mem_memo]
-      simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       xnormt
       rw [← h14, ← h15, ← hr13]
       exact hm
@@ -315,7 +299,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
         rw [g3_setWidth8_eq, htag]
         exact widen_tag (tagOf_lt v)
     · rw [cuts_mem_memo]
-      simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       xnormt
       rw [← h14, ← h15, ← hr13]
       exact hm
@@ -342,7 +326,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
         rw [g3_setWidth8_eq, htag]
         exact widen_tag (tagOf_lt v)
     · rw [cuts_mem_memo]
-      simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       xnormt
       rw [← h14, ← h15, ← hr13]
       exact hm
@@ -369,7 +353,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
         rw [g3_setWidth8_eq, htag]
         exact widen_tag (tagOf_lt v)
     · rw [cuts_mem_memo]
-      simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       xnormt
       rw [← h14, ← h15, ← hr13]
       exact hm
@@ -396,7 +380,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
         rw [g3_setWidth8_eq, htag]
         exact widen_tag (tagOf_lt v)
     · rw [cuts_mem_memo]
-      simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       xnormt
       rw [← h14, ← h15, ← hr13]
       exact hm
@@ -412,8 +396,8 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     have n11 := tag_ne_of hX (tagOf_lt v) (by decide) h11
     have hrun := taw_leaf (names := x.names) (lvls := x.lvls) (holes := x.holes) hv n4 n5 n6 n7 n8 n11
     xend
-    refine go_ret x.st x.img x.vi x.ws ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
-      ⟨hml, hmok, hmst, fun kk _ _ => LiveFrom.refl kk x.gen x.ws⟩ ?_ ?_
+    refine go_ret x.st x.img x.vi x.nst ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
+      ⟨hmem, rfl, rfl⟩ ?_ ?_
     · xnormt; rw [hsp]
     · xn hdf
     · exact ⟨hbx, hbp, h12, h13', h14, h15⟩
@@ -422,7 +406,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       rw [zext32 h32, ← hrdi]
       exact hrun
     · xnormt; rw [zext32 h32]; exact h32
-    · simp only [StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+    · simp only [StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       rw [← h14, ← h15, ← hr13]
       rw [hsp] at hm
       exact hm
@@ -466,7 +450,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
           rfl
         · first | rfl | (xnormt; rfl)
       · rw [cuts_mem_name]
-        simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+        simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
         xnormt
         rw [← h14, ← h15, ← hr13]
         exact hm
@@ -479,8 +463,8 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       have hrun : taw x.names x.lvls x.holes s.regs.rdi.toBitVec.toNat x.st = some (s.regs.rdi.toBitVec.toNat, x.st) := by
         rw [taw_const hv, constVal_ne hne]
       xend
-      refine go_ret x.st x.img x.vi x.ws ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
-        ⟨hml, hmok, hmst, fun kk _ _ => LiveFrom.refl kk x.gen x.ws⟩ ?_ ?_
+      refine go_ret x.st x.img x.vi x.nst ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
+        ⟨hmem, rfl, rfl⟩ ?_ ?_
       · xnormt; rw [hsp]
       · xn hdf
       · exact ⟨hbx, hbp, h12, h13', h14, h15⟩
@@ -489,7 +473,7 @@ theorem r_entry152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
         rw [zext32 h32, ← hrdi]
         exact hrun
       · xnormt; rw [zext32 h32]; exact h32
-      · simp only [StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      · simp only [StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
         rw [← h14, ← h15, ← hr13]
         rw [hsp] at hm
         exact hm
@@ -522,13 +506,13 @@ private theorem holes_length (hv : List (BitVec 32)) : (IbList.hs hv).length = h
 constant kept. -/
 theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (j : Nat) :
-    (cuts V dm n x R ra t).Region ((goC V dm).Outcome 0 x R ra t) (.name j) := by
+    (cuts V dm n x R ra t).Region (AbsOut V dm x R ra t) (.name j) := by
   xenter hk
   obtain ⟨hE, hlim, ⟨nm, hv, hrdx, hnm32N, hne⟩, hrcx, hr8, hjk⟩ := hpre
   have hnm32 : @LT.lt Nat instLTNat nm (2 ^ 32) := by
     first | exact hnm32N | simp only [Handle] at hnm32N ⊢; lia
   obtain ⟨hsp, hrdi, hsaved, hdf, hkept, hal, hargs, hacc, hrR, hn⟩ := id hE
-  obtain ⟨h13, hio, hvok, h32, hdec, hmsn, hk32, hl32, hhl, hhd, hml, hwb, hmok, hmst, hslack⟩ :=
+  obtain ⟨h13, hio, hvok, h32, hdec, hmsn, hk32, hl32, hhl, hhd, hmem, hpl, hslack⟩ :=
     id hargs
   obtain ⟨hsa, hva, hW, hrc, hrm, hrh, hSA⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13', h14, h15⟩ := id hsaved
@@ -538,7 +522,7 @@ theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     rfl
   have hmsl : x.msw.length = 5 * x.p.k := hmsn.1
   have hj32 : j < 2 ^ 32 := by lia
-  simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+  simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
   rw [← h14, ← h15, ← hr13]
   rw [← hr13] at hrc
   have hrun := taw_const (names := x.names) (lvls := x.lvls) (holes := x.holes) hv
@@ -581,7 +565,7 @@ theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
         · xnormt; rw [hrcx, BitVec.add_assoc, BitVec.ofNat_add_ofNat]; congr 2
         · xnormt; rw [hr8, BitVec.ofNat_add_ofNat]
       · rw [cuts_mem_name]
-        simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+        simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
         xnormt
         rw [← h14, ← h15, ← hr13, ms_cell x.ms s.regs.rcx.toBitVec x.msw j hrcx (by lia)]
         exact hm
@@ -603,8 +587,8 @@ theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       have hval := constVal_found (names := x.names) (lvls := x.lvls) (holes := x.holes)
         (e := s.regs.rdi.toBitVec.toNat) (by rw [names_length]; exact hjk') hnj
         (fun i hi => hne i hi) (by rw [holes_length]; exact hjh)
-      refine go_ret x.st x.img x.vi x.ws ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
-        ⟨hml, hmok, hmst, fun kk _ _ => LiveFrom.refl kk x.gen x.ws⟩ ?_ ?_
+      refine go_ret x.st x.img x.vi x.nst ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
+        ⟨hmem, rfl, rfl⟩ ?_ ?_
       · xnormt; rw [hsp]
       · xn hdf
       · exact ⟨hbx, hbp, h12, h13', h14, h15⟩
@@ -614,7 +598,7 @@ theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
           Nat.mod_eq_of_lt (by have := (x.hv.getD j 0#32).isLt; lia)]
       · xnormt; rw [hr8n, BitVec.toNat_setWidth, Nat.mod_eq_of_lt (by have := (x.hv.getD j 0#32).isLt; lia)]
         exact (x.hv.getD j 0#32).isLt
-      · simp only [StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      · simp only [StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
         rw [← h14, ← h15, ← hr13, ms_cell x.ms s.regs.rcx.toBitVec x.msw j hrcx (by lia),
           words32RO_splitB x.hl s.regs.r8.toBitVec x.hv (by rw [hr8n]; exact hjh)]
         rw [hsp] at hm
@@ -629,8 +613,8 @@ theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
         (e := s.regs.rdi.toBitVec.toNat) (by rw [names_length]; exact hjk') hnj
         (fun i hi => hne i hi) (by rw [holes_length]; exact hjh)
       xend
-      refine go_ret x.st x.img x.vi x.ws ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
-        ⟨hml, hmok, hmst, fun kk _ _ => LiveFrom.refl kk x.gen x.ws⟩ ?_ ?_
+      refine go_ret x.st x.img x.vi x.nst ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
+        ⟨hmem, rfl, rfl⟩ ?_ ?_
       · xnormt; rw [hsp]
       · xn hdf
       · exact ⟨hbx, hbp, h12, h13', h14, h15⟩
@@ -638,7 +622,7 @@ theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       · xnormt
         rw [zext32 h32, ← hrdi, hrun, hval]
       · xnormt; rw [zext32 h32]; exact h32
-      · simp only [StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      · simp only [StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
         rw [← h14, ← h15, ← hr13, ms_cell x.ms s.regs.rcx.toBitVec x.msw j hrcx (by lia)]
         rw [hsp] at hm
         exact hm
@@ -650,8 +634,8 @@ theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     have hval := constVal_none (names := x.names) (lvls := x.lvls) (holes := x.holes)
       (e := s.regs.rdi.toBitVec.toNat) (n := nm) (fun i hi => hne i (by rw [names_length] at hi; lia))
     xend
-    refine go_ret x.st x.img x.vi x.ws ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
-      ⟨hml, hmok, hmst, fun kk _ _ => LiveFrom.refl kk x.gen x.ws⟩ ?_ ?_
+    refine go_ret x.st x.img x.vi x.nst ?_ ?_ ?_ ?_ ?_ hio hvok hva (Grow2.refl _)
+      ⟨hmem, rfl, rfl⟩ ?_ ?_
     · xnormt; rw [hsp]
     · xn hdf
     · exact ⟨hbx, hbp, h12, h13', h14, h15⟩
@@ -659,7 +643,7 @@ theorem r_name152 {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     · xnormt
       rw [zext32 h32, ← hrdi, hrun, hval]
     · xnormt; rw [zext32 h32]; exact h32
-    · simp only [StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+    · simp only [StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       rw [← h14, ← h15, ← hr13]
       rw [hsp] at hm
       exact hm

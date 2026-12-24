@@ -43,8 +43,8 @@ variable [XHost]
 def listZ (V : Tables2) : Contract (ListArgs V) :=
   { listC V with
     args := fun x t => t.regs.rdi.toBitVec.toNat = x.off ∧ (x.off = 0 → x.hs = []) ∧ x.off < 2 ^ 32 ∧
-      StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧ x.st.WF2 ∧ (x.sb ≤ 2 ^ 32 ∧ SrcIs V x.src) ∧ LitResOK x.st x.lr ∧
-      ScratchOK x.src x.img.us x.sus ∧ SrcAgree x.src x.st x.sb ∧ x.img.limit ≤ x.sb ∧
+      StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧ x.st.WF2 ∧ (x.sb ≤ 2 ^ 32 ∧ SrcIs V x.src x.sb x.sus) ∧ LitResOK x.st x.lr ∧
+      ScratchOK x.src x.img.us x.sus.old ∧ SrcAgree x.src x.st x.sb ∧ x.img.limit ≤ x.sb ∧
       (∀ h ∈ x.hs, x.sb ≤ h.toNat → h.toNat < x.src.top ∧ (x.src.node? h.toNat).isSome) ∧
       x.hs.length < 2 ^ 32 ∧ ConLecheX86.Prove.F5c.StackFit x.lo x.lim t.regs.rsp.toBitVec needList ∧
       ConLecheX86.Model.Store.PadsOK2 x.st x.img.us }
@@ -53,7 +53,7 @@ def listZ (V : Tables2) : Contract (ListArgs V) :=
 and nothing promoted. -/
 theorem zero_post {V : Tables2} (x : ListArgs V) (t s : MachineData) (R : SepProp)
     (hhs : x.hs = []) (hok : StoreImgOK2 x.st x.img) (hvok : V.ok x.st x.img x.vi) (hlr : LitResOK x.st x.lr)
-    (hsok : ScratchOK x.src x.img.us x.sus) (hsag : SrcAgree x.src x.st x.sb)
+    (hsok : ScratchOK x.src x.img.us x.sus.old) (hsag : SrcAgree x.src x.st x.sb)
     (hva : V.acc t.regs.r14.toBitVec x.vi) (hpads : ConLecheX86.Model.Store.PadsOK2 x.st x.img.us) :
     emp ∗ ((listC V).pre x t ∗ R) ⊢ (listC V).post x t s ∗ R := by
   rw [SepProp.emp_sepConj]

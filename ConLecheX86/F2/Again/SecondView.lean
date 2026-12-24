@@ -207,40 +207,43 @@ noncomputable def startV {L2 : ConLecheX86.Model.Lim2} (L Lw : Nat) (S B : BitVe
   (ConLecheX86.Prove.F1.Decl.DeclCells S d ∗ VW (OFM (L2 := L2) (small L) Lw) (small L) S B σ g) ∗ ConLecheX86.Prove.F9.Decl.OrderCells S ob os
 
 set_option maxHeartbeats 1000000 in
-/-- **The fold's view, true once more of a later memory.** `Fl` is what stands beside it and may hold any bytes (the stack, the arena's room above its limit); `Fr` is any other
-assertion on the same heap: it holds with other bytes in `Outside1`. -/
-theorem second_view {L2 : ConLecheX86.Model.Lim2} {p : Places} {L Lw : Nat} {B : BitVec 64} {inl : Nat} {σ : St L2} {st : ConLecheX86.Model.Store} {img img' : StoreImg2} {tv tv' : StoreTImg}
+theorem second_view_in {L2 : ConLecheX86.Model.Lim2} {p : Places} {L Lw : Nat} {B : BitVec 64} {inl : Nat} {σ : St L2} {st : ConLecheX86.Model.Store} {img img' : StoreImg2} {tv tv' : StoreTImg}
     {lsp : List (BitVec 64)} {lw : List (BitVec 32)} {hs : List (BitVec 32)} {wi : ConLecheX86.Prove.F1.PgView.LImg} {a : CallArgs} {cg : ConLecheX86.Compose.OuterCap.CapG} {d : ConLecheX86.Prove.F1.Decl.DeclImg}
-    {ob : BitVec 64} {os : List (BitVec 32)} {Fl Fr G : SepProp} {m0 m1 : DataMem} (Lws : ConLecheX86.F2.Prove.View.WholeLaws L2) (hp : AtPlaces p L a inl σ hs d ob os)
+    {ob : BitVec 64} {os : List (BitVec 32)} {Fl Fr G : SepProp} {m0 m1 : DataMem} {Reg : BitVec 64 → HeapCell → Prop} {g0 : Heap} (hK : ByKind Reg) (Lws : ConLecheX86.F2.Prove.View.WholeLaws L2) (hp : AtPlaces p L a inl σ hs d ob os)
     (hf : Fits img tv) (hlsp : 8 * lsp.length ≤ 2 ^ 64) (hFl : Loose (Outside1 p) Fl ⊢ Fl)
     (hk : ConLecheX86.Check.V2.DomKeep.SameKeys m0 m1) (ho : SameOut (Outside1 p) m0 m1)
-    (h0 : m0 ⊨ (startV L Lw p.S B σ (gE (small L) Lw p.S inl st img tv lsp lw hs wi a cg) d ob os ∗ Fl) ∗ Fr)
+    (hg0 : (startV L Lw p.S B σ (gE (small L) Lw p.S inl st img tv lsp lw hs wi a cg) d ob os ∗ Fl).holds g0) (hr : ∀ x c, g0.phys x = some c → Reg x c) (h0 : m0 ⊨ exactly g0 ∗ Fr)
     (h1 : m1 ⊨ (StoreCells2 B p.S img' ∗ wT.cells p.S tv') ∗ G) (hsp : SamePlaces img img' tv tv') (hg : Grow2 img img')
     (hi : GenImgsOK2 σ.rs.store img' tv'.gen) (hb : BvarOK σ.rs.store tv'.bv) :
     ∃ (lsp' : List (BitVec 64)) (lw' : List (BitVec 32)) (sbuf' : List (BitVec 8)), lsp'.length = lsp.length ∧ lw'.length = lw.length ∧ sbuf'.length = wi.sbuf.length ∧
-      m1 ⊨ (startV L Lw p.S B σ (gE (small L) Lw p.S inl st img' tv' lsp' lw' hs { wi with sbuf := sbuf' } a cg) d ob os ∗ Fl) ∗ Loose (Outside1 p) Fr := by
-  unfold startV at h0 ⊢
-  rw [view_split] at h0
-  have h0' := Satisfies.mono (Entails.of_eq (by ac_rfl : _ =
-    (⌜PureW (OFM (L2 := L2) (small L) Lw) (small L) p.S B σ (gE (small L) Lw p.S inl st img tv lsp lw hs wi a cg)⌝ ∗
+      ∃ g1 : Heap, (startV L Lw p.S B σ (gE (small L) Lw p.S inl st img' tv' lsp' lw' hs { wi with sbuf := sbuf' } a cg) d ob os ∗ Fl).holds g1 ∧
+        (∀ x c, g1.phys x = some c → Reg x c) ∧ m1 ⊨ exactly g1 ∗ Loose (Outside1 p) Fr := by
+  unfold startV at hg0 ⊢
+  rw [view_split] at hg0
+  have h0' := (Entails.of_eq (by ac_rfl : _ =
+    ⌜PureW (OFM (L2 := L2) (small L) Lw) (small L) p.S B σ (gE (small L) Lw p.S inl st img tv lsp lw hs wi a cg)⌝ ∗
       (⌜ConLecheX86.F2.Compose.OuterPins.C16.PinsPure σ (ConLecheX86.Compose.FrPost.C16.pinsEntry p.S a.pins wi.sbase wi.sbuf (small L).cStrbuf)⌝ ∗
         (⌜ConLecheX86.F2.Compose.OuterCap.CapPureM (small L) Lw σ cg⌝ ∗
-      (((StoreCells2 B p.S img ∗ wT.cells p.S tv) ∗ (FreeCells (small L) p.S lsp lw wi.sbase wi.sbuf ∗ Fl) ∗
-        (ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os ∗ viewFixed (small L) p.S B inl σ st hs a lsp.length wi cg)) ∗ Fr)))))) h0
-  obtain ⟨p1, h2⟩ := sat_pure_front h0'
-  obtain ⟨p2, h3⟩ := sat_pure_front h2
-  obtain ⟨p3, h4⟩ := sat_pure_front h3
+      ((StoreCells2 B p.S img ∗ wT.cells p.S tv) ∗ (FreeCells (small L) p.S lsp lw wi.sbase wi.sbuf ∗ Fl) ∗
+        (ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os ∗ viewFixed (small L) p.S B inl σ st hs a lsp.length wi cg))))) : _ ⊢ _) _ hg0
+  rw [pure_sepConj] at h0'
+  obtain ⟨p1, h2⟩ := h0'
+  rw [pure_sepConj] at h2
+  obtain ⟨p2, h3⟩ := h2
+  rw [pure_sepConj] at h3
+  obtain ⟨p3, h4⟩ := h3
   have hB : Supp (fun x _ => ¬ Outside1 p x.toNat) (ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os ∗
       viewFixed (small L) p.S B inl σ st hs a lsp.length wi cg) :=
     supp_sepConj (decl_out d hp.db hp.dl hp.bb hp.bl hp.dfit hp.bfit) (supp_sepConj (order_out ob os hp.ob hp.ol hp.ofit)
       (viewFixed_out L B inl σ st hs a lsp.length wi cg hp.S hp.nh hp.hfit hp.ib hp.n hp.psz hp.pin hp.cls hp.tab))
-  have h5 := sat_again (L1 := (∃∗ lsp' : List (BitVec 64), ∃∗ lw' : List (BitVec 32), ∃∗ sbuf' : List (BitVec 8), ⌜lsp'.length = lsp.length ∧ lw'.length = lw.length ∧ sbuf'.length = wi.sbuf.length⌝ ∗ FreeCells (small L) p.S lsp' lw' wi.sbase sbuf') ∗ Fl)
-    hk ho h4 h1 (owns_store _ _ _ _ hf) (owns_store_again hf hsp) (entails_trans loose_sepConj (sepConj_mono (free_stays _ _ _ _ _ _ hlsp) hFl)) hB
-  have h6 := Satisfies.mono (Entails.of_eq (by ac_rfl : _ = (∃∗ lsp' : List (BitVec 64), ∃∗ lw' : List (BitVec 32), ∃∗ sbuf' : List (BitVec 8), ⌜lsp'.length = lsp.length ∧ lw'.length = lw.length ∧ sbuf'.length = wi.sbuf.length⌝ ∗
+  obtain ⟨g1, h5, hr1, hm1⟩ := sat_again_in (L1 := (∃∗ lsp' : List (BitVec 64), ∃∗ lw' : List (BitVec 32), ∃∗ sbuf' : List (BitVec 8), ⌜lsp'.length = lsp.length ∧ lw'.length = lw.length ∧ sbuf'.length = wi.sbuf.length⌝ ∗
+    FreeCells (small L) p.S lsp' lw' wi.sbase sbuf') ∗ Fl)
+    hK hk ho h4 hr h0 h1 (owns_store _ _ _ _ hf) (owns_store_again hf hsp) (entails_trans loose_sepConj (sepConj_mono (free_stays _ _ _ _ _ _ hlsp) hFl)) hB
+  have h6 := (Entails.of_eq (by ac_rfl : _ = (∃∗ lsp' : List (BitVec 64), ∃∗ lw' : List (BitVec 32), ∃∗ sbuf' : List (BitVec 8), ⌜lsp'.length = lsp.length ∧ lw'.length = lw.length ∧ sbuf'.length = wi.sbuf.length⌝ ∗
     FreeCells (small L) p.S lsp' lw' wi.sbase sbuf') ∗ ((StoreCells2 B p.S img' ∗ wT.cells p.S tv') ∗ Fl ∗
-      (ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os ∗ viewFixed (small L) p.S B inl σ st hs a lsp.length wi cg) ∗ Loose (Outside1 p) Fr))) h5
+      (ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os ∗ viewFixed (small L) p.S B inl σ st hs a lsp.length wi cg))) : _ ⊢ _) _ h5
   rw [sepExists_sepConj] at h6
-  obtain ⟨g6, ⟨lsp', h6⟩, hm6⟩ := h6
+  obtain ⟨lsp', h6⟩ := h6
   dsimp only at h6
   rw [sepExists_sepConj] at h6
   obtain ⟨lw', h6⟩ := h6
@@ -248,16 +251,16 @@ theorem second_view {L2 : ConLecheX86.Model.Lim2} {p : Places} {L Lw : Nat} {B :
   rw [sepExists_sepConj] at h6
   obtain ⟨sbuf', h6⟩ := h6
   dsimp only at h6
-  rw [sepConj_assoc] at h6
-  obtain ⟨⟨e1, e3, e2⟩, h7⟩ := sat_pure_front (⟨g6, h6, hm6⟩ : m1 ⊨ _)
-  refine ⟨lsp', lw', sbuf', e1, e3, e2, ?_⟩
+  rw [sepConj_assoc, pure_sepConj] at h6
+  obtain ⟨⟨e1, e3, e2⟩, h7⟩ := h6
+  refine ⟨lsp', lw', sbuf', e1, e3, e2, g1, ?_, hr1, hm1⟩
   rw [view_split]
   have q1 : PureW (OFM (L2 := L2) (small L) Lw) (small L) p.S B σ (gE (small L) Lw p.S inl st img' tv' lsp' lw' hs { wi with sbuf := sbuf' } a cg) := by
     have h8 := ConLecheX86.F2.Compose.FrPost.SecondStart.pureW_again Lws p1 (img := img') (tv := tv') (lsp := lsp') hi.1 ⟨hb, hi.2.1, hi.2.2⟩ hg ⟨hsp.bvb, hsp.gen.base, hsp.gen.lg⟩ e1
     have h9 := pureW_later (l := ⟨0#64, 0#64, 0#64, lw'⟩) h8 e3 rfl
     exact pureW_congr rfl rfl h9
   have q2 := pinsPure_buf (sbuf' := sbuf') e2 p2
-  refine Satisfies.mono ?_ h7
+  refine (?_ : _ ⊢ _) _ h7
   refine entails_trans (entails_trans (pure_intro p3) (entails_trans (pure_intro q2) (pure_intro q1))) (Entails.of_eq ?_)
   have ev : viewFixed (small L) p.S B inl σ st hs a lsp'.length { wi with sbuf := sbuf' } cg = viewFixed (small L) p.S B inl σ st hs a lsp.length wi cg := by rw [e1]; rfl
   rw [ev]

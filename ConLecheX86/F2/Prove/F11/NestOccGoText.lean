@@ -12,9 +12,11 @@ namespace ConLecheX86.F2.Prove.F11
 
 variable [XHost]
 
-theorem ib_nest_occ_go_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_nest_occ k)
-    (hlps : ConLecheX86.Prove.F9.LpsHas.lpsHasC.Meets 0 (Kraken.Labels.label! "lps_has")) (n : Nat) :
-    (ConLecheX86.F2.Prove.F11.NestOccGo.noccGoC n).Meets 0 (Kraken.Labels.label! "ib_nest_occ_go") :=
-  ConLecheX86.F2.Prove.F11.NestOccGo.noccGo_meets (ConLecheX86.F2.Prove.F11.NestOccCode.code_eq_text ▸ hk) hlps n
+theorem ib_nest_occ_go_met {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_nest_occ k)
+    (hlps : ConLecheX86.Prove.F9.LpsHas.lpsHasC.Meets 0 (Kraken.Labels.label! "lps_has")) (look : ConLecheX86.F2.Prove.Walk.Wn.Key.KLookRuns) (n : Nat) :
+    ConLecheX86.F2.Prove.F11.NestOccGo.Met n :=
+  have h0 : XInfixAt ConLecheX86.F2.Prove.F11.NestOccCode.codeAll k := ConLecheX86.F2.Prove.F11.NestOccCode.code_eq_text ▸ hk
+  have h : XInfixAt (ConLecheX86.F2.Prove.F11.NestOccCode.bT ++ ConLecheX86.F2.Prove.F11.NestOccCode.code) k := h0
+  ConLecheX86.F2.Prove.F11.NestOccGo.noccGo_met h.append_right hlps look n
 
 end ConLecheX86.F2.Prove.F11

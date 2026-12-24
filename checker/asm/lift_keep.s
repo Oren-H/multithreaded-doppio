@@ -1,0 +1,356 @@
+# @function lift_ln lift_gn lift_gn_e
+.text
+.globl lift_ln
+.type lift_ln, @function
+lift_ln:
+    testb $1, 96(%r14)
+    jne lift_loose
+lift_ln__door:
+    movl %edi, %eax
+    testq %rsi, %rsi
+    je lift_ln__ret
+    movzwl 2(%r15,%rdi,4), %r8d
+    cmpq $65535, %r8
+    jae lift_ln__go
+    cmpq %rdx, %r8
+    jbe lift_ln__ret
+lift_ln__go:
+    cmpq $65535, %rdx
+    jae cl_exhausted
+    movq %rsi, %r8
+    shrq $32, %r8
+    jne cl_exhausted
+    addl $65536, 3640(%r14)
+    jb lift_ln__wrap
+lift_ln__run:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    pushq %rdi
+    pushq %rsi
+    pushq %rdx
+    movq %rsi, %r13
+    movq %rdx, %rsi
+    movl 3908(%r14), %eax
+    movl %eax, 3912(%r14)
+    movl $0, 3908(%r14)
+    leaq -8(%rsp), %rax
+    movq %rax, 3920(%r14)
+    callq lift_gn
+    cmpq $0, 3920(%r14)
+    je lift_ln__full
+    movl 3912(%r14), %ecx
+    movl %ecx, 3908(%r14)
+    addq $24, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+lift_ln__ret:
+    retq
+lift_ln__wrap:
+    subq $8, %rsp
+    callq bw_clear
+    addq $8, %rsp
+    jmp lift_ln__run
+lift_ln__full:
+    movl 3912(%r14), %ecx
+    movl %ecx, 3908(%r14)
+    subq $1, 96(%r14)
+    popq %rdx
+    popq %rsi
+    popq %rdi
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp lift_loose
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+.size lift_ln, .-lift_ln
+.globl lift_gn
+.type lift_gn, @function
+lift_gn:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    movl 0(%r15,%rdi,4), %eax
+    cmpb $1, %al
+    je lift_gn__bvar
+    movl 3640(%r14), %edx
+    subq %rsi, %rdx
+    shlq $32, %rdx
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $29, %rcx
+    andl $262142, %ecx
+    cmpq %rdx, 278921216(%r14,%rcx,8)
+    jb lift_gn__miss
+    ja lift_gn__over
+    movl 278921224(%r14,%rcx,8), %eax
+    retq
+lift_gn__miss:
+    pushq %rdx
+    pushq %rcx
+    cmpb $5, %al
+    jne lift_gn__notapp
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl 4(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe lift_gn__app_f
+    movq %rbp, %rsi
+    callq lift_gn
+    movl %eax, %edi
+lift_gn__app_f:
+    movl %edi, %r12d
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe lift_gn__app_a
+    movq %rbp, %rsi
+    callq lift_gn
+    movl %eax, %edi
+lift_gn__app_a:
+    movl %edi, %esi
+    movl %r12d, %edi
+    callq st_mk_app
+lift_gn__out:
+    popq %r12
+    popq %rbp
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, 278921216(%r14,%rcx,8)
+    movl %eax, 278921224(%r14,%rcx,8)
+    retq
+lift_gn__notapp:
+    cmpb $6, %al
+    je lift_gn__bin
+    cmpb $7, %al
+    je lift_gn__bin
+    cmpb $8, %al
+    je lift_gn__let
+    cmpb $11, %al
+    je lift_gn__proj
+    addq $16, %rsp
+    movl %edi, %eax
+    retq
+lift_gn__bvar:
+    movq 8(%r15,%rdi,4), %rdi
+    addq %r13, %rdi
+    jmp st_mk_bvar
+lift_gn__bin:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl 4(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe lift_gn__bin_t
+    movq %rbp, %rsi
+    callq lift_gn
+    movl %eax, %edi
+lift_gn__bin_t:
+    movl %edi, %r12d
+    leaq 1(%rbp), %rsi
+    cmpq $65535, %rsi
+    jae lift_gn__bin_e
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpq %rsi, %rax
+    jbe lift_gn__bin_b
+    callq lift_gn
+    movl %eax, %edi
+lift_gn__bin_b:
+    movl %edi, %esi
+    movl %r12d, %edi
+    cmpb $6, 0(%r15,%rbx,4)
+    jne lift_gn__bin_pi
+    callq st_mk_lam
+    jmp lift_gn__out
+lift_gn__bin_pi:
+    callq st_mk_pi
+    jmp lift_gn__out
+lift_gn__let:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movq %rsi, %rbp
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe lift_gn__let_t
+    movq %rbp, %rsi
+    callq lift_gn
+    movl %eax, %edi
+lift_gn__let_t:
+    movl %edi, %r12d
+    movl 12(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpq %rbp, %rax
+    jbe lift_gn__let_v
+    movq %rbp, %rsi
+    callq lift_gn
+    movl %eax, %edi
+lift_gn__let_v:
+    shlq $32, %rdi
+    orq %rdi, %r12
+    leaq 1(%rbp), %rsi
+    cmpq $65535, %rsi
+    jae lift_gn__let_e
+    movl 24(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpq %rsi, %rax
+    jbe lift_gn__let_b
+    callq lift_gn
+    movl %eax, %edi
+lift_gn__let_b:
+    movl %edi, %edx
+    movl %r12d, %edi
+    movq %r12, %rsi
+    shrq $32, %rsi
+    callq st_mk_let
+    jmp lift_gn__out
+lift_gn__proj:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    movq %rdi, %rbx
+    movl 12(%r15,%rbx,4), %edi
+    callq lift_gn
+    movl %eax, %edx
+    movl 8(%r15,%rbx,4), %edi
+    movq 24(%r15,%rbx,4), %rsi
+    callq st_mk_proj
+    jmp lift_gn__out
+lift_gn__bin_e:
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_gn__bin_b
+    callq lift_gn_e
+    movl %eax, %edi
+    jmp lift_gn__bin_b
+lift_gn__let_e:
+    movl 24(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_gn__let_b
+    callq lift_gn_e
+    movl %eax, %edi
+    jmp lift_gn__let_b
+lift_gn__over:
+    pushq %rsi
+    callq wk_look
+    popq %rsi
+    testl %eax, %eax
+    je lift_gn__again
+    retq
+lift_gn__again:
+    cmpl $-1, 3908(%r14)
+    jae wk_own_full
+    movl 0(%r15,%rdi,4), %eax
+    jmp lift_gn__miss
+.size lift_gn, .-lift_gn
+.globl lift_gn_e
+.type lift_gn_e, @function
+lift_gn_e:
+    cmpb $1, 0(%r15,%rdi,4)
+    je lift_gn_e__bvar
+    movl 3640(%r14), %edx
+    subl $65535, %edx
+    shlq $32, %rdx
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $29, %rcx
+    andl $262142, %ecx
+    cmpq %rdx, 278921216(%r14,%rcx,8)
+    jb lift_gn_e__miss
+    ja lift_gn_e__over
+    movl 278921224(%r14,%rcx,8), %eax
+    retq
+lift_gn_e__bvar:
+    movq 8(%r15,%rdi,4), %rcx
+    cmpq $65535, %rcx
+    jae cl_exhausted
+    movl %edi, %eax
+    retq
+lift_gn_e__miss:
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    pushq %rdx
+    pushq %rcx
+    pushq %rbx
+    movq %rdi, %rbx
+    movl 0(%r15,%rbx,4), %eax
+    cmpb $5, %al
+    je lift_gn_e__app
+    cmpb $6, %al
+    je lift_gn_e__bin
+    cmpb $7, %al
+    je lift_gn_e__bin
+    cmpb $8, %al
+    je lift_gn_e__let
+    cmpb $11, %al
+    je lift_gn_e__proj
+    jmp lift_gn_e__out
+lift_gn_e__app:
+    movl 4(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_gn_e__app_a
+    callq lift_gn_e
+lift_gn_e__app_a:
+    movl 8(%r15,%rbx,4), %edi
+    jmp lift_gn_e__last
+lift_gn_e__bin:
+    movl 4(%r15,%rbx,4), %edi
+    jmp lift_gn_e__last
+lift_gn_e__let:
+    movl 8(%r15,%rbx,4), %edi
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_gn_e__let_v
+    callq lift_gn_e
+lift_gn_e__let_v:
+    movl 12(%r15,%rbx,4), %edi
+    jmp lift_gn_e__last
+lift_gn_e__proj:
+    movl 12(%r15,%rbx,4), %edi
+lift_gn_e__last:
+    movzwl 2(%r15,%rdi,4), %eax
+    cmpl $65535, %eax
+    jne lift_gn_e__out
+    callq lift_gn_e
+lift_gn_e__out:
+    movl %ebx, %eax
+    popq %rbx
+    popq %rcx
+    popq %rdx
+    movq %rdx, 278921216(%r14,%rcx,8)
+    movl %eax, 278921224(%r14,%rcx,8)
+    retq
+lift_gn_e__over:
+    pushq %rsi
+    callq wk_look
+    popq %rsi
+    testl %eax, %eax
+    je lift_gn_e__again
+    retq
+lift_gn_e__again:
+    cmpl $-1, 3908(%r14)
+    jae wk_own_full
+    movl 0(%r15,%rdi,4), %eax
+    jmp lift_gn_e__miss
+.size lift_gn_e, .-lift_gn_e

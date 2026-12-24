@@ -175,7 +175,7 @@ def FrPreJ5KStmt : Prop :=
     (RO3 code ro k0 k1 a ⊢ ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap) →
     ((Wof a + 1216#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) ∗
         ((Wof a + 2144#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗
-        ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut a ∗ zbytes (Wof a + 4096#64) 2093032 ∗
+        ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut a ∗ zbytes (Wof a + 4096#64) 2093016 ∗
         ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a ∗ RO3 code ro k0 k1 a ⊢
       (withArea (frMainC (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a)) (lineFc (mapOf a).cStrbuf) room
           hoistV preB) D).pre (x, loR a) e ∗ (FrFJ5 a ∗ ConLecheX86.F2.Compose.PinsM.Keep.KeepR a)
@@ -250,7 +250,7 @@ theorem fr_preJ5K
     (hfrro : RO3 code ro k0 k1 a ⊢ ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap) :
     ((Wof a + 1216#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) ∗
         ((Wof a + 2144#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗
-        ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut a ∗ zbytes (Wof a + 4096#64) 2093032 ∗
+        ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut a ∗ zbytes (Wof a + 4096#64) 2093016 ∗
         ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a ∗ RO3 code ro k0 k1 a ⊢
       (withArea (frMainC (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT (mapOf a)) (lineFc (mapOf a).cStrbuf) room
           hoistV preB) D).pre (x, loR a) e ∗ (FrFJ5 a ∗ ConLecheX86.F2.Compose.PinsM.Keep.KeepR a) := by

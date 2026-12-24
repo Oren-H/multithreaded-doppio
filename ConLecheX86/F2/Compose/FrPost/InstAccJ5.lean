@@ -33,7 +33,7 @@ theorem num_wr {S : BitVec 64} (h : WrOK (S + BitVec.ofNat 64 278921216) 2097152
   exact h
 
 /-- **The kept memo tables' write grant at their entry image**, from the work region's: the first two tables lie in
-the INST carve area's first `2 * 2 ^ lgInstM` words, the third in its area `(2490368, 147456)`, the tags
+the INST carve area's first `2 * 2 ^ lgInstM` words, the third in its area `(2490368, 151552)`, the tags
 and the numbered walk's table in the free range `(276824064, 58720256)`. -/
 theorem tblAcc_entry (a : CallArgs) (hok : ElOK a) (hw : WrOK a.work a.wlen)
     (hW : (Wof a).toNat + (mapOf a).endB ≤ 2 ^ 64) (hal : (Wof a).toNat % 8 = 0) :
@@ -59,8 +59,8 @@ theorem tblAcc_entry (a : CallArgs) (hok : ElOK a) (hw : WrOK a.work a.wlen)
       (8 * (List.replicate (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) a.b.size) 0#64).length)
     rw [List.length_replicate, BitVec.add_assoc, ← BitVec.ofNat_add]
     exact hwF.sub _ _ (by lia)
-  · have hlow : 2490368 + 147456 ≤ (mapOf a).endB :=
-      hM.ok.inside (2490368, 147456)
+  · have hlow : 2490368 + 151552 ≤ (mapOf a).endB :=
+      hM.ok.inside (2490368, 151552)
         (by simp only [ConLecheX86.F2.Prove.F0.LayoutMap.areas, ConLecheX86.F2.Prove.F0.LayoutMap.fixedAreas,
           List.mem_append, List.mem_cons, true_or, or_true])
     exact ⟨hwF.sub 2490368 147456 (by lia), by omega, hal⟩
@@ -68,8 +68,12 @@ theorem tblAcc_entry (a : CallArgs) (hok : ElOK a) (hw : WrOK a.work a.wlen)
       hM.ok.inside (276824064, 58720256)
         (by simp only [ConLecheX86.F2.Prove.F0.LayoutMap.areas, ConLecheX86.F2.Prove.F0.LayoutMap.fixedAreas,
           List.mem_append, List.mem_cons, true_or, or_true])
+    have hwk : 7113543680 + 269479936 ≤ Lof a := by
+      have h1 := hM.wka_lt_endB
+      have h2 : ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA + ConLecheX86.Hand.Prove.F0.WkLayout.C_WKA_BYTES = 7113543680 + 269479936 := by decide
+      lia
     refine ⟨hwF.sub 276828160 524288 (by lia), hwF.sub 277352448 262144 (by lia), ?_,
-      num_wr (hwF.sub 278921216 2097152 (by lia)), ConLecheX86.F2.Prove.Walk.Wn.NumGeom.of_room hal (by lia)⟩
+      num_wr (hwF.sub 278921216 2097152 (by lia)), ConLecheX86.F2.Prove.Walk.Wn.NumGeom.of_room hal (by lia), ConLecheX86.Hand.Kept.TblHead.wkAcc_nums (hwF.sub 58265728 262144 (by lia)) (hwF.sub 7248805888 134217728 (by lia)) (hwF.sub 7114061824 134742016 (by lia))⟩
     show (List.replicate (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) a.b.size) 0#64).length ≤ 2097152
     rw [List.length_replicate]
     exact Nat.pow_le_pow_right (by decide : 0 < 2) (ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_le (mapOf a) a.b.size)

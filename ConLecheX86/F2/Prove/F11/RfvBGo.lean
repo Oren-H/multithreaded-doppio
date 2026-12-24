@@ -1,0 +1,96 @@
+import ConLecheX86.F2.Prove.F11.RfvBGoREntry
+import ConLecheX86.F2.Prove.F11.RfvBGoRMemo2
+import ConLecheX86.F2.Prove.F11.RfvBGoRMissLP
+import ConLecheX86.F2.Prove.F11.RfvBGoRProj
+import ConLecheX86.F2.Prove.F11.RfvBGoRFvar
+import ConLecheX86.F2.Prove.F11.RfvBGoRMissApp
+import ConLecheX86.F2.Prove.F11.RfvBGoRMissLam
+import ConLecheX86.F2.Prove.F11.RfvBGoRMissPi
+import ConLecheX86.F2.Prove.F11.RfvBGoRApp
+import ConLecheX86.F2.Prove.F11.RfvBGoRLet
+import ConLecheX86.F2.Prove.F11.RfvBGoRPut
+import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.Prove.F11.RfvGoArm
+
+open Kraken.X64
+
+open Kraken.X64
+open Kraken.X64.Parser
+open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
+open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86.Prove.Store
+open_if_ns ConLecheX86.F2.Prove.Store
+  ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit
+namespace ConLecheX86.F2.Prove.F11.RfvB.GoM
+
+open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rfv ConLecheX86.Prove.F11.Rfv.GoM
+open_if_ns ConLecheX86.Prove.F11.Replace
+open ConLecheX86.F2.Prove.F11.RfvBCode
+open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace ConLecheX86.F2.Prove.F11.RfvB
+variable [XHost]
+
+abbrev MissAt (V : Tables2) (dm dd : Nat) (v : NodeE) : Prop :=
+  ∀ (x : RA V) (R : SepProp) (ra : Int64) (t : MachineData),
+    (ConLecheX86.F2.Prove.F11.RfvB.GoM.cuts V dm dd x R ra t).Region ((goC V dm dd).Outcome dd x R ra t) (.miss v)
+
+/-- The region of a cut, for every entry. -/
+abbrev RegionAt (V : Tables2) (dm dd : Nat) (c : Cut V) : Prop :=
+  ∀ (x : RA V) (R : SepProp) (ra : Int64) (t : MachineData),
+    (ConLecheX86.F2.Prove.F11.RfvB.GoM.cuts V dm dd x R ra t).Region ((goC V dm dd).Outcome dd x R ra t) c
+
+theorem r_miss_of {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvBCode.code k) (V : Tables2) (dm dd : Nat)
+    (happ : ∀ a b, MissAt V dm dd (.app a b)) (hlam : ∀ a b, MissAt V dm dd (.lam a b))
+    (hpi : ∀ a b, MissAt V dm dd (.forallE a b))
+    (x : RA V) (R : SepProp) (ra : Int64) (t : MachineData) (v : NodeE) :
+    (ConLecheX86.F2.Prove.F11.RfvB.GoM.cuts V dm dd x R ra t).Region ((goC V dm dd).Outcome dd x R ra t)
+      (.miss v) := by
+  match v with
+  | .app a b => exact happ a b x R ra t
+  | .lam a b => exact hlam a b x R ra t
+  | .forallE a b => exact hpi a b x R ra t
+  | .letE a b c => exact r_miss_let hk V dm dd x R ra t a b c
+  | .proj sn i e => exact r_miss_proj hk V dm dd x R ra t sn i e
+  | .bvar _ | .fvar _ _ | .sort _ | .const _ _ | .natLit _ | .strLit _ =>
+    intro s hpre
+    obtain ⟨-, -, -, -, -, hcp⟩ := hpre
+    exact (show False from hcp).elim
+
+theorem go_meets_of_arms {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvBCode.code k) (V : Tables2)
+    (dm dd : Nat) (hc : RfvCallees V dm) (hb : RBelow V dm dd)
+    (hfvar : ∀ i ty, RegionAt V dm dd (.fvar i ty))
+    (hmapp : ∀ a b, MissAt V dm dd (.app a b)) (hmlam : ∀ a b, MissAt V dm dd (.lam a b))
+    (hmpi : ∀ a b, MissAt V dm dd (.forallE a b))
+    (happ : ∀ a b a2 st1 g, RegionAt V dm dd (.app a b a2 st1 g))
+    (hlam : ∀ a b a2 st1 g, RegionAt V dm dd (.lam a b a2 st1 g))
+    (hlet : ∀ a b c, RegionAt V dm dd (.lett a b c))
+    (hput : ∀ r g, RegionAt V dm dd (.put r g)) :
+    (goC V dm dd).Meets dd (Kraken.Labels.label! "ib_replace_fvars_go_b") := by
+  rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
+  · intro x R ra t hcall hargs hacc hstk
+    have hmem := sysv_call_heap (by lia) hcall
+    obtain ⟨hal, hdf, _⟩ := hcall
+    exact (ConLecheX86.F2.Prove.F11.RfvB.GoM.cuts V dm dd x R ra t).runs_label (fun
+      | .entry => r_entry hk V dm dd x R ra t
+      | .fvar i ty => hfvar i ty x R ra t
+      | .memo v => r_memo hk V dm dd x R ra t v
+      | .miss v => r_miss_of hk V dm dd hmapp hmlam hmpi x R ra t v
+      | .app a b a2 st1 g => happ a b a2 st1 g x R ra t
+      | .lam a b a2 st1 g => hlam a b a2 st1 g x R ra t
+      | .lett a b c => hlet a b c x R ra t
+      | .proj sn i e => r_proj hk V dm dd hc hb x R ra t sn i e
+      | .put r g => hput r g x R ra t) .entry rfl ⟨rfl, EF.of hargs hacc hstk hal hdf hdd⟩ hmem
+  · exact Contract.Meets.of_large hdd _
+
+theorem go_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvBCode.code k) (V : Tables2) (dm dd : Nat)
+    (hc : RfvCallees V dm) (hb : RBelow V dm dd) :
+    (goC V dm dd).Meets dd (Kraken.Labels.label! "ib_replace_fvars_go_b") :=
+  go_meets_of_arms hk V dm dd hc hb
+    (fun i ty x R ra t => r_fvar hk V dm dd hb x R ra t i ty)
+    (fun a b x R ra t => r_miss_app hk V dm dd hb x R ra t a b)
+    (fun a b x R ra t => r_miss_lam hk V dm dd hb x R ra t a b)
+    (fun a b x R ra t => r_miss_pi hk V dm dd hc hb x R ra t a b)
+    (fun a b a2 st1 g x R ra t => r_app hk V dm dd hc x R ra t a b a2 st1 g)
+    (fun a b a2 st1 g x R ra t => r_lam hk V dm dd hc x R ra t a b a2 st1 g)
+    (fun a b c x R ra t => r_let hk V dm dd hc hb x R ra t a b c)
+    (fun r g x R ra t => r_put hk V dm dd x R ra t r g)
+
+end ConLecheX86.F2.Prove.F11.RfvB.GoM

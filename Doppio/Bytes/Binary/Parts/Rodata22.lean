@@ -4,7 +4,7 @@ public import Doppio.Bytes.Fast
 public import Doppio.Bytes.Binary.Data
 public import Doppio.Bytes.Binary.Symbols
 public import Doppio.Bytes.Binary.Texts
-import all ConLecheX86Text.Version30
+import all ConLecheX86Text.Version37
 import all ConLecheX86Text.PinData_7dff9c53
 
 /-!

@@ -35,13 +35,13 @@ theorem entryArgs_of {V : Tables2} (x : PromoArgs2 V) (henv : EnvAtBoundary2 x) 
 
 theorem inv_at_zone_ghost {V : Tables2}
     (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us)
-    (x : PromoArgs2 V) (hzone : ZoneOK2 x) (henv : EnvAtBoundary2 x) (hcut : CutStoreOK2 x)
+    (x : PromoArgs2 V) (sc : Scr V) (hsc : SrcIs V x.st x.sb sc) (hold : sc.old = scrW x) (hzone : ZoneOK2 x) (henv : EnvAtBoundary2 x) (hcut : CutStoreOK2 x)
     (hbefore : BeforeRehash2 x) (harena : ArenaOK2 x.st x.img.us) (hpay : PayloadOK2 x.st x.img.us) :
-    Inv x (entryGhostZ x) (fun _ c => c) (fun _ => []) :=
-  entry_inv hP x hzone henv harena hpay hbefore.imgs.1.wf2 (entryArgs_of x henv hcut hbefore)
+    Inv x (entryGhostZ x sc) (fun _ c => c) (fun _ => []) :=
+  entry_inv hP x sc hsc hold hzone henv harena hpay hbefore.imgs.1.wf2 (entryArgs_of x henv hcut hbefore)
 
-theorem entry_inv_region {V : Tables2} (x : PromoArgs2 V) : ConLecheX86.F2.Prove.Cap16.Top.Entry.EntryInv x := by
-  intro hP _hafter hbefore hzone henv hcut harena hpay _hlr
-  exact inv_at_zone_ghost hP x hzone henv hcut hbefore harena hpay
+theorem entry_inv_region {V : Tables2} (x : PromoArgs2 V) (sc : Scr V) : ConLecheX86.F2.Prove.Cap16.Top.Entry.EntryInv x sc := by
+  intro hsc hold hP _hafter hbefore hzone henv hcut harena hpay _hlr
+  exact inv_at_zone_ghost hP x sc hsc hold hzone henv hcut hbefore harena hpay
 
 end ConLecheX86.F2.Prove.Cap16.Top.Entry238

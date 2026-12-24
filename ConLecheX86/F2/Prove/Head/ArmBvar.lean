@@ -88,7 +88,7 @@ theorem r_bvar (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
   have h15s : s.regs.r15.toBitVec = y.B := by rw [hr.r15]; exact h.run.h15
   have hwB : RdOK s.regs.r15.toBitVec (4 * g.x.img.us.length) := by rw [h15s]; exact h.acc.1.2.1
   obtain ⟨htg, hsp3, ht32⟩ := nodeTag hok hv
-  obtain ⟨hj, hspj⟩ := nodeBvar hok hv
+  obtain ⟨hj, hspj⟩ := nodeBvar hok hv (bvar_small hok.wf hv (h.safe.range hok.wf hl).1)
   have hbx' : s.regs.rbx.toBitVec.toNat = g.s.t := by rw [hbx, ofNat64_toNat ht32]
   obtain ⟨hje, hi24, X, hslot⟩ := slot_of hok.wf hl h.safe hv
   have hstep : wmStepF2 L (runP K C n y) l g.s g.σ = rBvar g.s j g.σ := by
@@ -101,9 +101,9 @@ theorem r_bvar (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (fall
   have hhv : ∀ {v : Nat}, v < 2 ^ 32 → BitVec.setWidth 64 (BitVec.ofNat 32 v) = BitVec.ofNat 64 v := fun hv => zext (by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hv)
   simp only [Mem, KCells, StoreCells2, HwC] at hmem ⊢
   rw [← h15s] at hmem ⊢
-  xstep 3
+  xstep 2
   refine wpS_rcx (v := -BitVec.ofNat 64 j) ?_ ?_
-  · rw [hbx']; exact congrArg (fun z => -z) hj
+  · rw [hbx']; exact hj
   xstep 3
   ·
     rename_i hz

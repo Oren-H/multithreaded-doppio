@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.Store.MkBVar2
 import ConLecheX86Text.F2
 
@@ -13,9 +14,9 @@ open_if_ns ConLecheX86.Prove.Store.MkBVar ConLecheX86.Prove.Store ConLecheX86.Pr
 variable [XHost]
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.st_mk_bvar := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.st_mk_bvar := by rfl
 
-theorem st_mk_bvar_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k) :
+theorem st_mk_bvar_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar k) :
     mkBVarC.Meets 0 (Kraken.Labels.label! "st_mk_bvar") :=
   mkBVar_meets_code (code_eq_text ▸ hk)
 

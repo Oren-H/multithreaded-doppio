@@ -63,15 +63,16 @@ variable [XHost]
 omit [XHost] in
 /-- **What an arm hands to `out`**: the cells at the new images, the promotion's facts in the pure part. -/
 theorem goDone_intro {V : Tables2} {x : GoArgs V} {t s : MachineData} {st' : Store} {img' : StoreImg2}
-    {vi' : V.Img}
+    {vi' : V.Img} {sus' : List (BitVec 32)}
     (hφ : Promoted x.src x.st st' x.sb t.regs.rdi.toBitVec.toNat s.regs.rax.toBitVec.toNat ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      LitResOK st' x.lr ∧ ScratchOK x.src img'.us x.sus ∧ SrcAgree x.src st' x.sb ∧ st'.decl = x.st.decl ∧
+      LitResOK st' x.lr ∧ ScratchOK x.src img'.us x.old ∧ SrcAgree x.src st' x.sb ∧ st'.decl = x.st.decl ∧
       (∀ (h : Handle) (v : NodeN), st'.node? h = some (.n v) → x.st.node? h = none →
         ConLecheX86.F2.Prove.Env.nw img'.us h = 0) ∧
-      CacheZero2 st' img'.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st' img'.us) :
-    x.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' (t.regs.rsp.toBitVec - 8#64) ⊢ GoDone x t s :=
-  fun h hp => ⟨st', img', vi', (pure_intro hφ) h hp⟩
+      CacheZero2 st' img'.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st' img'.us ∧
+      Moved.Marks x.src st' x.img.limit x.sb x.old sus' ∧ Moved.KeepFrom x.img.limit (t.regs.rdi.toBitVec.toNat + 2) x.sus sus') :
+    ({ x with sus := sus' } : GoArgs V).cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' (t.regs.rsp.toBitVec - 8#64) ⊢ GoDone x t s :=
+  fun h hp => ⟨st', img', vi', sus', (pure_intro hφ) h hp⟩
 
 omit [XHost] in
 /-- A promoted handle is a 32-bit word. -/
@@ -96,20 +97,6 @@ theorem joinAcc {B S : BitVec 64} {st : Store} {img : StoreImg2} {sus : List (Bi
     (hok : StoreImgOK2 st img) (hsa : StoreAcc2 B S img) (hsc : ScratchAcc B img.limit sus) :
     RdOK B (4 * (img.us ++ sus).length) :=
   GoEntry.joinAcc hok hsa hsc
-
-omit [XHost] in
-/-- The fields of a read-store node sit in the joined list (`ScratchOK`'s `ArenaOK2`). -/
-theorem fields_of_src {src : Store} {us sus : List (BitVec 32)} (hs : ScratchOK src us sus)
-    {h : Handle} {v : Node} (hn : src.node? h = some v) : FieldsOK2 (us ++ sus) h v := by
-  unfold Store.node? at hn
-  obtain ⟨ent, he, rfl⟩ := Option.map_eq_some_iff.mp hn
-  exact (hs.2.1.node h ent he).2
-
-omit [XHost] in
-/-- The joined list is as long as the read store's capacity. -/
-theorem joined_len {src : Store} {us sus : List (BitVec 32)} (hs : ScratchOK src us sus) :
-    (us ++ sus).length = src.cap :=
-  GoEntry.joined_len hs
 
 /-- `StoreCells2` but its arena units (store's `GoEntry.StoreRest`). -/
 abbrev StoreRest (S : BitVec 64) (img : StoreImg2) : SepProp := GoEntry.StoreRest S img
@@ -226,14 +213,16 @@ theorem done4 {V : Tables2} {x : GoArgs V} {st1 st2 : Store} {img1 img2 : StoreI
     (hgr : Grow2 img1 img2)
     (hfresh : ((∃ e, v' = .e e ∧ (Node.e e).small = false) ∨ (∃ l, v' = .l l) ∨ (∃ v, v' = .n v)) →
       Fresh02 img1 img2 h' 2)
-    (hsok1 : ScratchOK x.src img1.us x.sus) (hsag1 : SrcAgree x.src st1 x.sb) (hlim1 : img1.limit ≤ x.sb)
+    (hsok1 : ScratchOK x.src img1.us x.old) (hsag1 : SrcAgree x.src st1 x.sb) (hlim1 : img1.limit ≤ x.sb)
     (hdecl1 : st1.decl = x.st.decl) (hnw1 : NwZero x.st st1 img1)
     (hcz1 : CacheZero2 st1 img1.us x.st.top)
     (hfr3 : (∃ n us, v' = .e (.const n us)) → Fresh02 img1 img2 h' 3)
     (hpz1 : ConLecheX86.Model.Store.PadsOK2 st1 img1.us)
-    (hpk : ConLecheX86.Model.Store.PadsOK2 st1 img1.us → ConLecheX86.Model.Store.PadsOK2 st2 img2.us) :
-    ScratchOK x.src img2.us x.sus ∧ SrcAgree x.src st2 x.sb ∧ st2.decl = x.st.decl ∧ NwZero x.st st2 img2 ∧
-      CacheZero2 st2 img2.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st2 img2.us := by
+    (hpk : ConLecheX86.Model.Store.PadsOK2 st1 img1.us → ConLecheX86.Model.Store.PadsOK2 st2 img2.us)
+    {sus1 : List (BitVec 32)} {h0 : Nat} (hma1 : Moved.Marks x.src st1 x.img.limit x.sb x.old sus1) (hke1 : Moved.KeepFrom x.img.limit h0 x.sus sus1) :
+    ScratchOK x.src img2.us x.old ∧ SrcAgree x.src st2 x.sb ∧ st2.decl = x.st.decl ∧ NwZero x.st st2 img2 ∧
+      CacheZero2 st2 img2.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st2 img2.us ∧
+      Moved.Marks x.src st2 x.img.limit x.sb x.old sus1 ∧ Moved.KeepFrom x.img.limit (h0 + 2) x.sus sus1 := by
   have hX : Ext st1 st2 := by
     rcases ConLecheX86.Link.intern2_cases hi with ⟨_, rfl⟩ | ⟨_, _, _, rfl, rfl⟩
     · exact Ext.refl _
@@ -242,7 +231,7 @@ theorem done4 {V : Tables2} {x : GoArgs V} {st1 st2 : Store} {img1 img2 : StoreI
     ConLecheX86.Prove.Cap16.Scratch.srcAgree_ext hsag1 hX,
     (decl_intern hi).trans hdecl1,
     nwZero_intern hi hwf1 hok1 hgr (fun v hv => hfresh (Or.inr (Or.inr ⟨v, hv⟩))) hnw1,
-    cz_intern hi hwf1 hok1 hgr hfresh hfr3 hcz1, hpk hpz1⟩
+    cz_intern hi hwf1 hok1 hgr hfresh hfr3 hcz1, hpk hpz1, Moved.marks_intern hwf1 hi hma1, hke1.mono (Nat.le_add_right _ _)⟩
 
 omit [XHost] in
 /-- The limit is the store's capacity, which an extension keeps. -/

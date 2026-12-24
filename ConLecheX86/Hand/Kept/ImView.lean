@@ -3,6 +3,7 @@ import ConLecheX86.Hand.Memo.MemoTable
 import ConLecheX86.Hand.Memo.LongKind
 import ConLecheX86.Hand.Kept.LrTab
 import ConLecheX86.Hand.Kept.NumTab
+import ConLecheX86.Hand.Kept.DoorEach
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Link2
 
@@ -51,30 +52,39 @@ def tagCells (S : BitVec 64) (m : TblImg) : SepProp :=
   ((S + 3616#64) ↦₆₄ (m.mask >>> 5)) ∗ ((S + 3624#64) ↦₆₄ (m.mask2 >>> 6)) ∗ memRegion (S + 276828160#64) 524288 ∗
     memRegion (S + 277352448#64) 262144
 
-/-- **The memo code's cells**: the three tables', the tag bytes and the numbered walk's. -/
 def tblCells (S : BitVec 64) (m : TblImg) : SepProp :=
-  tbl1Cells S m ∗ tbl2Cells S m ∗ tbl3Cells S m ∗ tagCells S m ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S m.num.1
+  tbl1Cells S m ∗ tbl2Cells S m ∗ tbl3Cells S m ∗ tagCells S m ∗ ConLecheX86.Hand.Kept.WkTab.doorCells S ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S m.num.1
+
+def tblCellsD (S : BitVec 64) (m : TblImg) : SepProp :=
+  tbl1Cells S m ∗ tbl2Cells S m ∗ tbl3Cells S m ∗ tagCells S m
 
 /-- The memo code's cells without the numbered walk's. -/
 def tblCells0 (S : BitVec 64) (m : TblImg) : SepProp :=
-  tbl1Cells S m ∗ tbl2Cells S m ∗ tbl3Cells S m ∗ tagCells S m
+  ConLecheX86.Hand.Kept.WkTab.doorCells S ∗ tblCellsD S m
+
+def tblCellsE (S : BitVec 64) (m : TblImg) (e : BitVec 32) : SepProp :=
+  ConLecheX86.Hand.Kept.WkTab.doorCellsE S e ∗ tblCellsD S m
 
 /-- **The number's cells apart.** -/
 theorem tblCells_split (S : BitVec 64) (m : TblImg) :
     tblCells S m = tblCells0 S m ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S m.num.1 := by
-  unfold tblCells tblCells0
+  unfold tblCells tblCells0 tblCellsD
   ac_rfl
 
 /-- The cells without the number's do not name it. -/
 theorem tblCells0_num (S : BitVec 64) (m : TblImg) (c : ConLecheX86.F2.Prove.Walk.Wn.NumK) : tblCells0 S { m with num := c } = tblCells0 S m := rfl
 
-theorem tblCells0_noro (S : BitVec 64) (m : TblImg) : (tblCells0 S m).NoRO :=
+theorem tblCellsD_noro (S : BitVec 64) (m : TblImg) : (tblCellsD S m).NoRO :=
   NoRO.sepConj
     (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _)
       (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.pointsToWords64 _ _))))
     (NoRO.sepConj (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.pointsToWords64 _ _)))
       (NoRO.sepConj (NoRO.pointsToWords64 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _)
         (NoRO.sepConj (NoRO.memRegion _ _) (NoRO.memRegion _ _))))))
+
+theorem tblCells0_noro (S : BitVec 64) (m : TblImg) : (tblCells0 S m).NoRO := NoRO.sepConj (ConLecheX86.Hand.Kept.WkTab.doorCells_noro S) (tblCellsD_noro S m)
+
+theorem tblCellsE_noro (S : BitVec 64) (m : TblImg) (e : BitVec 32) : (tblCellsE S m e).NoRO := NoRO.sepConj (ConLecheX86.Hand.Kept.WkTab.doorCellsE_noro S e) (tblCellsD_noro S m)
 
 theorem tblCells_noro (S : BitVec 64) (m : TblImg) : (tblCells S m).NoRO := by
   rw [tblCells_split]
@@ -180,7 +190,7 @@ variable [XHost]
 
 /-- The third table's access facts at the state block `S`: its bytes are writable and do not wrap, and it is 8-aligned. -/
 def LongAcc (S : BitVec 64) : Prop :=
-  WrOK (S + 2490368#64) 147456 ∧ S.toNat + 2490368 + 147456 ≤ 2 ^ 64 ∧ S.toNat % 8 = 0
+  WrOK (S + 2490368#64) 147456 ∧ S.toNat + 2490368 + 151552 ≤ 2 ^ 64 ∧ S.toNat % 8 = 0
 
 /-- The access facts of the tag bytes and of the numbered walk's table: the two arrays are writable, there is a byte for each slot (at most
 `2^21` words a table), and the walk's table is writable and in its place. -/
@@ -224,6 +234,28 @@ def imT0 (V : Tables2) (g : TblImg) : Tables2 where
   ok st img x := V.ok st img x.1 ∧ TblOK st x.2 ∧ TblKeep g x.2
   acc S x := V.acc S x.1 ∧ TblAcc S x.2
   noro S x := NoRO.sepConj (V.noro S x.1) (tblCells0_noro S x.2)
+
+def imTD (V : Tables2) (g : TblImg) : Tables2 where
+  Img := V.Img × TblImg
+  cells S x := V.cells S x.1 ∗ tblCellsD S x.2
+  ok st img x := V.ok st img x.1 ∧ TblOK st x.2 ∧ TblKeep g x.2
+  acc S x := V.acc S x.1 ∧ TblAcc S x.2
+  noro S x := NoRO.sepConj (V.noro S x.1) (tblCellsD_noro S x.2)
+
+def imT0E (V : Tables2) (g : TblImg) (e : BitVec 32) : Tables2 where
+  Img := V.Img × TblImg
+  cells S x := V.cells S x.1 ∗ tblCellsE S x.2 e
+  ok st img x := V.ok st img x.1 ∧ TblOK st x.2 ∧ TblKeep g x.2
+  acc S x := V.acc S x.1 ∧ TblAcc S x.2
+  noro S x := NoRO.sepConj (V.noro S x.1) (tblCellsE_noro S x.2 e)
+
+theorem imT0E_eq (V : Tables2) (g : TblImg) (e : BitVec 32) : imT0E V g e = ConLecheX86.Hand.Kept.WkTab.doorT (imTD V g) e := by
+  have h : (imT0E V g e).cells = (ConLecheX86.Hand.Kept.WkTab.doorT (imTD V g) e).cells := by
+    funext S x
+    exact sepConj_left_comm _ _ _
+  unfold imT0E ConLecheX86.Hand.Kept.WkTab.doorT at h ⊢
+  simp only at h
+  congr 1
 
 /-- **The field's access and place facts** at the state block `S`: the two tables' and the tenants'. -/
 def MemAcc (S : BitVec 64) (m : TblImg) : Prop := TblAcc S m ∧ FrAcc S m.fr

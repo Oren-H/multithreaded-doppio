@@ -17,83 +17,61 @@ open ConLecheX86.Prove.F11.G0.Fvar ConLecheX86.Prove.F11.G0.FvarGo
 
 open ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 open_if_ns ConLecheX86.F2.Prove.F11
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc Place IsPlace oWn wnWords wnSlots keyP nKey nRes numW wpS_nload)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Says Memo KLookRuns putK wpS_ask0 wpS_putK wpS_lookK)
 
 variable [XHost]
 
-/-! ## The write: the memo slot of the handle gets `r - 1`, then the return -/
-
 set_option maxHeartbeats 4000000 in
-theorem r_write {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : WalkArgs) (R : SepProp) (ra : Int64)
-    (t : MachineData) (r : Nat) (mws' : List (BitVec 64)) :
-    (cuts n x R ra t).Region ((fvrGoC n).Outcome 0 x R ra t) (.write r mws') := by
+theorem r_write {k : Nat} (hk : XInfixAt code k) (n : Nat) (x : KWalk) (R : SepProp) (ra : Int64)
+    (t : MachineData) (r : Nat) (w : NumSt) (pl : Place) :
+    (cuts n x R ra t).Region (Fin n x R ra t) (.write r w pl) := by
   xenter hk
   unfold Frame EntryOK at hpre
-  obtain ⟨⟨hsp, hbp, hbx, h13, h14, h15, hdf, hkept, ⟨hal, hargs, hacc, hg⟩, hfv⟩, hr12, hr, hwa, ⟨v, hv, hcomp⟩⟩ :=
-    hpre
-  obtain ⟨hwf, har, hn, h32, hve, hwk, hrbx⟩ := id hargs
-  obtain ⟨hB, h56, h532, h928, hW, hSA⟩ := id hacc
-  obtain ⟨hml, hmok, hmst, hlive⟩ := id hwa
-  obtain ⟨hml0, hmok0, hmst0, hslack, hwb⟩ := id hwk
+  obtain ⟨⟨hsp, hbp, hbx, h13, h14, h15, hdf, hkept, ⟨hal, hargs, hacc, hg⟩, hfv⟩, hr12, hr, haf, hpl⟩ := hpre
+  obtain ⟨hwf, har, hn, h32, hve, hwk⟩ := id hargs
+  obtain ⟨hB, hS4, hNA, hSA⟩ := id hacc
+  obtain ⟨hmm, hslack⟩ := id hwk
+  obtain ⟨hwT, -, hwW⟩ := id hNA
   have hlo32 : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by lia
-  rw [← h14] at h56 h532 h928
-  rw [frameMem_at hsp]
-  simp only [WalkCells]
-  rw [← h14]
-  have hsl : slotOf t.regs.rdi.toBitVec < 65536 := slotOf_lt t.regs.rdi.toBitVec
-  have hml' : mws'.length = 2097152 := hml
-  have hW' : WrOK x.wbase 16777216 := hW
-  have hwb' : x.wbase.toNat + 16777216 ≤ 2 ^ 64 := hwb
-  have hbx' : s.regs.rbx.toBitVec = x.wbase + 7340032#64 := by rw [hbx]; exact hrbx
-  xrun hk
-  rw [hbx', slot_off, slot7]
-  have hJ16 : (16 * slotOf s.regs.rbp.toBitVec + 7340032) % 16 = 0 := by lia
-  have hsl' : slotOf s.regs.rbp.toBitVec < 65536 := slotOf_lt _
-  have hJ2 : 16 * slotOf s.regs.rbp.toBitVec + 7340032 + 16 ≤ 16777216 := by lia
-  generalize hJ : 16 * slotOf s.regs.rbp.toBitVec + 7340032 = J at hJ16 hJ2 ⊢
-  have hJl : J / 8 + 1 < mws'.length := by lia
-  have hj : J / 16 = kslot fvKind (slotOf s.regs.rbp.toBitVec) := by
-    simp only [kslot, kSlots, fvKind]; lia
-  rw [slot_split x.wbase mws' hJ16 hJl]
-  have hAw : WrOK (x.wbase + BitVec.ofNat 64 J) 16 := hW'.within (by rw [off_eq _ (by lia)]; lia)
-  have hAr : RdOK (x.wbase + BitVec.ofNat 64 J) 16 := RdOK.of_wr hAw
-  generalize hA : x.wbase + BitVec.ofNat 64 J = A at hAw hAr ⊢
   have hr8 := t.regs.rsp.toBitVec.isLt
   have hWs : WrOK s.regs.rsp.toBitVec 32 := hSA.2.2.within (by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have hRs : RdOK s.regs.rsp.toBitVec 32 := RdOK.of_wr hWs
+  rw [← h14] at hS4 hwT hwW
+  have hS3640 : RdOK (s.regs.r14.toBitVec + 3640#64) 4 := RdOK.of_wr (hS4.sub 3640 4 (by decide))
+  have hko := ConLecheX86.F2.Prove.Walk.Wn.keyP_of h32 (Nat.zero_le 65535) hmm.pos hmm.ok.num
+  have hkey : s.regs.rbp.toBitVec + BitVec.setWidth 64 (numW w.num) <<< 32 = keyA x t := by
+    unfold numW
+    rw [BitVec.add_comm, haf.memo.num]
+    exact ConLecheX86.F2.Prove.Walk.Wn.keyP_reg0 hmm.pos hmm.ok.num h32 (by rw [hbp])
+  have haf' : KAfter (FvQ x.st x.c.num) x.c (putK w pl (keyA x t) (BitVec.setWidth 32 s.regs.r12.toBitVec)) :=
+    haf.put hpl hko (Says.mkP h32 (Nat.zero_le _) hmm.pos hmm.ok.num (by
+      show (BitVec.setWidth 32 s.regs.r12.toBitVec).toNat = _
+      rw [BitVec.toNat_setWidth, hr12, hr]))
+  rw [frameMem_at hsp]
+  simp only [KWalkCells]
+  rw [← h14]
+  have hrd : X86WP.MemRd (Satisfies (((s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
+      ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.r12.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ pl.off) ∗
+      ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.ws ∗ (((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ NumCells s.regs.r14.toBitVec w) ∗
+        memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ memRegion x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R))) (s.regs.r14.toBitVec + 3640#64) .W32 (numW w.num) :=
+    MemRd.of_pts32 (F := _) (by unfold NumCells; xent)
+  xstep 6
+  rw [hkey]
+  generalize keyA x t = K at haf' ⊢
+  refine wpS_putK (c := w) (i := pl) (F := ?F) (S := s.regs.r14.toBitVec) rfl haf.memo.ok hpl rfl hwT hwW ?hF ?_
+  case hF => xent
   xrun hk
   xend
-  have hne : fvP x.st t.regs.rdi.toBitVec.toNat ≠ 0 := by
-    intro h0; rw [(fvP_zero_iff hwf.toWF _ hve).1 h0] at hfv; exact absurd hfv (by decide)
-  have hle := fvP_le hwf.toWF t.regs.rdi.toBitVec.toNat
-  have hp : FvSlot x.st s.regs.rbp.toBitVec (BitVec.setWidth 32 (s.regs.r12.toBitVec - 1#64)) := by
-    show (BitVec.setWidth 32 (s.regs.r12.toBitVec - 1#64)).toNat + 1 = fvP x.st s.regs.rbp.toBitVec.toNat
-    rw [BitVec.toNat_setWidth, BitVec.toNat_sub, hr12, show (1#64 : BitVec 64).toNat = 1 from rfl, hbp, ← hr]
-    rw [← hr] at hne hle
-    lia
-  have hm2 : m ⊨ FrameMem x R ra t
-      (wPut mws' (J / 16) s.regs.rbp.toBitVec x.gen (BitVec.setWidth 32 (s.regs.r12.toBitVec - 1#64))) := by
-    rw [frameMem_at hsp]
-    simp only [WalkCells]
-    rw [← h14, ← slot_join x.wbase mws' hJ16 hJl, hA]
-    xsep hm
-  rw [hj] at hm2
-  refine go_ret _ ?_ ?_ ?_ ?_ (area_put hwa hsl' hp) ?_ (frameMem_ret hlo32 hm2)
-  · xnormt; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-  · fxs hdf
-  · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · fxs hbx
-    · xnormt; try rfl
-    · xnormt; try rfl
-    · fxs h13
-    · fxs h14
-    · fxs h15
-  · refine ⟨?_, ?_, ?_, ?_⟩
-    · fxs hkept.1
-    · fxs hkept.2.1
-    · fxs hkept.2.2.1
-    · fxs hkept.2.2.2
-  · xnormt
+  refine go_ret _ ?_ hdf ⟨hbx, rfl, rfl, h13, h14, h15⟩ hkept haf' ?_ (frameMem_ret (w := putK w pl K (BitVec.setWidth 32 s.regs.r12.toBitVec)) (i := pl) hlo32 ?_)
+  · show s.regs.rsp.toBitVec + 32#64 = _
+    rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · show s.regs.r12.toBitVec.toNat = _
     rw [hr12]; exact hr
+  · rw [frameMem_at hsp]
+    simp only [KWalkCells]
+    rw [← h14]
+    xsep hm
 
 end ConLecheX86.F2.Prove.F11.G0.FvarGo

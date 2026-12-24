@@ -17,13 +17,13 @@ structure ZaArgs where
 variable [XHost]
 
 def zaC : Contract ZaArgs where
-  pre x _ := memRegion x.p x.n ∗ (memRegion (x.S + 56098816#64) 524288 ∗ memRegion (x.S + 6979325952#64) 134217728)
+  pre x _ := memRegion x.p x.n ∗ (memRegion (x.S + 56098816#64) 524288 ∗ memRegion (x.S + 6979325952#64) 420474880)
   args x t := t.regs.r14.toBitVec = x.S ∧ t.regs.rdi.toBitVec = x.p ∧ t.regs.rsi.toBitVec.toNat = x.n
-  acc x _ := AreaOK x.p x.n ∧ AreaOK (x.S + 56098816#64) 524288 ∧ AreaOK (x.S + 6979325952#64) 134217728
-  post x _ _ := (x.p ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ (((x.S + 56098816#64) ↦₆₄* List.replicate (524288 / 8) 0#64) ∗ ((x.S + 6979325952#64) ↦₆₄* List.replicate (134217728 / 8) 0#64))
+  acc x _ := AreaOK x.p x.n ∧ AreaOK (x.S + 56098816#64) 524288 ∧ AreaOK (x.S + 6979325952#64) 420474880
+  post x _ _ := (x.p ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ (((x.S + 56098816#64) ↦₆₄* List.replicate (524288 / 8) 0#64) ∗ ((x.S + 6979325952#64) ↦₆₄* List.replicate (420474880 / 8) 0#64))
 
 theorem zaC_post (x : ZaArgs) (t s : MachineData) : zaC.post x t s = ((x.p ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ (((x.S + 56098816#64) ↦₆₄* List.replicate (524288 / 8) 0#64) ∗
-    ((x.S + 6979325952#64) ↦₆₄* List.replicate (134217728 / 8) 0#64))) := rfl
+    ((x.S + 6979325952#64) ↦₆₄* List.replicate (420474880 / 8) 0#64))) := rfl
 
 /-! ## The routine -/
 
@@ -41,7 +41,7 @@ def zaCuts (x : ZaArgs) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts ZaCu
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ s.regs.rdi.toBitVec = x.p ∧ s.regs.rsi.toBitVec.toNat = x.n
   mem
     | .entry => fun _ => Satisfies (memRegion (t.regs.rsp.toBitVec - 16#64) 8 ∗ (memRegion x.p x.n ∗ (memRegion (x.S + 56098816#64) 524288 ∗
-        (memRegion (x.S + 6979325952#64) 134217728 ∗ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (memRegion (t.regs.rsp.toBitVec - 8#64) 8 ∗ R))))))
+        (memRegion (x.S + 6979325952#64) 420474880 ∗ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (memRegion (t.regs.rsp.toBitVec - 8#64) 8 ∗ R))))))
   meas | .entry => fun _ => 0
 
 theorem jump_mem {r ra : BitVec 64} {a : BitVec 64} {ws : List (BitVec 64)} {Z1 Z2 R : SepProp} :
@@ -51,10 +51,10 @@ theorem jump_mem {r ra : BitVec 64} {a : BitVec 64} {ws : List (BitVec 64)} {Z1 
 
 omit [XHost] in
 theorem area_open (a : BitVec 64) {C Z1 Z2 G : SepProp} :
-    C ∗ (Z2 ∗ (Z1 ∗ (memRegion a 134217728 ∗ G))) ⊢ ∃∗ ws : List (BitVec 64), ⌜ws.length = 16777216⌝ ∗ (C ∗ ((a ↦₆₄* ws) ∗ (Z2 ∗ (Z1 ∗ G)))) := by
-  have hw := region_words 16777216 a (by decide)
-  have e : C ∗ (Z2 ∗ (Z1 ∗ (memRegion a 134217728 ∗ G))) = memRegion a (8 * 16777216) ∗ (C ∗ (Z2 ∗ (Z1 ∗ G))) := by
-    rw [show 8 * 16777216 = 134217728 by decide]; ac_rfl
+    C ∗ (Z2 ∗ (Z1 ∗ (memRegion a 420474880 ∗ G))) ⊢ ∃∗ ws : List (BitVec 64), ⌜ws.length = 52559360⌝ ∗ (C ∗ ((a ↦₆₄* ws) ∗ (Z2 ∗ (Z1 ∗ G)))) := by
+  have hw := region_words 52559360 a (by decide)
+  have e : C ∗ (Z2 ∗ (Z1 ∗ (memRegion a 420474880 ∗ G))) = memRegion a (8 * 52559360) ∗ (C ∗ (Z2 ∗ (Z1 ∗ G))) := by
+    rw [show 8 * 52559360 = 420474880 by decide]; ac_rfl
   rw [e]
   refine entails_trans (sepConj_mono_left hw) ?_
   rw [sepExists_sepConj]
@@ -100,7 +100,7 @@ theorem za_entry {k : Nat} (hk : XInfixAt zaCode k) (hz : zwC.Meets 0 (Kraken.La
   case hal => show (s2.regs.rsp.toBitVec + 8#64).toNat % 16 = 8; rw [hsp2]; exact hal
   case hdf => exact hs2.df
   case hargs =>
-    exact ⟨b1, ⟨2097152, by decide, by rw [hlen]⟩, by show _ + 8 * ws.length ≤ _; rw [hlen]; exact b5, congrArg (· + 6979325952#64) (hs2.r14.trans h14), by show _ = 8 * ws.length; rw [hlen]; rfl⟩
+    exact ⟨b1, ⟨6569920, by decide, by rw [hlen]⟩, by show _ + 8 * ws.length ≤ _; rw [hlen]; exact b5, congrArg (· + 6979325952#64) (hs2.r14.trans h14), by show _ = 8 * ws.length; rw [hlen]; rfl⟩
   case hacc => show WrOK _ (8 * ws.length); rw [hlen]; exact b6
   case hstk => show StackAt 16 (s2.regs.rsp.toBitVec + 8#64); rw [hsp2]; exact hstk
   case hout =>
@@ -116,7 +116,7 @@ theorem za_entry {k : Nat} (hk : XInfixAt zaCode k) (hz : zwC.Meets 0 (Kraken.La
             Satisfies (((x.S + 6979325952#64) ↦₆₄* List.replicate ws.length 0#64) ∗ ((x.p ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ (Z2 ∗ R))))) st.data.dmem := e4
         rw [hsp2, hlen, hZ2] at e4'
         refine Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Satisfies.mono (Entails.of_eq ?_) h) h) e4'
-        show _ = ((x.p ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ (((x.S + 56098816#64) ↦₆₄* List.replicate (524288 / 8) 0#64) ∗ ((x.S + 6979325952#64) ↦₆₄* List.replicate 16777216 0#64))) ∗ R
+        show _ = ((x.p ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ (((x.S + 56098816#64) ↦₆₄* List.replicate (524288 / 8) 0#64) ∗ ((x.S + 6979325952#64) ↦₆₄* List.replicate 52559360 0#64))) ∗ R
         ac_rfl
     · exact hends.elim
 
@@ -128,21 +128,21 @@ theorem za_meets_code {k : Nat} (hk : XInfixAt zaCode k) (hz : zwC.Meets 0 (Krak
   refine (zaCuts x R ra t).runs_label (fun | .entry => za_entry hk hz x R ra t hal h14 hacc hstk) .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, hdi, hsi⟩ ?_
   refine Satisfies.mono (Entails.of_eq ?_) hmem
   rw [stack16]
-  show _ ∗ _ ∗ (memRegion x.p x.n ∗ (memRegion (x.S + 56098816#64) 524288 ∗ memRegion (x.S + 6979325952#64) 134217728)) ∗ R = _
+  show _ ∗ _ ∗ (memRegion x.p x.n ∗ (memRegion (x.S + 56098816#64) 524288 ∗ memRegion (x.S + 6979325952#64) 420474880)) ∗ R = _
   ac_rfl
 
 theorem again_call (hz : zaC.Meets 16 (Kraken.Labels.label! "cap_zero_again")) {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {t s : MachineData}
     (hs : Held t s) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hstk : StackAt 32 t.regs.rsp.toBitVec) {S : BitVec 64} (h14 : t.regs.r14.toBitVec = S) {o n : Nat} {l done : List (Nat × Nat)}
-    (hok : ∀ p ∈ (o, n) :: (56098816, 524288) :: (6979325952, 134217728) :: l, AreaOK (S + BitVec.ofNat 64 p.1) p.2)
+    (hok : ∀ p ∈ (o, n) :: (56098816, 524288) :: (6979325952, 420474880) :: l, AreaOK (S + BitVec.ofNat 64 p.1) p.2)
     (hdi : s.regs.rdi.toBitVec = S + BitVec.ofNat 64 o) (hsi : s.regs.rsi.toBitVec = BitVec.ofNat 64 n) {F : SepProp}
     (h : ∀ s', Held t s' → (∀ p ∈ l, AreaOK (S + BitVec.ofNat 64 p.1) p.2) →
-      wpS rest Q E s' (Satisfies (CallMem (t.regs.rsp.toBitVec - 16#64) (zeroWords S ((6979325952, 134217728) :: (56098816, 524288) :: (o, n) :: done)) (anyAreas S l)
+      wpS rest Q E s' (Satisfies (CallMem (t.regs.rsp.toBitVec - 16#64) (zeroWords S ((6979325952, 420474880) :: (56098816, 524288) :: (o, n) :: done)) (anyAreas S l)
         (memRegion (t.regs.rsp.toBitVec - 32#64) 16 ∗ F)))) :
     wpS (⸨prog| callq cap_zero_again⸩ ++ rest) Q E s (Satisfies (CallMem (t.regs.rsp.toBitVec - 16#64) (zeroWords S done)
-      (anyAreas S ((o, n) :: (56098816, 524288) :: (6979325952, 134217728) :: l)) (memRegion (t.regs.rsp.toBitVec - 32#64) 16 ∗ F))) := by
+      (anyAreas S ((o, n) :: (56098816, 524288) :: (6979325952, 420474880) :: l)) (memRegion (t.regs.rsp.toBitVec - 32#64) 16 ∗ F))) := by
   have h1 : AreaOK (S + BitVec.ofNat 64 o) n := hok _ (List.mem_cons_self ..)
   have h2 : AreaOK (S + 56098816#64) 524288 := hok (56098816, 524288) (List.mem_cons_of_mem _ (List.mem_cons_self ..))
-  have h3 : AreaOK (S + 6979325952#64) 134217728 := hok (6979325952, 134217728) (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))
+  have h3 : AreaOK (S + 6979325952#64) 420474880 := hok (6979325952, 420474880) (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_self ..)))
   have hok' : ∀ p ∈ l, AreaOK (S + BitVec.ofNat 64 p.1) p.2 := fun p hp => hok p (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hp)))
   have hc : s.regs.rsp.toBitVec - 8#64 = t.regs.rsp.toBitVec - 16#64 := by rw [hs.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hc' : t.regs.rsp.toBitVec - 16#64 - BitVec.ofNat 64 16 = t.regs.rsp.toBitVec - 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
@@ -152,9 +152,9 @@ theorem again_call (hz : zaC.Meets 16 (Kraken.Labels.label! "cap_zero_again")) {
   case hd => decide
   case hmem =>
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (memRegion (s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 16) 16 ∗
-      ((memRegion (S + BitVec.ofNat 64 o) n ∗ (memRegion (S + 56098816#64) 524288 ∗ memRegion (S + 6979325952#64) 134217728)) ∗ (zeroWords S done ∗ (anyAreas S l ∗ F))))
+      ((memRegion (S + BitVec.ofNat 64 o) n ∗ (memRegion (S + 56098816#64) 524288 ∗ memRegion (S + 6979325952#64) 420474880)) ∗ (zeroWords S done ∗ (anyAreas S l ∗ F))))
     rw [hc, hc']
-    show memRegion _ 8 ∗ (zeroWords S done ∗ ((memRegion (S + BitVec.ofNat 64 o) n ∗ (memRegion (S + 56098816#64) 524288 ∗ (memRegion (S + 6979325952#64) 134217728 ∗ anyAreas S l))) ∗ (_ ∗ F))) ⊢ _
+    show memRegion _ 8 ∗ (zeroWords S done ∗ ((memRegion (S + BitVec.ofNat 64 o) n ∗ (memRegion (S + 56098816#64) 524288 ∗ (memRegion (S + 6979325952#64) 420474880 ∗ anyAreas S l))) ∗ (_ ∗ F))) ⊢ _
     exact Entails.of_eq (by ac_rfl)
   case hal => rw [hs.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hs.df
@@ -172,7 +172,7 @@ theorem again_call (hz : zaC.Meets 16 (Kraken.Labels.label! "cap_zero_again")) {
     have hm' : m ⊨ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ (memRegion (s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 16) 16 ∗ _) := hm
     rw [hc, hc'] at hm'
     refine Satisfies.mono (Entails.of_eq ?_) hm'
-    show _ = memRegion _ 8 ∗ ((((S + 6979325952#64) ↦₆₄* List.replicate (134217728 / 8) 0#64) ∗ (((S + 56098816#64) ↦₆₄* List.replicate (524288 / 8) 0#64) ∗
+    show _ = memRegion _ 8 ∗ ((((S + 6979325952#64) ↦₆₄* List.replicate (420474880 / 8) 0#64) ∗ (((S + 56098816#64) ↦₆₄* List.replicate (524288 / 8) 0#64) ∗
       (((S + BitVec.ofNat 64 o) ↦₆₄* List.replicate (n / 8) 0#64) ∗ zeroWords S done))) ∗ (anyAreas S l ∗ (_ ∗ F)))
     ac_rfl
 

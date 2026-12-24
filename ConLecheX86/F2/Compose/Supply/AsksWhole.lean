@@ -11,6 +11,7 @@ import ConLecheX86.F2.Prove.Head.Fns
 import ConLecheX86.F2.Prove.Head.InstLR
 import ConLecheX86.F2.Prove.Head.LvC
 import ConLecheX86.F2.Prove.View.StkWhole
+import ConLecheX86.Hand.Kept.WnStep
 
 open Kraken.X64
 
@@ -30,8 +31,8 @@ open ConLecheX86.F2.Prove.F7.AsksForm (CntW count_Q count_F count_Sh cells_cnt H
 
 namespace ConLecheX86.F2.Compose.Supply.AsksWhole
 
-local notation "CODE" => ConLecheX86.Text.Version30.code
-local notation "RO" => ConLecheX86.Text.Version30.rodata
+local notation "CODE" => ConLecheX86.Text.Version37.code
+local notation "RO" => ConLecheX86.Text.Version37.rodata
 
 section Doors
 variable [XHost]
@@ -102,26 +103,26 @@ end Doors
 variable [XHost] (M : LMap) {L2 : Lim2} (L : WholeLaws L2)
 
 theorem rest_words (S B : BitVec 64) (k : KeptW) (w : HmWords) : ∃ F : SepProp, ∀ w' : HmWords, HRest S w' = HRest S w →
-    (wmW M L).rest S B (setXs k { k.mem.fr.xs with w := w' }) = (((S + 3768#64) ↦₆₄ w'.deepSeen) ∗ F) := by
+    (wmW M L).rest0 S B (setXs k { k.mem.fr.xs with w := w' }) = (((S + 3768#64) ↦₆₄ w'.deepSeen) ∗ F) := by
   refine ⟨ConLecheX86.F2.Compose.Bridge.RangeTabK.keptOthersW M S k ∗ (((S + 640#64) ↦₆₄ k.mem.zmask) ∗
         FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
           ((FrXs.cntCells S k.mem.fr.xs ∗ FrXs.maskCells S k.mem.fr.xs ∗ HRest S w) ∗ FrXs.stkCells S k.mem.fr.xs) ∗
             FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗
               FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)) ∗
-        ConLecheX86.F2.Prove.Kept.MemoTable.tblCells0 S k.mem ∗ ConLecheX86.F2.Compose.Bridge.RangeTabK.walkW S k ∗
-          ((S + 3648#64) ↦₆₄ 4294967296#64) ∗ ((S + ConLecheX86.F2.Prove.Walk.Wn.oWn) ↦₆₄* k.mem.num.1.wn), fun w' h => ?_⟩
+        (ConLecheX86.Hand.Kept.WkTab.doorReg S ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblCellsD S k.mem) ∗ ConLecheX86.F2.Compose.Bridge.RangeTabK.walkW S k ∗
+          ((S + 3648#64) ↦₆₄ ConLecheX86.Hand.Kept.wnStep) ∗ ((S + ConLecheX86.F2.Prove.Walk.Wn.oWn) ↦₆₄* k.mem.num.1.wn) ∗ ConLecheX86.Hand.Kept.WkTab.WkCells S k.mem.num.1.wk, fun w' h => ?_⟩
   have e1 : ConLecheX86.F2.Compose.Bridge.RangeTabK.keptOthersW M S (setXs k { k.mem.fr.xs with w := w' }) = ConLecheX86.F2.Compose.Bridge.RangeTabK.keptOthersW M S k := rfl
-  have e2 : ConLecheX86.F2.Prove.Kept.MemoTable.tblCells0 S (setXs k { k.mem.fr.xs with w := w' }).mem = ConLecheX86.F2.Prove.Kept.MemoTable.tblCells0 S k.mem := rfl
+  have e2 : ConLecheX86.F2.Prove.Kept.MemoTable.tblCellsD S (setXs k { k.mem.fr.xs with w := w' }).mem = ConLecheX86.F2.Prove.Kept.MemoTable.tblCellsD S k.mem := rfl
   have e3 : ConLecheX86.F2.Compose.Bridge.RangeTabK.walkW S (setXs k { k.mem.fr.xs with w := w' }) = ConLecheX86.F2.Compose.Bridge.RangeTabK.walkW S k := rfl
   have e4 : ConLecheX86.F2.Compose.Bridge.KeptTblB.memRest S (setXs k { k.mem.fr.xs with w := w' }).mem = (((S + 640#64) ↦₆₄ k.mem.zmask) ∗
         FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
           ((FrXs.cntCells S k.mem.fr.xs ∗ FrXs.maskCells S k.mem.fr.xs ∗ HmW.cells S w') ∗ FrXs.stkCells S k.mem.fr.xs) ∗
             FrCtx.cells S k.mem.fr.ctx ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗
               FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)) := rfl
-  have e5 : (wmW M L).rest S B (setXs k { k.mem.fr.xs with w := w' }) = (ConLecheX86.F2.Compose.Bridge.RangeTabK.keptOthersW M S (setXs k { k.mem.fr.xs with w := w' }) ∗
+  have e5 : (wmW M L).rest0 S B (setXs k { k.mem.fr.xs with w := w' }) = (ConLecheX86.F2.Compose.Bridge.RangeTabK.keptOthersW M S (setXs k { k.mem.fr.xs with w := w' }) ∗
       ConLecheX86.F2.Compose.Bridge.KeptTblB.memRest S (setXs k { k.mem.fr.xs with w := w' }).mem ∗
-        ConLecheX86.F2.Prove.Kept.MemoTable.tblCells0 S (setXs k { k.mem.fr.xs with w := w' }).mem ∗ ConLecheX86.F2.Compose.Bridge.RangeTabK.walkW S (setXs k { k.mem.fr.xs with w := w' }) ∗
-          ((S + 3648#64) ↦₆₄ 4294967296#64) ∗ ((S + ConLecheX86.F2.Prove.Walk.Wn.oWn) ↦₆₄* k.mem.num.1.wn)) := rfl
+        (ConLecheX86.Hand.Kept.WkTab.doorReg S ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblCellsD S (setXs k { k.mem.fr.xs with w := w' }).mem) ∗ ConLecheX86.F2.Compose.Bridge.RangeTabK.walkW S (setXs k { k.mem.fr.xs with w := w' }) ∗
+          ((S + 3648#64) ↦₆₄ ConLecheX86.Hand.Kept.wnStep) ∗ ((S + ConLecheX86.F2.Prove.Walk.Wn.oWn) ↦₆₄* k.mem.num.1.wn) ∗ ConLecheX86.Hand.Kept.WkTab.WkCells S k.mem.num.1.wk) := rfl
   rw [e5, e1, e2, e3, e4, cells_cnt, h]
   ac_rfl
 

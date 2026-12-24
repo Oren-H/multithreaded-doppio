@@ -120,7 +120,7 @@ wm_inst__n:
   popq %rbx
   retq⸩
 
-/-- `wm_inst__big:` (16 instructions). -/
+/-- `wm_inst__big:` (18 instructions). -/
 def ins3 : Program := ⸨prog|
 wm_inst__big:
   movq %r12, %r13
@@ -132,7 +132,9 @@ wm_inst__big:
   jne wm_inst__new
   subl $65536, 3640(%r14)
   movl $0, 3644(%r14)
+  movl $2, 4020(%r14)
   callq asks_range_big
+  movl $0, 4020(%r14)
   movl 56(%rbp), %ecx
   movl %ecx, 3640(%r14)
   popq %r13
@@ -140,10 +142,12 @@ wm_inst__big:
   popq %rbx
   retq⸩
 
-/-- `wm_inst__new:` (8 instructions). -/
+/-- `wm_inst__new:` (10 instructions). -/
 def ins4 : Program := ⸨prog|
 wm_inst__new:
+  movl $1, 4020(%r14)
   callq asks_range_big
+  movl $0, 4020(%r14)
   movl 3640(%r14), %ecx
   cmpl %r13d, %ecx
   je wm_inst__r
@@ -165,6 +169,10 @@ def ins6 : Program := ⸨prog|
 wm_inst__closed:
   movl %edi, %eax
   retq⸩
+
+def ins6F : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax⸩
 
 /-- `wm_inst_l:` (12 instructions). -/
 def il0 : Program := ⸨prog|
@@ -299,13 +307,12 @@ wm_run__disp_na:
   movzbl (%r15,%rbx,4), %eax
   jmp wm_run__disp_c⸩
 
-/-- `wm_run__app_open:` (11 instructions). -/
+/-- `wm_run__app_open:` (10 instructions). -/
 def r8 : Program := ⸨prog|
 wm_run__app_open:
   cmpb $1, (%r15,%rcx,4)
   jne wm_run__app_rec
-  movq 8(%r15,%rcx,4), %rdx
-  negq %rdx
+  movslq 4(%r15,%rcx,4), %rdx
   movl -4(%r12,%rdx,4), %eax
   movl 4092(%r12,%rdx,4), %ecx
   movl %eax, (%r13)
@@ -343,11 +350,10 @@ wm_run__app_full:
   leaq 128(%rbp), %r8
   jmp wm_run__app_n⸩
 
-/-- `wm_run__bvar:` (13 instructions). -/
+/-- `wm_run__bvar:` (12 instructions). -/
 def r11 : Program := ⸨prog|
 wm_run__bvar:
-  movq 8(%r15,%rbx,4), %rcx
-  negq %rcx
+  movslq 4(%r15,%rbx,4), %rcx
   movl -4(%r12,%rcx,4), %ebx
   testl %ebx, %ebx
   jne wm_run__disp
@@ -1699,13 +1705,12 @@ wm_run__lapp_n:
   je wm_run__lapp_l
   jmp wm_run__ldisp⸩
 
-/-- `wm_run__lapp_open:` (10 instructions). -/
+/-- `wm_run__lapp_open:` (9 instructions). -/
 def r94 : Program := ⸨prog|
 wm_run__lapp_open:
   cmpb $1, (%r15,%rcx,4)
   jne wm_run__lapp_o
-  movq 8(%r15,%rcx,4), %rdx
-  negq %rdx
+  movslq 4(%r15,%rcx,4), %rdx
   movl -4(%r12,%rdx,4), %eax
   movl 4092(%r12,%rdx,4), %ecx
   subq $4, %r13
@@ -2036,11 +2041,16 @@ wm_run__again:
   movq %rax, 680(%r14)
   jmp wm_run__round⸩
 
-/-- `wm_run__noroom:` (3 instructions). -/
+/-- `wm_run__noroom:` (8 instructions). -/
 def r122 : Program := ⸨prog|
 wm_run__noroom:
   xorl %eax, %eax
   xorl %edx, %edx
+  retq
+  xorl %eax, %eax
+  xorl %eax, %eax
+  xorl %eax, %eax
+  xorl %eax, %eax
   retq⸩
 
 /-- `wm_core:` (34 instructions). -/
@@ -2228,9 +2238,9 @@ def code_wm_force : Program :=
 def code_wm_lv : Program :=
   lv0
 
-/-- `wm_inst`: 7 blocks, 58 instructions. -/
+/-- `wm_inst`: 7 blocks, 64 instructions. -/
 def code_wm_inst : Program :=
-  ins0 ++ ins1 ++ ins2 ++ ins3 ++ ins4 ++ ins5 ++ ins6
+  ins0 ++ ins1 ++ ins2 ++ ins3 ++ ins4 ++ ins5 ++ ins6 ++ ins6F
 
 /-- `wm_inst_l`: 4 blocks, 29 instructions. -/
 def code_wm_inst_l : Program :=

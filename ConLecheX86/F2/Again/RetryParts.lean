@@ -81,6 +81,7 @@ structure Parted (code ro : Program) (k0 k1 : Nat) (x : CallArgs) (w : Saved) (r
   cell : ∀ y, InRegion w.ersp 8 y → hR.phys y = none
   outR : ∀ y, InRegion x.work x.wlen y → hR.phys y = none
   ret : ∀ y, InRegion w.ersp 8 y → ¬ InRegion x.work x.wlen y
+  frame : (FirstFrame code ro k0 k1 x w ra v hE ws (exactly hR)).holds hF
 
 omit [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 /-- A read-write cell is in one of two disjoint heaps alone. -/
@@ -135,19 +136,27 @@ theorem union_none {h1 h2 : Heap} {y : BitVec 64} (h : (h1.union h2).phys y = no
 omit [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] in
 theorem ac_parts (T s t E c f o r q : SepProp) : (T ∗ s ∗ t) ∗ (E ∗ c ∗ f ∗ o ∗ (r ∗ q)) = (T ∗ (s ∗ (E ∗ (c ∗ f)))) ∗ (t ∗ (o ∗ (r ∗ q))) := by ac_rfl
 
+omit [ConLecheX86.F2.Flush.Tiers.SecondRun] in
+theorem frame_has {code ro : Program} {k0 k1 : Nat} {x : CallArgs} {w : Saved} {ra v : BitVec 64} {hE hR hF : Heap} {ws : List (BitVec 64)}
+    (hf : (FirstFrame code ro k0 k1 x w ra v hE ws (exactly hR)).holds hF) {m : DataMem} (h : hF.KMatches m) : hR.KMatches m := by
+  obtain ⟨e, r1, d1, rfl, he, c, r2, d2, rfl, hc, f, r3, d3, rfl, hfl, o, r4, d4, rfl, ho, rt, rr, d5, rfl, hrt, rfl⟩ := hf
+  exact Heap.KMatches.union_right d5 (Heap.KMatches.union_right d4 (Heap.KMatches.union_right d3 (Heap.KMatches.union_right d2 (Heap.KMatches.union_right d1 h))))
+
 /-- **The first start's memory, in its parts.** -/
-theorem parted_of {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} {w : Saved} {ra : BitVec 64} {R : SepProp} {hT hE hF : Heap} {ws : List (BitVec 64)} {m0 : DataMem}
-    (hM : Marked1 P x w hT hE ws) (hf : (FirstFrame code ro k0 k1 x w ra hE ws R).holds hF)
+theorem parted_of {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} {w : Saved} {ra v : BitVec 64} {R : SepProp} {hT hE hF : Heap} {ws : List (BitVec 64)} {m0 : DataMem}
+    (hM : Marked1 P x w hT hE ws) (hf : (FirstFrame code ro k0 k1 x w ra v hE ws R).holds hF)
     (h0 : m0 ⊨ (exactly hT ∗ memRegion (P.top x - 8#64) 8 ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells) ∗ exactly hF) :
-    ∃ hB hR : Heap, Parted code ro k0 k1 x w ra R hT hE hF ws (P.top x) (ws.getD 273 0#64) m0 hB hR := by
+    ∃ hB hR : Heap, Parted code ro k0 k1 x w ra R hT hE hF ws (P.top x) v m0 hB hR := by
   obtain ⟨e, r1, d1, rfl, he, c, r2, d2, rfl, hc, f, r3, d3, rfl, hfl, o, r4, d4, rfl, ho, rt, rr, d5, rfl, hrt, hrr⟩ := hf
   rw [show e = hE from he] at h0 d1 ⊢
-  have h1 : m0 ⊨ (exactly hT ∗ (InsideCells (Wof x) (P.top x) (ws.getD 273 0#64) hE ws)) ∗ BesideCells code ro k0 k1 x w ra (exactly rr) := by
+  have hfr : (FirstFrame code ro k0 k1 x w ra v hE ws (exactly rr)).holds (hE.union (c.union (f.union (o.union (rt.union rr))))) :=
+    ⟨hE, _, d1, rfl, rfl, c, _, d2, rfl, hc, f, _, d3, rfl, hfl, o, _, d4, rfl, ho, rt, rr, d5, rfl, hrt, rfl⟩
+  have h1 : m0 ⊨ (exactly hT ∗ (InsideCells (Wof x) (P.top x) v hE ws)) ∗ BesideCells code ro k0 k1 x w ra (exactly rr) := by
     refine Satisfies.mono ?_ h0
-    refine entails_trans (sepConj_mono_right (?_ : _ ⊢ exactly hE ∗ ((Wof x + 57737216#64) ↦₆₄* ws) ∗ Flag (Wof x) (ws.getD 273 0#64) ∗ RO2 code ro k0 k1 x ∗ ((w.ersp ↦₆₄ ra) ∗ exactly rr))) (Entails.of_eq (ac_parts _ _ _ _ _ _ _ _ _))
+    refine entails_trans (sepConj_mono_right (?_ : _ ⊢ exactly hE ∗ ((Wof x + 57737216#64) ↦₆₄* ws) ∗ Flag (Wof x) v ∗ RO2 code ro k0 k1 x ∗ ((w.ersp ↦₆₄ ra) ∗ exactly rr))) (Entails.of_eq (ac_parts _ _ _ _ _ _ _ _ _))
     rintro g rfl
     exact ⟨hE, _, d1, rfl, rfl, c, _, d2, rfl, hc, f, _, d3, rfl, hfl, o, _, d4, rfl, ho, rt, rr, d5, rfl, hrt, rfl⟩
-  obtain ⟨hB, hB1, -, hm⟩ : ∃ hB : Heap, (BesideCells code ro k0 k1 x w ra (exactly rr)).holds hB ∧ hB.KMatches m0 ∧ m0 ⊨ (exactly hT ∗ (InsideCells (Wof x) (P.top x) (ws.getD 273 0#64) hE ws)) ∗ exactly hB := by
+  obtain ⟨hB, hB1, -, hm⟩ : ∃ hB : Heap, (BesideCells code ro k0 k1 x w ra (exactly rr)).holds hB ∧ hB.KMatches m0 ∧ m0 ⊨ (exactly hT ∗ (InsideCells (Wof x) (P.top x) v hE ws)) ∗ exactly hB := by
     obtain ⟨_, ⟨g1, g2, hd, rfl, ha, hb⟩, hm⟩ := h1
     exact ⟨g2, hb, Heap.KMatches.union_right hd hm, _, ⟨g1, g2, hd, rfl, ha, rfl⟩, hm⟩
   have hret : ∀ y, InRegion w.ersp 8 y → rr.phys y = none := fun y hy => by
@@ -166,7 +175,7 @@ theorem parted_of {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} 
     refine ⟨?_, e.2⟩
     have h3 : ¬ InRegion w.ersp 8 y := fun h => ((owns_word64 w.ersp ra) rt' hrt').1 y |>.mp h e.1
     exact Classical.byContradiction fun hn => h3 (((owns_word64 w.ersp ra) rt hrt).1 y |>.mpr hn)
-  refine ⟨hB, rr, Satisfies.mono (Entails.of_eq (sepConj_assoc _ _ _)) hm, hB1, hrr, hout, fun m h => ?_, hret, fun y hy => (hin y (hout y hy)).2, fun y hy hr => ?_⟩
+  refine ⟨hB, rr, Satisfies.mono (Entails.of_eq (sepConj_assoc _ _ _)) hm, hB1, hrr, hout, fun m h => ?_, hret, fun y hy => (hin y (hout y hy)).2, fun y hy hr => ?_, hfr⟩
   · exact Heap.KMatches.union_right d5 (Heap.KMatches.union_right d4 (Heap.KMatches.union_right d3 (Heap.KMatches.union_right d2 (Heap.KMatches.union_right d1 h))))
   · exact (((owns_word64 w.ersp ra) rt hrt).1 y |>.mp hy) (hin y (hout y hr)).1
 

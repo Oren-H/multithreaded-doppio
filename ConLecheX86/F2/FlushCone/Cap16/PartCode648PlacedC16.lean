@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
 import ConLecheX86.F2.Flush.Placed
 import ConLecheX86.Compose.HostOf
@@ -11,16 +11,16 @@ namespace ConLecheX86.F2.Prove.Cap16.Code648PlacedC16
 
 open X86WP ConLecheX86.Check.Final
 
-theorem code_eq_c16 : ConLecheX86.F2.Prove.Cap16.Code.code = ConLecheX86.Text.Version30.fn.cap_promote :=
+theorem code_eq_c16 : ConLecheX86.F2.Prove.Cap16.Code.code = ConLecheX86.Text.Version37.fn.cap_promote :=
   ConLecheX86.F2.Prove.Cap16.Code.code_eq_text
 
-theorem file_placed {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro] :
+theorem file_placed {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ro] :
     ∃ k, XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code k := by
   obtain ⟨k, hk⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro) ConLecheX86.F2.Flush.Placed.inf_cap_promote
   exact ⟨k, by rw [code_eq_c16]; exact hk⟩
 
 open ConLecheX86.F2.Prove.Cap16 in
-theorem placed8 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro] :
+theorem placed8 {ro : Program} [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ro] :
     (∃ k, XInfixAt Code.code_cap_promote k) ∧ (∃ k, XInfixAt Code.code_cap_promote_go k) ∧
     (∃ k, XInfixAt Code.code_cap_promote_kid k) ∧ (∃ k, XInfixAt Code.code_cap_promote_field k) ∧
     (∃ k, XInfixAt Code.code_cap_promote_list k) ∧ (∃ k, XInfixAt Code.code_cap_promote_rules k) ∧

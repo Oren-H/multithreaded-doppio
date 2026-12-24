@@ -22,6 +22,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind Co
 open ConLecheX86.Prove.Walk
 
 namespace ConLecheX86.F2.Prove.F11.TargetAbs
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.TargetAbs
 
 open_if_ns ConLecheX86.F2.Prove.F11
@@ -348,27 +349,21 @@ theorem taw_rewalk (names : List Handle) (lvls : Handle) (holes : List Handle) :
     · cases hrun
 
 theorem AbsP.mono {names : List Handle} {lvls : Handle} {holes : List Handle} {st st2 : Store}
-    {key : BitVec 64} {res : BitVec 32} (hp : AbsP names lvls holes st key res) (hwf : st.WF)
-    (hl : HolesLive holes st) (hx : Ext st st2) (hwf2 : st2.WF) : AbsP names lvls holes st2 key res := by
-  intro e he hk
-  have h1 := hp e he hk
-  exact taw_rewalk names lvls holes e st _ st hwf hl (taw_start hwf h1) h1 st2 hx hwf2
+    {e d : Nat} {res : BitVec 32} (hp : AbsP names lvls holes st e d res) (hwf : st.WF)
+    (hl : HolesLive holes st) (hx : Ext st st2) (hwf2 : st2.WF) : AbsP names lvls holes st2 e d res :=
+  taw_rewalk names lvls holes e st _ st hwf hl (taw_start hwf hp) hp st2 hx hwf2
 
-/-- A run's own result is a right slot at every larger well-formed store. -/
+theorem AbsM.mono {names : List Handle} {lvls : Handle} {holes : List Handle} {st st2 : Store} {N : Nat} {c : NumSt} (h : AbsM names lvls holes st N c) (hwf : st.WF)
+    (hl : HolesLive holes st) (hx : Ext st st2) (hwf2 : st2.WF) : AbsM names lvls holes st2 N c :=
+  ConLecheX86.F2.Prove.Walk.Wn.Key.Memo.mono h (ConLecheX86.F2.Prove.Walk.Wn.Key.Says.mono fun _ _ _ hp => hp.mono hwf hl hx hwf2)
+
 theorem AbsP.of_run {names : List Handle} {lvls : Handle} {holes : List Handle} {st st1 st2 : Store} {e : Handle}
     {r : Handle} (hwf : st.WF) (hl : HolesLive holes st) (hrun : taw names lvls holes e st = some (r, st1))
-    (hx : Ext st1 st2) (hwf2 : st2.WF) (he : e < 2 ^ 32) (hr : r < 2 ^ 32) :
-    AbsP names lvls holes st2 (BitVec.ofNat 64 e) (BitVec.ofNat 32 r) := by
-  intro e' he' hk
-  have hee : e' = e := by
-    have := congrArg BitVec.toNat hk
-    simp only [BitVec.toNat_ofNat] at this
-    rw [Nat.mod_eq_of_lt (show (e : Nat) < 2 ^ 64 from Nat.lt_trans he (by decide)),
-      Nat.mod_eq_of_lt (show (e' : Nat) < 2 ^ 64 from Nat.lt_trans he' (by decide))] at this
-    exact this.symm
-  subst hee
+    (hx : Ext st1 st2) (hwf2 : st2.WF) (hr : r < 2 ^ 32) :
+    AbsP names lvls holes st2 e 0 (BitVec.ofNat 32 r) := by
+  unfold AbsP
   rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt (show (r : Nat) < 2 ^ 32 from hr)]
-  exact taw_rewalk names lvls holes e' st r st1 hwf hl (taw_start hwf hrun) hrun st2 hx hwf2
+  exact taw_rewalk names lvls holes e st r st1 hwf hl (taw_start hwf hrun) hrun st2 hx hwf2
 
 /-! ## The model's run at a tier context: the policy and the fuel -/
 

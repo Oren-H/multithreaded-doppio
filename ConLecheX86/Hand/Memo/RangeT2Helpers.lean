@@ -439,13 +439,12 @@ theorem acc_same [XHost] {m m' : TblImg} (hs : TblSame m m') {S : BitVec 64} (h 
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   exact ⟨by rw [hb, hl]; exact h1, by rw [hb2, hl2]; exact h2, h3, h4, h5, by rw [hl]; exact h6⟩
 
-/-- The cells of the call's image at the view `imT0 V G`. -/
-theorem cells_vi [XHost] {V : Tables2} {G : TblImg} (S : BitVec 64) (x : Args (imT0 V G)) :
-    (imT0 V G).cells S x.vi = (V.cells S x.vi.1 ∗ tblCells0 S x.vi.2) := rfl
+theorem cells_vi [XHost] {V : Tables2} {G : TblImg} {en : BitVec 32} (S : BitVec 64) (x : Args (imT0E V G en)) :
+    (imT0E V G en).cells S x.vi = (V.cells S x.vi.1 ∗ tblCellsE S x.vi.2 en) := rfl
 
 /-- **The hit's answer**: a slot of the second table whose seven key words are the call's holds the memo-free
 answer of the call in its word 4, the store unchanged. -/
-theorem hit_res [XHost] {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) {Y : BitVec 64}
+theorem hit_res [XHost] {V : Tables2} {G : TblImg} {en : BitVec 32} (x : Args (imT0E V G en)) (t : MachineData) {Y : BitVec 64}
     (htok : TblOK x.st x.vi.2) (hwf : x.st.WF) (hrdi : t.regs.rdi.toBitVec.toNat < 2 ^ 32)
     (hcx : t.regs.rcx.toBitVec.toNat < satLbr) (hk : TwoK x) (hY : SlotIn2 x.vi.2 Y)
     (hh : Hit2 x.vi.2 Y (kw2 x t) 6) (h7 : x.vi.2.ws2.getD (Y.toNat / 8 + 7) 0 = kv (kw2 x t) 6) :

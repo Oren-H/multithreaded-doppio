@@ -54,7 +54,7 @@ theorem zavHot (hroom : SbRoom M F11 Front Lw) :
   have hn : ∀ h, (szOf M F11 Front Lw L S B d s' g' w).rs.store.node? h = w.st2.node? h := fun h => by
     rw [szOf_node? M F11 Front Lw L S B d s' g' w (by rw [hst]; exact hso.wf) h, hst]
   refine ⟨hso.tapp.congr hn, hso.tlam.congr hn, hso.tpi.congr hn, ?_⟩
-  obtain ⟨-, hafter, hT, -, hM2, hPP, -⟩ := hp
+  obtain ⟨-, hafter, hT, -, hM2, hPP, -, hsus⟩ := hp
   have hg : g' = ConLecheX86.F2.Prove.Cap16.PartStep.afterG w.g
       (ConLecheX86.F2.Prove.Cap16.DataCM.wOfCM M F11 Front Lw S B w.s w.g w.img2 w.vi2 w.e2 w.st2) w.st2.top :=
     congrArg Prod.snd hafter
@@ -72,14 +72,15 @@ theorem zavHot (hroom : SbRoom M F11 Front Lw) :
     rw [hWS w.s]
     exact hcap
   have hplsb : w.g.o.2.promoLimit.toNat = w.g.o.2.scrBase.toNat := hT'.pl_sb
-  have hlen : (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat).length = w.g.o.2.arenaEnd.toNat := by
-    rw [List.length_append, List.length_drop, hl2, hl']
+  have hsus' : w.sus.length = (w.img'.us.drop w.g.o.2.promoLimit.toNat).length := hsus
+  have hlen : (w.img2.us ++ w.sus).length = w.g.o.2.arenaEnd.toNat := by
+    rw [List.length_append, hsus', List.length_drop, hl2, hl']
     lia
   have hag : ∀ j, j < w.img2.us.length →
-      (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat).getD j 0 = w.img2.us.getD j 0 := fun j hj => by
+      (w.img2.us ++ w.sus).getD j 0 = w.img2.us.getD j 0 := fun j hj => by
     simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left hj]
   have htop2 : w.st2.top ≤ w.img2.us.length := by rw [harena.len]; exact hso.wf2.top_le
-  show BehindOK _ (w.img2.us ++ w.img'.us.drop w.g.o.2.promoLimit.toNat)
+  show BehindOK _ (w.img2.us ++ w.sus)
   refine BehindOK.raise hso.wf2 hso.behind hn (by rw [hlen, hl2]; lia)
     (fun j hj => hag j (Nat.lt_of_lt_of_le hj htop2)) (fun hlt => ?_)
   have hlt' : w.st2.top < w.g.o.2.scrBase.toNat := hlt

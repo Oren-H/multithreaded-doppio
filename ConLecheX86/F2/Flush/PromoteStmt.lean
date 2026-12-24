@@ -165,8 +165,10 @@ def capPromoteC2 (V : Tables2) : Contract (PromoArgs2 V) where
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧
     V.acc t.regs.r14.toBitVec x.vi ∧ EnvAcc x.e ∧ StackArea x.lo t.regs.rsp.toBitVec
   post x t _s := ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ e' : EnvImg, ∃∗ st2 : Store,
-      ∃∗ rho : Handle → Handle,
-    ⌜ConLecheX86.Cap16.capPromote_denote x.st st2 x.sb st2.top rho
+      ∃∗ rho : Handle → Handle, ∃∗ sus : List (BitVec 32),
+    ⌜
+      sus.length = (x.img.us.drop x.pl).length ∧
+      ConLecheX86.Cap16.capPromote_denote x.st st2 x.sb st2.top rho
         (ConLecheX86.Model.Cap16.promoteRoots x.fe.base.consts.toList x.fe.base.tables.toList) ∧
       ConLecheX86.Model.Cap16.Spec x.sb x.P x.pl x.st x.fe.base.consts.toList x.fe.base.tables.toList st2
         (x.fe.base.mapH rho).consts.toList (x.fe.base.mapH rho).tables.toList ∧
@@ -195,7 +197,7 @@ def capPromoteC2 (V : Tables2) : Contract (PromoArgs2 V) where
       PromoTopCell t.regs.r14.toBitVec st2.top ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec e' e'.et ∗ LimitCell t.regs.r14.toBitVec x.lim ∗
       StackCells x.lo t.regs.rsp.toBitVec ∗
-      ScratchCells2 t.regs.r15.toBitVec x.pl (x.img.us.drop x.pl))
+      ScratchCells2 t.regs.r15.toBitVec x.pl sus)
   ends _ t a s := ConLecheX86.Prove.F1.GiveUpAt t a s
 
 abbrev CapPromoteMeets2 (V : Tables2) : Prop :=

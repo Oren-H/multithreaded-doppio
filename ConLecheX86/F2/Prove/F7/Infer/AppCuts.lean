@@ -105,7 +105,7 @@ def LoopRegs (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) HFD)
     q.regs.rsp.toBitVec.toNat + g.nd = t.regs.rsp.toBitVec.toNat - 88 ∧
     q.df = false ∧ Kept t q ∧ q.regs.r14 = t.regs.r14 ∧ q.regs.r15 = t.regs.r15 ∧
     q.regs.r12.toBitVec.toNat = y.a.d ∧ EntryOK W n y t ∧
-    g.nd % 16 = 0 ∧ 4 * g.args.length + 48 ≤ g.nd ∧ y.lim.toNat ≤ q.regs.rsp.toBitVec.toNat + 48 ∧
+    g.nd % 16 = 0 ∧ 4 * g.args.length + 48 ≤ g.nd ∧ y.lim.toNat ≤ q.regs.rsp.toBitVec.toNat + 152 ∧
     q.regs.r13.toBitVec.toNat ≤ g.args.length ∧
     LiveE g.σ.store q.regs.rbx.toBitVec.toNat ∧ ArgsOK g.σ.store g.args ∧
     KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe g.x g.σ ∧ KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x g.x ∧ y.σ.store.Ext g.σ.store ∧

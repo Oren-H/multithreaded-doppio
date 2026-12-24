@@ -446,7 +446,7 @@ theorem aa_sl_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (walkK "defeq_stuck__aa_sl" "defeq_stuck__aa_sl_one" "defeq_stuck__aa_k" .r13) k' := by
   have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o ++ b6p ++ b6) ++
       (walkCode "defeq_stuck__aa_sl" "defeq_stuck__aa_sl_one" .r13 ++ (endCode "defeq_stuck__aa_k" ++ b6k.tail)) ++
-      (b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
+      (b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b10o ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, walkK_of hk.append_left.append_right⟩
@@ -456,7 +456,7 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 theorem aa_one_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (oneCode "defeq_stuck__aa_sl_one" "defeq_stuck__aa_k" .r13) k' := by
   have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5) ++ oneCode "defeq_stuck__aa_sl_one" "defeq_stuck__aa_k" .r13 ++
-      (b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
+      (b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b10o ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, hk.append_left.append_right⟩
@@ -468,7 +468,7 @@ theorem ab_sl_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (walkK "defeq_stuck__ab_sl" "defeq_stuck__ab_sl_one" "defeq_stuck__ab_k" .rax) k' := by
   have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o ++ b6p ++ b6 ++ b6a ++ b6k) ++
       (walkCode "defeq_stuck__ab_sl" "defeq_stuck__ab_sl_one" .rax ++ (endCode "defeq_stuck__ab_k" ++ b6m.tail)) ++
-      (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
+      (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b10o ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, walkK_of hk.append_left.append_right⟩
@@ -478,7 +478,7 @@ open ConLecheX86.F2.Prove.F7.SpineWalk in
 theorem ab_one_at {k : Nat} (hk : XInfixAt code k) :
     ∃ k', XInfixAt (oneCode "defeq_stuck__ab_sl_one" "defeq_stuck__ab_k" .rax) k' := by
   have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o) ++ oneCode "defeq_stuck__ab_sl_one" "defeq_stuck__ab_k" .rax ++
-      (b6 ++ b6a ++ b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
+      (b6 ++ b6a ++ b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b10o ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]; rfl
   rw [e] at hk
   exact ⟨_, hk.append_left.append_right⟩
@@ -496,7 +496,7 @@ theorem aa_sl_head {k : Nat} (hk : XInfixAt code k) :
     Kraken.Labels.label! "defeq_stuck__aa_sl" =
       Host.addrOf (k + (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o ++ b6p ++ b6).length) := by
   have e : code = (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ b6o ++ b6p ++ b6) ++ b6a ++
-      (b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) := by
+      (b6k ++ b6b ++ b6m ++ b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j ++ b8 ++ b9 ++ b10 ++ b10o ++ b11 ++ b12) := by
     simp only [code, List.append_assoc]
   rw [e] at hk
   exact X86WP.Loop.label_head hk.append_left.append_right rfl
@@ -506,6 +506,7 @@ theorem aa_sl_head {k : Nat} (hk : XInfixAt code k) :
 set_option maxHeartbeats 1000000 in
 theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) (n : Nat)
     (hK : KnotMeets V K n)
+    (hlast : (DqLast.lastC V K n).Meets 0 (Kraken.Labels.label! "dq_last"))
     (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
     (hsl : spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len"))
     (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData)
@@ -772,7 +773,7 @@ theorem r_app_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
           obtain (⟨w9, hw9, hna9, -⟩ | ⟨-, -, -, -, h9, -⟩) := ConLecheX86.F2.Prove.F5.Spine.numArgsS_cases hk1
           · rw [hva] at hw9; cases hw9; exact absurd rfl (hna9 fa ya)
           · exact h9
-        refine room_tail V K hk n hK hrefl x R ra t _ σ3 x3 φ3 as₁ as₂ _
+        refine room_tail V K hk n hK hlast hrefl x R ra t _ σ3 x3 φ3 as₁ as₂ _
           ⟨hsp, hbx, hbp, hr12, h14, h15, rfl, hkept, hal⟩
           ⟨hst.1, hst.2.1, hrep3', hgeo3', hext3', hφ3', hext3'_pk, hroom⟩
           hr13n hrcxn (appArgsAccS_ext hext3' x.a.a [] ha1) (appArgsAccS_ext hext3' x.a.b [] ha2)

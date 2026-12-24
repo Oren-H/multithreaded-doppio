@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Values.PartPinsC16
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Prove.Pins.Init
@@ -168,7 +168,7 @@ theorem pins_entry_of (ro : Program) (I : PinsParts code) :
 
 /-- `pn_blob`, from `pn_lit`, F1's `ps_nat`, `pn_entry` above and three makers. -/
 theorem pins_blob_of (ro : Program) (I : PinsParts code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.pn_blob k →
+    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.pn_blob k →
       ∀ {d : Nat}, 80 + ConLecheX86.Prove.Pins.StrC16.D ≤ d → d + 72 < 2 ^ 64 →
         ConLecheX86.F2.Prove.PinsC16.pnBlobC.Meets (48 + d) (Kraken.Labels.label! "pn_blob") := by
   intro _ _ k hk d hd1 hd2
@@ -209,7 +209,7 @@ theorem pins_op_of (ro : Program) (I : PinsParts code) :
   simpa using h
 
 theorem pins_dump_of (ro : Program) (I : PinsParts code) :
-    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.pn_dump k →
+    ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.pn_dump k →
       ∀ {d : Nat}, 176 + ConLecheX86.Prove.Pins.StrC16.D ≤ d → d + 72 < 2 ^ 64 →
         ConLecheX86.F2.Prove.PinsC16.pnDumpC.Meets (48 + d) (Kraken.Labels.label! "pn_dump") := by
   intro _ _ k hk d hd1 hd2

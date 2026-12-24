@@ -100,17 +100,22 @@ theorem ph_word {st : Store} (hwf : st.WF) {e : Handle} {n : Nat} {o : Option (H
     exfalso
     lia
 
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace wnWords oWn numW)
+open ConLecheX86.F2.Prove.Walk.Wn (keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK)
+open ConLecheX86.Hand.Kept.WkTab (WkAcc WkSt WkOK)
+
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k) (V : Tables2) (dm dd : Nat) (hc : Callees V dm dd)
     (x : PA V) (R : SepProp) (ra : Int64) (t : MachineData) (c u : Nat) :
-    (ConLecheX86.F2.Prove.F11.Rapp.GoM.cuts V dm dd x R ra t).Region ((rgoC V dm dd).Outcome dd x R ra t) (.const c u) := by
+    (ConLecheX86.F2.Prove.F11.Rapp.GoM.cuts V dm dd x R ra t).Region (RappOut V dm dd x R ra t) (.const c u) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hB⟩, hdi, hv⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hlen, hnw, hmemo, hst, hlim48, hres⟩ := hB.entry
-  obtain ⟨hwS, hvacc, hr56, hw532, hr928, hwA⟩ := hB.acc
+  obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hmemo, hmk, hpl, hlim48, hres⟩ := hB.entry
+  obtain ⟨hwS, hvacc, hr56, hwT, hwK⟩ := hB.acc
   have hg := ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK.ofA hB.entry hB.acc
   have hgd := hB.guard
   have hdd48 : 48 + dm ≤ dd := by have := hres hgd; lia
@@ -142,7 +147,7 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
     rw [show t.regs.rsp.toBitVec - BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec by
       rw [ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
     exact this
-  simp only [Mem0, GCells, PCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
+  simp only [Mem0, GCells, PCells, StoreCells2, HotCells, RCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
   rw [frame1 (dd := dd) _ (by lia) hd64, ← ht, ← h14, ← h15, ← hbx]
   xnormt
   xrunH hk
@@ -150,8 +155,7 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
   case F1 =>
     exact (s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗
       (V.cells s.regs.r14.toBitVec x.vi ∗ ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim ∗
-        (s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen ∗ (s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase ∗
-        x.wbase ↦₆₄* x.ws) ∗ HsRO s.regs.rbx.toBitVec x.names) ∗ R
+        NumCells s.regs.r14.toBitVec x.nst) ∗ HsRO s.regs.rbx.toBitVec x.names) ∗ R
   case hd => lia
   case hmem =>
     simp only [phC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StoreCells2, HotCells]
@@ -190,13 +194,13 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
       refine go_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [ht]) (by first | rfl | exact hdf)
         ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (Nat.le_of_lt hd64) ?_
       refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
-        (SepProp.sepConj_mono_left (post_of x.st x.img x.vi x.ws
+        (SepProp.sepConj_mono_left (post_of x.st x.img x.vi x.nst
           ⟨by
             rw [hfin]
             simp only [Option.some.injEq, Prod.mk.injEq, and_true, BitVec.toNat_setWidth]
             simp only [hOf]; rw [hdi, Nat.mod_eq_of_lt h32, Nat.mod_eq_of_lt (Nat.lt_trans h32 (by decide))],
-            hiok, hvok, hvacc, Grow2.refl _, hlen, hmemo, hst, fun k _ _ => LiveFrom.refl k x.gen x.ws⟩)))) ?_
-      simp only [PCells, StoreCells2, HotCells, WalkCells]
+            hiok, hvok, hvacc, Grow2.refl _, hmemo, rfl, hmk⟩)))) ?_
+      simp only [PCells, StoreCells2, HotCells, RCells]
       rw [frame1 (dd := dd) _ (by lia) hd64, ← ht, ← h14, ← h15, ← hbx]
       xsep hm
     · obtain ⟨hc1, hc32, hv32⟩ := hphb c' v' rfl
@@ -210,8 +214,7 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
       xcallHe (hc.cs16 hdd48) with (⟨x.st, x.img, x.vi, x.names, c', v'⟩ : CsA V) (frame := F2)
       case F2 =>
         exact (s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rdi.toBitVec ∗ s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec ∗
-          ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim ∗ (s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen ∗
-            (s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase ∗ x.wbase ↦₆₄* x.ws) ∗ R
+          ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim ∗ NumCells s.regs.r14.toBitVec x.nst) ∗ R
       case hd => lia
       case hmem =>
         simp only [csC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StoreCells2, HotCells]
@@ -256,13 +259,13 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
           refine go_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [ht]) (by first | rfl | exact hdf)
             ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (Nat.le_of_lt hd64) ?_
           refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
-            (SepProp.sepConj_mono_left (post_of x.st img2 vi2 x.ws
+            (SepProp.sepConj_mono_left (post_of x.st img2 vi2 x.nst
               ⟨by
                 rw [hfin]
                 simp only [Option.some.injEq, Prod.mk.injEq, and_true, BitVec.toNat_setWidth]
                 simp only [hOf]; rw [hdi, Nat.mod_eq_of_lt h32, Nat.mod_eq_of_lt (Nat.lt_trans h32 (by decide))],
-                hg2.img, hg2.vok, hg2.vacc, hg2.grow, hg2.len, hg2.memo, hg2.stamps, hg2.live⟩)))) ?_
-          simp only [PCells, StoreCells2, HotCells, WalkCells]
+                hg2.img, hg2.vok, hg2.vacc, hg2.grow, hg2.memo, hg2.old, hg2.mark⟩)))) ?_
+          simp only [PCells, StoreCells2, HotCells, RCells]
           rw [frame1 (dd := dd) _ (by lia) hd64, ← ht, ← h14, ← h15, ← hbx]
           xsep hm
         · have hfin : rapp x.names x.us 0 x.n (hOf t) x.st = some (r, st2) := by
@@ -283,10 +286,10 @@ theorem r_const {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
           refine go_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [ht]) (by first | rfl | exact hdf)
             ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept (Nat.le_of_lt hd64) ?_
           refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
-            (SepProp.sepConj_mono_left (post_of st2 img2 vi2 x.ws
+            (SepProp.sepConj_mono_left (post_of st2 img2 vi2 x.nst
               ⟨by rw [hrax3]; exact hfin,
-                hg2.img, hg2.vok, hg2.vacc, hg2.grow, hg2.len, hg2.memo, hg2.stamps, hg2.live⟩)))) ?_
-          simp only [PCells, StoreCells2, HotCells, WalkCells]
+                hg2.img, hg2.vok, hg2.vacc, hg2.grow, hg2.memo, hg2.old, hg2.mark⟩)))) ?_
+          simp only [PCells, StoreCells2, HotCells, RCells]
           rw [frame1 (dd := dd) _ (by lia) hd64, ← ht, ← h14, ← h15, ← hbx]
           xsep hm
 

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.Ovl
@@ -82,14 +82,14 @@ theorem ovl_of_hrTM [XHost] {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {V : Co
 /-- `ib_check_block → ib_reduce_members` at the map's tier. -/
 theorem edge_rmM [XHost] {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {V : ConLecheX86.F2.Compose.Views}
     (f_ib_reduce_members : ∀ {k : Nat},
-      XInfixAt ConLecheX86.Text.Version30.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
+      XInfixAt ConLecheX86.Text.Version37.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
       (na ≤ nd ∧ nc ≤ nd ∧ nw ≤ nd ∧ nq ≤ nd ∧ ns ≤ nd ∧ np ≤ nd) → 80 ≤ nw → 40 ≤ nq →
       ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nc →
       ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.PinsLaw (ConLecheX86.F2.Compose.TierM.tierOfMR M V) →
       (ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.rmIC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "ib_reduce_members"))
     (T : ConLecheX86.F2.Prove.F11.TierI) (nr : Nat) (hT : T = ConLecheX86.F2.Compose.TierM.tierOfMR M V)
-    {k_rm : Nat} (h_rm : XInfixAt ConLecheX86.Text.Version30.fn.ib_reduce_members k_rm)
+    {k_rm : Nat} (h_rm : XInfixAt ConLecheX86.Text.Version37.fn.ib_reduce_members k_rm)
     (na nc nw ns np nq : Nat) (hle : na ≤ nr ∧ nc ≤ nr ∧ nw ≤ nr ∧ nq ≤ nr ∧ ns ≤ nr ∧ np ≤ nr)
     (h48 : 80 ≤ nw) (h40 : 40 ≤ nq) (hcC : ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nc)
     (hpins : ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.PinsLaw T) :
@@ -100,16 +100,16 @@ theorem cb_fillM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {code ro : Program
     {V : ConLecheX86.F2.Compose.Views}
     (t_al : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
     (t_nn : ConLecheX86.Text.F2.fn.ib_name_nodup <:+: code)
-    (t_rm : ConLecheX86.Text.Version30.fn.ib_reduce_members <:+: code)
+    (t_rm : ConLecheX86.Text.Version37.fn.ib_reduce_members <:+: code)
     (t_ir : ConLecheX86.Text.F2.fn.ib_is_rec <:+: code)
-    (t_pt : ConLecheX86.Text.Version30.fn.ovl_pop_to <:+: code)
+    (t_pt : ConLecheX86.Text.Version37.fn.ovl_pop_to <:+: code)
     (t_tb : ConLecheX86.Text.F2.fn.ib_block_tables <:+: code)
     (f_ib_alloc : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_alloc k →
       ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (f_ib_name_nodup : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_name_nodup k →
       ConLecheX86.Prove.F11.G0.nameNodupC.Meets 0 (Kraken.Labels.label! "ib_name_nodup"))
     (f_ib_reduce_members : ∀ [XHost] [HostOf code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version30.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
+      XInfixAt ConLecheX86.Text.Version37.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
       (na ≤ nd ∧ nc ≤ nd ∧ nw ≤ nd ∧ nq ≤ nd ∧ ns ≤ nd ∧ np ≤ nd) → 80 ≤ nw → 40 ≤ nq →
       ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nc →
       ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.PinsLaw (ConLecheX86.F2.Compose.TierM.tierOfMR M V) →
@@ -120,7 +120,7 @@ theorem cb_fillM {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {code ro : Program
       ∀ {Lw : ConLecheX86.F2.Prove.View.WholeLaws V.L2},
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw →
       (ConLecheX86.F2.Prove.F11.G2.isRecC T).Meets 0 (Kraken.Labels.label! "ib_is_rec"))
-    (f_ovl_pop_to : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.ovl_pop_to k →
+    (f_ovl_pop_to : ∀ [XHost] [HostOf code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.ovl_pop_to k →
       ConLecheX86.F2.Prove.Env.ovlPopToC.Meets 0 (Kraken.Labels.label! "ovl_pop_to"))
     (h_fl : ∀ [XHost] [HostOf code ro] (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → KnotH)
       (I : IndCtx RState) (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)

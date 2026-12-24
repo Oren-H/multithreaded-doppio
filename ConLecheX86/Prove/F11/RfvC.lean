@@ -38,10 +38,27 @@ def rfvKey (h n : Nat) : BitVec 64 := BitVec.ofNat 64 (h + n * 2 ^ 32)
 
 /-! ## The ghost state and the callees -/
 
+/-- The ghost values of a call of the cycle (`ib_replace_fvars_go`, `ib_fv_map_at`, `ib_nest_hole_img`): the store,
+its image, the other tables' image, the top map, the T14 area, its base, the generation, the
+stack limit. -/
+structure RA (V : Tables) where
+  st : Store
+  img : StoreImg
+  vi : V.Img
+  F : FvMap
+  ws : List (BitVec 64)
+  wbase : BitVec 64
+  gen : BitVec 32
+  lim : BitVec 64
+
 /-- The answer of `ib_fv_map_at` / `ib_nest_hole_img`: `rax` = the handle, `0` for none. -/
 def optH : Option Handle → Nat
   | some r => r
   | none => 0
+
+def RCells {V : Tables} (S B M : BitVec 64) (x : RA V) (img : StoreImg) (vi : V.Img) (ws : List (BitVec 64)) :
+    SepProp :=
+  StoreCells B S img ∗ V.cells S vi ∗ WalkCells S x.lim x.gen x.wbase ws ∗ FvRO M x.F
 
 /-- The ends of the cycle: a give-up at `cl_exhausted`. -/
 abbrev REnds (t : MachineData) (a : Int64) (s : MachineData) : Prop := GiveUpAt t a s

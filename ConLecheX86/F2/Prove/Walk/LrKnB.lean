@@ -105,7 +105,7 @@ theorem r_kn_u {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
       have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
         have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
       have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
-      have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
+      have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl.1
       have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
       have hkn := (Nat.le_of_eq hP.kn)
       have htop := hP.top
@@ -115,7 +115,7 @@ theorem r_kn_u {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
       have hcut1 := ConLecheX86.F2.Prove.Walk.GoM.lbrCut_zero κ.d (closed_later hP hc.ext _ _ hag)
       have hvn : x.vs.length ≤ x.args.size := argsL x ▸ Nat.le_refl _
       xrun hk stops ["inst_lr_go__uv"]
-      refine kn_block 301 (b := LrCode.g44) (l' := "inst_lr_go__ur") hk rfl rfl ?_
+      refine kn_block 300 (b := LrCode.g44) (l' := "inst_lr_go__ur") hk rfl rfl ?_
       xstep 1
       rw [← hbp] at hj' hjn hag hcut1 hdi0
       refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by lia) ?_
@@ -209,7 +209,7 @@ theorem r_kn_v {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
       have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
         have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
       have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
-      have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
+      have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl.1
       have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
       have hkn := (Nat.le_of_eq hP.kn)
       have htop := hP.top
@@ -219,7 +219,7 @@ theorem r_kn_v {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
       have hcut1 := ConLecheX86.F2.Prove.Walk.GoM.lbrCut_zero κ.d (closed_later hP hc.ext _ _ hag)
       have hvn : x.vs.length ≤ x.args.size := argsL x ▸ Nat.le_refl _
       xrun hk stops ["inst_lr_go__vv"]
-      refine kn_block 321 (b := LrCode.g49) (l' := "inst_lr_go__vr") hk rfl rfl ?_
+      refine kn_block 320 (b := LrCode.g49) (l' := "inst_lr_go__vr") hk rfl rfl ?_
       xstep 1
       rw [← hbp] at hj' hjn hag hcut1 hdi0
       refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by lia) ?_
@@ -313,7 +313,7 @@ theorem r_kn_w {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
       have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
         have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
       have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
-      have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
+      have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl.1
       have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
       have hkn := (Nat.le_of_eq hP.kn)
       have htop := hP.top
@@ -323,7 +323,7 @@ theorem r_kn_w {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
       have hcut1 := ConLecheX86.F2.Prove.Walk.GoM.lbrCut_zero κ.d (closed_later hP hc.ext _ _ hag)
       have hvn : x.vs.length ≤ x.args.size := argsL x ▸ Nat.le_refl _
       xrun hk stops ["inst_lr_go__wv"]
-      refine kn_block 341 (b := LrCode.g54) (l' := "inst_lr_go__wr") hk rfl rfl ?_
+      refine kn_block 340 (b := LrCode.g54) (l' := "inst_lr_go__wr") hk rfl rfl ?_
       xstep 1
       rw [← hbp] at hj' hjn hag hcut1 hdi0
       refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by lia) ?_
@@ -417,7 +417,7 @@ theorem r_kn_x {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
       have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
         have := hspan; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
       have hw3' : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia
-      have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl
+      have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hfl.1
       have hrA' : RdOK (x.top - BitVec.ofNat 64 (4 * x.vs.length)) (4 * x.vs.length) := hrA
       have hkn := (Nat.le_of_eq hP.kn)
       have htop := hP.top
@@ -427,7 +427,7 @@ theorem r_kn_x {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
       have hcut1 := ConLecheX86.F2.Prove.Walk.GoM.lbrCut_zero κ.d (closed_later hP hc.ext _ _ hag)
       have hvn : x.vs.length ≤ x.args.size := argsL x ▸ Nat.le_refl _
       xrun hk stops ["inst_lr_go__xv"]
-      refine kn_block 247 (b := LrCode.g35) (l' := "inst_lr_go__xr") hk rfl rfl ?_
+      refine kn_block 246 (b := LrCode.g35) (l' := "inst_lr_go__xr") hk rfl rfl ?_
       xstep 1
       rw [← hbp] at hj' hjn hag hcut1 hdi0
       refine GoN.wpS_var (us := c.img.us) (vs := x.vs) (top := x.top) (i := i) (by xent) (by xent) (by xent) hwB hwS hrA' htop hw3' hfl' hdi0 hi16 (by lia) ?_

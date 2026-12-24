@@ -33,6 +33,9 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
     (hend : ∀ (ra a' : Int64) (s' : MachineData), a' = Kraken.Labels.label! "cl_exhausted" →
       s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = false → Kept s s' →
       (s'.dmem ⊨ anyHeap ∗ F) → Ex a' s')
+    (hway : ∀ (s' : MachineState) (c' : St V), s'.pc = Kraken.Labels.label! "wk_back" → s'.data.regs.r14 = s.regs.r14 → s'.data.regs.r15 = s.regs.r15 → s'.data.df = false →
+      StOK (kidArgs x c E) s.regs.r14.toBitVec c' → Left x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat c.st c'.st →
+      (s'.data.dmem ⊨ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗ (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec c' ∗ F)) → Ex s'.pc s'.data)
     (hret : ∀ (s' : MachineData) (st' : Store) (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32)
       (ws' : MemN),
       instRevGoF2 memoNever x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat
@@ -42,8 +45,8 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
-    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
+  refine ConLecheX86.F2.Prove.Walk.Whole.wpS_callW (x := kidArgs x c E) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ
@@ -51,15 +54,18 @@ theorem kid_call [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
   · intro ra a' s' hends hm'
     obtain ⟨h1, h2, h3, h4, h5⟩ := hends
     exact hend ra a' s' h1 h2 h3 h4 h5 hm'
+  · intro m ra st hb
+    obtain ⟨h1, h2, h3, h4, c', hc', hl, hm'⟩ := hb
+    refine hway st c' h1 h2 h3 h4 hc' hl ?_
+    have hr : (callEntry { s with dmem := m } ra).regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 := callEntry_rsp _ _
+    rw [hr] at hm'
+    exact Satisfies.mono (room_back (by lia) (by lia)) hm'
 
-/-- **A recursive call of `inst_rev_go_b` on a child, from the app arm's frame** (three words below the return
-cell, the room `dd - 24` in one piece; the callee's reservation `dd - 32`): the callee's post opened into the
-next stage. -/
-theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
+theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} {e : Int64} (ih : ∀ dd', dd' < dd → ConLecheX86.F2.Prove.Walk.Whole.MeetsW (goBC V dm dd') (Back dd') dd' e)
     {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {Ex : Int64 → MachineData → Prop}
     {s : MachineData} {P : SepProp} {x : GoMArgs V} {c : St V} {E : Expr} {F : SepProp}
     (htgt : ∀ m, Satisfies P m → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := m } pr
-      (Kraken.Labels.label! "inst_rev_go_b").toBitVec)
+      e.toBitVec)
     (h32 : 32 ≤ dd) (hdd : dd < 2 ^ 64)
     (hcl : ClassRoom dm (dd - 32) (s.regs.rsp.toBitVec - 8).toNat c.img.us s.regs.rdi.toBitVec.toNat)
     (hmem : P ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
@@ -71,6 +77,9 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
     (hend : ∀ (ra a' : Int64) (s' : MachineData), a' = Kraken.Labels.label! "cl_exhausted" →
       s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = false → Kept s s' →
       (s'.dmem ⊨ anyHeap ∗ F) → Ex a' s')
+    (hway : ∀ (s' : MachineState) (c' : St V), s'.pc = Kraken.Labels.label! "wk_back" → s'.data.regs.r14 = s.regs.r14 → s'.data.regs.r15 = s.regs.r15 → s'.data.df = false →
+      StOK (kidArgs x c E) s.regs.r14.toBitVec c' → Left x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat c.st c'.st →
+      (s'.data.dmem ⊨ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗ (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec c' ∗ F)) → Ex s'.pc s'.data)
     (hret : ∀ (s' : MachineData) (st' : Store) (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32)
       (ws' : MemN),
       instRevGoF2 memoNever x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat
@@ -80,8 +89,8 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 24)) (dd - 24) ∗
         (cellsAt x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by lia)) (by lia)
-    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
+  refine ConLecheX86.F2.Prove.Walk.Whole.wpS_callW (x := kidArgs x c E) (D := dd - 24) (F := F) htgt (ih (dd - 32) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ
@@ -89,6 +98,12 @@ theorem kid_call3 [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
   · intro ra a' s' hends hm'
     obtain ⟨h1, h2, h3, h4, h5⟩ := hends
     exact hend ra a' s' h1 h2 h3 h4 h5 hm'
+  · intro m ra st hb
+    obtain ⟨h1, h2, h3, h4, c', hc', hl, hm'⟩ := hb
+    refine hway st c' h1 h2 h3 h4 hc' hl ?_
+    have hr : (callEntry { s with dmem := m } ra).regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 := callEntry_rsp _ _
+    rw [hr] at hm'
+    exact Satisfies.mono (room_back (by lia) (by lia)) hm'
 
 /-- **A recursive call of `inst_rev_go_b` on a body child, from the compound frame**: as `kid_call`, the cell 3840
 holding `cw` before and after the call. -/
@@ -108,6 +123,9 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
     (hend : ∀ (ra a' : Int64) (s' : MachineData), a' = Kraken.Labels.label! "cl_exhausted" →
       s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = false → Kept s s' →
       (s'.dmem ⊨ anyHeap ∗ F) → Ex a' s')
+    (hway : ∀ (s' : MachineState) (c' : St V), s'.pc = Kraken.Labels.label! "wk_back" → s'.data.regs.r14 = s.regs.r14 → s'.data.regs.r15 = s.regs.r15 → s'.data.df = false →
+      StOK (kidArgsW x c E cw) s.regs.r14.toBitVec c' → Left x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat c.st c'.st →
+      (s'.data.dmem ⊨ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗ (cellsAtW x s.regs.r15.toBitVec s.regs.r14.toBitVec c' cw ∗ F)) → Ex s'.pc s'.data)
     (hret : ∀ (s' : MachineData) (st' : Store) (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32)
       (ws' : MemN),
       instRevGoF2 memoNever x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat
@@ -117,8 +135,8 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 40)) (dd - 40) ∗
         (cellsAtW x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', gen', ws'⟩ cw ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
-  refine wpS_callR' (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
-    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ hacc hstk
+  refine ConLecheX86.F2.Prove.Walk.Whole.wpS_callW (x := kidArgsW x c E cw) (D := dd - 40) (F := F) htgt (ih (dd - 48) (by lia)) (by lia)
+    (by lia) hmem hal hdf ⟨hargs, hcl⟩ ?_ ?_ ?_ hacc hstk
   · intro s' _
     refine wpS_open4 (fun st' img' vi' ws' hφ => ?_)
     obtain ⟨hrun, hok', hvok', hva', hgr, hwl', hm', hsl'⟩ := hφ
@@ -126,6 +144,12 @@ theorem kid_callB [XHost] {V : Tables2} {dm dd : Nat} (ih : GoBBelow V dm dd)
   · intro ra a' s' hends hm'
     obtain ⟨h1, h2, h3, h4, h5⟩ := hends
     exact hend ra a' s' h1 h2 h3 h4 h5 hm'
+  · intro m ra st hb
+    obtain ⟨h1, h2, h3, h4, c', hc', hl, hm'⟩ := hb
+    refine hway st c' h1 h2 h3 h4 hc' hl ?_
+    have hr : (callEntry { s with dmem := m } ra).regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 := callEntry_rsp _ _
+    rw [hr] at hm'
+    exact Satisfies.mono (room_back (by lia) (by lia)) hm'
 
 /-- The state with the key and the slot's address pushed. -/
 def Saved2 [XHost] {V : Tables2} (_ : GoMArgs V) (t s : MachineData) : Prop :=

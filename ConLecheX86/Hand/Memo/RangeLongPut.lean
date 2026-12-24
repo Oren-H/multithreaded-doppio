@@ -49,7 +49,7 @@ theorem miss3_start {V : Tables2} {x : Args V} {t : MachineData} {m : TblImg} {Y
 set_option maxHeartbeats 4000000 in
 /-- The region `klobs`: words 0 and 2 of the slot written. -/
 theorem r_klobs : r_klobs_stmt := by
-  intro V G dm dd k lows hk x R ra t Y
+  intro V G en dm dd k lows hk x R ra t Y
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, hr9, hr11, hr10, hrax⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -62,7 +62,7 @@ theorem r_klobs : r_klobs_stmt := by
   obtain ⟨hY144, hYl⟩ := id hY
   rw [← h14] at hr9
   have hwB : WrOK (s.regs.r14.toBitVec + 2490368#64) 147456 := hla.1
-  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   obtain ⟨B, hB⟩ : ∃ B, s.regs.r14.toBitVec + 2490368#64 = B := ⟨_, rfl⟩
   rw [hB] at hr9 hwB ⊢
   refine wpS_r9 hr9 ?_
@@ -94,7 +94,7 @@ theorem r_klobs : r_klobs_stmt := by
     rw [e16, i16, hr10, hrax] at hm
     simp only [putW_W64] at hm
     show m ⊨ MemF dd x R ra t _ { x.vi.2 with ws3 := W }
-    simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     rw [hB, hW]
     xsep hm
   case meas => show 40 + n < 70; lia
@@ -102,7 +102,7 @@ theorem r_klobs : r_klobs_stmt := by
 set_option maxHeartbeats 4000000 in
 /-- The region `klput`: the pair `i` written; behind the last one, on to the walk. -/
 theorem r_klput : r_klput_stmt := by
-  intro V G dm dd k lows hk x R ra t Y i ws
+  intro V G en dm dd k lows hk x R ra t Y i ws
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, hr9, hr11, hi1, hin, hmiss⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -121,7 +121,7 @@ theorem r_klput : r_klput_stmt := by
   rw [← h14] at hr9
   have hwB : WrOK (s.regs.r14.toBitVec + 2490368#64) 147456 := hla.1
   have hm' := miss3_set hmiss hi1 hin h32 (by lia)
-  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+  simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
   rw [← hsiv]
   refine wpS_r9r11 hr9 hr11 ?_
   generalize hB : s.regs.r14.toBitVec + 2490368#64 = B at hwB ⊢
@@ -157,7 +157,7 @@ theorem r_klput : r_klput_stmt := by
     · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], ?_, by lia,
         by lia, hm'⟩
       rw [← hr]; exact negN_succ hi1 (by lia)
-    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       xsep hm
     · lia
@@ -167,7 +167,7 @@ theorem r_klput : r_klput_stmt := by
     subst hi0
     xcut (.imrun (.t3 (t.regs.r14.toBitVec + 2490368#64) Y (ws.set (Y.toNat / 8 + 17) (u64At x.vs (x.vs.length - 2)))))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, h32, by rw [← h14, hB]; rfl, rfl, hY, by simpa using hm', h13, h32, hrc0⟩
-    · simp only [MemF, Pend.img, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, Pend.img, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv, hB]
       simp only [Nat.mul_one, show Y.toNat / 8 + 18 - 1 = Y.toNat / 8 + 17 by lia] at hm
       xsep hm

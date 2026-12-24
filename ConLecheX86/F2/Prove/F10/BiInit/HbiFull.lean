@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F10.BiInit.HbiGeo
 import ConLecheX86.F2.Prove.Store.MkProj2
 import ConLecheX86.F2.Prove.Store.GenMk0Full2
@@ -25,26 +25,26 @@ variable [XHost]
 
 theorem hbi_full [ConLecheX86.F2.Prove.Store.MkApp.FarOK] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     {k kf kv k1 k2 k3 k4 k5 k6 k7 k8 k9 k10 k11 k12 k13 k14 k15 k16 k17 : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.bi_init k)
-    (hkf : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix kf)
-    (hkv : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_var kv)
-    (h1 : XInfixAt ConLecheX86.Text.Version30.fn.st_intern_str k1)
-    (h2 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_nanon k2)
-    (h3 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_nstr k3)
-    (h4 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lzero k4)
-    (h5 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc k5)
-    (h6 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k6)
-    (h7 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lparam k7)
-    (h8 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k8)
-    (h9 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort k9)
-    (h10 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_const k10)
-    (h11 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_bvar k11)
-    (h12 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k12)
-    (h13 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app k13)
-    (h14 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam k14)
-    (h15 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k15)
-    (h16 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj k16)
-    (h17 : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_natlit k17) :
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.bi_init k)
+    (hkf : XInfixAt ConLecheX86.Text.Version37.fn.st_gen_fix kf)
+    (hkv : XInfixAt ConLecheX86.Text.Version37.fn.st_gen_var kv)
+    (h1 : XInfixAt ConLecheX86.Text.Version37.fn.st_intern_str k1)
+    (h2 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_nanon k2)
+    (h3 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_nstr k3)
+    (h4 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lzero k4)
+    (h5 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lsucc k5)
+    (h6 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lmax k6)
+    (h7 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lparam k7)
+    (h8 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_llist k8)
+    (h9 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_sort k9)
+    (h10 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_const k10)
+    (h11 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar k11)
+    (h12 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_fvar k12)
+    (h13 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_app k13)
+    (h14 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lam k14)
+    (h15 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi k15)
+    (h16 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_proj k16)
+    (h17 : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_natlit k17) :
     ∀ i0 lr, (ConLecheX86.F2.Prove.F10.BiInit.biInitLitC
       (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.tabsWithOk (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT M)
         (ConLecheX86.F2.Prove.F10.FrMainC16.Keep.geoP M i0)) lr).Meets 48 (Kraken.Labels.label! "bi_init") :=

@@ -2,7 +2,7 @@ import ConLecheX86.F2.Prove.Store.MkLList2
 import ConLecheX86.F2.Prove.Store.MkLListMiss2
 import ConLecheX86.F2.Prove.Store.MkLListProbe2
 import ConLecheX86.F2.Prove.Store.MkLListWay2
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -44,9 +44,9 @@ handles of that store in the caller's cells at `rdi` (held read-only), with `rsi
 System V registers kept and `rax` = the handle `h` with `Store.internLsC2 hs = some (h, st')`, the images of `st'`
 in memory (`GenMadePost2`: `StoreImgOK2`, `GenOKx`, `PayloadOK2`, `Grow2`, the pad unit at the placement 0) and the
 caller's cells unchanged; or it ends at `cl_exhausted` with the caller's frame unchanged. The code calls nothing. -/
-theorem st_mk_llist_meets_ro_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k) :
+theorem st_mk_llist_meets_ro_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_llist k) :
     mkLListCR.Meets 0 (Kraken.Labels.label! "st_mk_llist") :=
   mkLListR_meets_code
-    ((show ConLecheX86.F2.Prove.Store.MkLList.code = ConLecheX86.Text.Version30.fn.st_mk_llist by rfl) ▸ hk)
+    ((show ConLecheX86.F2.Prove.Store.MkLList.code = ConLecheX86.Text.Version37.fn.st_mk_llist by rfl) ▸ hk)
 
 end ConLecheX86.F2.Prove.Store.MkLListRO

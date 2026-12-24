@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.G0.Code
 import ConLecheX86Text.F2
 
@@ -25,7 +26,7 @@ end ConLecheX86.F2.Prove.F11.G0.OpenPisCode
 
 namespace ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 
-theorem code_eq_text : code = ConLecheX86.Text.F2.fn.ib_fvar_range := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.ib_fvar_range := by rfl
 
 end ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 

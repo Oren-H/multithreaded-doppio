@@ -182,26 +182,26 @@ theorem nl_infix [XHost] {k : Nat} (hk : XInfixAt code k) :
     XInfixAt c16 (k + List.length c0 + List.length c0a + List.length c0b + List.length c0d + List.length c0c +
       List.length c0n + List.length c0nw + List.length c0nwl + List.length c0nh +
       List.length c0e + List.length c0g + List.length c0gw + List.length c0gwl + List.length c0gh + List.length c0gt + List.length c0h +
-      List.length c0f + List.length c0s + List.length c1 + List.length c2 + List.length c2t + List.length c3 +
+      List.length c0f + List.length c0fa + List.length c0fk + List.length c0s + List.length c1 + List.length c2 + List.length c2t + List.length c3 +
       List.length c3a + List.length c3k + List.length c3c + List.length c3e + List.length c4 + List.length c4f +
       List.length c5 + List.length c6 + List.length c7 + List.length c7m + List.length c7c + List.length c7h +
       List.length c7t + List.length c7p + List.length c7th + List.length c7tm + List.length c8 + List.length c9 +
       List.length c9f + List.length c10 + List.length c11 + List.length c11c + List.length c11r + List.length c11b +
       List.length c11f + List.length c12 + List.length c13 + List.length c13l + List.length c14 + List.length c14p + List.length c15 + List.length c15o) := by
   have hk' : XInfixAt (c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++
-    c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0s ++
+    c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0fa ++ c0fk ++ c0s ++
     c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++
     c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c14p ++
     c15 ++ c15o ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c26c ++ c27 ++ c27m ++
     c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++
-    c33 ++ c34 ++ c35 ++ c36 ++ c37) k := hk
+    c33 ++ c34 ++ c35 ++ c36 ++ c37 ++ c38) k := hk
   exact infix_right_at (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
-    (infix_append_left (infix_append_left hk')))))))))))))))))))))))))))))))))
+    (infix_append_left (infix_append_left (infix_append_left hk'))))))))))))))))))))))))))))))))))
     (by simp only [List.length_append, Nat.add_assoc])
 
 /-- The block `whnf_core__acc` inside the function. -/
@@ -209,7 +209,7 @@ theorem acc_infix [XHost] {k : Nat} (hk : XInfixAt code k) :
     XInfixAt c20 (k + List.length c0 + List.length c0a + List.length c0b + List.length c0d + List.length c0c +
       List.length c0n + List.length c0nw + List.length c0nwl + List.length c0nh +
       List.length c0e + List.length c0g + List.length c0gw + List.length c0gwl + List.length c0gh + List.length c0gt + List.length c0h +
-      List.length c0f + List.length c0s + List.length c1 + List.length c2 + List.length c2t + List.length c3 +
+      List.length c0f + List.length c0fa + List.length c0fk + List.length c0s + List.length c1 + List.length c2 + List.length c2t + List.length c3 +
       List.length c3a + List.length c3k + List.length c3c + List.length c3e + List.length c4 + List.length c4f +
       List.length c5 + List.length c6 + List.length c7 + List.length c7m + List.length c7c + List.length c7h +
       List.length c7t + List.length c7p + List.length c7th + List.length c7tm + List.length c8 + List.length c9 +
@@ -217,18 +217,18 @@ theorem acc_infix [XHost] {k : Nat} (hk : XInfixAt code k) :
       List.length c11f + List.length c12 + List.length c13 + List.length c13l + List.length c14 + List.length c14p + List.length c15 + List.length c15o + List.length c16 +
       List.length c16e + List.length c17 + List.length c18 + List.length c19) := by
   have hk' : XInfixAt (c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++
-    c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0s ++
+    c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0fa ++ c0fk ++ c0s ++
     c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++
     c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c14p ++
     c15 ++ c15o ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c26c ++ c27 ++ c27m ++
     c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++
-    c33 ++ c34 ++ c35 ++ c36 ++ c37) k := hk
+    c33 ++ c34 ++ c35 ++ c36 ++ c37 ++ c38) k := hk
   exact infix_right_at (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left (infix_append_left
-    (infix_append_left (infix_append_left hk'))))))))))))))))))))))))))))
+    (infix_append_left (infix_append_left (infix_append_left hk')))))))))))))))))))))))))))))
     (by simp only [List.length_append, Nat.add_assoc])
 
 /-! ## The model of the three ends of `whnf_core__nl` -/

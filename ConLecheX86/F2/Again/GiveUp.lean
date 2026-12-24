@@ -90,13 +90,11 @@ structure GaveUp (a : CallArgs) (E : (MMi a).I.G → Prop) (q : FrontGhost (MMi 
   frame : hF.KMatches mg
   copy : mg ⊨ ((Wof a + 57737216#64) ↦₆₄* ws) ∗ anyHeap
   flag : mg ⊨ Flag (Wof a) v ∗ anyHeap
-  vEq : v = ws.getD 273 0#64
-  vne : v ≠ 0#64
+  vne : ws.getD 273 0#64 ≠ 0#64
   saved : mg ⊨ ExitCells (Wof a) w ∗ anyHeap
 
 /-- **The facts that speak of no memory but the units at the give-up.** -/
 structure HeadPure (a : CallArgs) (q : FrontGhost (MMi a).I) (ws : List (BitVec 64)) (mg : DataMem) : Prop where
-  /-- the flag is set on the small map alone (`GaveUp.vEq`, `GaveUp.vne`) -/
   small : mapOf a = small (Lof a)
   /-- the places of the tables, by the small map -/
   tapp : (imgAt a q).tapp.base = Wof a + BitVec.ofNat 64 W_TAPP_SM ∧ (imgAt a q).tapp.lg ≤ C_TAPP_MAXLOG_SM

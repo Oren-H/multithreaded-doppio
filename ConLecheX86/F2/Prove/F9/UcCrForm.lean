@@ -21,11 +21,9 @@ namespace ConLecheX86.F2.Prove.F9.Uc.CrForm
 
 open_if_ns ConLecheX86.Prove.F9.Uc.CrForm
 
-export ConLecheX86.F2.Prove.F9.Cr (findB allF litN litS CArgs baseW FindCells NamesCells HNames HWk crNamesC
+export ConLecheX86.F2.Prove.F9.Cr (findB allF litN litS CArgs GArgs CrCells baseW FindCells NamesCells HNames HWk crNamesC
   TopCells crTopC crNamesX crTopX)
 
 variable [XHost]
-
-abbrev crTopXE : Contract CArgs := crTopX
 
 end ConLecheX86.F2.Prove.F9.Uc.CrForm

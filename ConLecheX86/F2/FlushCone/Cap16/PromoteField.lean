@@ -68,16 +68,16 @@ theorem ret_ent {V : Tables2} (x : FieldArgs V) {B S r : BitVec 64} {ra : BitVec
     (ea ↦₃₂ ws) ∗ ((S + 2048#64) ↦₆₄ BitVec.ofNat 64 x.sb) ∗ (r ↦₆₄ ra) ∗
       ((StoreCells2 B S img ∗ V.cells S vi ∗ LitCell S x.lr ∗
         ConLecheX86.Prove.F7.LimitCell S x.lim ∗
-        memRegion x.lo (r.toNat - x.lo.toNat) ∗ ConLecheX86.F2.Flush.Promote.ScratchCells2 B x.img.limit x.sus) ∗ R) ⊢
+        memRegion x.lo (r.toNat - x.lo.toNat) ∗ ConLecheX86.F2.Flush.Promote.ScratchCells2 B x.img.limit (x.sus.cur vi)) ∗ R) ⊢
       memRegion r 8 ∗ memRegion (r - BitVec.ofNat 64 0) 0 ∗
-        ((x.toGoArgs.cells B S img vi r ∗ (ea ↦₃₂ ws)) ∗ R) := by
+        ((x.toCallArgs.cells B S img vi r ∗ (ea ↦₃₂ ws)) ∗ R) := by
   rw [memRegion_zero, SepProp.emp_sepConj]
   rw [show (ea ↦₃₂ ws) ∗ ((S + 2048#64) ↦₆₄ BitVec.ofNat 64 x.sb) ∗ (r ↦₆₄ ra) ∗
       ((StoreCells2 B S img ∗ V.cells S vi ∗ LitCell S x.lr ∗
         ConLecheX86.Prove.F7.LimitCell S x.lim ∗ memRegion x.lo (r.toNat - x.lo.toNat) ∗
-        ConLecheX86.F2.Flush.Promote.ScratchCells2 B x.img.limit x.sus) ∗ R)
-      = (r ↦₆₄ ra) ∗ ((x.toGoArgs.cells B S img vi r ∗ (ea ↦₃₂ ws)) ∗ R) from by
-    simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, O_SCR_BASE]
+        ConLecheX86.F2.Flush.Promote.ScratchCells2 B x.img.limit (x.sus.cur vi)) ∗ R)
+      = (r ↦₆₄ ra) ∗ ((x.toCallArgs.cells B S img vi r ∗ (ea ↦₃₂ ws)) ∗ R) from by
+    simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, O_SCR_BASE]
     ac_rfl]
   exact SepProp.sepConj_mono_left (pointsTo64_memRegion _ _)
 
@@ -145,12 +145,12 @@ theorem ret_ent_call {V : Tables2} (x : FieldArgs V) {B S r ea : BitVec 64} {ra 
     (ea ↦₃₂ ws) ∗ memRegion (r - 16#64) 8 ∗
       ((StoreCells2 B S img ∗ V.cells S vi ∗ ((S + 2048#64) ↦₆₄ BitVec.ofNat 64 x.sb) ∗
           LitCell S x.lr ∗ ConLecheX86.Prove.F7.LimitCell S x.lim ∗
-          memRegion x.lo ((r - 16#64).toNat - x.lo.toNat) ∗ ConLecheX86.F2.Flush.Promote.ScratchCells2 B x.img.limit x.sus) ∗
+          memRegion x.lo ((r - 16#64).toNat - x.lo.toNat) ∗ ConLecheX86.F2.Flush.Promote.ScratchCells2 B x.img.limit (x.sus.cur vi)) ∗
         ((r - 8#64) ↦₆₄ sv) ∗ (r ↦₆₄ ra) ∗ R) ⊢
       memRegion r 8 ∗ memRegion (r - BitVec.ofNat 64 0) 0 ∗
-        ((x.toGoArgs.cells B S img vi r ∗ (ea ↦₃₂ ws)) ∗ R) := by
+        ((x.toCallArgs.cells B S img vi r ∗ (ea ↦₃₂ ws)) ∗ R) := by
   rw [memRegion_zero, SepProp.emp_sepConj]
-  simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, O_SCR_BASE, area_join_eq h]
+  simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, O_SCR_BASE, area_join_eq h]
   refine SepProp.entails_trans
     (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
       (SepProp.sepConj_mono (pointsTo64_memRegion _ _)
@@ -175,7 +175,7 @@ def Frame {V : Tables2} (x : FieldArgs V) (t : MachineData) (ra : Int64) (R : Se
 set_option maxHeartbeats 2000000 in
 /-- **`cap_promote_field` meets its contract whenever `cap_promote_go` meets its own.** -/
 theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
-    (hgo : (goC V).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
+    (hgo : (goCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
     (fieldC V).Meets 0 (Kraken.Labels.label! "cap_promote_field") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by lia) hcall
@@ -202,7 +202,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
         LitCell t.regs.r14.toBitVec x.lr ∗
         ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
         memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗
-        ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit x.sus) ∗
+        ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit (x.sus.cur x.vi)) ∗
         ((t.regs.rbx.toBitVec + t.regs.rdi.toBitVec) ↦₃₂ x.h)) ∗ R) := by
     rw [← hea]; exact hmem
   have hmem2 : t.dmem ⊨ ((t.regs.rbx.toBitVec + t.regs.rdi.toBitVec) ↦₃₂ x.h) ∗
@@ -213,7 +213,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
         LitCell t.regs.r14.toBitVec x.lr ∗
         ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
         memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗
-        ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit x.sus) ∗ R) := by
+        ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit (x.sus.cur x.vi)) ∗ R) := by
     refine SepProp.Satisfies.mono ?_ hmem'
     rw [memRegion_zero, SepProp.emp_sepConj]
     exact X86WP.Heap.Entails.of_eq (by ac_rfl)
@@ -244,7 +244,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
       ⟨rfl, rfl, rfl, rfl⟩, trivial⟩)
     have hpure : PromotedW x.src x.st x.st x.sb x.h.toNat x.h.toNat ∧ StoreImgOK2 x.st x.img ∧
         V.ok x.st x.img x.vi ∧ V.acc t.regs.r14.toBitVec x.vi ∧ Grow2 x.img x.img ∧
-        LitResOK x.st x.lr ∧ ScratchOK x.src x.img.us x.sus ∧ SrcAgree x.src x.st x.sb ∧
+        LitResOK x.st x.lr ∧ ScratchOK x.src x.img.us x.sus.old ∧ SrcAgree x.src x.st x.sb ∧
         x.st.decl = x.st.decl ∧
         (∀ (hh : Handle) (v : NodeN), x.st.node? hh = some (.n v) → x.st.node? hh = none →
           F2.Prove.Env.nw x.img.us hh = 0) ∧
@@ -293,10 +293,10 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
     have harea16 : StackArea x.lo (t.regs.rsp.toBitVec - 8#64 - 8#64) := by
       rw [e16b]; exact harea.below (n := 16) (by lia)
     rw [area_split16 (lo := x.lo) (r := t.regs.rsp.toBitVec) hneed]
-    refine X86WP.Mech.wpS_callR' (x := x.toGoArgs) (F := Frame x t ra R) (D := 8)
+    refine X86WP.Mech.wpS_callR' (x := x.toCallArgs) (F := Frame x t ra R) (D := 8)
       (by xtgt) hgo (by lia) (by lia) ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hacc ?hstk
     case hmem =>
-      simp only [goC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
+      simp only [goCallC, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         O_SCR_BASE, Frame]
       rw [show (t.regs.rsp.toBitVec - 8#64 - 8 : BitVec 64) = t.regs.rsp.toBitVec - 8#64 - 8#64 from rfl]
       xent
@@ -305,7 +305,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
       rw [hrsp8]; lia
     case hdf => exact hdf
     case hargs =>
-      simp only [goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨himg, hvok, hwf, hsb32, hlr, hscr, hsrc, hlimsb, by rw [hh32]; exact x.h.isLt,
         by rw [hh32]; exact hge,
         by rw [hh32]; exact (hnode hge).1, by rw [hh32]; exact (hnode hge).2, ⟨hslack, ?_⟩, hpz⟩
@@ -315,7 +315,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
     case hacc =>
       show StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧
         V.acc t.regs.r14.toBitVec x.vi ∧ StackArea x.lo (t.regs.rsp.toBitVec - 8#64 - 8#64) ∧
-        ScratchAcc t.regs.r15.toBitVec x.img.limit x.sus
+        ScratchAcc t.regs.r15.toBitVec x.img.limit x.sus.old
       exact ⟨hsacc, hvacc, harea16, hscacc⟩
     case hstk =>
       show StackAt 0 (t.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 8)
@@ -330,12 +330,12 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
       · exact drop_frame (by simp only [Frame]; xent) hm'
     case hret =>
       intro s' hres
-      simp only [goC]
+      simp only [goCallC]
       refine wpS_open3' (fun st' img' vi' hφ => ?_)
       obtain ⟨hpr, hok', hvok', hvacc', hgrow, hlr', hscr', hsrc', hdecl', hnw', hcz', hpz'⟩ := hφ
       simp only [callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64] at hpr hvacc'
       rw [hh32] at hpr
-      simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64,
+      simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64,
         O_SCR_BASE, Frame]
       xstep 2
       case' hrok =>
@@ -357,7 +357,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
       have hpure : PromotedW x.src x.st st' x.sb x.h.toNat
             (BitVec.setWidth 32 s'.regs.rax.toBitVec).toNat ∧
           StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧
-          Grow2 x.img img' ∧ LitResOK st' x.lr ∧ ScratchOK x.src img'.us x.sus ∧
+          Grow2 x.img img' ∧ LitResOK st' x.lr ∧ ScratchOK x.src img'.us x.sus.old ∧
           SrcAgree x.src st' x.sb ∧ st'.decl = x.st.decl ∧
           (∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → x.st.node? hh = none →
             F2.Prove.Env.nw img'.us hh = 0) ∧
@@ -378,7 +378,7 @@ theorem field_meets_of_go (V : Tables2) {k : Nat} (hk : XInfixAt code k)
 /-- **`cap_promote_field` meets `fieldC`**, with `cap_promote_go`'s own `Meets` as its premise. The caller is
 `cap_promote` itself; no walker takes it. -/
 theorem fieldMeets (V : Tables2) {k : Nat} (hk : XInfixAt code k)
-    (hgo : (goC V).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
+    (hgo : (goCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
     (fieldC V).Meets 0 (Kraken.Labels.label! "cap_promote_field") :=
   field_meets_of_go V hk hgo
 

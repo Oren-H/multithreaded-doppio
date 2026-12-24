@@ -87,7 +87,7 @@ set_option maxHeartbeats 4000000 in
 /-- **`kc4`**: the slot's word 5 compared with the key's word 4 (in `r8`); differs → `kcm4`; equal → `kz5` for at
 most eight entries, else the key's word 5 loaded into `r8`, to `kc5`. -/
 theorem r_kc4 : r_kc4_stmt := by
-  intro V G dm dd k lows hk x R ra t Y
+  intro V G en dm dd k lows hk x R ra t Y
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, hr9, hh, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -106,14 +106,14 @@ theorem r_kc4 : r_kc4_stmt := by
   have hYc : (Y + 40#64).toNat = Y.toNat + 40 := T2.toNat_add_c (by lia)
   have hrc : RdOK (x.vi.2.base2 + Y + 40#64) 8 := RdOK.of_wr (T2.slot_wr hw2 40 (by lia))
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   rw [← hsiv]
   refine wpS_rd (slot_rd (b := x.vi.2.base2) (Y := Y) (ws := x.vi.2.ws2) 40 5 (by xent) (by lia) rfl (by lia)) (fun hw => ?_)
   xstep 3
   ·
     xcut (.kcm4 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, rfl, MCH.miss_of_hit hh (by lia), hr8⟩
-    · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have heq : x.vi.2.ws2.getD (Y.toNat / 8 + 5) 0#64 = s.regs.r8.toBitVec := by assumption
@@ -122,7 +122,7 @@ theorem r_kc4 : r_kc4_stmt := by
     have hlo : x.vs.length ≤ 8 := ult_false_le (by assumption) hdxS (by lia)
     xcut (.kz5 Y)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hlo, hY, rfl, MCH.hit5 hh (by rw [← hr8]; exact heq)⟩
-    · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have hhi : 8 < x.vs.length := ult_true_lt (by assumption) hdxS (by lia)
@@ -135,7 +135,7 @@ theorem r_kc4 : r_kc4_stmt := by
     · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl, MCH.hit5 hh (by rw [← hr8]; exact heq), ?_⟩
       show BitVec.setWidth 64 (x.vs.getD (x.vs.length - 9) 0#32) = _
       rw [T2.kv_one x t (n := 5) (by lia) (by lia) h12 (by lia), h9]
-    · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have h9 : x.vs.length ≠ 9 := fun h => rdx_ne (by assumption) (by rw [hdxS, h])
@@ -149,7 +149,7 @@ theorem r_kc4 : r_kc4_stmt := by
     unfold ConLecheX86.Prove.Store.u64At
     rw [show x.vs.length - 10 + 1 = x.vs.length + 1 - 2 * 5 by lia]
     rfl
-  · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  · simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     rw [← hsiv]
     xsep hm
 
@@ -157,7 +157,7 @@ set_option maxHeartbeats 4000000 in
 /-- **`kc5`**: the slot's word 6 compared with the key's word 5 (in `r8`); differs → `kcm5`; equal → `kz6` for at
 most ten entries, else the key's word 6 loaded into `r8`, to `kc6`. -/
 theorem r_kc5 : r_kc5_stmt := by
-  intro V G dm dd k lows hk x R ra t Y
+  intro V G en dm dd k lows hk x R ra t Y
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk9, hY, hr9, hh, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -176,14 +176,14 @@ theorem r_kc5 : r_kc5_stmt := by
   have hYc : (Y + 48#64).toNat = Y.toNat + 48 := T2.toNat_add_c (by lia)
   have hrc : RdOK (x.vi.2.base2 + Y + 48#64) 8 := RdOK.of_wr (T2.slot_wr hw2 48 (by lia))
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   rw [← hsiv]
   refine wpS_rd (slot_rd (b := x.vi.2.base2) (Y := Y) (ws := x.vi.2.ws2) 48 6 (by xent) (by lia) rfl (by lia)) (fun hw => ?_)
   xstep 3
   ·
     xcut (.kcm5 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk9, hY, rfl, MCH.miss_of_hit hh (by lia), hr8⟩
-    · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have heq : x.vi.2.ws2.getD (Y.toNat / 8 + 6) 0#64 = s.regs.r8.toBitVec := by assumption
@@ -192,7 +192,7 @@ theorem r_kc5 : r_kc5_stmt := by
     have hlo : x.vs.length ≤ 10 := ult_false_le (by assumption) hdxS (by lia)
     xcut (.kz6 Y)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hlo, hY, rfl, MCH.hit6 hh (by rw [← hr8]; exact heq)⟩
-    · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have hhi : 10 < x.vs.length := ult_true_lt (by assumption) hdxS (by lia)
@@ -205,7 +205,7 @@ theorem r_kc5 : r_kc5_stmt := by
     · refine ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl, MCH.hit6 hh (by rw [← hr8]; exact heq), ?_⟩
       show BitVec.setWidth 64 (x.vs.getD (x.vs.length - 11) 0#32) = _
       rw [T2.kv_one x t (n := 6) (by lia) (by lia) h12 (by lia), h9]
-    · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       rw [← hsiv]
       xsep hm
   have h9 : x.vs.length ≠ 11 := fun h => rdx_ne (by assumption) (by rw [hdxS, h])
@@ -219,7 +219,7 @@ theorem r_kc5 : r_kc5_stmt := by
     unfold ConLecheX86.Prove.Store.u64At
     rw [show x.vs.length - 12 + 1 = x.vs.length + 1 - 2 * 6 by lia]
     rfl
-  · simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  · simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     rw [← hsiv]
     xsep hm
 
@@ -227,7 +227,7 @@ set_option maxHeartbeats 4000000 in
 /-- **`kc6`**: the slot's word 7 compared with the key's word 6 (in `r8`); differs → `kcm6`; equal → the hit: the
 slot's word 4 is returned, the store, the images and the cells unchanged. -/
 theorem r_kc6 : r_kc6_stmt := by
-  intro V G dm dd k lows hk x R ra t Y
+  intro V G en dm dd k lows hk x R ra t Y
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk11, hY, hr9, hh, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -244,13 +244,13 @@ theorem r_kc6 : r_kc6_stmt := by
   have i32 : (Y.toNat + 32) / 8 = Y.toNat / 8 + 4 := by lia
   have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by lia
   refine wpS_r9 hr9 ?_
-  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   ·
     xcut (.kcm6 Y x.vi.2.ws2)
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk11, hY, rfl,
         MCH.miss_of_hit hh (by lia), hr8⟩
-    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i h7
@@ -267,7 +267,7 @@ theorem r_kc6 : r_kc6_stmt := by
     · rw [hres, e32, i32, Nat.mul_zero, BitVec.ushiftRight_zero]
       rfl
     · rw [← hsp, ← h14, ← h15, T2.cells_vi]
-      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 /-! The types are the cut file's statements. -/

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F5.SpineText2
 import ConLecheX86.F2.Prove.F5.HasLooseBVar2
 import AsmRead
@@ -69,7 +69,7 @@ theorem f5_spine_fill {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.spine k) :
 
 /-- Field `AllF5.wscoped`, at the CUT's text and contract (WSC2): `walk_wrap`'s contract is the callee's and
 stays a hypothesis, which `allF5_of` discharges from `AllF8.walk_wrap`. -/
-theorem f5_wscoped {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.wscoped k)
+theorem f5_wscoped {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.wscoped k)
     (hwr : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
     F2.Prove.F5.Wscoped2.wscoped2C.Meets 0 (Kraken.Labels.label! "wscoped") :=
   ConLecheX86.F2.Prove.F5.Wscoped2.wscoped2_meets_text hk hwr
@@ -91,7 +91,7 @@ theorem f5_has_loose_bvar_in {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.has
   ConLecheX86.F2.Prove.F5.HLB.has_loose_bvar_in_meets hk
     (ConLecheX86.F2.Prove.F5.HLB.goMC_meets hk)
 
-theorem f5_mk_app_n {T : Tables2} {dg k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.mk_app_n k)
+theorem f5_mk_app_n {T : Tables2} {dg k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.mk_app_n k)
     (hT : TablesKeep2 T) (hdg : dg + 32 < 2 ^ 64)
     (hmk : F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")) :
     (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC T).Meets (dg + 32) (Kraken.Labels.label! "mk_app_n") :=

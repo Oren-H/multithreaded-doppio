@@ -1,4 +1,6 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Supply.CrDoorAt
+import ConLecheX86.F2.Compose.Supply.BlockWalksText
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Views
@@ -33,7 +35,9 @@ import ConLecheX86.F2.Compose.Bridge.B13
 import ConLecheX86.F2.Compose.Closed.PartESort
 import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
-import ConLecheX86.F2.Prove.F9.F9ResolveMText
+import ConLecheX86.F2.Prove.F9.CrBin
+import ConLecheX86.F2.Prove.F9.CrBridge
+import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.F2.Prove.Store.MkLParam2Text
 
 open Kraken.X64
@@ -49,9 +53,9 @@ namespace ConLecheX86.F2.Compose.Closed.CtorsClosedM
 
 /-- **`ib_check_ctors` at the map's tier, in the `f_ib_check_ctors` form, from `F`**, relative to the named
 hypotheses. -/
-theorem ctors_closedM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ctors_closedM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (M : LMap) (V : Views) (F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
-    (ctors_atM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) (V : Views),
+    (ctors_atM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (M : LMap) (V : Views),
       (∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
         (ConLecheX86.F2.Prove.F11.StreamRecs.EC.ccvEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
           (Kraken.Labels.label! "check_constant_val")) →
@@ -93,38 +97,38 @@ theorem ctors_closedM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.
     (ccv_at_tier : ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
       (ConLecheX86.F2.Prove.F11.StreamRecs.EC.ccvEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "check_constant_val"))
-    (st_gen_fix_closed : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix k →
+    (st_gen_fix_closed : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_gen_fix k →
       ConLecheX86.F2.Prove.Store.GenFix.genFixC.Meets 0 (Kraken.Labels.label! "st_gen_fix"))
-    (st_mk_llist_meets : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k →
+    (st_mk_llist_meets : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_llist k →
       ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 (Kraken.Labels.label! "st_mk_llist"))
-    (st_mk_const : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_const k →
+    (st_mk_const : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_const k →
       ConLecheX86.F2.Prove.Store.MkConst.mkConstC.Meets 0 (Kraken.Labels.label! "st_mk_const"))
-    (st_mk_bvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k →
+    (st_mk_bvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar k →
       ConLecheX86.F2.Prove.Store.MkBVar.mkBVarC.Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (spine_len_nest_c3M : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+    (spine_len_nest_c3M : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
       (M : LMap) (V : Views) (nd : Nat),
       (ConLecheX86.F2.Prove.F11.spineLenK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "spine_len"))
-    (openPisEC_tierOfM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+    (openPisEC_tierOfM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
       (M : LMap) (V : Views) (nd : Nat), 80 ≤ nd →
       (ConLecheX86.F2.Prove.F11.openPisEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "ib_open_pis"))
-    (fieldSortsG_c3M_at_views : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+    (fieldSortsG_c3M_at_views : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
       (M : LMap) (V : Views) (T : TierI), T.V = ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL →
       ∀ (c nd : Nat), 80 + c ≤ nd → 48 ≤ c →
       (ConLecheX86.F2.Prove.F7.inferC T.V T.K ConLecheX86.Model.knotFuel).Meets 0
         (Kraken.Labels.label! "infer") →
       (ConLecheX86.F2.Prove.F11.ensureSortKC T c).Meets 0 (Kraken.Labels.label! "ensure_sort") →
       (ConLecheX86.F2.Prove.F11.Leaf.fieldSortsG T nd).Meets 0 (Kraken.Labels.label! "ib_field_sorts"))
-    (constsResolveK_atM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+    (constsResolveK_atM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
       (M : LMap) (V : Views),
-      (∀ {k k' nd : Nat}, 32 ≤ nd →
-        XInfixAt ConLecheX86.Text.Version30.fn.consts_resolve k →
+      (∀ {k k' nd : Nat}, 64 ≤ nd →
+        XInfixAt ConLecheX86.Text.Version37.fn.consts_resolve k →
         XInfixAt ConLecheX86.Text.F2.fn.env_find k' →
         ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap") →
         (ConLecheX86.F2.Prove.F9.Resolve.constsResolveDC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
           (Kraken.Labels.label! "consts_resolve")) →
-      ∀ (nc : Nat), 32 ≤ nc →
+      ∀ (nc : Nat), 64 ≤ nc →
       (ConLecheX86.F2.Prove.F11.constsResolveK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nc).Meets 0
         (Kraken.Labels.label! "consts_resolve")) :
     ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
@@ -161,10 +165,10 @@ theorem ctors_closedM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.
     (ConLecheX86.F2.Compose.Bridge.B21.mkBVarK_of_mkBVarC (T := ConLecheX86.F2.Compose.TierM.tierOfMR M V)
       (hV ▸ ConLecheX86.F2.Compose.Bridge.B21M.bvarLawsWholeM M V.WL) (st_mk_bvar h_bv))
     (spine_len_nest_c3M (ro := ro) M V 24)
-    (fun nd hnd => openPisEC_tierOfM (ro := ro) M V nd (by rw [hcc] at hnd; lia))
+    (fun nd hnd => openPisEC_tierOfM (ro := ro) M V nd (by rw [hcc] at hnd; omega))
     (fun nd hnd => fieldSortsG_c3M_at_views (ro := ro) M V
-      (ConLecheX86.F2.Compose.TierM.tierOfMR M V) rfl 48 nd (by rw [hcc] at hnd; lia) (Nat.le_refl 48) hin
-      (ConLecheX86.F2.Compose.Bridge.B13.ensureSortKC_of_ensureSortC (by lia)
+      (ConLecheX86.F2.Compose.TierM.tierOfMR M V) rfl 48 nd (by rw [hcc] at hnd; omega) (Nat.le_refl 48) hin
+      (ConLecheX86.F2.Compose.Bridge.B13.ensureSortKC_of_ensureSortC (by omega)
         (ConLecheX86.F2.Compose.Closed.PartESort.ensure_sort_closed_c3 (ro := ro)
           (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K
           ConLecheX86.Prove.F7.fuelTop hW)))
@@ -172,10 +176,7 @@ theorem ctors_closedM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V) hV (st_mk_const h_mc) nd)
     (fun nd _ => spine_len_nest_c3M (ro := ro) M V nd)
     (fun nd hnd => constsResolveK_atM (ro := ro) M V
-      (fun hnd' hk hke hw => ConLecheX86.F2.Prove.F9.CrHrunM.consts_resolve_meets_resKM M
-        (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
-        (ConLecheX86.F2.Prove.F9.UcM.ucLinkOfWholeM M V.WL) hnd' V.WL hV hk hke
-        (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_stored_at (ro := ro)) hw) nd
-      (by rw [hcc] at hnd; lia))
+      (fun hnd' _ _ _ => (ConLecheX86.F2.Compose.Supply.crDoor_at ro).knot M V.WL (ConLecheX86.F2.Compose.TierM.tierOfMR M V) hV hnd') nd
+      (by rw [hcc] at hnd; omega))
 
 end ConLecheX86.F2.Compose.Closed.CtorsClosedM

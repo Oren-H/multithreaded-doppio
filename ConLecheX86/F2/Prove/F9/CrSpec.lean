@@ -11,6 +11,7 @@ import ConLecheX86.Prove.F9.LpSpec
 import ConLecheX86.Prove.Env.Contracts
 import ConLecheX86.Prove.Walk.Memo
 import ConLecheX86.Prove.Walk.Wrap
+import ConLecheX86.F2.Prove.Walk.KeyMemo
 import ConLecheX86.Prove.F0.GiveUp
 import X86WP.Loop.Tactic
 import ConLecheX86.F2.Gen.OpenIf
@@ -20,6 +21,8 @@ open Kraken.X64
 open ConLecheX86.Model ConLecheX86.Prove.Store X86WP.Heap X86WP.Mech X86WP.Loop ConLecheX86.Prove.Walk
 open ConLecheX86.Prove.Env
 open ConLecheX86.Prove.F7.LitOk (slotsOf slotH NamesAt LitBasis)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc)
+open ConLecheX86.F2.Prove.Walk
 open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.F9.Cr
@@ -59,13 +62,17 @@ def CrSpec (st : Store) (V : EnvV) (ln : Bool) (ls : Bool × Bool) (ans : Handle
     ans h = if V.ovl.isEmpty && st.resBit h then some true else stepC st V ln ls ans v) ∧
   ∀ h v, st.node? h = some (.e v) → st.resBit h = true → ans h = some true
 
-/-! ## The memo of kind 5 -/
+/-! ## The memo -/
 
-/-- The T14 kind of `consts_resolve` (R0 `WM_OFF_CRES` = 5 * C_WALK_BYTES = 5242880). -/
-abbrev crKind : Nat := 5
+def CrP (ans : Handle → Option Bool) (e _d : Nat) (_r : BitVec 32) : Prop := ans e = some true
 
-/-- **What a live slot of kind 5 holds**: its key's answer is `true`. -/
-def CrP (ans : Handle → Option Bool) (key : BitVec 64) (_res : BitVec 32) : Prop := ans key.toNat = some true
+def MOK (ans : Handle → Option Bool) (c : NumSt) : Prop := Wn.Key.Memo (Wn.Key.Says (2 ^ 32) 65535 c.num (CrP ans)) c.num c
+
+def SameNum (c c' : NumSt) : Prop := c'.num = c.num ∧ c'.old = c.old ∧ c'.wk.mark = c.wk.mark
+
+theorem SameNum.refl (c : NumSt) : SameNum c c := ⟨rfl, rfl, rfl⟩
+
+theorem SameNum.trans {a b c : NumSt} (h : SameNum a b) (h' : SameNum b c) : SameNum a c := ⟨h'.1.trans h.1, h'.2.1.trans h.2.1, h'.2.2.trans h.2.2⟩
 
 /-! ## The ghost record and the cells -/
 
@@ -89,6 +96,9 @@ structure CArgs where
   h : Handle
   c : Nat
 
+structure GArgs extends CArgs where
+  nst : NumSt
+
 /-- The value of `r12` during the walk: 1 iff `S_OVL_N` = 0 (the overlay is empty). -/
 def baseW (e : EnvImg) : BitVec 64 := if e.n = 0 then 1#64 else 0#64
 
@@ -101,11 +111,9 @@ def NamesCells (x : CArgs) (f : Nat) (rsp : BitVec 64) : SepProp :=
   StoreCells2 x.B x.S x.img ∗ EnvCells x.S x.e ∗ FuelCell x.S f ∗ (ConLecheX86.Prove.Store.pointsToWords32 (x.S + 8192#64) x.hs) ∗
     memRegion x.lo (rsp.toNat - x.lo.toNat)
 
-/-- The cells of `cr_go`: `cr_names`' and the literal word `S_LIT_RES`, the limit word, the generation, the walk area
-at `aws`. -/
-def CrCells (x : CArgs) (aws : List (BitVec 64)) (f : Nat) (rsp : BitVec 64) : SepProp :=
+def CrCells (x : GArgs) (nst : NumSt) (f : Nat) (rsp : BitVec 64) : SepProp :=
   StoreCells2 x.B x.S x.img ∗ EnvCells x.S x.e ∗ FuelCell x.S f ∗ LitCell x.S x.lr ∗
-    (ConLecheX86.Prove.Store.pointsToWords32 (x.S + 8192#64) x.hs) ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 532#64) ↦₃₂ x.gen) ∗ (x.A ↦₆₄* aws) ∗
+    (ConLecheX86.Prove.Store.pointsToWords32 (x.S + 8192#64) x.hs) ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗ NumCells x.S nst ∗
     memRegion x.lo (rsp.toNat - x.lo.toNat)
 
 /-- What the literals' flags stand on: the H area has its full length, its slots of the literal names hold their
@@ -121,9 +129,7 @@ def litWk : List WkN :=
 /-- The H slots of the literal names are the view's well-known names (`bi_init`'s H table). -/
 def HWk (hs : List (BitVec 32)) (wk : Wk) : Prop := ∀ k ∈ litWk, slotH hs k.idx = wk.get k
 
-def AOK (ans : Handle → Option Bool) (x : CArgs) (aws : List (BitVec 64)) : Prop :=
-  aws.length = aWords ∧ MemoOK (CrP ans) crKind x.gen aws ∧ StampsLe x.gen aws ∧
-    ∀ k, k < 16 → k ≠ crKind → LiveFrom k x.gen x.aws x.gen aws
+def AOK (ans : Handle → Option Bool) (x : GArgs) (nst : NumSt) : Prop := MOK ans nst ∧ SameNum x.nst nst
 
 variable [XHost]
 
@@ -154,46 +160,38 @@ def crNamesC : Contract CArgs where
   acc x t := StoreAcc2 x.B x.S x.img ∧ EnvAcc x.e ∧ RdOK (x.S + 8192#64) (4 * x.hs.length) ∧
     StackArea x.lo t.regs.rsp.toBitVec
 
-/-- **The contract of `cr_go`** for the answer `ans` (`rdi` = an expression handle; `rbx` = the walk table of kind 5;
-`r12` = `baseW`). -/
-def crGoC (ans : Handle → Option Bool) : Contract CArgs where
-  pre x t := CrCells x x.aws x.f t.regs.rsp.toBitVec
+def crGoC (ans : Handle → Option Bool) : Contract GArgs where
+  pre x t := CrCells x x.nst x.f t.regs.rsp.toBitVec
   args x t := t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧
-    t.regs.rbx.toBitVec = x.A + 5242880#64 ∧ t.regs.r12.toBitVec = baseW x.e ∧
-    t.regs.rdi.toBitVec.toNat = x.h ∧ StoreImgOK2 x.st x.img ∧ ConLecheX86.F2.Prove.Env.EnvRep x.st x.V x.img x.e ∧
+    t.regs.r12.toBitVec = baseW x.e ∧ t.regs.rdi.toBitVec.toNat = x.h ∧ StoreImgOK2 x.st x.img ∧ ConLecheX86.F2.Prove.Env.EnvRep x.st x.V x.img x.e ∧
     (∃ v, x.st.node? x.h = some (.e v)) ∧ HNames x.st x.V x.lr x.hs ∧
     CrSpec x.st x.V (litN x.st x.V x.hs) (litS x.st x.V x.hs) ans ∧
-    x.aws.length = aWords ∧ MemoOK (CrP ans) crKind x.gen x.aws ∧ StampsLe x.gen x.aws ∧
-    x.lo.toNat + 64 ≤ x.lim.toNat ∧ x.A.toNat + 8 * aWords ≤ 2 ^ 64 ∧ x.f < 2 ^ 64
-  post x t _ := ∃∗ aws' : List (BitVec 64), ∃∗ f' : Nat,
-    ⌜AOK ans x aws' ∧ f' ≤ x.f⌝ ∗ CrCells x aws' f' t.regs.rsp.toBitVec
+    MOK ans x.nst ∧ x.lo.toNat + 64 ≤ x.lim.toNat ∧ x.f < 2 ^ 64
+  post x t _ := ∃∗ nst' : NumSt, ∃∗ f' : Nat,
+    ⌜AOK ans x nst' ∧ f' ≤ x.f⌝ ∗ CrCells x nst' f' t.regs.rsp.toBitVec
   res x _ s := ∃ b, ans x.h = some b ∧ s.regs.rax.toBitVec = if b then 1#64 else 0#64
   ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
   acc x t := StoreAcc2 x.B x.S x.img ∧ EnvAcc x.e ∧ RdOK (x.S + 8192#64) (4 * x.hs.length) ∧
-    RdOK (x.S + 56#64) 8 ∧ WrOK (x.S + 532#64) 4 ∧ WrOK x.A (8 * aWords) ∧ StackArea x.lo t.regs.rsp.toBitVec
+    RdOK (x.S + 56#64) 8 ∧ NumAcc x.S ∧ StackArea x.lo t.regs.rsp.toBitVec
 
-/-- The cells of `consts_resolve`: `cr_go`'s, the generation and the walk area at any value, and the walk base word
-`S_WALK_BASE` (`S + 928`) = `A`. -/
 def TopCells (x : CArgs) (gen : BitVec 32) (aws : List (BitVec 64)) (f : Nat) (rsp : BitVec 64) : SepProp :=
   StoreCells2 x.B x.S x.img ∗ EnvCells x.S x.e ∗ FuelCell x.S f ∗ LitCell x.S x.lr ∗
     (ConLecheX86.Prove.Store.pointsToWords32 (x.S + 8192#64) x.hs) ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗ ((x.S + 532#64) ↦₃₂ gen) ∗ ((x.S + 928#64) ↦₆₄ x.A) ∗ (x.A ↦₆₄* aws) ∗
     memRegion x.lo (rsp.toNat - x.lo.toNat)
 
-def crTopC : Contract CArgs where
-  pre x t := TopCells x x.gen x.aws x.f t.regs.rsp.toBitVec
+def crTopC : Contract GArgs where
+  pre x t := CrCells x x.nst x.f t.regs.rsp.toBitVec
   args x t := t.regs.r14.toBitVec = x.S ∧ t.regs.r15.toBitVec = x.B ∧ t.regs.rdi.toBitVec.toNat = x.h ∧
     StoreImgOK2 x.st x.img ∧ ConLecheX86.F2.Prove.Env.EnvRep x.st x.V x.img x.e ∧ (∃ v, x.st.node? x.h = some (.e v)) ∧
-    HNames x.st x.V x.lr x.hs ∧ HWk x.hs x.V.wk ∧ x.aws.length = aWords ∧ StampsLe x.gen x.aws ∧
-    x.lo.toNat + 64 ≤ x.lim.toNat ∧ x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat ∧
-    x.A.toNat + 8 * aWords ≤ 2 ^ 64 ∧ x.f < 2 ^ 64 ∧ ConLecheX86.Prove.View.RBase x.st x.V
-  post x t _ := ∃∗ gen' : BitVec 32, ∃∗ aws' : List (BitVec 64), ∃∗ f' : Nat,
-    ⌜aws'.length = aWords ∧ StampsLe gen' aws' ∧ f' ≤ x.f⌝ ∗ TopCells x gen' aws' f' t.regs.rsp.toBitVec
+    HNames x.st x.V x.lr x.hs ∧ HWk x.hs x.V.wk ∧ NumOK x.nst ∧
+    x.lo.toNat + 64 ≤ x.lim.toNat ∧ x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat ∧ x.f < 2 ^ 64 ∧ ConLecheX86.Prove.View.RBase x.st x.V
+  post x t _ := ∃∗ nst' : NumSt, ∃∗ f' : Nat,
+    ⌜NumOK nst' ∧ nst'.wk.mark = x.nst.wk.mark ∧ f' ≤ x.f⌝ ∗ CrCells x nst' f' t.regs.rsp.toBitVec
   res x _ s := ∃ b, constsResolveH x.st x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) x.h = some b ∧
     s.regs.rax.toBitVec = if b then 1#64 else 0#64
   ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
   acc x t := StoreAcc2 x.B x.S x.img ∧ EnvAcc x.e ∧ RdOK (x.S + 8192#64) (4 * x.hs.length) ∧
-    RdOK (x.S + 56#64) 8 ∧ WrOK (x.S + 532#64) 4 ∧ RdOK (x.S + 928#64) 8 ∧ WrOK x.A (8 * aWords) ∧
-    StackArea x.lo t.regs.rsp.toBitVec
+    RdOK (x.S + 56#64) 8 ∧ NumAcc x.S ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-! ## The X forms: the same contracts, the give-up named (`cl_exhausted`) -/
 
@@ -211,25 +209,25 @@ def crNamesX : Contract CArgs :=
   { crNamesC with ends := fun _ t a s => ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ a = Kraken.Labels.label! "cl_exhausted" }
 
 /-- **`cr_go`'s contract, X form.** -/
-def crGoX (ans : Handle → Option Bool) : Contract CArgs :=
+def crGoX (ans : Handle → Option Bool) : Contract GArgs :=
   { crGoC ans with ends := fun _ t a s => ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ a = Kraken.Labels.label! "cl_exhausted" }
 
 /-- The X form for handles below `n`. -/
-def crGoBelowX (ans : Handle → Option Bool) (n : Nat) : Contract CArgs :=
+def crGoBelowX (ans : Handle → Option Bool) (n : Nat) : Contract GArgs :=
   { crGoX ans with args := fun x t => (crGoX ans).args x t ∧ x.h < n }
 
-def NotBase (x : CArgs) : Prop := (x.V.ovl.isEmpty && x.st.resBit x.h) = false
+def NotBase (x : GArgs) : Prop := (x.V.ovl.isEmpty && x.st.resBit x.h) = false
 
 /-- **`cr_go_set`'s contract, X form**: `cr_go`'s, at a node that the base test does not answer. -/
-def crGoSetX (ans : Handle → Option Bool) : Contract CArgs :=
+def crGoSetX (ans : Handle → Option Bool) : Contract GArgs :=
   { crGoX ans with args := fun x t => (crGoX ans).args x t ∧ NotBase x }
 
 /-- `cr_go_set`'s X form for handles below `n`. -/
-def crGoSetBelowX (ans : Handle → Option Bool) (n : Nat) : Contract CArgs :=
+def crGoSetBelowX (ans : Handle → Option Bool) (n : Nat) : Contract GArgs :=
   { crGoX ans with args := fun x t => (crGoSetX ans).args x t ∧ x.h < n }
 
 /-- **`consts_resolve`'s contract, X form**. -/
-def crTopX : Contract CArgs :=
+def crTopX : Contract GArgs :=
   { crTopC with ends := fun _ t a s => ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ a = Kraken.Labels.label! "cl_exhausted" }
 
 end ConLecheX86.F2.Prove.F9.Cr

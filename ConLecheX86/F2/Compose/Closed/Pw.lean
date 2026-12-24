@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
 import ConLecheX86.F2.Compose.Bridge.WTgParts
@@ -28,11 +28,11 @@ open ConLecheX86.Compose (HostOf)
 open ConLecheX86.F2.Compose (Views)
 
 theorem lvl_subst_native_closed {code ro : Program}
-    (h_ls : ConLecheX86.Text.Version30.fn.lvl_subst <:+: code)
-    (h_su : ConLecheX86.Text.Version30.fn.st_mk_lsucc <:+: code)
-    (h_mx : ConLecheX86.Text.Version30.fn.st_mk_lmax <:+: code)
-    (h_im : ConLecheX86.Text.Version30.fn.st_mk_limax <:+: code)
-    (h_gf : ConLecheX86.Text.Version30.fn.st_gen_fix <:+: code) :
+    (h_ls : ConLecheX86.Text.Version37.fn.lvl_subst <:+: code)
+    (h_su : ConLecheX86.Text.Version37.fn.st_mk_lsucc <:+: code)
+    (h_mx : ConLecheX86.Text.Version37.fn.st_mk_lmax <:+: code)
+    (h_im : ConLecheX86.Text.Version37.fn.st_mk_limax <:+: code)
+    (h_gf : ConLecheX86.Text.Version37.fn.st_gen_fix <:+: code) :
     ∀ [XHost] [HostOf code ro] (i0 : StoreTImg),
       (ConLecheX86.F2.Prove.F5c.lvlSubstC (ConLecheX86.F2.Compose.Bridge.wTg i0)).Meets 0
         (Kraken.Labels.label! "lvl_subst") := by

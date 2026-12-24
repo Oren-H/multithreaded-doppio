@@ -16,14 +16,39 @@ namespace ConLecheX86.F2.Prove.Walk.Lr
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 open_if_ns ConLecheX86.F2.Prove.Walk
 
-variable {V : Tables2} {Λ : LvSide} [XHost]
+variable {V : Tables2} {Λ : LvSide}
+
+def OldRest (s14 wbase : BitVec 64) (m : GoN.MemN) : SepProp :=
+  (((s14 + 532#64) ↦₃₂ m.gen) ∗ ((s14 + 928#64) ↦₆₄ wbase) ∗ (wbase ↦₆₄* m.ws) ∗ ((s14 + 3840#64) ↦₆₄ m.c48)) ∗
+    ((s14 + 3640#64) ↦₃₂ Wn.numW m.nst.num) ∗ ((s14 + 3644#64) ↦₃₂ Wn.numW m.nst.old) ∗ ((s14 + 3648#64) ↦₆₄ ConLecheX86.Hand.Kept.wnStep) ∗
+    ((s14 + Wn.oWn) ↦₆₄* m.nst.wn) ∗ ((s14 + 3896#64) ↦₃₂ m.nst.wk.tree) ∗ ((s14 + 3900#64) ↦₃₂ m.nst.wk.turn) ∗ ((s14 + 3904#64) ↦₃₂ m.nst.wk.ser) ∗
+    ((s14 + 3908#64) ↦₃₂ m.nst.wk.ents) ∗ ((s14 + 3936#64) ↦₆₄ m.nst.wk.acct) ∗ ((s14 + 3944#64) ↦₆₄ m.nst.wk.took) ∗ ((s14 + 3912#64) ↦₃₂ m.nst.wk.kept) ∗ ((s14 + ConLecheX86.Hand.Kept.WkTab.oNd) ↦₆₄* m.nst.wk.nodes) ∗
+    ((s14 + ConLecheX86.Hand.Kept.WkTab.oWk1) ↦₆₄* m.nst.wk.tab.take (2 * ConLecheX86.Hand.Kept.WkTab.wkFront)) ∗
+    ((s14 + ConLecheX86.Hand.Kept.WkTab.oWk) ↦₆₄* m.nst.wk.tab.drop (2 * ConLecheX86.Hand.Kept.WkTab.wkFront))
+
+theorem oldPart_mark (s14 wbase : BitVec 64) (m : GoN.MemN) : GoN.OldPart s14 wbase m = ((s14 + 96#64) ↦₆₄ m.nst.wk.mark) ∗ OldRest s14 wbase m := by
+  unfold GoN.OldPart OldRest Wn.NumCells ConLecheX86.Hand.Kept.WkTab.WkCells ConLecheX86.Hand.Kept.WkTab.wkHints
+  ac_rfl
+
+theorem law_of {x : LrArgs V Λ} {B S : BitVec 64} {c : LSt V Λ} {A D R : SepProp} {m : DataMem} (h : m ⊨ A ∗ D ∗ (lrCells x B S c ∗ R)) :
+    c.ws.nst.wk.mark = x.mark ∧ x.lim.toNat ≤ x.mark.toNat := by
+  rw [show lrCells x B S c = GoN.MarkLaw x.mark x.lim c.ws ∗ lrCellsW x B S c from lrCells_law x x.mark B S c,
+    show A ∗ D ∗ ((GoN.MarkLaw x.mark x.lim c.ws ∗ lrCellsW x B S c) ∗ R) = GoN.MarkLaw x.mark x.lim c.ws ∗ (A ∗ D ∗ lrCellsW x B S c ∗ R) by ac_rfl] at h
+  obtain ⟨g, hh, -⟩ := h
+  rw [GoN.MarkLaw, pure_sepConj] at hh
+  exact hh.1
+
+variable [XHost]
+
+theorem wpS_known {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P : SepProp} {φ : Prop} (h : ∀ m : DataMem, (m ⊨ P) → φ)
+    (h2 : φ → wpS p Q E s (Satisfies P)) : wpS p Q E s (Satisfies P) := fun m hm => h2 (h m hm) m hm
 
 set_option maxHeartbeats 16000000 in
-/-- **The memo asked in vain**: a node of height class below 15 goes over to `inst_lr_go_b` at its miss (`hb`); else **the stack guard, the registers pushed, an application's function.** -/
-theorem r_miss {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (ih : LrBelow V Λ dm dd) (x : LrArgs V Λ)
+theorem r_miss {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (ih : LrTBelow V Λ dm dd) (x : LrArgs V Λ)
     (R : SepProp) (ra : Int64) (t : MachineData) (G : Given V Λ dm dd x t)
     (hb : ∀ s, (cuts V Λ dd x R ra t).pre .miss s → (cuts V Λ dd x R ra t).mem .miss s s.dmem → cls x.img.us t.regs.rdi.toBitVec.toNat < 15 →
-      Runs (Kraken.Labels.label! "inst_lr_go_b__miss") s (PostL V Λ dm dd x R ra t)) :
+      Runs (Kraken.Labels.label! "inst_lr_go_b__miss") s (PostL V Λ dm dd x R ra t))
+    (hd : ∀ s, (cuts V Λ dd x R ra t).pre .miss s → (cuts V Λ dd x R ra t).mem .miss s s.dmem → Runs (Kraken.Labels.label! "inst_lr_go_d") s (PostL V Λ dm dd x R ra t)) :
     (cuts V Λ dd x R ra t).Region (PostL V Λ dm dd x R ra t) (.miss) := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hdi, hdx, hcx⟩ := hpre
@@ -46,20 +71,27 @@ theorem r_miss {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} 
   have hw3 : s.regs.rdi.toBitVec.toNat + 3 ≤ x.img.us.length := by
     have := three_le_unitsM v; (try simp only [Handle] at hspan); lia
   have hw1 : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
+  refine wpS_known (fun m hm => law_of hm) fun hlaw => ?_
   simp only [lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
   rw [← h14, ← h15, ← hsp]
+  rw [oldPart_mark]
   xrun hk
   ·
     refine exit_runs (fun m hm => Runs.mono (hb _ ⟨hsp, hsaved, hdf, hdi, hdx, hcx⟩ ?_ (cls_of_byte (by rw [← hdi]; assumption))) (fun _ h => Or.inl h))
-    rw [hsp, h14, h15] at hm
+    rw [← oldPart_mark, hsp, h14, h15] at hm
     simp only [cuts, lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
     xsep hm
   ·
-    xend
-    exact lr_exh ConLecheX86.Prove.Exit.GiveUp.exhausted h14 h15 hdf (any_absorb (any_absorb (any_frame hm)))
+    refine exit_runs (fun m hm => Runs.mono (hd _ ⟨hsp, hsaved, hdf, hdi, hdx, hcx⟩ ?_) (fun _ h => Or.inl h))
+    rw [← oldPart_mark, hsp, h14, h15] at hm
+    simp only [cuts, lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
+    xsep hm
   have hg : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
-    have hlt : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
-    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt; rw [← hsp]; exact hlt
+    have hlt : s.regs.rsp.toBitVec.ult x.ws.nst.wk.mark = false := by assumption
+    simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt
+    rw [show x.ws.nst.wk.mark = x.mark from hlaw.1] at hlt
+    rw [← hsp]; exact Nat.le_trans hlaw.2 hlt
+  rw [← oldPart_mark]
   have hdd48 : 48 + dm ≤ dd := by have := hrsp.2; lia
   have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
   xrun hk

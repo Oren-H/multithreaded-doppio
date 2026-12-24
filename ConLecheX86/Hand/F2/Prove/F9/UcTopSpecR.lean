@@ -10,30 +10,32 @@ open_if_ns ConLecheX86.F2.Prove.Env
 open X86WP (XHost XInfixAt)
 open ConLecheX86.F2.Prove.F9.Uc.CrForm
 open ConLecheX86.Prove.F9.Uc (exitLab ClassAt HSorry SorryLive)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc)
 
 namespace ConLecheX86.F2.Prove.F9.Uc
 
 variable [XHost]
 
-/-- The model's exit of `Arms.resolveAtR V h` (`none` when it returns): on `false` the class of
-`unres_class` at the store the walk left. -/
 def cvExitM (x : CArgs) : Option Exit :=
   match resMarkH x.st x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) x.h with
   | some (true, _) => none
   | some (false, st') => some ((ucExit { x with st := st' }).getD .exhausted)
   | none => some .exhausted
 
-def cvCR : Contract CArgs where
-  pre x t := TopCells x x.gen x.aws x.f t.regs.rsp.toBitVec
-  args x t := TopArgs x t ∧ ConLecheX86.Prove.View.RBase x.st x.V
-  post x t _ := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ gen' : BitVec 32, ∃∗ aws' : List (BitVec 64), ∃∗ f' : Nat,
+def CvCells (x : GArgs) (gen : BitVec 32) (aws : List (BitVec 64)) (f : Nat) (nst : NumSt) (rsp : BitVec 64) : SepProp :=
+  TopCells x.toCArgs gen aws f rsp ∗ (NumCells x.S nst ∗ memRegion (x.S + 3920#64) 8)
+
+def cvCR : Contract GArgs where
+  pre x t := CvCells x x.gen x.aws x.f x.nst t.regs.rsp.toBitVec
+  args x t := TopArgs x.toCArgs t ∧ ConLecheX86.Prove.View.RBase x.st x.V ∧ NumOK x.nst ∧ x.lo.toNat + 112 ≤ t.regs.rsp.toBitVec.toNat
+  post x t _ := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ gen' : BitVec 32, ∃∗ aws' : List (BitVec 64), ∃∗ f' : Nat, ∃∗ nst' : NumSt,
     ⌜resMarkH x.st x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) x.h = some (true, st') ∧
       StoreImgOK2 st' img' ∧ ConLecheX86.F2.Prove.Kept.Fresh.FreshWords x.st x.img img' ∧
-      aws'.length = aWords ∧ StampsLe gen' aws' ∧ f' ≤ x.f⌝ ∗
-    TopCells { x with st := st', img := img' } gen' aws' f' t.regs.rsp.toBitVec
+      aws'.length = aWords ∧ StampsLe gen' aws' ∧ f' ≤ x.f ∧ NumOK nst'⌝ ∗
+    CvCells { x with st := st', img := img' } gen' aws' f' nst' t.regs.rsp.toBitVec
   res x _ _ := ∃ st', resMarkH x.st x.V (natLitH x.st x.V x.V.wk) (litFlagsH x.st x.V x.V.wk) x.h = some (true, st')
-  ends x t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ ClassAt (cvExitM x) a
-  acc := TopAcc
+  ends x t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s ∧ ClassAt (cvExitM x.toCArgs) a
+  acc x t := TopAcc x.toCArgs t ∧ NumAcc x.S
 
 /-! ## The walk's answer as the model's -/
 

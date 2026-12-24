@@ -115,10 +115,6 @@ memo, and the tower word. -/
 def restU (L : UcLink T.V) (a : KArgs T.V EArg) : SepProp :=
   T.V.T.cells a.S a.x.tv ∗ L.rest a.S a.B a.x.kept ∗ TowerCell a.S a.e
 
-/-- The cells-form ghost at the memo the callee left. -/
-def cPut (L : UcLink T.V) (a : KArgs T.V EArg) (g : BitVec 32) (w : List (BitVec 64)) : KImg T.V :=
-  { a.x with kept := L.put a.x.kept g w }
-
 /-! ## The pre, the entry facts and the access facts -/
 
 /-- **The knot's cells are the cells form's plus the rest** (the template's `pre_split`). -/
@@ -163,17 +159,5 @@ theorem acc_of (L : UcLink T.V) (a : KArgs T.V EArg) (t : MachineData)
   exact ⟨hsa, L.env.acc a.S a.B a.x.env henv, hhs, RdOK.of_wr (hsa.1.sub 56 8 (by lia)),
     hsa.1.sub 532 4 (by lia), RdOK.of_wr (hsa.1.sub 928 8 (by lia)),
     L.acc a.S a.B a.x.kept hkept hlen, harea⟩
-
-/-- **The cells of the memo a callee left**, in the knot's form and in the cells form. -/
-theorem cells_eq (L : UcLink T.V) (a : KArgs T.V EArg) (g : BitVec 32) (w : List (BitVec 64)) (f : Nat)
-    (rsp : BitVec 64) :
-    (ConLecheX86.F2.Prove.F7.KCells T.V a.S a.B (cPut T L a g w) ∗ KnotWords a.S a.lim f a.e ∗ emp ∗
-        memRegion a.lo (rsp.toNat - a.lo.toNat))
-      = (TopCells (cOf T L a) g w f rsp ∗ restU T L a) := by
-  simp only [cOf, cPut, restU, ConLecheX86.F2.Prove.F7.KCells, StoreCells2, TopCells, F2.Prove.F9.Cr.TopCells, KnotWords, LimitCell,
-    ConLecheX86.Prove.F7.FuelCell, ConLecheX86.Prove.Env.FuelCell, L.cells, L.env.cells,
-    L.put_rest, L.put_lit, L.put_wb, L.put_gen, L.put_walk]
-  simp only [sepConj_assoc]
-  ac_nf
 
 end ConLecheX86.F2.Prove.F9.Uc

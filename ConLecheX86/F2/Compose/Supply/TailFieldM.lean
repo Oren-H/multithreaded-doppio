@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.Drv.PushersSpec
@@ -351,7 +351,7 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.F2.Compose.Supply.TailFieldM
 
-theorem tailField_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem tailField_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (isRecKC : ∀ T : ConLecheX86.F2.Prove.F11.TierI,
       Contract (ConLecheX86.F2.Prove.F11.IArgs T ConLecheX86.Prove.F11.G2.ShA))
@@ -419,10 +419,10 @@ theorem tailField_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.
         (Kraken.Labels.label! "ib_check_block_tail"))
     (ib_is_rec_closedKM_tierOfM : ∀ {k k_ma k_lh k_ww : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_is_rec k →
-      XInfixAt ConLecheX86.Text.F2.fn.ib_mentions_any k_ma →
+      XInfixAt ConLecheX86.Text.Version37.fn.ib_mentions_any k_ma →
       XInfixAt ConLecheX86.Text.F2.fn.lps_has k_lh →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_ww →
-      ∀ (nd : Nat), nd + 8 ≤ ConLecheX86.Prove.F7.cStackSlack → 32 ≤ nd →
+      ∀ (nd : Nat), nd + 8 ≤ ConLecheX86.Prove.F7.cStackSlack → 80 ≤ nd →
       (isRecKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0 (Kraken.Labels.label! "ib_is_rec"))
     (h_bound_atM :
       (∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
@@ -506,7 +506,7 @@ theorem tailField_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.
   obtain ⟨_, p_lh⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_lps_has
   obtain ⟨_, p_ww⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
   exact ib_check_block_tail_atM
-    (ib_is_rec_closedKM_tierOfM p_ir p_ma p_lh p_ww 32 (by decide) (by decide))
+    (ib_is_rec_closedKM_tierOfM p_ir p_ma p_lh p_ww 80 (by decide) (by decide))
     (h_bound_atM f_ib_check_ctors)
     (idxEC_tierOfM hfs)
     h_cons_atM

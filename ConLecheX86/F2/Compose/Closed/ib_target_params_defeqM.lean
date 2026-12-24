@@ -1,4 +1,6 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Bridge.RfvDoor
+import ConLecheX86.F2.Compose.Supply.ZeroWords
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F5.HasLooseBVar2
@@ -50,7 +52,7 @@ def lbvViewWholeM [XHost] {L2 : Lim2} (T : ConLecheX86.F2.Prove.F11.TierI) (M : 
     (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M L) (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptLbvM M L)
 
 abbrev RfvCalleesKnotF2 [XHost] : Prop :=
-  ∀ {V : Tables2} {dm : Nat} (st0 : Store)
+  ∀ [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] {V : Tables2} {dm : Nat} (st0 : Store)
     (_app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (_lam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
     (_pi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
@@ -77,9 +79,9 @@ abbrev RfvVKeepF2 [XHost] : Prop :=
     TablesKeep2 (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV vi0 st0)
 
 abbrev IbReplaceFvarsClosedF2 [XHost] : Prop :=
-  ∀ {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
+  ∀ [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
     (_P_walk_wrap : ConLecheX86.Text.F2.fn.walk_wrap <:+: code)
-    {k : Nat} (_hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_replace_fvars k) (W : Tables2) (dm dd : Nat)
+    {k : Nat} (_hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_replace_fvars k) (W : Tables2) (dm dd : Nat)
     (_h_app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (_h_lam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
     (_h_pi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
@@ -94,7 +96,7 @@ abbrev IbReplaceFvarsClosedF2 [XHost] : Prop :=
     (_h_appN : (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC W).Meets dm (Kraken.Labels.label! "mk_app_n"))
     (_h_decl : ∀ st img vi, W.ok st img vi → DeclWordOK2 st img.us)
     (_h_dm : dm < 2 ^ 32),
-    (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC W dm dd).Meets (dd + 32) (Kraken.Labels.label! "ib_replace_fvars")
+    ConLecheX86.F2.Compose.Bridge.RfvTwo.RfvDoor W dm dd
 
 end ConLecheX86.F2.Compose.Closed
 

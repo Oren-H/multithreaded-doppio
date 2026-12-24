@@ -117,7 +117,7 @@ def frameRegs (x : FireArgs V) (t s : MachineData) : Prop :=
 
 def cutAcc (x : FireArgs V) (t : MachineData) (img : StoreImg2) (vi : V.Img) : Prop :=
   StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec img ∧ V.acc t.regs.r14.toBitVec vi ∧
-    ScratchAcc t.regs.r15.toBitVec x.img.limit x.sus ∧
+    ScratchAcc t.regs.r15.toBitVec x.img.limit x.sus.old ∧
     WrOK x.a x.fire.span ∧
     StackArea x.lo t.regs.rsp.toBitVec ∧ StackFit x.lo x.lim t.regs.rsp.toBitVec needFire ∧
     (fireC V).args x t.noMem ∧ (x.fire.kind.toNat % 256 = 1 ∨ x.fire.kind.toNat % 256 = 2)
@@ -126,7 +126,7 @@ def cutAcc (x : FireArgs V) (t : MachineData) (img : StoreImg2) (vi : V.Img) : P
 only grown. -/
 def cutModel (x : FireArgs V) (t : MachineData) (st : Store) (img : StoreImg2) (vi : V.Img) : Prop :=
   StoreImgOK2 st img ∧ V.ok st img vi ∧ V.acc t.regs.r14.toBitVec vi ∧ Grow2 x.img img ∧
-    LitResOK st x.lr ∧ st.WF2 ∧ ScratchOK x.src img.us x.sus ∧
+    LitResOK st x.lr ∧ st.WF2 ∧ ScratchOK x.src img.us x.sus.old ∧
     img.limit = x.img.limit ∧ SrcAgree x.src st x.sb ∧ st.decl = x.st.decl ∧
     (∀ (hh : Handle) (v : NodeN), st.node? hh = some (.n v) → x.st.node? hh = none →
       F2.Prove.Env.nw img.us hh = 0) ∧
@@ -136,7 +136,7 @@ def cutModel (x : FireArgs V) (t : MachineData) (st : Store) (img : StoreImg2) (
 def frameMem (x : FireArgs V) (t : MachineData) (img : StoreImg2) (vi : V.Img) (f' : Fire)
     (R : SepProp) (ra : Int64) (r : BitVec 64) : SepProp :=
   ((r + 40#64) ↦₆₄ ra.toBitVec) ∗ savedFrame t r ∗
-    ((x.toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img vi r ∗ FireCells x.a f') ∗ R)
+    ((x.toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img vi r ∗ FireCells x.a f') ∗ R)
 
 def cuts (x : FireArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts (Cut V x) where
   lab
@@ -289,11 +289,11 @@ theorem outMem {x : FireArgs V} {img : StoreImg2} {vi : V.Img} {f' : Fire} {R : 
     {B S ra v13 v12 vbp vbx r : BitVec 64} (hlo : x.lo.toNat + 40 ≤ r.toNat) :
     ((r ↦₆₄ ra) ∗ (((r - 32#64) ↦₆₄ v13) ∗ ((r - 24#64) ↦₆₄ v12) ∗ ((r - 16#64) ↦₆₄ vbp) ∗
         ((r - 8#64) ↦₆₄ vbx) ∗ memRegion (r - 40#64) 8) ∗
-        ((x.toGoArgs.cells B S img vi (r - 40#64) ∗ FireCells x.a f') ∗ R))
-      ⊢ memRegion r 8 ∗ ((x.toGoArgs.cells B S img vi r ∗ FireCells x.a f') ∗ R) := by
+        ((x.toCallArgs.cells B S img vi (r - 40#64) ∗ FireCells x.a f') ∗ R))
+      ⊢ memRegion r 8 ∗ ((x.toCallArgs.cells B S img vi r ∗ FireCells x.a f') ∗ R) := by
   refine Entails.trans (SepProp.sepConj_mono (pointsTo64_memRegion _ _)
     (SepProp.sepConj_mono_left fiveRegions)) ?_
-  simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells]
+  simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells]
   rw [frame5 (r := r) hlo]
   xentU
 
@@ -521,7 +521,7 @@ theorem r_go {k : Nat} (hk : XInfixAt code k) (x : FireArgs V) (R : SepProp) (ra
     simp only [needFire, needKid] at h
     lia
   obtain ⟨hrdF, hwrF⟩ := harea.guard (slack := 40) (by lia)
-  simp only [fireC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, FireCells_lev12 hk12]
+  simp only [fireC, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, FireCells_lev12 hk12]
   rw [frame5 (r := s.regs.rsp.toBitVec) hlo40, ← hdi]
   have hrd0 : RdOK s.regs.rdi.toBitVec 1 := by
     rw [hdi]
@@ -543,7 +543,7 @@ theorem r_go {k : Nat} (hk : XInfixAt code k) (x : FireArgs V) (R : SepProp) (ra
     · ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     · first | rfl | trivial | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-  · simp only [frameMem, savedFrame, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, FireCells_lev12 hk12]
+  · simp only [frameMem, savedFrame, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, FireCells_lev12 hk12]
     rw [← h13, ← h12, ← hbp, ← hbx, ← h14, ← h15, ← hdi,
       show s.regs.rsp.toBitVec - 40#64 + 40#64 = s.regs.rsp.toBitVec by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
       show s.regs.rsp.toBitVec - 40#64 + 8#64 = s.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
@@ -556,7 +556,7 @@ theorem r_go {k : Nat} (hk : XInfixAt code k) (x : FireArgs V) (R : SepProp) (ra
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 8000 in
 theorem r_lev {k : Nat} (hk : XInfixAt code k)
-    (hkid : (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
+    (hkid : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
     (x : FireArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts x R ra t).Region ((fireC V).Outcome 0 x R ra t) Cut.lev := by
   intro s hpre m hm
@@ -570,7 +570,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt code k)
   have hsp40 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
     rw [hsp]; exact sub40 h40
   refine Run.runLev_runs (code_eq ▸ hk) V hkid
-    { toGoArgs := x.toGoArgs, a := x.a + 8#64, hs := x.fire.lev }
+    { toCallArgs := x.toCallArgs, a := x.a + 8#64, hs := x.fire.lev }
     (levFrame x t R ra s.regs.rsp.toBitVec) { s with dmem := m } _ ?hout ?hend ?hmem ?hargs ?hacc
     ?hD ?hbp ?h12 hdf ?hal
   case hal =>
@@ -599,15 +599,15 @@ theorem r_lev {k : Nat} (hk : XInfixAt code k)
       exact recWr hwr (j := 8) (by have := Fire.span_lev12 hk12; lia) (by lia)
     · show StackArea x.lo s.regs.rsp.toBitVec
       rw [hsp]; exact harea.below h40
-    · show ScratchAcc s.regs.r15.toBitVec x.img.limit x.sus
+    · show ScratchAcc s.regs.r15.toBitVec x.img.limit x.sus.old
       rw [h15]; exact hscracc
   case hmem =>
-    show SepProp.Satisfies ((x.toGoArgs.cells s.regs.r15.toBitVec s.regs.r14.toBitVec x.img x.vi
+    show SepProp.Satisfies ((x.toCallArgs.cells s.regs.r15.toBitVec s.regs.r14.toBitVec x.img x.vi
       s.regs.rsp.toBitVec ∗ ConLecheX86.Prove.Store.pointsToWords32 (x.a + 8#64) x.fire.lev) ∗
       levFrame x t R ra s.regs.rsp.toBitVec) m
     rw [h14, h15]
     have hm2 : SepProp.Satisfies (frameMem x t x.img x.vi x.fire R ra s.regs.rsp.toBitVec) m := hm
-    simp only [frameMem, levFrame, FireCells_lev12 hk12, ConLecheX86.F2.Prove.Cap16.GoArgs.cells] at hm2 ⊢
+    simp only [frameMem, levFrame, FireCells_lev12 hk12, ConLecheX86.F2.Prove.Cap16.CallArgs.cells] at hm2 ⊢
     xsep hm2
   case hend =>
     intro a' s'' hends hm'
@@ -632,7 +632,7 @@ theorem r_lev {k : Nat} (hk : XInfixAt code k)
       have h := hchain.length_eq
       simp only [ConLecheX86.F2.Prove.Cap16.RunArgs.ns, List.length_map] at h
       lia
-    have hp2 : s'.dmem ⊨ (x.toGoArgs.cells s.regs.r15.toBitVec s.regs.r14.toBitVec img' vi'
+    have hp2 : s'.dmem ⊨ (x.toCallArgs.cells s.regs.r15.toBitVec s.regs.r14.toBitVec img' vi'
         s.regs.rsp.toBitVec ∗ ConLecheX86.Prove.Store.pointsToWords32 (x.a + 8#64) ws) ∗
         levFrame x t R ra s.regs.rsp.toBitVec := hpost'
     rw [h14, h15] at hp2
@@ -668,14 +668,14 @@ theorem r_lev {k : Nat} (hk : XInfixAt code k)
       rw [hosp]
       have hk12w : (withLev x.fire ws).kind.toNat % 256 = 1 ∨
           (withLev x.fire ws).kind.toNat % 256 = 2 := hk12
-      simp only [frameMem, levFrame, FireCells_lev12 hk12w, ConLecheX86.F2.Prove.Cap16.GoArgs.cells] at hp2 ⊢
+      simp only [frameMem, levFrame, FireCells_lev12 hk12w, ConLecheX86.F2.Prove.Cap16.CallArgs.cells] at hp2 ⊢
       simp only [withLev, Fire.pinOff, hlen] at hp2 ⊢
       xsep hp2
 
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 8000 in
 theorem r_pin {k : Nat} (hk : XInfixAt code k)
-    (hkid : (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
+    (hkid : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid"))
     (x : FireArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (st : Store) (img : StoreImg2) (vi : V.Img) (ws : List (BitVec 32)) :
     (cuts x R ra t).Region ((fireC V).Outcome 0 x R ra t) (Cut.pin st img vi ws) := by
@@ -692,7 +692,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt code k)
   have hext : ConLecheX86.Model.Store.Ext x.st st := Run.PromotedList.ext hchain
   have hoff : x.fire.pinOff + 4 < 2 ^ 64 := by simp only [Fire.pinOff]; lia
   refine Run.runPin_runs (code_eq ▸ hk) V hkid
-    { toGoArgs := { x.toGoArgs with st := st, img := img, vi := vi },
+    { toCallArgs := { x.toCallArgs with st := st, img := img, vi := vi },
       a := x.a + BitVec.ofNat 64 (x.fire.pinOff + 4), hs := x.fire.pins }
     (pinFrame x t ws R ra s.regs.rsp.toBitVec) { s with dmem := m } _ ?hout ?hend ?hmem ?hargs ?hacc
     ?hD ?hbp ?h12 hdf ?hal
@@ -723,11 +723,11 @@ theorem r_pin {k : Nat} (hk : XInfixAt code k)
       exact recWr hwr (j := x.fire.pinOff + 4) (by have := Fire.span_one hkind; lia) hoff
     · show StackArea x.lo s.regs.rsp.toBitVec
       rw [hsp]; exact harea.below h40
-    · show ScratchAcc s.regs.r15.toBitVec img.limit x.sus
+    · show ScratchAcc s.regs.r15.toBitVec img.limit x.sus.old
       rw [h15, hlim]; exact hscracc
   case hmem =>
-    show SepProp.Satisfies ((({ x.toGoArgs with st := st, img := img, vi := vi } :
-        GoArgs V).cells s.regs.r15.toBitVec s.regs.r14.toBitVec img vi
+    show SepProp.Satisfies ((({ x.toCallArgs with st := st, img := img, vi := vi } :
+        CallArgs V).cells s.regs.r15.toBitVec s.regs.r14.toBitVec img vi
       s.regs.rsp.toBitVec ∗ ConLecheX86.Prove.Store.pointsToWords32
         (x.a + BitVec.ofNat 64 (x.fire.pinOff + 4)) x.fire.pins) ∗
       pinFrame x t ws R ra s.regs.rsp.toBitVec) m
@@ -735,7 +735,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt code k)
     have hm2 : SepProp.Satisfies
         (frameMem x t img vi (withLev x.fire ws) R ra s.regs.rsp.toBitVec) m := hm
     have hk1w : (withLev x.fire ws).kind.toNat % 256 = 1 := hkind
-    simp only [frameMem, pinFrame, FireCells_one hk1w, ConLecheX86.F2.Prove.Cap16.GoArgs.cells] at hm2 ⊢
+    simp only [frameMem, pinFrame, FireCells_one hk1w, ConLecheX86.F2.Prove.Cap16.CallArgs.cells] at hm2 ⊢
     simp only [withLev, Fire.pinOff, hlen, hlim] at hm2 ⊢
     xsep hm2
   case hend =>
@@ -761,12 +761,12 @@ theorem r_pin {k : Nat} (hk : XInfixAt code k)
       have h := hchain2.length_eq
       simp only [ConLecheX86.F2.Prove.Cap16.RunArgs.ns, List.length_map] at h
       lia
-    have hp2 : s'.dmem ⊨ (x.toGoArgs.cells s.regs.r15.toBitVec s.regs.r14.toBitVec img' vi'
+    have hp2 : s'.dmem ⊨ (x.toCallArgs.cells s.regs.r15.toBitVec s.regs.r14.toBitVec img' vi'
         s.regs.rsp.toBitVec ∗ ConLecheX86.Prove.Store.pointsToWords32
           (x.a + BitVec.ofNat 64 (x.fire.pinOff + 4)) ps) ∗
         pinFrame x t ws R ra s.regs.rsp.toBitVec := by
       have h := hpost'
-      simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, hlim] at h ⊢
+      simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, hlim] at h ⊢
       exact h
     rw [h14, h15] at hp2
     refine Runs.done (Or.inr ⟨Cut.out st' img' vi' (withLevPins x.fire ws ps), rfl,
@@ -803,7 +803,7 @@ theorem r_pin {k : Nat} (hk : XInfixAt code k)
         (frameMem x t img' vi' (withLevPins x.fire ws ps) R ra s'.regs.rsp.toBitVec) s'.dmem
       rw [hosp]
       have hk1p : (withLevPins x.fire ws ps).kind.toNat % 256 = 1 := hkind
-      simp only [frameMem, pinFrame, FireCells_one hk1p, ConLecheX86.F2.Prove.Cap16.GoArgs.cells] at hp2 ⊢
+      simp only [frameMem, pinFrame, FireCells_one hk1p, ConLecheX86.F2.Prove.Cap16.CallArgs.cells] at hp2 ⊢
       simp only [withLevPins, Fire.pinOff, hlen, hlen2] at hp2 ⊢
       xsep hp2
 
@@ -833,7 +833,7 @@ theorem r_pins {k : Nat} (hk : XInfixAt code k)
     ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have hk12w : (withLev x.fire ws).kind.toNat % 256 = 1 ∨
       (withLev x.fire ws).kind.toNat % 256 = 2 := hk12
-  simp only [frameMem, savedFrame, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, FireCells_lev12 hk12w]
+  simp only [frameMem, savedFrame, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, FireCells_lev12 hk12w]
   rw [haddr]
   xnorm
   xrun hk stops ["cap_promote_fire__out"]
@@ -850,7 +850,7 @@ theorem r_pins {k : Nat} (hk : XInfixAt code k)
       show PromotedList x.sb x.src x.st st x.fire.hs (withLev x.fire ws).hs
       rw [hs_two hk2, hs_two_withLev hk2]
       exact hchain
-    · simp only [frameMem, savedFrame, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, FireCells_lev12 hk12w]
+    · simp only [frameMem, savedFrame, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, FireCells_lev12 hk12w]
       rw [haddr]
       xnormt
       xsep hm
@@ -879,7 +879,7 @@ theorem r_pins {k : Nat} (hk : XInfixAt code k)
         simp only [withLev]
         ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       · first | rfl | trivial
-    · simp only [frameMem, savedFrame, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, FireCells_one hk1w]
+    · simp only [frameMem, savedFrame, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, FireCells_one hk1w]
       rw [haddr]
       xnormt
       xsep hm
@@ -901,7 +901,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FireArgs V) (R : SepProp) 
     rw [BitVec.sub_self, BitVec.toNat_zero]
     have := eight_le_span x.fire
     lia
-  simp only [fireC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, FireCells_head]
+  simp only [fireC, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, FireCells_head]
   rw [← hdi]
   xnorm
   xrun hk stops ["cap_promote_fire__go", "cap_promote_fire__go"]
@@ -909,7 +909,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FireArgs V) (R : SepProp) 
     xcut Cut.go
     · exact ⟨hsp, hsaved, hdf, hkept, hargs, hacc, hrd, hal, hdi,
         Or.inl (kind_byte (by lia) (by assumption))⟩
-    · simp only [fireC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, FireCells_head]
+    · simp only [fireC, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, FireCells_head]
       rw [← hdi]
       xnormt
       xsep hm
@@ -917,7 +917,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : FireArgs V) (R : SepProp) 
     xcut Cut.go
     · exact ⟨hsp, hsaved, hdf, hkept, hargs, hacc, hrd, hal, hdi,
         Or.inr (kind_byte (by lia) (by assumption))⟩
-    · simp only [fireC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, FireCells_head]
+    · simp only [fireC, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, FireCells_head]
       rw [← hdi]
       xnormt
       xsep hm
@@ -945,7 +945,7 @@ set_option maxRecDepth 8000 in
 table set `V`, every ghost record and store, every caller's frame and every entry state the System V
 convention admits. The recursive callee `cap_promote_kid` is a premise through its own contract, which is how the five piece contracts are cut. -/
 theorem capPromoteFire_meets_code {k : Nat} (hk : XInfixAt code k)
-    (hkid : (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid")) :
+    (hkid : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid")) :
     (fireC V).Meets 0 (Kraken.Labels.label! "cap_promote_fire") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by lia) hcall
@@ -963,7 +963,7 @@ theorem capPromoteFire_meets_code {k : Nat} (hk : XInfixAt code k)
   | .out st img vi f' => exact r_out hk x R ra t st img vi f'
 
 theorem capPromoteFire_meets {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote_fire k)
-    (hkid : (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid")) :
+    (hkid : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid")) :
     (fireC V).Meets 0 (Kraken.Labels.label! "cap_promote_fire") :=
   capPromoteFire_meets_code (code_eq ▸ hk) hkid
 

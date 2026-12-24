@@ -133,7 +133,7 @@ theorem r_ty (σ : DS A.C) (g : A.G) :
     rw [ult_nat (by lia), hw0, decide_eq_true_eq] at hlt
     obtain ⟨hdt, hlt'⟩ := hty _ hlt
     refine cert_call hSS X86WP.tgt_label (x.a.s, (w (4 + s.regs.r12.toBitVec.toNat)).toNat) _ (by xent) hst hat.df
-      hat.r14 hat.r15 h14t h15t ⟨hat.sb.zext, zext_w _, hlt'⟩ hat.lo (Nat.le_refl _) hA ?_
+      hat.r14 hat.r15 h14t h15t ⟨hat.sb.zext, zext_w _, hlt'⟩ hat.lo (by dsimp only; decide) hA ?_
     intro s1 h σ1 g1 hm1 hres1 hg1
     obtain ⟨e1, hs1⟩ := liftC_ok hm1
     obtain ⟨hax1, hl1⟩ := hres1
@@ -141,7 +141,7 @@ theorem r_ty (σ : DS A.C) (g : A.G) :
     have hfl1 := FlOK.grows hGE hat1.grows hfl
     xrun hk
     refine cert_call hCR X86WP.tgt_label ⟨h, x.a.fl⟩ _ (by xent) hst rfl hat.r14 hat.r15 h14t h15t
-      ⟨zext_nat hax1 (A.live_lt hl1.1), hl1, by rw [← hat1.fv] at hfl1; exact hfl1⟩ hat1.lo (Nat.le_refl _) hA ?_
+      ⟨zext_nat hax1 (A.live_lt hl1.1), hl1, by rw [← hat1.fv] at hfl1; exact hfl1⟩ hat1.lo (by dsimp only; decide) hA ?_
     intro s2 b σ2 g2 hm2 hres2 hg2
     obtain ⟨e2, hs2⟩ := liftC_ok hm2
     have hat2 := hat1.step hFL hs2 hg2 (s' := afterCall s s2) rfl rfl rfl rfl rfl rfl rfl
@@ -181,7 +181,7 @@ theorem r_ty (σ : DS A.C) (g : A.G) :
     rename_i hge
     rw [ult_nat (by lia), hw0, decide_eq_false_iff_not] at hge
     refine cert_call hSS X86WP.tgt_label (x.a.s, (w 2).toNat) _ (by xent) hst hat.df hat.r14 hat.r15 h14t h15t
-      ⟨hat.sb.zext, zext_w _, hlc⟩ hat.lo (Nat.le_refl _) hA ?_
+      ⟨hat.sb.zext, zext_w _, hlc⟩ hat.lo (by dsimp only; decide) hA ?_
     intro s1 h σ1 g1 hm1 hres1 hg1
     obtain ⟨e1, hs1⟩ := liftC_ok hm1
     obtain ⟨hax1, hl1⟩ := hres1
@@ -189,7 +189,7 @@ theorem r_ty (σ : DS A.C) (g : A.G) :
     have hfl1 := FlOK.grows hGE hat1.grows hfl
     xrun hk
     refine cert_call hCR X86WP.tgt_label ⟨h, x.a.fl⟩ _ (by xent) hst rfl hat.r14 hat.r15 h14t h15t
-      ⟨zext_nat hax1 (A.live_lt hl1.1), hl1, by rw [← hat1.fv] at hfl1; exact hfl1⟩ hat1.lo (Nat.le_refl _) hA ?_
+      ⟨zext_nat hax1 (A.live_lt hl1.1), hl1, by rw [← hat1.fv] at hfl1; exact hfl1⟩ hat1.lo (by dsimp only; decide) hA ?_
     intro s2 b σ2 g2 hm2 hres2 hg2
     obtain ⟨e2, hs2⟩ := liftC_ok hm2
     have hat2 := hat1.step hFL hs2 hg2 (s' := afterCall s s2) rfl rfl rfl rfl rfl rfl rfl
@@ -225,7 +225,7 @@ theorem r_entry : (cuts x R ra t).Region ((certGuardA A).Outcome 0 x R ra t) .en
     (CertFr ra t (s.regs.rsp.toBitVec - 40#64) ∗ memRegion (s.regs.rsp.toBitVec - 40#64) 8)
     (by rw [cert_fr hregs]; xent) hst hdf (by rw [hregs]) (by rw [hregs]) h14t h15t
     ⟨by dsimp only [callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]; rw [hregs]; exact hdi, hlp, hfl⟩ hlo
-    (Nat.le_refl _) hA ?_
+    (by dsimp only; decide) hA ?_
   intro s1 b σ1 g1 hm1 hres1 hg1
   obtain ⟨e1, hs1⟩ := liftC_ok hm1
   have hat1 := (CertAt.entry (s' := { s with regs := { s.regs with

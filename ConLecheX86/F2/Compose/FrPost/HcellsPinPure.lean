@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.FrPost.FrontTopJ5At
 import ConLecheX86.F2.Compose.FrPost.GhostAt
 import ConLecheX86.F2.Compose.FrPost.PostJ
@@ -105,7 +105,7 @@ theorem hpure_pin {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
       (ConLecheX86.Prove.F9.FrPreLCells.wal_of_call a hc.2.2.2.2.1 hc.2.1))
 
 theorem hpacc_pin_ht {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
-    [ConLecheX86.Compose.HostOf code ConLecheX86.Text.Version30.rodata] (hok : ElOK a)
+    [ConLecheX86.Compose.HostOf code ConLecheX86.Text.Version37.rodata] (hok : ElOK a)
     (g : ConLecheX86.F2.Compose.FrPost.GhostAt.OutJ a)
     (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ code ro k0 k1 a)
     (hg : ConLecheX86.F2.Compose.FrPost.PostJ.postFactsJ (fun _ _ => true)

@@ -225,9 +225,16 @@ whnf_core__eproj_more:
   xorl %r12d, %r12d
   jmp whnf_core__loop⸩
 
-/-- `whnf_core__slow_proj:` (15 instructions). -/
 def c0f : Program := ⸨prog|
 whnf_core__slow_proj:
+  cmpb $0, 1240(%r14)
+  jne whnf_core__sp_frame
+  movl 20(%r15,%rdi,4), %eax
+  testl %eax, %eax
+  jne whnf_core__sp_kept⸩
+
+def c0fa : Program := ⸨prog|
+whnf_core__sp_frame:
   cmpq 56(%r14), %rsp
   jb cl_exhausted
   pushq %rbx
@@ -242,7 +249,13 @@ whnf_core__slow_proj:
   movq %rsi, 8(%rbp)
   movl %edi, %ebx
   xorl %r12d, %r12d
+  cmpb $0, 1240(%r14)
+  je whnf_core__proj_kw_miss
   jmp whnf_core__proj⸩
+
+def c0fk : Program := ⸨prog|
+whnf_core__sp_kept:
+  retq⸩
 
 /-- `whnf_core__app_sl_one:` (2 instructions). -/
 def c0s : Program := ⸨prog|
@@ -1040,6 +1053,17 @@ whnf_core__ef_b0:
   je whnf_core__acc
   jmp whnf_core__ef_b_k⸩
 
-def code : Program := c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++ c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0s ++ c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++ c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c14p ++ c15 ++ c15o ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c26c ++ c27 ++ c27m ++ c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++ c33 ++ c34 ++ c35 ++ c36 ++ c37
+def c38 : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq
+  retq
+  retq
+  retq
+  retq
+  retq
+  retq⸩
+
+def code : Program := c0 ++ c0a ++ c0b ++ c0d ++ c0c ++ c0n ++ c0nw ++ c0nwl ++ c0nh ++ c0e ++ c0g ++ c0gw ++ c0gwl ++ c0gh ++ c0gt ++ c0h ++ c0f ++ c0fa ++ c0fk ++ c0s ++ c1 ++ c2 ++ c2t ++ c3 ++ c3a ++ c3k ++ c3c ++ c3e ++ c4 ++ c4f ++ c5 ++ c6 ++ c7 ++ c7m ++ c7c ++ c7h ++ c7t ++ c7p ++ c7th ++ c7tm ++ c8 ++ c9 ++ c9f ++ c10 ++ c11 ++ c11c ++ c11r ++ c11b ++ c11f ++ c12 ++ c13 ++ c13l ++ c14 ++ c14p ++ c15 ++ c15o ++ c16 ++ c16e ++ c17 ++ c18 ++ c19 ++ c20 ++ c21 ++ c22 ++ c23 ++ c24 ++ c25 ++ c26 ++ c26c ++ c27 ++ c27m ++ c27c ++ c27h ++ c27t ++ c27p ++ c27th ++ c27tm ++ c28 ++ c29 ++ c29w ++ c29h ++ c29t ++ c30 ++ c31 ++ c32 ++ c33 ++ c34 ++ c35 ++ c36 ++ c37 ++ c38
 
 end ConLecheX86.F2.Prove.F7.WhnfCore

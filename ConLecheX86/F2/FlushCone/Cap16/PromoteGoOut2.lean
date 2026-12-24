@@ -5,7 +5,7 @@ import ConLecheX86.F2.Store.Core2
 import ConLecheX86.Prove.Store.WordsAt
 import ConLecheX86.F2.Store.WordsAt2
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.F2.FlushCone.Cap16.PromoteMemoSlot
+import ConLecheX86.F2.FlushCone.Cap16.PromoteGoEntry2
 
 open Kraken.X64
 
@@ -30,24 +30,6 @@ theorem satisfies_sepExists {α : Sort _} {P : α → SepProp} {m : DataMem} (h 
   obtain ⟨hp, ⟨y, hy⟩, hk⟩ := h
   exact ⟨y, hp, hy, hk⟩
 
-/-- The cut's existentials and its pure part, opened under the two stack cells. -/
-theorem wpS_open3 {α β γ : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
-    {s : MachineData} {A B F : SepProp} {φ : α → β → γ → Prop} {C : α → β → γ → SepProp}
-    (h : ∀ a b c, φ a b c → wpS p Q E s (Satisfies (A ∗ B ∗ (C a b c ∗ F)))) :
-    wpS p Q E s (Satisfies (A ∗ B ∗ ((∃∗ a, ∃∗ b, ∃∗ c, ⌜φ a b c⌝ ∗ C a b c) ∗ F))) := by
-  intro m hm
-  have e : (A ∗ B ∗ ((∃∗ a, ∃∗ b, ∃∗ c, ⌜φ a b c⌝ ∗ C a b c) ∗ F)) =
-      ((∃∗ a, ∃∗ b, ∃∗ c, ⌜φ a b c⌝ ∗ C a b c) ∗ (A ∗ B ∗ F)) := by ac_rfl
-  rw [e] at hm
-  simp only [sepExists_sepConj_left] at hm
-  obtain ⟨a, hm⟩ := satisfies_sepExists hm
-  obtain ⟨b, hm⟩ := satisfies_sepExists hm
-  obtain ⟨c, hm⟩ := satisfies_sepExists hm
-  rw [sepConj_assoc] at hm
-  obtain ⟨h0, hh0, hk0⟩ := hm
-  rw [pure_sepConj] at hh0
-  exact h a b c hh0.1 m (Satisfies.mono (Entails.of_eq (by ac_rfl)) ⟨h0, hh0.2, hk0⟩)
-
 /-- **Behind `popq %rbx; retq`**: a state `st` whose registers are the cut's (`s`) with `rbx` and `rsp` given back, and
 whose memory is the cut's, is `goBelow`'s outcome at the entry's frame. -/
 theorem ret_out {V : Tables2} {n : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64} {t s st : MachineData}
@@ -58,7 +40,7 @@ theorem ret_out {V : Tables2} {n : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64
     (hm : st.dmem ⊨ OutMem x R ra t s) : (goBelow V n).Outcome 0 x R ra t ⟨st, ra⟩ := by
   obtain ⟨hrsp, hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hrR, hg⟩ := id hbody
   obtain ⟨hsa, hva, harea, hsacc⟩ := id hacc
-  obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
+  obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads, hma0⟩, hdin⟩ :=
     id hargs
   have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
   have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
@@ -79,12 +61,13 @@ theorem ret_out {V : Tables2} {n : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64
   obtain ⟨st', hm⟩ := satisfies_sepExists hm
   obtain ⟨img', hm⟩ := satisfies_sepExists hm
   obtain ⟨vi', hm⟩ := satisfies_sepExists hm
+  obtain ⟨sus', hm⟩ := satisfies_sepExists hm
   refine Or.inl ⟨rfl, ⟨e1, e8f, ⟨e2, e3.trans hbp, e4.trans h12, e5.trans h13, e6.trans h14, e7.trans h15⟩, ?_⟩, ek, hres⟩
   apply sysv_ret_mem (by lia)
   simp only [goBelow, goC, e0, memRegion_zero, SepProp.emp_sepConj, sepExists_sepConj_left,
     sepExists_sepConj_right]
   refine SepProp.Satisfies.mono ?_ hm
-  refine Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi' ?_))
+  refine Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi' (Entails.sepExists_right sus' ?_)))
   have hspn : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 8 := by
     rw [hrsp]
     have := t.regs.rsp.toBitVec.isLt
@@ -113,7 +96,7 @@ theorem r_ret (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfix
   obtain ⟨hbody, hres⟩ := id hpre
   obtain ⟨hrsp, hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hrR, hg⟩ := id hbody
   obtain ⟨hsa, hva, harea, hsacc⟩ := id hacc
-  obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
+  obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads, hma0⟩, hdin⟩ :=
     id hargs
   have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
   have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
@@ -145,91 +128,73 @@ theorem ret_at {V : Tables2} {n nw : Nat} {L : LoopCuts V} {k : Nat} (hk : XInfi
   r_ret V n nw L hk x R ra t st ⟨hbody, hres⟩ st.dmem hm
 
 set_option maxHeartbeats 4000000 in
-/-- **The region of `out` over the memo's family**: the slot of the handle takes the key, the generation and the
-result; the block then runs into `ret` (`ret_at`). -/
-theorem r_out_mem (W : Tables2) (src : Store) (gen : BitVec 32) (wb : BitVec 64) (n nw : Nat)
-    (L : LoopCuts (memT W src gen wb)) {k : Nat} (hk : XInfixAt GoTable.code k)
-    (x : GoArgs (memT W src gen wb)) (hsrc : x.src = src) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts (memT W src gen wb) n nw L x R ra t).Region ((goBelow (memT W src gen wb) n).Outcome 0 x R ra t) .out := by
+theorem r_out (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfixAt GoTable.code k)
+    (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
+    (cuts V n nw L x R ra t).Region ((goBelow V n).Outcome 0 x R ra t) .out := by
   xenter hk
   obtain ⟨hbody, hres, hrbx⟩ := id hpre
   obtain ⟨hrsp, hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hrR, hg⟩ := id hbody
   obtain ⟨hsa, hva, harea, hsacc⟩ := id hacc
-  obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
+  obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hscr, hagree, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads, hma0⟩, hdin⟩ :=
     id hargs
-  have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
-  have h8 : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat := by lia
-  have hat : StackAt 8 t.regs.rsp.toBitVec := harea.guard h8
-  have hrd1 : RdOK s.regs.rsp.toBitVec 16 := by rw [hrsp]; exact hat.1
-  have hrsp' : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 8#64 := by
-    rw [hrsp]
-    apply BitVec.eq_of_toNat_eq
-    have := t.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
+  have hll : x.img.us.length = x.img.limit := GoEntry.len_limit hio
+  have hLE : x.img.limit ≤ t.regs.rdi.toBitVec.toNat := Nat.le_trans hlimsb hsbdi
+  obtain ⟨v, hv⟩ : ∃ v, x.src.node? t.regs.rdi.toBitVec.toNat = some v := Option.isSome_iff_exists.mp hnode
+  have hspan : t.regs.rdi.toBitVec.toNat + 3 ≤ x.src.cap := by
+    have h3 := Moved.three_le_units v
+    have hv' := hv
+    unfold Store.node? at hv'
+    obtain ⟨ent, he, rfl⟩ := Option.map_eq_some_iff.mp hv'
+    have h1 := (hscr.1.span _ ent he).2
+    have h2 := hscr.1.top_le
+    simp only [Handle] at *
     lia
-  have e8 : s.regs.rsp.toBitVec + 8#64 - 8#64 = s.regs.rsp.toBitVec := by
-    apply BitVec.eq_of_toNat_eq
-    have := s.regs.rsp.toBitVec.isLt
-    simp only [BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-    lia
-  have e16 : s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec + 8#64 := by rw [hrsp', BitVec.add_assoc]; rfl
-  have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [h14]; exact hsa.1
-  have hA := promoSlot_addr wb s.regs.rbx.toBitVec
-  have hrA := promoSlot_acc hva.2 hA
   simp only [OutMem, GoDone]
   rw [← h14, ← h15]
-  refine wpS_open3 (fun st' img' vi' hφ => ?_)
-  obtain ⟨vi', ws⟩ := vi'
-  obtain ⟨hP, hok', hvok', hva', hgr', hlr', hsc', hsag', hdecl', hnw', hcz', hpz'⟩ := hφ
-  have hlen : ws.length = aWords := hvok'.2.1
-  simp only [GoArgs.cells, hrsp', e8]
-  obtain ⟨A, hAe⟩ : ∃ A, wb + ((11400714819323198485#64 * s.regs.rbx.toBitVec) >>> 44 &&&
-    18446744073709551600#64) + 14680064#64 = A := ⟨_, rfl⟩
-  have hX : wb + ((11400714819323198485#64 * s.regs.rbx.toBitVec) >>> 44 &&&
-    18446744073709551600#64) = A - 14680064#64 := by
-    rw [← hAe, BitVec.add_sub_cancel]
-  rw [hAe] at hrA hA
-  rw [memT_slot W src gen wb _ vi' hlen hA]
-  have hent : PromoEnt src st' s.regs.rbx.toBitVec (BitVec.setWidth 32 s.regs.rax.toBitVec) := by
+  refine Moved.wpS_open4 (fun st' img' vi' sus' hφ => ?_)
+  obtain ⟨hP, hok', hvok', hva', hgr', hlr', hsc', hsag', hdecl', hnw', hcz', hpz', hma', hke'⟩ := hφ
+  have hlen : (x.img.us ++ sus').length = x.src.cap := Moved.joined_len hscr hma'
+  rw [List.length_append, hll] at hlen
+  have hsl : sus'.length = x.sus.length := hma'.len.trans hma0.len.symm
+  have hin : t.regs.rdi.toBitVec.toNat + 1 < x.img.limit + sus'.length := by lia
+  have hent : Moved.MovedEnt x.src st' t.regs.rdi.toBitVec.toNat (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat := by
     have e : (BitVec.setWidth 32 s.regs.rax.toBitVec).toNat = s.regs.rax.toBitVec.toNat := by
       rw [BitVec.toNat_setWidth, Nat.mod_eq_of_lt hres]
-    refine Promoted.ent (st := x.st) (sb := x.sb) ?_
-    have hP' := hP
-    rw [hsrc] at hP'
-    rw [e, hrbx]; exact hP'
-  have hput := memT_put hvok' hent
-  have hback := memT_slot_put W src gen wb s.regs.r14.toBitVec vi' hlen hA (BitVec.setWidth 32 s.regs.rax.toBitVec)
-  generalize promoSlot s.regs.rbx.toBitVec = j at hput hback ⊢
-  xrun hk
-  rw [hX]
+    rw [e]; exact Moved.MovedEnt.of_promoted hP
+  have hmark := hma'.mark hscr.1 hlimsb hsbdi hnode hin (w := 30#32) (by decide) hent
+  have hkeep := hke'.trans (Moved.KeepFrom.mark hLE hin (w := 30#32) (r := BitVec.setWidth 32 s.regs.rax.toBitVec))
+  have hl1 : img'.us.length = x.img.limit := hgr'.len.trans hll
+  have hbN : s.regs.rbx.toBitVec.toNat = t.regs.rdi.toBitVec.toNat := by rw [hrbx]
+  have hix : s.regs.rbx.toBitVec.toNat + 1 < (img'.us ++ sus').length := by rw [List.length_append, hl1, hbN]; exact hin
+  have hWr : WrOK (s.regs.r15.toBitVec + BitVec.ofNat 64 (4 * x.img.limit)) (4 * sus'.length) := by rw [h15, hsl]; exact hsacc
+  have hcap32 : x.src.cap ≤ 2 ^ 32 := hscr.1.cap_le
+  have hW0 : WrOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64) 4 := by
+    refine hWr.within ?_
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hbN]
+    lia
+  have hW4 : WrOK (s.regs.r15.toBitVec + s.regs.rbx.toBitVec * 4#64 + 4#64) 4 := by
+    refine hWr.within ?_
+    simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat, hbN]
+    lia
+  rw [GoEntry.cells_join ({ x with sus := sus' } : GoArgs V) _ _ img' vi' _ hl1]
+  simp only [GoEntry.StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
   xrun hk
   intro m hm
   show Runs _ _ _
-  refine ret_at hk ?_ ?_ ?_
-  · exact ⟨hrsp, hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hrR, hg⟩
-  · exact hres
+  rw [hbN, Moved.markAt_join hl1 hLE] at hm
+  refine ret_at hk ⟨hrsp, hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hrR, hg⟩ hres ?_
   simp only [OutMem, GoDone]
   rw [← h14, ← h15]
-  have hm2 := Satisfies.mono (Q := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-      ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
-      (x.cells s.regs.r15.toBitVec s.regs.r14.toBitVec img'
-        (vi', wPut ws j s.regs.rbx.toBitVec gen (BitVec.setWidth 32 s.regs.rax.toBitVec))
-        (t.regs.rsp.toBitVec - 8#64) ∗ R)) (by
-      simp only [GoArgs.cells, hrsp', e8]
-      rw [← hback]
+  have hm2 := Satisfies.mono (Q := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+      (({ x with sus := Moved.markAt x.img.limit sus' t.regs.rdi.toBitVec.toNat 30#32 (BitVec.setWidth 32 s.regs.rax.toBitVec) } : GoArgs V).cells
+        s.regs.r15.toBitVec s.regs.r14.toBitVec img' vi' (t.regs.rsp.toBitVec - 8#64) ∗ R)) (by
+      rw [GoEntry.cells_join ({ x with sus := Moved.markAt x.img.limit sus' t.regs.rdi.toBitVec.toNat 30#32 (BitVec.setWidth 32 s.regs.rax.toBitVec) } : GoArgs V)
+        _ _ img' vi' _ hl1]
+      simp only [GoEntry.StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
       xent) hm
   refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left ?_))) hm2
-  refine Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right
-    (vi', wPut ws j s.regs.rbx.toBitVec gen (BitVec.setWidth 32 s.regs.rax.toBitVec)) ?_))
-  exact Entails.pure_right ⟨hP, hok', hput, hva', hgr', hlr', hsc', hsag', hdecl', hnw', hcz', hpz'⟩ (Entails.refl _)
-
-/-- **The region of `out`**: the contract's tie says that the family keeps the memo of the store the call reads. -/
-theorem r_out (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfixAt GoTable.code k)
-    (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V n nw L x R ra t).Region ((goBelow V n).Outcome 0 x R ra t) .out := by
-  intro s hp
-  obtain ⟨-, -, -, -, -, -, -, -, -, ⟨⟨-, -, -, ⟨-, W, src, gen, wb, hV, hs⟩, -⟩, -⟩, -⟩ := id hp.1
-  subst hV
-  exact r_out_mem W src gen wb n nw L hk x hs R ra t s hp
+  refine Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi' (Entails.sepExists_right
+    (Moved.markAt x.img.limit sus' t.regs.rdi.toBitVec.toNat 30#32 (BitVec.setWidth 32 s.regs.rax.toBitVec)) ?_)))
+  exact Entails.pure_right ⟨hP, hok', hvok', hva', hgr', hlr', hsc', hsag', hdecl', hnw', hcz', hpz', hmark, hkeep⟩ (Entails.refl _)
 
 end ConLecheX86.F2.Prove.Cap16.GoOut

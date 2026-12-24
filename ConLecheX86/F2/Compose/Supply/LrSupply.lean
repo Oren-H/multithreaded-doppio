@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Supply.ZeroWords
 import ConLecheX86.F2.Compose.Bridge.WalkWk
 import ConLecheX86.F2.Prove.Store.MkBVar2
@@ -13,6 +14,19 @@ import ConLecheX86.F2.Prove.Walk.ClassRoom
 import ConLecheX86.F2.Prove.Walk.LrAsm
 import ConLecheX86.F2.Prove.Walk.LrNtab
 import ConLecheX86.F2.Prove.Walk.LrB
+import ConLecheX86.F2.Prove.Walk.LrD
+import ConLecheX86.F2.Prove.Walk.WkWalkLr
+import ConLecheX86.F2.Prove.Walk.LrDoorEach
+import ConLecheX86.F2.Prove.Walk.WkBackL
+import ConLecheX86.F2.Prove.Walk.WkDeepText
+import ConLecheX86.F2.Prove.Walk.WasText
+import ConLecheX86.F2.Prove.Walk.WasN
+import ConLecheX86.F2.Prove.Walk.LrWasB
+import ConLecheX86.F2.Prove.Walk.LrWasLc
+import ConLecheX86.Hand.Memo.WkLook
+import ConLecheX86.F2.Prove.Walk.SpineText
+import ConLecheX86.F2.Prove.Walk.SpineMeetsLr
+import ConLecheX86.Hand.Memo.WkAsk
 import ConLecheX86.F2.Prove.Walk.LrLc
 import ConLecheX86.F2.Prove.Walk.LrText
 import ConLecheX86.F2.Prove.Walk.LrTopView
@@ -33,7 +47,7 @@ open ConLecheX86.F2.Prove.F7 (cacheWords2)
 open ConLecheX86.F2.Prove.Kept.MemoTable
 open ConLecheX86.F2.Compose.Bridge (dwT freshT wTg genPartG)
 open ConLecheX86.F2.Compose.Bridge.LrKnot (VT)
-open ConLecheX86.F2.Prove.Walk.LrTop (imL imN)
+open ConLecheX86.F2.Prove.Walk.LrTop (imL imN imND)
 open ConLecheX86.Prove.F7 (cStackSlack)
 
 namespace ConLecheX86.F2.Compose.Supply.LrSupply
@@ -107,15 +121,14 @@ theorem lifts_imL (V : Tables2) (g : TblImg) (fe : EnvV) : Lifts V (imL V g fe) 
       show (_ ∗ _ ∗ _) ∗ _ ⊢ _ ∗ ((_ ∗ _) ∗ _)
       exact Entails.of_eq (by ac_rfl)
 
-/-- **The step to that view without the cells of the numbered walk's table.** -/
-theorem lifts_imN (V : Tables2) (g : TblImg) (fe : EnvV) : Lifts V (imN V g fe) where
-  keep := ConLecheX86.F2.Prove.Walk.LrTop.imN_keep
+theorem lifts_imN (V : Tables2) (g : TblImg) (fe : EnvV) : Lifts V (imND V g fe) where
+  keep := ConLecheX86.F2.Prove.Walk.LrTop.imND_keep
   maker := by
     intro need model fw E eacc hmodel d e hm
     refine Contract.Meets.refine hm ?_
     intro y t _ _ hargs hacc _
     obtain ⟨hso, hv, hneed⟩ := hargs
-    refine ⟨⟨y.st, y.img, y.vi.1⟩, tblCells0 t.regs.r14.toBitVec y.vi.2, ?_, ⟨hso, hv.1, hneed⟩, ⟨hacc.1, hacc.2.1.1, hacc.2.2⟩, ?_, fun _ _ => trivial,
+    refine ⟨⟨y.st, y.img, y.vi.1⟩, tblCellsD t.regs.r14.toBitVec y.vi.2, ?_, ⟨hso, hv.1, hneed⟩, ⟨hacc.1, hacc.2.1.1, hacc.2.2⟩, ?_, fun _ _ => trivial,
       fun _ _ he => he⟩
     · show _ ∗ ((_ ∗ _) ∗ _) ⊢ (_ ∗ _ ∗ _) ∗ _
       exact Entails.of_eq (by ac_rfl)
@@ -141,45 +154,54 @@ theorem lifts_all (st0 : Store) (vi0 : StoreTImg) (g : TblImg) (fe : EnvV) : Lif
   (lifts_VT st0 vi0).trans (lifts_imL _ _ _)
 
 /-- The same to the view of the walk. -/
-theorem lifts_allN (st0 : Store) (vi0 : StoreTImg) (g : TblImg) (fe : EnvV) : Lifts (wTg vi0) (imN (VT st0 vi0) g fe) :=
+theorem lifts_allN (st0 : Store) (vi0 : StoreTImg) (g : TblImg) (fe : EnvV) : Lifts (wTg vi0) (imND (VT st0 vi0) g fe) :=
   (lifts_VT st0 vi0).trans (lifts_imN _ _ _)
 
 /-- **Where the text of every routine under `inst_lr` lies.** -/
 structure Places : Prop where
-  lr : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.inst_lr k
+  lr : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.inst_lr k
   lv : ∃ k, XInfixAt ConLecheX86.F2.Prove.Walk.WmLv.code k
-  ilp : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams k
-  ilpx : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.inst_lparams_x k
-  subst : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst k
-  app : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app k
-  far : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_app_far k
-  low : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.inst_low k
-  lam : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam k
-  pi : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k
-  bvar : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k
-  letE : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let k
-  proj : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj k
-  sort : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort k
-  const : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_const k
-  fvar : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k
-  llist : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k
-  lsucc : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc k
-  lmax : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lmax k
-  limax : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_limax k
-  genFix : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix k
+  ilp : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.inst_lparams k
+  ilpx : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.inst_lparams_x k
+  subst : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.lvl_subst k
+  app : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_app k
+  far : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_app_far k
+  low : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.inst_low k
+  lam : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lam k
+  pi : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi k
+  bvar : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar k
+  letE : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_let k
+  proj : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_proj k
+  sort : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_sort k
+  const : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_const k
+  fvar : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_fvar k
+  llist : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_llist k
+  lsucc : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lsucc k
+  lmax : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lmax k
+  limax : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_limax k
+  genFix : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.st_gen_fix k
   wrap : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k
-  zero : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.cap_zero_side k
+  zero : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.cap_zero_side k
+  keep : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.walk_keep k
+  deep : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.walk_deep k
+  spine : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.inst_rev_q k
+  was : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.walk_was k
+  back : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.walk_back k
 
 /-- **The walk and its entry**, at every view at which what they call meets its contract. -/
 structure Walks : Prop where
   /-- `inst_rev_go_n` with its room: the makers' `m` and 14 levels of `inst_rev_go_b`, there before it looks at the stack. -/
   go : ∀ {V : Tables2} {m : Nat}, ConLecheX86.F2.Prove.Walk.CalleesM V m → ∀ dd,
-    (ConLecheX86.F2.Prove.Walk.GoN.goRC V (ConLecheX86.F2.Prove.Walk.classRoom m) dd).Meets dd (Kraken.Labels.label! "inst_rev_go_n")
+    ConLecheX86.F2.Prove.Walk.Whole.MeetsW (ConLecheX86.F2.Prove.Walk.GoN.goRC V (ConLecheX86.F2.Prove.Walk.classRoom m) dd) (ConLecheX86.F2.Prove.Walk.GoN.Back dd) dd (Kraken.Labels.label! "inst_rev_go_n")
   /-- `inst_rev_go_b`, as `inst_lr_go_b` calls it. -/
   goB : ∀ {V : Tables2} {m : Nat}, ConLecheX86.F2.Prove.Walk.CalleesM V m → ∀ dd,
-    (ConLecheX86.F2.Prove.Walk.GoN.B.goBC V m dd).Meets dd (Kraken.Labels.label! "inst_rev_go_b")
-  clear : ConLecheX86.Prove.Cap16.ZeroSide.zwC.Meets 0 (Kraken.Labels.label! "cap_zero_words") →
-    ConLecheX86.F2.Prove.Walk.Wn.clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear")
+    ConLecheX86.F2.Prove.Walk.Whole.MeetsW (ConLecheX86.F2.Prove.Walk.GoN.B.goBC V m dd) (ConLecheX86.F2.Prove.Walk.GoN.Back dd) dd (Kraken.Labels.label! "inst_rev_go_b")
+  goWas : ∀ {V : Tables2} {m : Nat}, ConLecheX86.F2.Prove.Walk.CalleesM V m → ∀ dd,
+    (ConLecheX86.F2.Prove.Walk.GoN.Was.goRC V (ConLecheX86.F2.Prove.Walk.classRoom m) dd).Meets dd (Kraken.Labels.label! "inst_rev_was_n")
+  goBWas : ∀ {V : Tables2} {m : Nat}, ConLecheX86.F2.Prove.Walk.CalleesM V m → ∀ dd,
+    (ConLecheX86.F2.Prove.Walk.GoN.Was.B.goBC V m dd).Meets dd (Kraken.Labels.label! "inst_rev_was_b")
+  clear : ConLecheX86.Prove.Cap16.ZeroSide.zwC.Meets 0 (Kraken.Labels.label! "cap_zero_words") → (∃ k, XInfixAt ConLecheX86.F2.Prove.Walk.WkCode.code_walk_keep k) →
+    ConLecheX86.F2.Prove.Walk.Wn.clearC.Meets 16 (Kraken.Labels.label! "wk_clear")
   range : ∀ {V : Tables2} {dm : Nat}, ConLecheX86.F2.Prove.Walk.CalleesM V dm → ∀ g dd,
     (ConLecheX86.F2.Prove.Walk.Wn.rangeShC (imT V g) dm dd).Meets dd (Kraken.Labels.label! "inst_rev_range_c")
 
@@ -297,12 +319,17 @@ theorem calleesM_VT {dm : Nat} (hdm : 16 ≤ dm ∧ dm < 2 ^ 32) : ConLecheX86.F
     proj := cal.proj
     wrap := cal.wrap
     zero := let ⟨_, h⟩ := P.zero; ConLecheX86.F2.Compose.Supply.ZeroWords.zero_words_meets h
+    wk := let ⟨k, h⟩ := P.keep; ⟨k, ConLecheX86.F2.Prove.Walk.wk_text ▸ h⟩
+    deep := let ⟨k, h⟩ := P.deep; ⟨k, ConLecheX86.F2.Prove.Walk.wk_deep_text ▸ h⟩
+    spine := let ⟨k, h⟩ := P.spine; ⟨k, ConLecheX86.F2.Prove.Walk.spine_text ▸ h⟩
+    was := let ⟨k, h⟩ := P.was; ⟨k, ConLecheX86.F2.Prove.Walk.was_text ▸ h⟩
+    back := let ⟨k, h⟩ := P.back; ⟨k, ConLecheX86.F2.Prove.Walk.walk_back_text ▸ h⟩
     decl := cal.decl
     dm_lt := cal.dm_lt
     dm_ge := hdm.1 }
 
 /-- **What the walk calls, in its view.** -/
-theorem calleesM_at {dm : Nat} (hdm : 16 ≤ dm ∧ dm < 2 ^ 32) : ConLecheX86.F2.Prove.Walk.CalleesM (imN (VT st0 vi0) g fe) dm :=
+theorem calleesM_at {dm : Nat} (hdm : 16 ≤ dm ∧ dm < 2 ^ 32) : ConLecheX86.F2.Prove.Walk.CalleesM (imND (VT st0 vi0) g fe) dm :=
   have c := calleesM_VT P st0 vi0 hdm
   have L := lifts_imN (VT st0 vi0) g fe
   { app := c.app
@@ -316,6 +343,11 @@ theorem calleesM_at {dm : Nat} (hdm : 16 ≤ dm ∧ dm < 2 ^ 32) : ConLecheX86.F
     proj := L.maker (fun _ _ _ _ hm => oneE (fun _ _ h => by cases h) rfl hm) c.proj
     wrap := c.wrap
     zero := c.zero
+    wk := c.wk
+    deep := c.deep
+    spine := c.spine
+    was := c.was
+    back := c.back
     decl := fun st img vi h => c.decl st img vi.1 h.1
     dm_lt := c.dm_lt
     dm_ge := c.dm_ge }
@@ -325,7 +357,7 @@ theorem ilpCallees_at : ConLecheX86.F2.Prove.F5c.Callees (imL (VT st0 vi0) g fe)
   ilpCallees_of P (lifts_all st0 vi0 g fe) fun _ _ _ h => h.1.1.2
 
 /-- The same in the walk's view. -/
-theorem ilpCallees_atN : ConLecheX86.F2.Prove.F5c.Callees (imN (VT st0 vi0) g fe) 0 :=
+theorem ilpCallees_atN : ConLecheX86.F2.Prove.F5c.Callees (imND (VT st0 vi0) g fe) 0 :=
   ilpCallees_of P (lifts_allN st0 vi0 g fe) fun _ _ _ h => h.1.1.2
 
 /-- `wm_lv` in `inst_lr`'s view. -/
@@ -339,7 +371,7 @@ theorem top_at (w : Walks) {dm : Nat} (hdm : 16 ≤ dm ∧ dm < 2 ^ 32) : ConLec
 
 /-- **What `inst_lr_go` calls**, in its view. -/
 theorem cal_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (hdm : dm < 2 ^ 32) (hsl : cStackSlack ≤ 48 + dm) :
-    ConLecheX86.F2.Prove.Walk.Lr.CalleesL (imN (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm :=
+    ConLecheX86.F2.Prove.Walk.Lr.CalleesL (imND (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm :=
   let ⟨_, hl⟩ := P.lr
   let ⟨_, _, _, _, _, hlc, _, _⟩ := ConLecheX86.F2.Prove.Walk.Lr.lr_infix hl
   have cal := calleesM_at P st0 vi0 g fe ⟨by unfold cStackSlack at hsl; lia, hdm⟩
@@ -351,7 +383,7 @@ theorem cal_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (h
 
 /-- **What `inst_lr_go_b` calls**, in its view: the makers and `inst_rev_go_b` at 672 bytes less. -/
 theorem calB_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (hdm : dm < 2 ^ 32) (hsl : cStackSlack ≤ 48 + dm) :
-    ConLecheX86.F2.Prove.Walk.Lr.B.CalleesL (imN (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm :=
+    ConLecheX86.F2.Prove.Walk.Lr.B.CalleesL (imND (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm :=
   have cal := calleesM_at P st0 vi0 g fe (dm := dm - 672) ⟨by unfold cStackSlack at hsl; lia, by lia⟩
   { toCalleesM := cal
     rev := w.goB cal
@@ -359,13 +391,56 @@ theorem calB_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (
 
 /-- **`inst_lr_go` in its view**, at every pinned pair and every reservation. -/
 theorem go_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (hdm : dm < 2 ^ 32) (hsl : cStackSlack ≤ 48 + dm) (dd : Nat) :
-    (ConLecheX86.F2.Prove.Walk.Lr.lrGoC (imN (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm dd).Meets dd
+    ConLecheX86.F2.Prove.Walk.Whole.MeetsW (ConLecheX86.F2.Prove.Walk.Lr.lrGoC (imND (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm dd) (ConLecheX86.F2.Prove.Walk.Lr.lrX dd) dd
       (Kraken.Labels.label! "inst_lr_go") :=
   let ⟨_, hl⟩ := P.lr
   let ⟨_, _, _, _, _, _, hg, hgb⟩ := ConLecheX86.F2.Prove.Walk.Lr.lr_infix hl
   have cal := cal_at P st0 vi0 g fe w p hdm hsl
-  ConLecheX86.F2.Prove.Walk.Lr.lrGo_meets hg cal hsl (ConLecheX86.F2.Prove.Walk.Lr.ntabR hg cal)
-    (ConLecheX86.F2.Prove.Walk.Lr.B.missB hgb (calB_at P st0 vi0 g fe w p hdm hsl)) dd
+  let ⟨_, hw⟩ := cal.wk
+  let ⟨_, _, _, _, _, _, q⟩ := ConLecheX86.F2.Prove.Walk.WkCode.placed hw
+  have look := ConLecheX86.F2.Prove.Walk.Wn.Look.look_runs q.look
+  let ⟨_, hd⟩ := cal.deep
+  let ⟨_, _, _, _, _, _, _, r⟩ := ConLecheX86.F2.Prove.Walk.WkDeepCode.placed hd
+  have ask : ConLecheX86.F2.Prove.Walk.Wn.Look.LookRunsAt "wk_ask" := ConLecheX86.F2.Prove.Walk.Wn.Look.Ask.ask_looks r.ask
+  have calB := calB_at P st0 vi0 g fe w p hdm hsl
+  have ss := ConLecheX86.F2.Prove.Walk.Lr.B.silentS_of calB hsl
+  ConLecheX86.F2.Prove.Walk.Lr.lrGo_meets look q.l hg cal hsl (ConLecheX86.F2.Prove.Walk.Lr.ntabR hg cal)
+    (ConLecheX86.F2.Prove.Walk.Lr.B.missB look q.m hgb calB ss) (ConLecheX86.F2.Prove.Walk.Lr.D.missD r.lrD ask ⟨look, _, r.point⟩ cal)
+    (ConLecheX86.F2.Prove.Walk.Lr.silentT_of cal calB hsl fun dd' => ConLecheX86.F2.Prove.Walk.Lr.B.lrGoB_meets look q.m hgb calB ss hsl dd') dd
+
+theorem calWas_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (hdm : dm < 2 ^ 32) (hsl : cStackSlack ≤ 48 + dm) :
+    ConLecheX86.F2.Prove.Walk.Lr.Was.CalleesL (imND (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm :=
+  let ⟨_, hl⟩ := P.lr
+  let ⟨_, _, _, _, _, hlc, _, _⟩ := ConLecheX86.F2.Prove.Walk.Lr.lr_infix hl
+  have cal := calleesM_at P st0 vi0 g fe ⟨by unfold cStackSlack at hsl; lia, hdm⟩
+  { toCalleesM := cal
+    rev := by
+      have h := w.goWas (calleesM_at P st0 vi0 g fe (dm := dm - 672) ⟨by unfold cStackSlack at hsl; lia, by lia⟩)
+      rwa [show ConLecheX86.F2.Prove.Walk.classRoom (dm - 672) = dm by unfold ConLecheX86.F2.Prove.Walk.classRoom; unfold cStackSlack at hsl; lia] at h
+    lc := fun dd => ConLecheX86.F2.Prove.Walk.Lr.Was.lr_lc_meets_of hlc (gx_of P (ilpCallees_atN P st0 vi0 g fe)) (lv_of P (ilpCallees_atN P st0 vi0 g fe)) hsl dd }
+
+theorem calBWas_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (hdm : dm < 2 ^ 32) (hsl : cStackSlack ≤ 48 + dm) :
+    ConLecheX86.F2.Prove.Walk.Lr.Was.B.CalleesL (imND (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm :=
+  have cal := calleesM_at P st0 vi0 g fe (dm := dm - 672) ⟨by unfold cStackSlack at hsl; lia, by lia⟩
+  { toCalleesM := cal
+    rev := w.goBWas cal
+    lc := (calWas_at P st0 vi0 g fe w p hdm hsl).lc }
+
+theorem was_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (hdm : dm < 2 ^ 32) (hsl : cStackSlack ≤ 48 + dm) (dd : Nat) :
+    (ConLecheX86.F2.Prove.Walk.Lr.lrWC (imND (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) dm dd).Meets dd (Kraken.Labels.label! "inst_lr_was") :=
+  have cal := calWas_at P st0 vi0 g fe w p hdm hsl
+  let ⟨_, hw⟩ := cal.was
+  let ⟨_, _, _, _, _, _, q⟩ := ConLecheX86.F2.Prove.Walk.WasCode.placed hw
+  ConLecheX86.F2.Prove.Walk.Lr.Was.was_meets q.lr q.lrB cal (calBWas_at P st0 vi0 g fe w p hdm hsl) hsl dd
+
+theorem walk_at (w : Walks) (p : ConLecheX86.F2.Prove.Walk.Lr.PinP) {dm : Nat} (hdm : dm < 2 ^ 32) (hsl : cStackSlack ≤ 48 + dm) (dd : Nat) :
+    (ConLecheX86.F2.Prove.Walk.Lr.lrDC (imN (VT st0 vi0) g fe) (ConLecheX86.F2.Prove.Walk.Lr.lvSide p) 0#32 dm dd).Meets dd (Kraken.Labels.label! "wk_walk_l") :=
+  have cal := cal_at P st0 vi0 g fe w p hdm hsl
+  let ⟨_, hd⟩ := cal.deep
+  let ⟨_, _, _, _, _, _, _, r⟩ := ConLecheX86.F2.Prove.Walk.WkDeepCode.placed hd
+  let ⟨_, hb⟩ := cal.back
+  ConLecheX86.F2.Prove.Walk.Lr.lrDC_each fun e => ConLecheX86.F2.Prove.Walk.Lr.walkL_meets r.walkL (go_at P st0 vi0 g fe w p hdm hsl dd) (was_at P st0 vi0 g fe w p hdm hsl dd)
+    (ConLecheX86.F2.Prove.Walk.Lr.wkBackL_meets hb (w.clear cal.zero cal.wk) (by unfold cStackSlack at hsl; lia) (was_at P st0 vi0 g fe w p hdm hsl) e dd)
 
 end
 

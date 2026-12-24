@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Closed.IpwM
 import ConLecheX86.F2.Compose.Closed.Part292d
 import ConLecheX86.F2.Compose.Bridge.Inst1MKnotM
@@ -12,7 +12,7 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Compose.Closed.IpwMDis
 
 variable [XHost]
-  [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+  [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
 
 theorem ib_inst_pis_with_c3M_closed (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb)
     {L2 : ConLecheX86.Model.Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)

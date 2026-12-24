@@ -19,7 +19,7 @@ variable [XHost]
 
 set_option maxHeartbeats 8000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_inst_rev_go_b k) {V : Tables2}
-    {dm dd : Nat} (ih : GoBBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    {dm dd : Nat} (ih : GoRBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (hargs : (goMC V dm true dd).args x t.noMem) (hacc : (goMC V dm true dd).acc x t.noMem) (hstk : StackOK dd t)
     (hdd : dd < 2 ^ 64)
     (hcr : ClassRoom dm dd t.regs.rsp.toBitVec.toNat x.img.us t.regs.rdi.toBitVec.toNat) (hfr : 48 + dm ≤ dd ∧ 48 + dm ≤ t.regs.rsp.toBitVec.toNat) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) :
@@ -88,7 +88,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_i
           show t.regs.rsp.toBitVec.toNat ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat + 48
           rw [hsp]
           ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
-        ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+        ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_ ?_
       · simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
           WalkCells, StateCells]
         rw [show dd - 8 - 8 - 8 = dd - 24 by lia]
@@ -114,6 +114,17 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_i
         subst h1
         exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4
           (ConLecheX86.F2.Prove.Walk.GoM.Kept.trans' hkept h5) (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))
+      ·
+        intro s' c' hpc h1 h2 h3 hc' hl hm'
+        refine Runs.done (Or.inl (go_back3 (c := c') (key := keyOf x t) (sa := slotAddr x t) (bx := t.regs.rbx.toBitVec) (by lia) hdd hpc
+          (h1.trans h14) (h2.trans h15) h3 (hc0.of_kid (E := ef) (by rw [← h14]; exact hc')) ?_ ?_))
+        · show Left _ _ _ _ _ _ _
+          rw [← hdi, ← hsi]
+          refine left_app1 hv hfh hah hnc hef ?_
+          rw [← ef32]; exact hl
+        · rw [hdx, hcx, hbx, hsp, h14, h15] at hm'
+          simp only [frame3]
+          xsep hm'
       · intro s2 st' img' vi' gen' ws' hrun hok' hvok' hva' hgr hwl' hm' hsl'
         rw [ef32] at hrun
         obtain ⟨hc1, hen, -, -⟩ := hc0.kid hkn hsi1 hnc hef hrun hok' hvok' (by rw [← h14]; exact hva') hgr

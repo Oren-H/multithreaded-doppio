@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Placed3.Part1
@@ -76,31 +76,31 @@ theorem outerGapCM [XHost] {L2 : ConLecheX86.Model.Lim2} (M : ConLecheX86.F2.Pro
   fun S B σ σ' o _q _cv _c _st1 hw hq hi =>
     theOuterCM_keep M Lw S B σ σ' o (ConLecheX86.F2.Compose.OuterAll.installQuot_same hw hq hi)
 
-theorem p_env_install_quot : ConLecheX86.Text.F2.fn.env_install_quot <:+: ConLecheX86.Text.Version30.code :=
+theorem p_env_install_quot : ConLecheX86.Text.F2.fn.env_install_quot <:+: ConLecheX86.Text.Version37.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_env_install_quot
 
-theorem p_env_install_cv : ConLecheX86.Text.F2.fn.env_install_cv <:+: ConLecheX86.Text.Version30.code :=
+theorem p_env_install_cv : ConLecheX86.Text.F2.fn.env_install_cv <:+: ConLecheX86.Text.Version37.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_env_install_cv
 
-theorem p_env_lit_res : ConLecheX86.Text.Version30.fn.env_lit_res <:+: ConLecheX86.Text.Version30.code :=
+theorem p_env_lit_res : ConLecheX86.Text.Version37.fn.env_lit_res <:+: ConLecheX86.Text.Version37.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_env_lit_res
 
-theorem p_st_mk_lparam : ConLecheX86.Text.F2.fn.st_mk_lparam <:+: ConLecheX86.Text.Version30.code :=
+theorem p_st_mk_lparam : ConLecheX86.Text.F2.fn.st_mk_lparam <:+: ConLecheX86.Text.Version37.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lparam
 
-theorem p_st_mk_bvar : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: ConLecheX86.Text.Version30.code :=
+theorem p_st_mk_bvar : ConLecheX86.Text.Version37.fn.st_mk_bvar <:+: ConLecheX86.Text.Version37.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
 
-theorem p_st_mk_app : ConLecheX86.Text.Version30.fn.st_mk_app <:+: ConLecheX86.Text.Version30.code :=
+theorem p_st_mk_app : ConLecheX86.Text.Version37.fn.st_mk_app <:+: ConLecheX86.Text.Version37.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
 
-theorem p_st_mk_lam : ConLecheX86.Text.Version30.fn.st_mk_lam <:+: ConLecheX86.Text.Version30.code :=
+theorem p_st_mk_lam : ConLecheX86.Text.Version37.fn.st_mk_lam <:+: ConLecheX86.Text.Version37.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
 
-theorem p_st_gen_fix : ConLecheX86.Text.Version30.fn.st_gen_fix <:+: ConLecheX86.Text.Version30.code :=
+theorem p_st_gen_fix : ConLecheX86.Text.Version37.fn.st_gen_fix <:+: ConLecheX86.Text.Version37.code :=
   ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
 
 include ro
 

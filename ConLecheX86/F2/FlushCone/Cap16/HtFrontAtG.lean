@@ -12,7 +12,6 @@ open Kraken.X64
 namespace ConLecheX86.F2.Prove.Cap16.HtFrontAtG
 
 open X86WP X86WP.Heap SepProp
-open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Prove.F9.Top (FrontGhost)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
 open ConLecheX86.Prove.F9.Flush (FlushI)
@@ -30,7 +29,7 @@ open ConLecheX86.F2.Compose.FrPost.FrontEnvE (E E_apply FrontEnvAt)
 section
 variable [X86WP.XHost] [SecondRun]
 
-def TiledFrontAt (a : CallArgs) : Prop :=
+def TiledFrontAt (a : ConLecheX86.Check.CallArgs) : Prop :=
   ∀ {S B : BitVec 64} {σ : St ((mapAtOf a).M.lim2 a.b.size)}
     {g g' : DG (theOuterCM (ConLecheX86.F2.Compose.OuterF11M.outer (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M)
       (ConLecheX86.F2.Compose.OuterFront.outer (L2 := (mapAtOf a).M.lim2 a.b.size)) (mapAtOf a).M (mapAtOf a).Lw)},
@@ -47,7 +46,7 @@ def TiledFrontAt (a : CallArgs) : Prop :=
         ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw)
       (retopSt (mapAtOf a).M.arenaWords σ) g'
 
-theorem tiledFrontAt_holds (a : CallArgs) : TiledFrontAt a := fun hG hF hzr =>
+theorem tiledFrontAt_holds (a : ConLecheX86.Check.CallArgs) : TiledFrontAt a := fun hG hF hzr =>
   ConLecheX86.F2.Prove.Cap16.TiledEntryAt.tiledW_frontAt
     (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).hrd
     (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).hcap1
@@ -59,7 +58,7 @@ theorem tiledFrontAt_holds (a : CallArgs) : TiledFrontAt a := fun hG hF hzr =>
       (ConLecheX86.Model.knotBodiesF2 ((mapAtOf a).M.lim2 a.b.size)) (mapAtOf a).M)
     (fun _ _ => rfl) hG hF hzr
 
-theorem tiled_frontAt (a : CallArgs)
+theorem tiled_frontAt (a : ConLecheX86.Check.CallArgs)
     (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw)
     {S B : BitVec 64} {σ : St ((mapAtOf a).M.lim2 a.b.size)}
     {g g' : DG (theOuterCM (ConLecheX86.F2.Compose.OuterF11M.outer (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M)
@@ -80,7 +79,7 @@ theorem tiled_frontAt (a : CallArgs)
 
 /-- **`hT`'s entailment at one SMALL call of the twin**, for a flush interface `Fl` of the twin whose `Tiled`
 contains `TiledW` at the cap view, at a free frame `R`: the right disjunct, by `tiled_frontAt`. -/
-theorem hT_frontAt (a : CallArgs)
+theorem hT_frontAt (a : ConLecheX86.Check.CallArgs)
     (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw)
     (Fl : FlushI (MMi a).I)
     (hTi : ∀ s g, TiledW (capViewCM (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M)

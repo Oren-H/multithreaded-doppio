@@ -47,6 +47,11 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rapp Co
 open_if_ns ConLecheX86.Prove.F11.Replace
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace ConLecheX86.F2.Prove.F11.Rapp
 
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace wnWords oWn numW)
+open ConLecheX86.F2.Prove.Walk.Wn (keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK)
+open ConLecheX86.Hand.Kept.WkTab (WkAcc WkSt WkOK)
+
 variable [XHost]
 
 theorem rapp_proj_units {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img) (hg : Grow2 img img')
@@ -81,12 +86,13 @@ theorem rapp_proj_mk {st st' : Store} {v : NodeE} {r : Handle} (hwf : st.WF2)
 set_option maxHeartbeats 4000000 in
 theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k) (V : Tables2) (dm dd : Nat) (hc : Callees V dm dd)
     (x : PA V) (R : SepProp) (ra : Int64) (t : MachineData) (sn i e : Nat) :
-    (cuts V dm dd x R ra t).Region ((rgoC V dm dd).Outcome dd x R ra t) (.proj sn i e) := by
+    (cuts V dm dd x R ra t).Region (RappOut V dm dd x R ra t) (.proj sn i e) := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hB⟩, hdi, hv⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hlen, hnw, hmemo, hst, hlim48, hres⟩ := hB.entry
-  obtain ⟨hwS, hvacc, hr56, hw532, hr928, hwA⟩ := hB.acc
+  obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hmemo, hmk, hpl, hlim48, hres⟩ := hB.entry
+  obtain ⟨hwS, hvacc, hr56, hwT, hwK⟩ := hB.acc
+  have hkn := keyA_node (x := x) (t := t) hB.h32 hmemo.pos hmemo.lt
   have hg := ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK.ofA hB.entry hB.acc
   have hgd := hB.guard
   have hdd48 : 48 + dm ≤ dd := by have := hres hgd; lia
@@ -103,6 +109,9 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
     rw [hev] at hf
     simpa [Node.fits] using hf
   have hlt : e < hOf t := kid_lt hiok.wf hv (c := e) (by simp [Node.kids])
+  have hrA : ∀ stp : Store, stp.WF → Ext x.st stp →
+      ConLecheX86.F2.Prove.F11.Replace.rapp x.names x.us 0 x.n (hOf t) stp = desc1 (ConLecheX86.F2.Prove.F11.Replace.rapp x.names x.us 0 x.n) (NodeE.proj sn i) e stp :=
+    fun stp _ hx => by rw [rapp_proj_d x.names x.us 0 x.n (hx.viewE? hv), ite_eq_left hlt]
   have haccG : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img := by rw [h14, h15]; exact hwS
   obtain ⟨hwS1, hwS2, -, -, -⟩ := id haccG
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by
@@ -113,7 +122,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
   obtain ⟨-, hu3s, -, hlenS8⟩ := rapp_proj_units hiok (Grow2.refl _) hv hsn32 he32 hrdi
   have hlenS : s.regs.rdi.toBitVec.toNat + 3 < x.img.us.length := by lia
   have hspan' : t.regs.rdi.toBitVec.toNat + 8 ≤ x.img.us.length := by have e := hrdi; simp only [hOf] at e; lia
-  simp only [Mem3, GCells, PCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
+  simp only [Mem3, GCells, PCells, StoreCells2, HotCells, RCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
   rw [ht, ← h14, ← h15, ← hbx]
   xnormt
   have hhi := unit_val hu3s he32
@@ -129,14 +138,14 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
     lia
   as_aux_lemma =>
     xrun hk
-    xcallHe (hc.go hdd48) with (ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub x (ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA x)) (frame := F)
+    refine wpS_callGo (x := (ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub x (ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA x))) (F := ?F) (by xtgt) (hc.go hdd48) ?hd ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
     case F =>
-      exact (s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec ∗ (s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rdi.toBitVec ∗
+      exact (s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec ∗ (s.regs.rsp.toBitVec + 16#64) ↦₆₄ keyA x t ∗
         (s.regs.rsp.toBitVec + 8#64) ↦₆₄ slotA x t ∗ memRegion s.regs.rsp.toBitVec 4 ∗
         memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗ R
     case hd => lia
     case hmem =>
-      simp only [rgoC, ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA, PCells, StoreCells2, HotCells, WalkCells, callEntry, MachineData.noMem,
+      simp only [rgoC, ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA, PCells, StoreCells2, HotCells, RCells, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
       xnormt
       xent
@@ -145,15 +154,17 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
     case hargs =>
       simp only [rgoC, PEntry, ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨⟨hiok, hvok, by rw [hbp]; exact hrbp, by rw [h12]; exact hr12, hus, by rw [h13]; exact hr13, hnl,
-        hlen, hnw, hmemo, hst, hlim48, hslack _ rfl⟩, by rw [hhi]; exact he32, by rw [hhi]; exact hde⟩
+        hmemo, hmk, hpl, hlim48, hslack _ rfl⟩, by rw [hhi]; exact he32, by rw [hhi]; exact hde⟩
     case hacc =>
       simp only [rgoC, PAcc, ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      exact ⟨haccG, by rw [h14]; exact hvacc, by rw [h14]; exact hr56, by rw [h14]; exact hw532,
-        by rw [h14]; exact hr928, hwA⟩
+      exact ⟨haccG, by rw [h14]; exact hvacc, by rw [h14]; exact hr56, by rw [h14]; exact hwT, by rw [h14]; exact hwK⟩
     case hstk => exact hstk32
     case hend =>
       intro ra' a' s' hends hm'
       exact Runs.done (Or.inl (go_end (GiveUpAt.trans hends h14 h15 hkept) hm' (by xaf)))
+    case hway =>
+      intro m ra' s' hw
+      exact Runs.done (Or.inl (go_left hw (by lia) hd64 hg ht rfl hbx h14 h15 (entails_refl _) (entails_refl _) hhi (fun stp hl => left_one hrA hiok.wf hl)))
     case hret =>
       intro s2 _
       rw [rgoC_post]
@@ -175,17 +186,18 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
       have e1 : (BitVec.setWidth 64 (BitVec.setWidth 32 s2.regs.rax.toBitVec)).toNat = s2.regs.rax.toBitVec.toNat := by
         simp only [BitVec.toNat_setWidth]; lia
       have hdsn1 : (st1.decodeN sn).isSome := isSomeN_ext hg1.ext hdsn
-      simp only [PCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub, callEntry, afterCall, Reg64s.get64, Reg64s.set64]
+      simp only [PCells, StoreCells2, HotCells, RCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub, callEntry, afterCall, Reg64s.get64, Reg64s.set64]
       xnormt
+      xstep 2
+      rw [hkn]
       xrun hk
       xcallHe (hc.proj hdd48) with (⟨st1, img1, vi1⟩ : MkArgs2 V) (frame := FM)
       case FM =>
         exact (s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec ∗
-          (s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rdi.toBitVec ∗
+          (s.regs.rsp.toBitVec + 16#64) ↦₆₄ keyA x t ∗
           (s.regs.rsp.toBitVec + 8#64) ↦₆₄ slotA x t ∗ memRegion s.regs.rsp.toBitVec 4 ∗
           memRegion (s.regs.rsp.toBitVec + 4#64) 4 ∗
-          ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim ∗ (s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen ∗
-            (s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase ∗ x.wbase ↦₆₄* ws1) ∗ HsRO s.regs.rbx.toBitVec x.names ∗ R
+          ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim ∗ NumCells s.regs.r14.toBitVec ws1) ∗ HsRO s.regs.rbx.toBitVec x.names ∗ R
       case hd => lia
       case hmem =>
         simp only [ConLecheX86.F2.Prove.Store.mkProjVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StoreCells2, HotCells,
@@ -224,7 +236,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code 
         xrun hk
         xcut (.put s5.regs.rax.toBitVec.toNat ⟨st4, img4, vi4, ws1⟩)
         · exact ⟨⟨hsp, ⟨hbx, hbp, h12, h13, h14, h15⟩, rfl, hkept, hB⟩, hfin, rfl, hr5, hg4⟩
-        · simp only [Mem3, GCells, PCells, StoreCells2, HotCells, WalkCells]
+        · simp only [Mem3, GCells, PCells, StoreCells2, HotCells, RCells]
           rw [ht, ← h14, ← h15, ← hbx]
           xnormt
           xsep hm

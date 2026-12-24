@@ -103,7 +103,9 @@ wm_inst__big:
     jne wm_inst__new
     subl $65536, 3640(%r14)
     movl $0, 3644(%r14)
+    movl $2, 4020(%r14)
     callq asks_range_big
+    movl $0, 4020(%r14)
     movl 56(%rbp), %ecx
     movl %ecx, 3640(%r14)
     popq %r13
@@ -111,7 +113,9 @@ wm_inst__big:
     popq %rbx
     retq
 wm_inst__new:
+    movl $1, 4020(%r14)
     callq asks_range_big
+    movl $0, 4020(%r14)
     movl 3640(%r14), %ecx
     cmpl %r13d, %ecx
     je wm_inst__r
@@ -127,6 +131,8 @@ wm_inst__r:
 wm_inst__closed:
     movl %edi, %eax
     retq
+    movabsq $0, %rax
+    movabsq $0, %rax
 .size wm_inst, .-wm_inst
 .globl wm_inst_l
 .type wm_inst_l, @function
@@ -233,8 +239,7 @@ wm_run__disp_na:
 wm_run__app_open:
     cmpb $1, (%r15,%rcx,4)
     jne wm_run__app_rec
-    movq 8(%r15,%rcx,4), %rdx
-    negq %rdx
+    movslq 4(%r15,%rcx,4), %rdx
     movl -4(%r12,%rdx,4), %eax
     movl 4092(%r12,%rdx,4), %ecx
     movl %eax, (%r13)
@@ -266,8 +271,7 @@ wm_run__app_full:
     leaq 128(%rbp), %r8
     jmp wm_run__app_n
 wm_run__bvar:
-    movq 8(%r15,%rbx,4), %rcx
-    negq %rcx
+    movslq 4(%r15,%rbx,4), %rcx
     movl -4(%r12,%rcx,4), %ebx
     testl %ebx, %ebx
     jne wm_run__disp
@@ -1423,8 +1427,7 @@ wm_run__lapp_n:
 wm_run__lapp_open:
     cmpb $1, (%r15,%rcx,4)
     jne wm_run__lapp_o
-    movq 8(%r15,%rcx,4), %rdx
-    negq %rdx
+    movslq 4(%r15,%rcx,4), %rdx
     movl -4(%r12,%rdx,4), %eax
     movl 4092(%r12,%rdx,4), %ecx
     subq $4, %r13
@@ -1676,6 +1679,11 @@ wm_run__again:
 wm_run__noroom:
     xorl %eax, %eax
     xorl %edx, %edx
+    retq
+    xorl %eax, %eax
+    xorl %eax, %eax
+    xorl %eax, %eax
+    xorl %eax, %eax
     retq
 .size wm_run, .-wm_run
 .globl wm_core

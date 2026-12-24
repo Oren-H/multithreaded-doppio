@@ -52,7 +52,7 @@ set_option maxHeartbeats 16000000 in
 theorem rec_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
     (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us)
     {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) : RecRegion V := by
-  intro x hsrc R ra t
+  intro x _ R ra t
   xenter hk
   have hpre' : Regs x t s := hpre
   obtain ⟨h14, h15, hsp, hdf, hal, hkept, hargs, hacc⟩ := hpre'
@@ -81,15 +81,7 @@ theorem rec_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
       ⟨a1, a2.within (by simp only [ConLecheX86.F2.Prove.Cap16.Top.zoneImg, BitVec.sub_self, BitVec.toNat_zero, List.length_take]; lia),
         a3, a4, a5, ConLecheX86.Prove.Store.wr_less a6.1 (by simp only [Top.zoneImg, List.length_take]; lia), a6.2⟩
     exact hz.of_geom hinv.grow.len hinv.grow.tabs hinv.grow.keep
-  have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit (ConLecheX86.F2.Prove.Cap16.Top.scrW x) := by
-    unfold ScratchAcc; rw [hlim]
-    by_cases hpl : x.pl ≤ x.img.us.length
-    · refine hsa.2.1.within ?_
-      rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
-      have := Nat.mod_le (8 * x.pl) (2 ^ 64)
-      simp only [ConLecheX86.F2.Prove.Cap16.Top.scrW, List.length_drop]; lia
-    · have e : (ConLecheX86.F2.Prove.Cap16.Top.scrW x).length = 0 := by simp only [ConLecheX86.F2.Prove.Cap16.Top.scrW, List.length_drop]; lia
-      rw [e]; exact RdOK.zero _
+  have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit gh.sc.old := hinv.scr_acc hsa
   have hgo : gh.e.off[k0]? = some gh.i := by rw [hinv.off]; exact ho
   have hTE := tile_le_et hinv.rep hgo
   have hfits : gh.e.eb.toNat + 8 * (gh.i + crecSize gh.e.ews gh.i) < 2 ^ 64 := by
@@ -262,7 +254,7 @@ theorem rec_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
       case hargs =>
         simp only [rulesC, if_pos hHF, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         xnormt
-        refine ⟨?_, hp0, hp32, ?_, ?_, hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv.litres,
+        refine ⟨?_, hp0, hp32, ?_, ?_, hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hinv.src_is⟩, hinv.litres,
           hinv.scratch, hinv.src_agree, ?_, ?_, ?_, hfl32.1, hfl32.2, ⟨hfit.1, ?_⟩, hinv.pads⟩
         · first
             | exact (toNat_zext v36).trans hp36
@@ -435,7 +427,7 @@ theorem rec_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
         case hargs =>
           simp only [rulesC, if_neg hHF, sepConj_emp, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           xnormt
-          refine ⟨?_, hp0, hp32, ?_, ?_, hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv.litres,
+          refine ⟨?_, hp0, hp32, ?_, ?_, hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hinv.src_is⟩, hinv.litres,
             hinv.scratch, hinv.src_agree, ?_, ?_, ?_, hfl32.1, hfl32.2, ⟨hfit.1, ?_⟩, hinv.pads⟩
           · first
               | exact (toNat_zext v36).trans hp36
@@ -572,7 +564,7 @@ theorem rec_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
         case hargs =>
           simp only [rulesC, if_neg hHF, sepConj_emp, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           xnormt
-          refine ⟨?_, hp0, hp32, ?_, ?_, hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv.litres,
+          refine ⟨?_, hp0, hp32, ?_, ?_, hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hinv.src_is⟩, hinv.litres,
             hinv.scratch, hinv.src_agree, ?_, ?_, ?_, hfl32.1, hfl32.2, ⟨hfit.1, ?_⟩, hinv.pads⟩
           · first
               | exact (toNat_zext v36).trans hp36

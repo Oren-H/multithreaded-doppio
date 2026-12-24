@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.PinsF2MHsuppSplit
 import ConLecheX86.F2.Compose.FrPost.HpostTAtQ
 
@@ -119,9 +119,9 @@ theorem xgJ5_gen_lg (a : CallArgs) :
 
 /-! ## Part h3 -/
 
-theorem supp_wT_vi [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+theorem supp_wT_vi [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (k0 k1 : Nat) (a : CallArgs) (g : ConLecheX86.F2.Compose.FrPost.GhostAt.OutJ a)
-    (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata
+    (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata
       k0 k1 a)
     (hf : ConLecheX86.F2.Compose.Supply.PostFactsT.postFactsJT (fun _ _ => true)
       ConLecheX86.F2.Compose.Value.prelude3 ConLecheX86.F2.Prove.F10.PrepTwinC16.hiKeep16
@@ -129,7 +129,7 @@ theorem supp_wT_vi [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code C
     (hbv : g.vi.1.bv.base = (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).bi.vi.1.bv.base)
     (hgb : g.vi.1.gen.base = (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).bi.vi.1.gen.base)
     (hgl : g.vi.1.gen.lg = (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).bi.vi.1.gen.lg) :
-    Supp (RgKw ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata k0 k1 a)
+    Supp (RgKw ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata k0 k1 a)
       (ConLecheX86.F2.Prove.View.wT.cells (Wof a) g.vi.1) := by
   obtain ⟨hok, hB, -, -, hS, -⟩ := hc
   obtain ⟨-, -, -, -, -, -, -, -, h9, -⟩ := hf
@@ -167,9 +167,9 @@ theorem supp_wT_vi [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code C
   exact supp_words64 _ _ (by rw [hgL]; exact hle) fun x b hx => tgen_rgKw hok hB hS x b (by
     rw [hgL, hgl, hgb] at hx; exact hx)
 
-theorem supp_wT_q [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+theorem supp_wT_q [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (k0 k1 : Nat) (a : CallArgs) (g : ConLecheX86.F2.Compose.FrPost.GhostAt.OutJ a)
-    (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata
+    (hc : ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata
       k0 k1 a)
     (hf : ConLecheX86.F2.Compose.Supply.PostFactsT.postFactsJT (fun _ _ => true)
       ConLecheX86.F2.Compose.Value.prelude3 ConLecheX86.F2.Prove.F10.PrepTwinC16.hiKeep16
@@ -177,7 +177,7 @@ theorem supp_wT_q [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code Co
     (hbv : g.vi.1.bv.base = (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).bi.vi.1.bv.base)
     (hgb : g.vi.1.gen.base = (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).bi.vi.1.gen.base)
     (hgl : g.vi.1.gen.lg = (ConLecheX86.F2.Compose.FrPost.FrMainBlockJ5.xgJ5 a).bi.vi.1.gen.lg) :
-    Supp (RgKw ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata k0 k1 a)
+    Supp (RgKw ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata k0 k1 a)
       (ConLecheX86.F2.Prove.View.wT.cells (Wof a)
         (ConLecheX86.F2.Compose.FrPost.HpostTAtQ.qOf154 a g).g0.w.tv) :=
   supp_wT_vi k0 k1 a g hc hf hbv hgb hgl

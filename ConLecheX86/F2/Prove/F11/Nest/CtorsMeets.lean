@@ -57,7 +57,7 @@ import ConLecheX86.F2.Prove.F9.UcCrForm
 import ConLecheX86.F2.Prove.Kept.Fresh
 import ConLecheX86.F2.Prove.Kept.ModelRel
 import ConLecheX86.Prove.Kept.PmGet
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.Kept.ResWalkDefs
 import ConLecheX86.F2.Prove.Kept.XGet
 import ConLecheX86.F2.Prove.Lvl.Zeroness

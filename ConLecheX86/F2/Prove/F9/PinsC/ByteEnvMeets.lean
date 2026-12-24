@@ -26,10 +26,10 @@ theorem ac_check (A Tb E F LM H W X M : SepProp) :
 
 /-- **A check's cells are a test's cells beside the frame.** -/
 theorem cells_check {T : Tables2} (x : QX T) (S B : BitVec 64) (hS : S = x.S) (hB : B = x.B) (f : Nat) (X Mem : SepProp) :
-    QCells (x.upd (f, x.gen, x.ws)) ∗ X ∗ Mem =
+    QCells (x.upd (f, x.gen, x.ws, x.num)) ∗ X ∗ Mem =
       (ECells B S (exQ x) f ∗ Mem) ∗ (T.cells x.S x.tv ∗
         (ConLecheX86.Prove.F9.PinsC.WalkArea x.S x.gen x.wb x.ws ∗
-          ConLecheX86.Prove.Store.LitCell x.S x.lr) ∗ X) := by
+          ConLecheX86.Prove.Store.LitCell x.S x.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells x.S x.num) ∗ X) := by
   rw [hS, hB]
   exact ac_check _ _ _ _ _ _ _ _ _
 
@@ -50,7 +50,7 @@ theorem qC_of_eC {T : Tables2} {α β : Type} {sig : ESig β} {m : EX → β →
   have hlen : y.x.hs.length = 4096 := hrep.pins.1
   refine ⟨(⟨exQ y.x, g y.x y.a⟩ : EArgs β), T.cells y.x.S y.x.tv ∗
     (ConLecheX86.Prove.F9.PinsC.WalkArea y.x.S y.x.gen y.x.wb y.x.ws ∗
-      ConLecheX86.Prove.Store.LitCell y.x.S y.x.lr) ∗ qs.xcells y.a, ?_, ?_, ?_, ?_, ?_,
+      ConLecheX86.Prove.Store.LitCell y.x.S y.x.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells y.x.S y.x.num) ∗ qs.xcells y.a, ?_, ?_, ?_, ?_, ?_,
     fun _ _ he => he⟩
   · exact Entails.of_eq (cells_check y.x _ _ h14 h15 y.x.f _ _)
   · exact ⟨hregs y.x y.a _ hrep hrg, ⟨hrep.img, hrep.env, hlen, hrep.fuel, hrep.slack⟩,
@@ -65,7 +65,7 @@ theorem qC_of_eC {T : Tables2} {α β : Type} {sig : ESig β} {m : EX → β →
     rw [sepConj_assoc]
     refine Entails.pure_left fun hf' => ?_
     have hf : f' ≤ y.x.f := hf'
-    refine Entails.sepExists_right (y.x.upd (f', y.x.gen, y.x.ws)) ?_
+    refine Entails.sepExists_right (y.x.upd (f', y.x.gen, y.x.ws, y.x.num)) ?_
     refine entails_trans ?_ (pure_intro ⟨CheckStep.upd hf, hrep.fuel_down hf⟩)
     exact Entails.of_eq (cells_check y.x _ _ h14 h15 f' _ _).symm
   · intro s hres

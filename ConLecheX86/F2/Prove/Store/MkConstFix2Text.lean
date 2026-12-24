@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Store.MkConstFix2
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -15,6 +15,6 @@ set_option linter.unusedSectionVars false
 variable [XHost]
 
 omit [XHost] in
-theorem csCode_eq_text : csCode = ConLecheX86.Text.Version30.fn.st_mk_const := by rfl
+theorem csCode_eq_text : csCode = ConLecheX86.Text.Version37.fn.st_mk_const := by rfl
 
 end ConLecheX86.F2.Prove.Store.GenMk

@@ -231,35 +231,80 @@ end ConLecheX86.F2.Prove.F11.G0.OpenPisCode
 
 namespace ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 
-/-- `ib_fvar_range:` (6 instructions). -/
-def b0 : Program := ⸨prog|
+def t0 : Program := ⸨prog|
 ib_fvar_range:
+  testb $1, 96(%r14)
+  jne ib_fvar_range_b⸩
+
+def b0 : Program := ⸨prog|
+ib_fvar_range__door:
   movl %edi, %edi
   testl $256, 0(%r15,%rdi,4)
   je ib_fvar_range__zero
   pushq %rbx
-  addl $1, 532(%r14)
+  pushq %rbp
+  pushq %r12
+  pushq %r13
+  pushq %rdi
+  addl $65536, 3640(%r14)
   jb ib_fvar_range__wrap⸩
 
-/-- `ib_fvar_range__go:` (5 instructions). -/
+/-- `ib_fvar_range__go:` (16 instructions). -/
 def b1 : Program := ⸨prog|
 ib_fvar_range__go:
-  movq 928(%r14), %rbx
-  addq $7340032, %rbx
+  movl 3908(%r14), %eax
+  movl %eax, 3912(%r14)
+  movl $0, 3908(%r14)
+  leaq -8(%rsp), %rax
+  movq %rax, 3920(%r14)
   callq ib_fvr_go
+  cmpq $0, 3920(%r14)
+  je ib_fvar_range__full
+  movl 3912(%r14), %ecx
+  movl %ecx, 3908(%r14)
+  addq $8, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
   popq %rbx
   retq⸩
+
+def b1n1 : Program := ⸨prog|
+ib_fvar_range__full:
+  movl 3912(%r14), %ecx
+  movl %ecx, 3908(%r14)
+  subq $1, 96(%r14)
+  popq %rdi
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp ib_fvar_range_b⸩
 
 /-- `ib_fvar_range__wrap:` (2 instructions). -/
 def b2 : Program := ⸨prog|
 ib_fvar_range__wrap:
-  callq walk_wrap
+  callq bw_clear
   jmp ib_fvar_range__go⸩
 
 /-- `ib_fvar_range__zero:` (2 instructions). -/
 def b3 : Program := ⸨prog|
 ib_fvar_range__zero:
   xorl %eax, %eax
+  retq⸩
+
+def b3F : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq
+  retq
+  retq
+  retq
+  retq
+  retq
+  retq
   retq⸩
 
 /-- `ib_fvr_go:` (17 instructions). -/
@@ -299,17 +344,17 @@ ib_fvr_go__fvar:
 /-- `ib_fvr_go__memo:` (13 instructions). -/
 def b7 : Program := ⸨prog|
 ib_fvr_go__memo:
-  movabsq $11400714819323198485, %rcx
-  imulq %rdi, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq %rbx, %rcx
-  cmpq %rdi, 0(%rcx)
-  jne ib_fvr_go__miss
-  movl 532(%r14), %edx
-  cmpl %edx, 8(%rcx)
-  jne ib_fvr_go__miss
-  movl 12(%rcx), %eax
+  movl 3640(%r14), %edx
+  shlq $32, %rdx
+  addq %rdi, %rdx
+  imulq $-1640531535, %rdx, %rcx
+  shrq $29, %rcx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb ib_fvr_go__miss
+  ja ib_fvr_go__over
+  movl 278921224(%r14,%rcx,8), %eax
+  subl $1, %eax
   addq $1, %rax
   retq⸩
 
@@ -318,7 +363,7 @@ def b8 : Program := ⸨prog|
 ib_fvr_go__miss:
   pushq %rbp
   pushq %r12
-  subq $8, %rsp
+  pushq %rcx
   movq %rdi, %rbp
   cmpb $11, %al
   je ib_fvr_go__proj
@@ -348,17 +393,17 @@ ib_fvr_go__proj:
 /-- `ib_fvr_go__c3:` (13 instructions). -/
 def b10 : Program := ⸨prog|
 ib_fvr_go__c3:
-  movabsq $11400714819323198485, %rcx
-  imulq %rdi, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq %rbx, %rcx
-  cmpq %rdi, 0(%rcx)
-  jne ib_fvr_go__m3
-  movl 532(%r14), %edx
-  cmpl %edx, 8(%rcx)
-  jne ib_fvr_go__m3
-  movl 12(%rcx), %eax
+  movl 3640(%r14), %edx
+  shlq $32, %rdx
+  addq %rdi, %rdx
+  imulq $-1640531535, %rdx, %rcx
+  shrq $29, %rcx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb ib_fvr_go__m3
+  ja ib_fvr_go__over3
+  movl 278921224(%r14,%rcx,8), %eax
+  subl $1, %eax
   addq $1, %rax
   retq⸩
 
@@ -367,7 +412,7 @@ def b11 : Program := ⸨prog|
 ib_fvr_go__m3:
   pushq %rbp
   pushq %r12
-  subq $8, %rsp
+  pushq %rcx
   movq %rdi, %rbp
   movl 4(%r15,%rbp,4), %edi
   callq ib_fvr_go
@@ -377,26 +422,44 @@ ib_fvr_go__m3:
   cmpq %r12, %rax
   cmovaq %rax, %r12⸩
 
-/-- `ib_fvr_go__write:` (15 instructions). -/
+/-- `ib_fvr_go__write:` (10 instructions). -/
 def b12 : Program := ⸨prog|
 ib_fvr_go__write:
-  movabsq $11400714819323198485, %rcx
-  imulq %rbp, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq %rbx, %rcx
-  movq %rbp, 0(%rcx)
-  movl 532(%r14), %edx
-  movl %edx, 8(%rcx)
-  leaq -1(%r12), %rdx
-  movl %edx, 12(%rcx)
+  popq %rcx
   movq %r12, %rax
-  addq $8, %rsp
+  movl 3640(%r14), %edx
+  shlq $32, %rdx
+  addq %rbp, %rdx
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   popq %r12
   popq %rbp
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12
+def b13 : Program := ⸨prog|
+ib_fvr_go__over:
+  callq wk_look
+  testl %eax, %eax
+  jne ib_fvr_go__ret
+  cmpl $-1, 3908(%r14)
+  jae wk_own_full
+  movl 0(%r15,%rdi,4), %eax
+  jmp ib_fvr_go__miss⸩
+
+def b14 : Program := ⸨prog|
+ib_fvr_go__over3:
+  callq wk_look
+  testl %eax, %eax
+  jne ib_fvr_go__ret
+  cmpl $-1, 3908(%r14)
+  jae wk_own_full
+  jmp ib_fvr_go__m3⸩
+
+def b15 : Program := ⸨prog|
+ib_fvr_go__ret:
+  retq⸩
+
+def code : Program := t0 ++ b0 ++ b1 ++ b1n1 ++ b2 ++ b3 ++ b3F ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15
 
 end ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 

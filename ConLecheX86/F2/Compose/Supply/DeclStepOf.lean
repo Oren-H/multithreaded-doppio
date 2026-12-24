@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Supply.SgGatesAt
 import ConLecheX86.F2.Compose.Closed.HkindIMc
 import ConLecheX86.F2.Compose.Supply.SuppliedC16
@@ -27,8 +27,8 @@ namespace ConLecheX86.F2.Compose.Supply.DeclStepOf
 theorem hkind_of
     (hkeep : ∀ [XHost] (V : ConLecheX86.F2.Compose.Views),
       ConLecheX86.F2.Prove.F9.Arms.KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
-    (g : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code RO], ∀ a : CallArgs, RestIMc.Given (mapAtOf a) a.b.size) :
-    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code RO],
+    (g : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code RO], ∀ a : CallArgs, RestIMc.Given (mapAtOf a) a.b.size) :
+    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code RO],
       (ConLecheX86.Prove.F9.ArmX.kindXC (ConLecheX86.F2.Compose.ValueM.IMc a) none).Meets 0
         (Kraken.Labels.label! "decl_kind") :=
   ConLecheX86.F2.Compose.Closed.HkindIMc.hkind_IMc
@@ -49,8 +49,8 @@ theorem hkind_of
 theorem hgate_of
     (hkeep : ∀ [XHost] (V : ConLecheX86.F2.Compose.Views),
       ConLecheX86.F2.Prove.F9.Arms.KeepsDeclR (ConLecheX86.F2.Prove.F9.Arms.Whole.armsWhole V.O V.LR))
-    (g : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code RO], ∀ a : CallArgs, RestIMc.Given (mapAtOf a) a.b.size) :
-    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
+    (g : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code RO], ∀ a : CallArgs, RestIMc.Given (mapAtOf a) a.b.size) :
+    ∀ (a : CallArgs), ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
       (ConLecheX86.Prove.F9.ArmX.gateXC (ConLecheX86.F2.Compose.ValueM.IMc a)).Meets 0
         (Kraken.Labels.label! "decl_gate") := fun a _ _ =>
   SgGatesAt.declGate_IMc (ro := RO) a (g a).hI (g a).hD (hkind_of hkeep g a)

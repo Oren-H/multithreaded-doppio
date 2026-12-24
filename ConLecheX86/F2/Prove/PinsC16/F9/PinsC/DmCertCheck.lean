@@ -105,7 +105,8 @@ theorem qcells_noRO {T : Tables2} (hT : ∀ S vi, SepProp.NoRO (T.cells S vi)) (
   unfold QCells
   refine (storeCells_noRO _ _ _).sepConj ((hT _ _).sepConj ((envCells_noRO _ _).sepConj
     ((SepProp.NoRO.pointsTo64 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    ((heapWords32_noRO _ _).sepConj ((walkArea_noRO _ _ _ _).sepConj (SepProp.NoRO.pointsTo64 _ _)))))))
+    ((heapWords32_noRO _ _).sepConj ((walkArea_noRO _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
+    (by rw [ConLecheX86.F2.Prove.F9.PinsC.memoCells_eq]; exact (ConLecheX86.F2.Prove.Walk.Wn.numCells_noro _ _).sepConj (SepProp.NoRO.memRegion _ _)))))))))
 
 /-- What the guard's caller hands over besides the lent record: the concrete cells and the stack area. -/
 def qPass {T : Tables2} {α : Type} (c : QArgs T α) (t : MachineData) : SepProp :=
@@ -181,7 +182,7 @@ theorem fvar_view (hP : PinsCIR A T) (hMF : MkFQ T) (S B : BitVec 64) (σ : DS A
   obtain ⟨x1, F, hV, hS, hB, hst, -, -, hrep, hacc, -, hmk⟩ := hP.split S B σ g lo hlo hH
   obtain ⟨gi, Rt, hcells, hgok, hpay, hgacc, hafter⟩ := hMF x1 hrep
   refine ⟨x1, gi, Rt ∗ EnvCells S x1.e ∗ FuelCell S x1.f ∗ LimitCell S x1.lim ∗ WalkArea S x1.gen x1.wb x1.ws ∗
-    ConLecheX86.Prove.Store.LitCell S x1.lr ∗ F,
+    ConLecheX86.Prove.Store.LitCell S x1.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells S x1.num ∗ F,
     ?_, hst, hrep.pins, ⟨hrep.img, hgok, hpay⟩, ?_, ?_⟩
   · refine entails_trans hV ?_
     simp only [QCells]
@@ -212,7 +213,7 @@ theorem app_view (hP : PinsCIR A T) (hTK : TablesKeep2 T) (hMQ : MkQ T) (S B : B
   obtain ⟨x1, F, hV, hS, hB, hst, -, -, hrep, hacc, -, hmk⟩ := hP.split S B σ g lo hlo hH
   refine ⟨x1, (T.cells S x1.tv ∗ EnvCells S x1.e ∗ FuelCell S x1.f ∗ LimitCell S x1.lim ∗
     ConLecheX86.Prove.F9.PinsB.HCells S x1.hs ∗ WalkArea S x1.gen x1.wb x1.ws ∗
-    ConLecheX86.Prove.Store.LitCell S x1.lr) ∗ F, ?_, hst, hrep.img, ?_, ?_⟩
+    ConLecheX86.Prove.Store.LitCell S x1.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells S x1.num) ∗ F, ?_, hst, hrep.img, ?_, ?_⟩
   · refine entails_trans hV ?_
     simp only [QCells]
     rw [hS, hB]

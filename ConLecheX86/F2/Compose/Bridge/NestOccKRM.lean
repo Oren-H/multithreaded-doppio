@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Compose.Bridge.KeptNum
+import ConLecheX86.F2.Compose.Bridge.KeptBoth
 import ConLecheX86.F2.Compose.Bridge.NestOccKR
 import ConLecheX86.F2.Compose.Bridge.RfvKM
 import ConLecheX86.F2.Compose.Bridge.WalkFitM
@@ -15,8 +17,10 @@ open ConLecheX86.Prove.F11
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.NestN (NOA)
 open ConLecheX86.F2.Prove.F11.StreamClosedK (meets_refine_res storeRest)
-open ConLecheX86.F2.Compose.Bridge.RfvK (keptOf walkW)
-open ConLecheX86.F2.Compose.Bridge.RfvKM (kept_splitM keptOK_walkM kept_walkLenM kept_stampsM)
+open ConLecheX86.F2.Compose.Bridge.KeptNum (numOf numOK numAcc_of)
+open ConLecheX86.F2.Compose.Bridge.KeptBoth (setBoth othersB cells_both cells_setBoth keptOK_setBoth geom_setBoth)
+open ConLecheX86.F2.Compose.Bridge.RfvKM (kept_walkLenM kept_stampsM)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK)
 open ConLecheX86.F2.Compose.Bridge.NestOccKR (regsN nestOccKRR nestOccKRR_regs nestOcc_T resB_of)
 
 namespace ConLecheX86.F2.Compose.Bridge.NestOccKRM
@@ -31,49 +35,42 @@ variable (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX
 
 /-- **The frame** of the call at the map's view. -/
 def frameNM (S B : BitVec 64)
-    (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (φ : Nat) (e : Bool)
-    (R : SepProp) : SepProp :=
+    (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (φ : Nat) (e : Bool) : SepProp :=
   storeRest S x.img ∗ ConLecheX86.F2.Prove.View.wT.cells S x.tv ∗ ConLecheX86.F2.Prove.View.wEnvCells S B x.env ∗
-    ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗ R ∗ ConLecheX86.Prove.F7.FuelCell S φ ∗
+    ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗ othersB M S x.kept ∗ ConLecheX86.Prove.F7.FuelCell S φ ∗
     ConLecheX86.Prove.F7.TowerCell S e
 
-/-- The new image at the map's view: the walk's generation and area replaced (`NestOccKR.imgOf`). -/
-def imgOfM (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (g : BitVec 32)
-    (ws : List (BitVec 64)) : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :=
-  ⟨x.img, x.tv, x.env, keptOf x.kept g ws, x.hs⟩
+def imgOfM (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (c' : NumSt)
+    (h : NumOK c') (g : BitVec 32) (ws : List (BitVec 64)) : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :=
+  ⟨x.img, x.tv, x.env, setBoth x.kept c' h g ws, x.hs⟩
 
-/-- The knot's pre at the map's view is the native's cells beside the frame (`NestOccKR.pre_eq`), with `R` the
-kept tables' cells besides the walk words as `RfvKM.kept_splitM` hands them over. -/
 theorem pre_eqM (S B : BitVec 64)
     (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (lim : BitVec 64)
-    (φ : Nat) (e : Bool) (W Mm R : SepProp)
-    (hR0 : ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B x.kept = (R ∗ walkW S x.kept)) :
+    (φ : Nat) (e : Bool) (W Mm : SepProp) :
     (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) S B x ∗
         KnotWords S lim φ e ∗ W ∗ Mm) =
       (((X86WP.Heap.pointsToWords32 B x.img.us) ∗ W ∗
-          ConLecheX86.Prove.F11.WalkCells S lim x.kept.gen x.kept.wb x.kept.walk ∗ Mm) ∗
-        frameNM M L S B x φ e R) := by
+          ConLecheX86.F2.Prove.F11.TWalkCells S lim (numOf x.kept) x.kept.gen x.kept.wb x.kept.walk ∗ Mm) ∗
+        frameNM M L S B x φ e) := by
   simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.View.WholeM.wholeKView]
-  rw [hR0]
-  simp only [StoreCells2, storeRest, walkW, KnotWords, ConLecheX86.Prove.F7.LimitCell,
-    ConLecheX86.Prove.F11.WalkCells, frameNM]
+  rw [cells_both]
+  simp only [StoreCells2, storeRest, KnotWords, ConLecheX86.Prove.F7.LimitCell,
+    ConLecheX86.F2.Prove.F11.TWalkCells, ConLecheX86.F2.Prove.F11.KDoorCells, ConLecheX86.F2.Prove.F11.KWalkCells, frameNM]
   ac_rfl
 
 /-- The native's cells after the call beside the frame are the knot's cells of the new image, at the map's view
 (`NestOccKR.post_eq`). -/
 theorem post_eqM (S B : BitVec 64)
     (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) (lim : BitVec 64)
-    (φ : Nat) (e : Bool) (g : BitVec 32) (ws : List (BitVec 64)) (W Mm R : SepProp)
-    (hR : ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B (keptOf x.kept g ws) =
-      (R ∗ walkW S (keptOf x.kept g ws))) :
-    (((X86WP.Heap.pointsToWords32 B x.img.us) ∗ W ∗ ConLecheX86.Prove.F11.WalkCells S lim g x.kept.wb ws ∗ Mm) ∗
-        frameNM M L S B x φ e R) =
-      (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) S B (imgOfM M L x g ws) ∗
+    (φ : Nat) (e : Bool) (c' : NumSt) (h : NumOK c') (g : BitVec 32) (ws : List (BitVec 64)) (W Mm : SepProp) :
+    (((X86WP.Heap.pointsToWords32 B x.img.us) ∗ W ∗ ConLecheX86.F2.Prove.F11.TWalkCells S lim c' g x.kept.wb ws ∗ Mm) ∗
+        frameNM M L S B x φ e) =
+      (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) S B (imgOfM M L x c' h g ws) ∗
         KnotWords S lim φ e ∗ W ∗ Mm) := by
   simp only [ConLecheX86.F2.Prove.F7.KCells, ConLecheX86.F2.Prove.View.WholeM.wholeKView, imgOfM]
-  rw [hR]
-  simp only [StoreCells2, storeRest, walkW, keptOf, KnotWords, ConLecheX86.Prove.F7.LimitCell,
-    ConLecheX86.Prove.F11.WalkCells, frameNM]
+  rw [cells_setBoth]
+  simp only [StoreCells2, storeRest, KnotWords, ConLecheX86.Prove.F7.LimitCell,
+    ConLecheX86.F2.Prove.F11.TWalkCells, ConLecheX86.F2.Prove.F11.KDoorCells, ConLecheX86.F2.Prove.F11.KWalkCells, frameNM]
   ac_rfl
 
 end WholeM
@@ -85,10 +82,7 @@ theorem nestOccK_liftM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
     (R : RState → NOA → MachineData → Prop) (hR : ∀ σ x t, R σ x t → regsN σ x t)
-    {nd d : Nat} {lbl : Int64} (hnd : 48 ≤ nd)
-    (hwfit : ∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) σ,
-      ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
-      x.kept.wb.toNat + 8 * aWords ≤ 2 ^ 64)
+    {nd d : Nat} {lbl : Int64} (hnd : 96 ≤ nd)
     (h : ConLecheX86.F2.Prove.F11.nestOccK.Meets d lbl) :
     (nestOccKRR T R nd).Meets d lbl := by
   obtain ⟨V, K, I, I_eq, cn⟩ := T
@@ -100,23 +94,21 @@ theorem nestOccK_liftM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
   obtain ⟨hka, _, harea⟩ := hacc
   have hwf : y.σ.store.WF := hrep.1.wf
   have h32 : y.a.e < 2 ^ 32 := ConLecheX86.F2.Prove.F7.LiveE.lt32 hrep.1.wf2 hlive
+  have hnum : NumOK (numOf y.x.kept) := numOK y.x.kept
   have hwl : y.x.kept.walk.length = aWords := kept_walkLenM hrep.2.2.2.2
   have hst : StampsLe y.x.kept.gen y.x.kept.walk := kept_stampsM hrep.2.2.2.2
   have hneed' : y.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hneed
   have hslack' : y.lo.toNat + 331776 ≤ y.lim.toNat := hslack
   have h8e : (t.noMem.regs.r8.toBitVec.setWidth 32).toNat = y.a.e := by
     rw [BitVec.toNat_setWidth, h8, Nat.mod_eq_of_lt h32]
-  obtain ⟨Rk, hRk⟩ := kept_splitM M y.S y.B y.x.kept
-  have hRk0 : ConLecheX86.F2.Prove.View.WholeM.keptCellsW M y.S y.B y.x.kept = (Rk ∗ walkW y.S y.x.kept) :=
-    hRk y.x.kept.gen y.x.kept.walk
-  refine ⟨⟨⟨y.σ.store, y.x.img.us, y.lim, y.x.kept.gen, y.x.kept.wb, y.x.kept.walk, y.lo⟩, y.a.nA, y.a.hs⟩,
-    frameNM M L y.S y.B y.x y.φ y.e Rk, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨⟨⟨⟨y.σ.store, y.x.img.us, y.lim, numOf y.x.kept, y.lo⟩, y.x.kept.gen, y.x.kept.wb, y.x.kept.walk⟩, y.a.nA, y.a.hs⟩,
+    frameNM M L y.S y.B y.x y.φ y.e, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     dsimp only [nestOccKRR, ConLecheX86.F2.Prove.F7.rmC, ConLecheX86.F2.Prove.F11.nestOccK]
     rw [h14, h15]
-    exact Entails.of_eq (pre_eqM M L y.S y.B y.x y.lim y.φ y.e _ _ Rk hRk0)
+    exact Entails.of_eq (pre_eqM M L y.S y.B y.x y.lim y.φ y.e _ _)
   ·
-    refine ⟨hrep.1.wf2, hrep.1.arena, hdi, ?_, hlen, ?_, hwl, hst, ?_, ?_, hwfit _ _ _ hrep⟩
+    refine ⟨hrep.1.wf2, hrep.1.arena, hdi, ?_, hlen, ?_, ⟨⟨hnum, ?_⟩, hwl, hst, ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M L _ _ _ hrep⟩, ?_⟩
     · show t.noMem.regs.rsi.toBitVec = BitVec.ofNat 64 y.a.hs.length
       apply BitVec.eq_of_toNat_eq
       have := BitVec.isLt t.noMem.regs.rsi.toBitVec
@@ -126,18 +118,16 @@ theorem nestOccK_liftM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
       rw [h8e]; exact hlive
     · show y.lo.toNat + 48 ≤ y.lim.toNat
       lia
-    · show y.lo.toNat + 48 ≤ t.noMem.regs.rsp.toBitVec.toNat
+    · show y.lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat
       lia
   ·
-    refine ⟨?_, ?_, ?_, ?_, ?_, harea⟩
+    refine ⟨⟨?_, ?_, ?_, harea⟩, ?_⟩
     · show RdOK t.noMem.regs.r15.toBitVec (4 * y.x.img.us.length)
       rw [h15]; exact hka.1.2.1
-    · show RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 56 8 (by lia))
-    · show WrOK (t.noMem.regs.r14.toBitVec + 532#64) 4
-      rw [h14]; exact hka.1.1.sub 532 4 (by lia)
-    · show RdOK (t.noMem.regs.r14.toBitVec + 928#64) 8
-      rw [h14]; exact RdOK.of_wr (hka.1.1.sub 928 8 (by lia))
+    · show WrOK t.noMem.regs.r14.toBitVec 4096
+      rw [h14]; exact hka.1.1
+    · show ConLecheX86.F2.Prove.Walk.Wn.NumAcc t.noMem.regs.r14.toBitVec
+      rw [h14]; exact numAcc_of hka.2.2.2.2
     · show WrOK y.x.kept.wb (8 * aWords)
       rw [← hwl]; first | exact hka.2.2.2.2.2.2.2.2.2 | exact hka.2.2.2.2.2.2.2.2.2.1
   ·
@@ -152,24 +142,24 @@ theorem nestOccK_liftM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
       y.a.hi hlive h32
     dsimp only [nestOccKRR, ConLecheX86.F2.Prove.F7.rmC, ConLecheX86.F2.Prove.F11.nestOccK]
     rw [sepExists_sepConj]
-    refine sepExists_elim fun gm => ?_
+    refine sepExists_elim fun q => ?_
     rw [sepConj_assoc]
     refine pure_elim fun hwa => ?_
-    obtain ⟨hl', hs', _⟩ := hwa
+    obtain ⟨hc0, hl', hs'⟩ := hwa
+    have hc' : ConLecheX86.F2.Prove.Walk.Wn.NumOK q.1 := hc0
     have hkrep : ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.fe
-        (imgOfM M L y.x gm.1 gm.2) y.σ :=
-      ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, keptOK_walkM hrep.2.2.2.2 hl' hs'⟩
+        (imgOfM M L y.x q.1 hc' q.2.1 q.2.2) y.σ :=
+      ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, keptOK_setBoth hrep.2.2.2.2 q.1 hc' hl' hs'⟩
     have hgeom : ConLecheX86.F2.Prove.F7.KGeom (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.x
-        (imgOfM M L y.x gm.1 gm.2) :=
+        (imgOfM M L y.x q.1 hc' q.2.1 q.2.2) :=
       ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl,
-        ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl'.trans hwl.symm, rfl, rfl, rfl, rfl, rfl, rfl,
-          rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
+        geom_setBoth y.x.kept q.1 hc' q.2.1 (hl'.trans hwl.symm)⟩
     refine Entails.sepExists_right (noccP y.σ.store y.a.hs y.a.lo y.a.hi y.a.e)
-      (Entails.sepExists_right y.σ (Entails.sepExists_right (imgOfM M L y.x gm.1 gm.2)
+      (Entails.sepExists_right y.σ (Entails.sepExists_right (imgOfM M L y.x q.1 hc' q.2.1 q.2.2)
         (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨hm, resB_of _ hr', hkrep, hgeom, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩)
     rw [h14, h15]
-    exact Entails.of_eq (post_eqM M L y.S y.B y.x y.lim y.φ y.e gm.1 gm.2 _ _ Rk (hRk gm.1 gm.2))
+    exact Entails.of_eq (post_eqM M L y.S y.B y.x y.lim y.φ y.e q.1 hc' q.2.1 q.2.2 _ _)
   ·
     intro _ _; trivial
   ·
@@ -177,13 +167,13 @@ theorem nestOccK_liftM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
 
 theorem nestOccKR_of_nestOccKM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
-    (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {nd d : Nat} {lbl : Int64} (hnd : 48 ≤ nd)
-    (hwfit : ∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) σ,
+    (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {nd d : Nat} {lbl : Int64} (hnd : 96 ≤ nd)
+    (_hwfit : ∀ fe (x : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) σ,
       ConLecheX86.F2.Prove.F7.KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
       x.kept.wb.toNat + 8 * aWords ≤ 2 ^ 64)
     (h : ConLecheX86.F2.Prove.F11.nestOccK.Meets d lbl) :
     (ConLecheX86.F2.Prove.F11.NestN.nestOccKR T nd).Meets d lbl := by
   rw [← nestOccKRR_regs]
-  exact nestOccK_liftM M L T hV _ (fun _ _ _ h => h) hnd hwfit h
+  exact nestOccK_liftM M L T hV _ (fun _ _ _ h => h) hnd h
 
 end ConLecheX86.F2.Compose.Bridge.NestOccKRM

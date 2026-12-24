@@ -14,10 +14,11 @@ namespace ConLecheX86.F2.Prove.F5.InstLift
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F5 ConLecheX86.Prove.F5.InstLift
 variable [XHost]
 
-theorem instLift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.inst_lift k) {V : Tables2} {m dd : Nat}
-    (hgo : (instLiftGoC V m dd).Meets dd (Kraken.Labels.label! "inst_lift_go"))
-    (hwrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
-    (instLiftC V m dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift") :=
-  instLift_meets_code (ConLecheX86.F2.Prove.F5.InstLiftCode.top_infix hk) hgo hwrap
+theorem instLift_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.inst_lift k) {kl : Nat} (hleaf : XInfixAt ConLecheX86.F2.Prove.Walk.Whole.leafCode kl) {V : Tables2} {m dd : Nat}
+    (hgo : Go.MetGo V m (dd - 64))
+    (hclear : ConLecheX86.F2.Prove.Walk.Wn.Key.bwClearC.Meets 64 (Kraken.Labels.label! "bw_clear"))
+    (hold : (instLiftC V m dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift_b")) :
+    (instLiftC V m dd).Meets (dd + 16) (Kraken.Labels.label! "inst_lift__door") :=
+  instLift_meets_code (ConLecheX86.F2.Prove.F5.InstLiftCode.top_infix hk) hleaf hgo hclear hold
 
 end ConLecheX86.F2.Prove.F5.InstLift

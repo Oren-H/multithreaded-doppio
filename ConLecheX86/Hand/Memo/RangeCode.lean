@@ -84,8 +84,6 @@ inst_rev_range_c__imrun:
   cmpq 56(%r14), %r8
   jb cl_exhausted
   movq %r9, 3584(%r14)
-  movq %rsi, 448(%r14)
-  movq %rdx, 456(%r14)
   pushq %rbp
   movq %rcx, %rbp
   movzwl 2(%r15,%rdi,4), %r8d
@@ -94,18 +92,22 @@ inst_rev_range_c__imrun:
   ja inst_rev_range_c__genm
   cmpb $240, 1(%r15,%rdi,4)
   jb inst_rev_range_c__mmplain
+  movq %rsi, 448(%r14)
+  movq %rdx, 456(%r14)
   pushq %r13
   subq $8, %rsp
   addl $65536, 3640(%r14)
   jb inst_rev_range_c__mmwrap⸩
 
-/-- `inst_rev_range_c__mmrun:` (10 instructions). -/
+/-- `inst_rev_range_c__mmrun:` (12 instructions). -/
 def q5 : Program := ⸨prog|
 inst_rev_range_c__mmrun:
   movl 3640(%r14), %r13d
-  orq %rbp, %r13
+  subq %rbp, %r13
   shlq $32, %r13
-  callq inst_rev_go_n
+  imulq $40503, %rbp, %rcx
+  subq %rcx, %r13
+  callq wk_walk_n
   addq $8, %rsp
   popq %r13
   popq %rbp
@@ -117,14 +119,16 @@ inst_rev_range_c__mmrun:
 def q6 : Program := ⸨prog|
 inst_rev_range_c__mmwrap:
   addq $16, %rsp
-  callq inst_rev_n_clear
+  callq wk_clear
   pushq %r13
   subq $8, %rsp
   jmp inst_rev_range_c__mmrun⸩
 
-/-- `inst_rev_range_c__genm:` (10 instructions). -/
+/-- `inst_rev_range_c__genm:` (12 instructions). -/
 def q6g : Program := ⸨prog|
 inst_rev_range_c__genm:
+  movq %rsi, 448(%r14)
+  movq %rdx, 456(%r14)
   pushq %r13
   subq $8, %rsp
   movq %rdx, %rcx
@@ -136,10 +140,13 @@ inst_rev_range_c__genm:
   popq %rbp
   jmp inst_rev_range_c__mmret⸩
 
-/-- `inst_rev_range_c__mmplain:` (2 instructions). -/
+/-- `inst_rev_range_c__mmplain:` (5 instructions). -/
 def q7 : Program := ⸨prog|
 inst_rev_range_c__mmplain:
+  movq %r12, 448(%r14)
+  leaq (%rsi,%rcx,4), %r12
   callq inst_rev_go_p
+  movq 448(%r14), %r12
   popq %rbp⸩
 
 /-- `inst_rev_range_c__mmret:` (3 instructions). -/
@@ -396,8 +403,6 @@ inst_rev_range_c__base:
   leaq 4096(%rsp), %r8
   cmpq 56(%r14), %r8
   jb cl_exhausted
-  movq %rsi, 448(%r14)
-  movq %rdx, 456(%r14)
   pushq %rbp
   movq %rcx, %rbp
   movzwl 2(%r15,%rdi,4), %r8d
@@ -408,18 +413,22 @@ inst_rev_range_c__base:
   ja inst_rev_range_c__gen
   cmpb $240, 1(%r15,%rdi,4)
   jb inst_rev_range_c__plain
+  movq %rsi, 448(%r14)
+  movq %rdx, 456(%r14)
   pushq %r13
   subq $8, %rsp
   addl $65536, 3640(%r14)
   jb inst_rev_range_c__wrap⸩
 
-/-- `inst_rev_range_c__run:` (8 instructions). -/
+/-- `inst_rev_range_c__run:` (10 instructions). -/
 def q28 : Program := ⸨prog|
 inst_rev_range_c__run:
   movl 3640(%r14), %r13d
-  orq %rbp, %r13
+  subq %rbp, %r13
   shlq $32, %r13
-  callq inst_rev_go_n
+  imulq $40503, %rbp, %rcx
+  subq %rcx, %r13
+  callq wk_walk_n
   addq $8, %rsp
   popq %r13
   popq %rbp
@@ -429,14 +438,16 @@ inst_rev_range_c__run:
 def q29 : Program := ⸨prog|
 inst_rev_range_c__wrap:
   addq $16, %rsp
-  callq inst_rev_n_clear
+  callq wk_clear
   pushq %r13
   subq $8, %rsp
   jmp inst_rev_range_c__run⸩
 
-/-- `inst_rev_range_c__gen:` (10 instructions). -/
+/-- `inst_rev_range_c__gen:` (12 instructions). -/
 def q29g : Program := ⸨prog|
 inst_rev_range_c__gen:
+  movq %rsi, 448(%r14)
+  movq %rdx, 456(%r14)
   pushq %r13
   subq $8, %rsp
   movq %rdx, %rcx
@@ -448,10 +459,13 @@ inst_rev_range_c__gen:
   popq %rbp
   retq⸩
 
-/-- `inst_rev_range_c__plain:` (2 instructions). -/
+/-- `inst_rev_range_c__plain:` (5 instructions). -/
 def q30 : Program := ⸨prog|
 inst_rev_range_c__plain:
+  movq %r12, 448(%r14)
+  leaq (%rsi,%rcx,4), %r12
   callq inst_rev_go_p
+  movq 448(%r14), %r12
   popq %rbp⸩
 
 /-- `inst_rev_range_c__ret:` (1 instructions). -/
@@ -464,6 +478,14 @@ inst_rev_range_c__ret0:
   movl %edi, %eax
   retq
   movl $0, %eax
+  xorl %eax, %eax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  xorl %eax, %eax
+  xorl %eax, %eax
   xorl %eax, %eax⸩
 
 /-- The blocks of `inst_rev_range_c`. -/

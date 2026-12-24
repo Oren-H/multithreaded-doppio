@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.DabsTa152
 import ConLecheX86.F2.Prove.F11.Code.IbTargetAbsText
 
@@ -18,23 +19,15 @@ namespace Ta152
 
 open ConLecheX86.F2.Prove.F11.Code.IbTargetAbs
 open_if_ns ConLecheX86.F2.Prove.F11
-open ConLecheX86.Prove.Walk.Wrap (wrapC WrapArgs)
 variable [XHost]
 
-theorem ib_target_abs_meets_of_go {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_abs k)
-    (V : Tables2) (dm : Nat) (hkeep : TablesKeep2 V)
-    (hdecl : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us)
-    (happ : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    (hlam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
-    (hpi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
+open ConLecheX86.F2.Prove.Walk.Whole (MeetsW Again leafCode)
 
-    (hlet : (mkLetVC V).Meets dm (Kraken.Labels.label! "st_mk_let"))
-    (hproj : (mkProjVC V).Meets dm (Kraken.Labels.label! "st_mk_proj"))
-    (hwrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
-    (hgo : (goC V dm).Meets 0 (Kraken.Labels.label! "ib_target_abs_go")) :
-    (taC V dm).Meets 0 (Kraken.Labels.label! "ib_target_abs") :=
-  ta_meets_code (code_eq_text ▸ hk) hwrap hgo
+theorem ib_target_abs_door_of_go {k kl : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_target_abs k) (hleaf : XInfixAt leafCode kl) (V : Tables2) (dm : Nat)
+    (hclr : ConLecheX86.F2.Prove.Walk.Wn.Key.bwClearC.Meets 64 (Kraken.Labels.label! "bw_clear"))
+    (hgo : MeetsW (goC V dm) Go152.AbsFull 0 (Kraken.Labels.label! "ib_target_abs_go")) :
+    MeetsW (taC V dm) (Again (taC V dm) 0 Later (Kraken.Labels.label! "ib_target_abs_b")) 0 (Kraken.Labels.label! "ib_target_abs__door") :=
+  ta_door_code (code_eq_text ▸ hk) hleaf hclr hgo
 
 end Ta152
 

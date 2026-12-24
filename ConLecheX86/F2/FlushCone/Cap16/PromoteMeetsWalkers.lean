@@ -1,4 +1,4 @@
-import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsWhole
+import ConLecheX86.F2.FlushCone.Cap16.PromoteMeets
 import ConLecheX86.F2.FlushCone.Cap16.PromoteField
 import ConLecheX86.F2.FlushCone.Cap16.PromoteList
 import ConLecheX86.F2.FlushCone.Cap16.FireMeets

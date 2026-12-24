@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Store.BvarNeg
 import ConLecheX86.F2.Prove.Head.Cuts
 import ConLecheX86.F2.Prove.Head.KnotC
 import ConLecheX86.F2.Prove.F5.Spine2
@@ -385,13 +386,16 @@ theorem nodeLet (hok : StoreImgOK2 st img) {h ty v b : Nat} (hv : st.viewE? h = 
   · have := (ConLecheX86.Prove.Store.live_facts2 hok hv).2.2.2.1
     simpa [Node.units, Node.small, Node.words] using this
 
-/-- A variable's number. -/
-theorem nodeBvar (hok : StoreImgOK2 st img) {h j : Nat} (hv : st.viewE? h = some (.bvar j)) :
-    img.us.getD (h + 3) 0#32 ++ img.us.getD (h + 2) 0#32 = BitVec.ofNat 64 j ∧ h + 4 ≤ img.us.length := by
-  obtain ⟨-, h1, -, -, -⟩ := ConLecheX86.F2.Prove.F5.Spine.live_facts hok hv
-  refine ⟨h1, ?_⟩
+theorem nodeBvar (hok : StoreImgOK2 st img) {h j : Nat} (hv : st.viewE? h = some (.bvar j)) (hj : j < 65536) :
+    (img.us.getD (h + 1) 0#32).signExtend 64 = -BitVec.ofNat 64 j ∧ h + 4 ≤ img.us.length := by
+  refine ⟨ConLecheX86.F2.Store.BvarNeg.neg_of_view hok.arena hv hj, ?_⟩
   have := (ConLecheX86.Prove.Store.live_facts2 hok hv).2.2.2.1
   have h2 : 4 ≤ (Node.e (NodeE.bvar j)).units := by simp [Node.units, Node.small, Node.words]
+  lia
+
+theorem bvar_small (hwf : st.WF) {h j : Nat} (hv : st.viewE? h = some (.bvar j)) (hs : st.lbr h < satLbr) : j < 65536 := by
+  have h1 : st.lbr h = min (j + 1) satLbr := by simp only [Store.lbr, ConLecheX86.Link.hdrD_of_viewE hwf hv, hdrOf, lbrSucc]
+  have h2 : satLbr = 65535 := rfl
   lia
 
 end

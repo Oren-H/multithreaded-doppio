@@ -18,10 +18,11 @@ open_if_ns ConLecheX86.F2.Prove.Walk
 /-- The memo's cells but the number and a depth's step: one piece while the text steps. -/
 @[irreducible] def OldRest (S wbase : BitVec 64) (m : MemN) : SepProp :=
   (((S + 532#64) ↦₃₂ m.gen) ∗ ((S + 928#64) ↦₆₄ wbase) ∗ (wbase ↦₆₄* m.ws) ∗ ((S + 3840#64) ↦₆₄ m.c48)) ∗
-    ((S + 3644#64) ↦₃₂ numW m.nst.old) ∗ ((S + ConLecheX86.F2.Prove.Walk.Wn.oWn) ↦₆₄* m.nst.wn)
+    ((S + 3644#64) ↦₃₂ numW m.nst.old) ∗ ((S + ConLecheX86.F2.Prove.Walk.Wn.oWn) ↦₆₄* m.nst.wn) ∗
+      ConLecheX86.Hand.Kept.WkTab.WkCells S m.nst.wk
 
 theorem oldPart_open (S wbase : BitVec 64) (m : MemN) :
-    OldPart S wbase m = ((S + 3640#64) ↦₃₂ numW m.nst.num) ∗ ((S + 3648#64) ↦₆₄ 4294967296#64) ∗ OldRest S wbase m := by
+    OldPart S wbase m = ((S + 3640#64) ↦₃₂ numW m.nst.num) ∗ ((S + 3648#64) ↦₆₄ ConLecheX86.Hand.Kept.wnStep) ∗ OldRest S wbase m := by
   unfold OldRest
   simp only [OldPart, NumCells]
   ac_rfl
@@ -70,12 +71,12 @@ theorem way_call [XHost] {V : Tables2} {dm dd dd' : Nat} {goC : Contract (ConLec
         (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 D) D ∗
           (cellsAt { x with k := j } s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨st', img', vi', x.gen, ws'⟩ ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt1)) :: .instr (.regular aw .W64 (.call tgt2)) :: rest) Q Ex s (Satisfies P) := by
-  obtain ⟨hm1, hm2, hm3, hm4, hm5⟩ := id hc.memo
+  obtain ⟨hm1, hm2, hm3, hm4, hm5, hm6⟩ := id hc.memo
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hwb, -, -, -, -, -, -, -⟩ := id hx
   obtain ⟨hsa, -, hwW, hrA, -⟩ := id ha
   refine Pin.wpS_callPin (x := (⟨x.args, x.vs.length, c.st, c.ws.gen, x.wbase, c.ws.ws, c.ws.c48, c.ws.nst⟩ : OArgs)) (D := D)
     (F := StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img ∗ V.cells s.regs.r14.toBitVec c.vi ∗ StateCells s.regs.r14.toBitVec x.lim x.top j ∗
-      ConLecheX86.Prove.Store.pointsToWords32 (x.top - BitVec.ofNat 64 (4 * x.vs.length)) x.vs ∗ F)
+      ConLecheX86.Prove.Store.pointsToWords32 (x.top - BitVec.ofNat 64 (4 * x.vs.length)) x.vs ∗ MarkLaw x.mark x.lim c.ws ∗ F)
     htgt1 hold (by lia) hD ?_ hal hdf ⟨hc.wlen, hwb, hc.stamps, hm1, by rw [hm2]; exact hm3, hm5, hbp⟩ ?_ ?_ ?_ ?_
   · refine Entails.trans hmem (sepConj_mono_right (Entails.of_eq ?_))
     show _ = OldMem s.regs.r14.toBitVec _ c.ws.gen c.ws.ws c.ws.c48 c.ws.nst ∗ _
@@ -85,7 +86,7 @@ theorem way_call [XHost] {V : Tables2} {dm dd dd' : Nat} {goC : Contract (ConLec
     refine wpS_open2' (fun gen' wo' hφ => ?_)
     obtain ⟨h13, hdi, -, hl, hsl, hmo⟩ := hφ
     refine wpS_callR' (c := goC) (x := oldG x c j E gen' wo' (kd48 j s.regs.rbp.toBitVec.toNat)) (D := D)
-      (F := NumCells s.regs.r14.toBitVec { c.ws.nst with old := c.ws.nst.num } ∗ F) (fun m _ pr => htgt2 _ m trivial pr) hgo hroom hD ?_ hal rfl
+      (F := NumCells s.regs.r14.toBitVec { c.ws.nst with old := c.ws.nst.num } ∗ MarkLaw x.mark x.lim c.ws ∗ F) (fun m _ pr => htgt2 _ m trivial pr) hgo hroom hD ?_ hal rfl
       (hA _ gen' wo' hdi rfl rfl h13 hl hsl hmo) ?_ ?_ ?_ ?_
     · rw [hgp]
       refine sepConj_mono_right (Entails.of_eq ?_)
@@ -110,18 +111,20 @@ theorem way_call [XHost] {V : Tables2} {dm dd dd' : Nat} {goC : Contract (ConLec
       have hc' : StOK x t.regs.r14.toBitVec
           ⟨st', img', vi', x.gen, ⟨gen2, ws2, c2, { c.ws.nst with old := c.ws.nst.num }⟩⟩ :=
         ⟨hok', hvok', by rw [← h14]; exact hva', grow_trans hc.grow hgr, hwl',
-          ⟨⟨hm1.num, Nat.le_refl _, hm1.len, hm1.fresh⟩, hm2, hm3, hm4.ext (args_size x ▸ Nat.le_refl _) hc.ok.wf2 hc.args hok'.wf2 hxt, fun _ => hm' rfl⟩,
+          ⟨⟨hm1.num, Nat.le_refl _, hm1.len, hm1.fresh, hm1.wk⟩, hm2, hm3, hm4.ext (args_size x ▸ Nat.le_refl _) hc.ok.wf2 hc.args hok'.wf2 hxt, fun _ => hm' rfl,
+            ConLecheX86.F2.Prove.Walk.Wn.WkInv.ext (args_size x ▸ Nat.le_refl _) hm6 hc.ok.wf2 hc.args hok'.wf2 hxt⟩,
           hsl', Ext.trans hc.ext hxt, ha'⟩
       refine wpS_conseq (fun m hm => Satisfies.mono (sepConj_mono_right (Entails.of_eq ?_)) hm) (hret s2 s1.regs.r13 st' img' vi' _ hrun' hc' ⟨_, hr⟩ hxt)
       show (StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec img' ∗ V.cells s.regs.r14.toBitVec vi' ∗
         ConLecheX86.F2.Prove.Walk.WalkCellsM s.regs.r14.toBitVec _ gen2 ws2 c2) ∗ _ = _
       simp only [cellsAt, WalkCellsM, WalkCells, OldPart, StateCells, ConLecheX86.F2.Prove.Walk.WalkCellsM, ConLecheX86.F2.Prove.Walk.WalkCells,
         ConLecheX86.F2.Prove.Walk.StateCells, oldG]
+      rw [show MarkLaw x.mark x.lim ⟨gen2, ws2, c2, { c.ws.nst with old := c.ws.nst.num }⟩ = MarkLaw x.mark x.lim c.ws from rfl]
       ac_rfl
     · intro ra a' s' he hm'
       rw [hge] at he
       obtain ⟨h1, h2, h3, h4, -⟩ := he
-      exact hend a' s' h1 h2 h3 h4 (any_absorb hm')
+      exact hend a' s' h1 h2 h3 h4 (any_absorb (any_absorb hm'))
     · rw [hga]
       refine ⟨?_, ?_, hwW, hrA⟩
       · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec c.img
@@ -168,16 +171,21 @@ theorem key13 [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineDa
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h, -⟩ := hx
   rw [h13, hb]; exact h rfl
 
+theorem gen_range [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineData} (hx : (goMC V dm true dd).args x t) : 1 ≤ x.gen.toNat ∧ x.gen.toNat < 2 ^ 16 := by
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, h1, h2, -⟩ := hx
+  obtain ⟨k1, k2, k3, -⟩ := h2 (h1 rfl)
+  exact ⟨k3, k2 ▸ k1.num⟩
+
 /-- `r13` at a call on a body: one step more. -/
 theorem key13B [XHost] {V : Tables2} {dm dd : Nat} {x : GoMArgs V} {t : MachineData} (hx : (goMC V dm true dd).args x t) {a : BitVec 64} (h13 : a = t.regs.r13.toBitVec)
-    {b : Nat} (hb : b = t.regs.rbp.toBitVec.toNat + 1) : a + 4294967296#64 = keyN 0 b x.gen.toNat := by
-  rw [h13, key13 hx rfl rfl, hb, ConLecheX86.F2.Prove.Walk.Wn.keyN_deeper]
+    {b : Nat} (hb : b = t.regs.rbp.toBitVec.toNat + 1) (hlt : b < satLbr) : ConLecheX86.Hand.Kept.wnStep + a = keyN 0 b x.gen.toNat := by
+  rw [BitVec.add_comm, h13, key13 hx rfl rfl, hb, ConLecheX86.F2.Prove.Walk.Wn.keyN_deeper (hb ▸ hlt) (gen_range hx).1 (gen_range hx).2]
 
-/-- The same behind the way at the edge, where `rbp` is one more. -/
-theorem r13_edge {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {c : St V} [XHost] (hc : StOK x S c) {d : Nat} (hd : d < 2 ^ 16) {rbp : BitVec 64} (hb : rbp.toNat = d + 1) :
-    (BitVec.setWidth 64 (numW c.ws.nst.num) + rbp - 1#64) <<< 32 = keyN 0 d x.gen.toNat := by
+theorem r13_edge {V : Tables2} {x : GoMArgs V} {S : BitVec 64} {c : St V} [XHost] (hc : StOK x S c) {d : Nat} (hd : d < satLbr) {rbp : BitVec 64} (hb : rbp.toNat = d + 1)
+    (he : 65535 ≤ rbp.toNat) :
+    (BitVec.setWidth 64 (numW c.ws.nst.num) - rbp) <<< 32 - 2654364105#64 - ConLecheX86.Hand.Kept.wnStep = keyN 0 d x.gen.toNat := by
   rw [← hc.memo.2.1]
-  have h := ConLecheX86.F2.Prove.Walk.Wn.keyN_edge hd hc.memo.1.num hb
+  have h := ConLecheX86.F2.Prove.Walk.Wn.keyN_edge hd (hc.memo.2.1 ▸ hc.memo.2.2.1) hc.memo.1.num hb he
   unfold numW
   exact h
 

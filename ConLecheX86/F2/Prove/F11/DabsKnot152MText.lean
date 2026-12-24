@@ -1,5 +1,10 @@
+import ConLecheX86.F2.Compose.Supply.ZeroWords
+import ConLecheX86.F2.Prove.F11.DabsBTop152
+import ConLecheX86.F2.Prove.F11.DabsTop152
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.DabsKnot152M
 import ConLecheX86.F2.Prove.F11.DabsKnot152Text
+import ConLecheX86.F2.Compose.Supply.BlockWalks
 
 open Kraken.X64
 
@@ -25,22 +30,25 @@ variable [XHost]
 seven callees of its walk at their own places, at every tier `T` whose view is the whole view,
 `ib_target_abs` meets `TargetAbs.targetAbsK T` at the reservation 0 — the form
 `ib_target_params_defeq` and the PART match ask for. -/
-theorem targetAbsK_of_codeM [ConLecheX86.F2.Prove.Store.MkApp.FarOK] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : WholeLaws L2) (T : TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_target_abs k)
+theorem targetAbsK_of_codeM [ConLecheX86.F2.Prove.Store.MkApp.FarOK] [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : WholeLaws L2) (T : TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_target_abs k)
     {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi kpi)
-    (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj kpr)
+    (hap : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_app kap)
+    (hla : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lam kla)
+    (hpi : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi kpi)
+    (hbv : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar kbv)
+    (hle : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_let kle)
+    (hpr : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_proj kpr)
     (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) :
-    (targetAbsK T).Meets 0 (Kraken.Labels.label! "ib_target_abs") :=
-  targetAbsK_of_nativeM M L T hV
+    (targetAbsK T).Meets 0 (Kraken.Labels.label! "ib_target_abs") := by
+  obtain ⟨_, hb⟩ := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.walksB
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, q⟩ := ConLecheX86.F2.Prove.Walk.WalksBCode.placed hb
+  exact targetAbsK_of_nativeM M L T hV
     (fun st0 vi0 =>
       have cal := callees vi0 st0 hap hla hpi hbv hle hpr hwr
-      Top152.ib_target_abs_meets hk (taV vi0 st0) 0 cal.keep cal.decl cal.app cal.lam cal.pi
-        cal.letE cal.proj cal.wrap)
+      Top152.ib_target_abs_two hk (taV vi0 st0) 0 cal.keep cal.decl cal.app cal.lam cal.pi cal.letE cal.proj ConLecheX86.F2.Compose.Supply.ZeroWords.look_ok
+        ConLecheX86.F2.Compose.Supply.ZeroWords.bw_ok
+        (TargetAbsB.Top152.ib_target_abs_meets q.targetAbs (taV vi0 st0) 0 cal.keep cal.decl cal.app cal.lam cal.pi cal.letE cal.proj cal.wrap))
     (by simp only [cStackSlack]; lia)
 
 end ConLecheX86.F2.Prove.F11.TargetAbs.Knot152M

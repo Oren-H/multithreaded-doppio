@@ -32,7 +32,7 @@ structure FrSideJ (code ro : Program) (M : CallArgs → TopModel) (k0 k1 : Nat) 
     ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK a → BootOK a → SliceOk a.work a.wlen → ConLecheX86.Hand.Own.PinCells.PinsAt a →
     ((Wof a + 1216#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a) ∗
       ((Wof a + 2144#64) ↦₆₄ ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗ ConLecheX86.F2.Prove.F9.ClCheck.ELJ.ElOut a ∗
-      zbytes (Wof a + 4096#64) 2093032 ∗ ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a ∗ RO3 code ro k0 k1 a ⊢
+      zbytes (Wof a + 4096#64) 2093016 ∗ ConLecheX86.F2.Prove.F9.ClCheck.ELM.Hole a ∗ RO3 code ro k0 k1 a ⊢
       frC.pre (frx a) e ∗ FrF a
   fr_args : ∀ a (e : MachineData), e.regs.r14.toBitVec = Wof a →
     e.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a →

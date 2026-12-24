@@ -19,12 +19,13 @@ set_option maxHeartbeats 8000000 in
 theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_inst_rev_go_n k) {V : Tables2}
     {dm dd : Nat} (ih : GoBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (hargs : (goMC V dm true dd).args x t.noMem) (hacc : (goMC V dm true dd).acc x t.noMem) (hstk : StackOK dd t)
-    (hdd : dd < 2 ^ 64) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (lam : Bool) (ty b : Nat) :
+    (hdd : dd < 2 ^ 64) (hd : ∀ s, (cuts V dd x R ra t).pre .miss s → (cuts V dd x R ra t).mem .miss s s.dmem → Runs (Kraken.Labels.label! "inst_rev_go_d") s (Post V dm dd x R ra t))
+    (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (lam : Bool) (ty b : Nat) :
     (cuts V dd x R ra t).Region (Post V dm dd x R ra t) (.bin lam ty b) := by
   xenter hk
   obtain ⟨hh, hv⟩ := hpre
   xstep 1
-  refine wpS_look hargs hacc hstk hdd hh (fun s' h1 h2 h3 h4 ⟨_, h5⟩ => Runs.done (Or.inl (go_exh h1 h2 h3 h4 h5))) (fun s hpre => ?_)
+  refine wpS_look hargs hacc hstk hdd hh (fun s' h1 h2 => Runs.mono (hd s' h1 h2) (fun _ h => Or.inl h)) (fun s hpre => ?_)
   clear hh
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, -, hg⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
@@ -114,7 +115,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_ins
         show dm ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat
         rw [hsp]
         ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
-      ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+      ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_ ?_
     · simp only [cellsAt, St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_open]
       rw [show dd - 16 - 8 - 8 - 8 = dd - 40 by lia]
       xent
@@ -139,6 +140,16 @@ theorem r_bin {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_ins
       subst h1
       exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4 (ConLecheX86.F2.Prove.Walk.GoM.Kept.trans' hkept h5)
         (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))))
+    ·
+      intro s' c' hpc h1 h2 h3 hc' hl hm'
+      refine Runs.done (Or.inl (go_back5 (c := c') (key := keyOf x t) (sa := slotAddr x t) (bx := t.regs.rbx.toBitVec) (bp := t.regs.rbp.toBitVec) (r12 := t.regs.r12.toBitVec) (by lia) hdd hpc
+        (h1.trans h14) (h2.trans h15) h3 (hc0.of_kid (E := et) (by rw [← h14]; exact hc')) ?_ ?_))
+      · show Left _ _ _ _ _ _ _
+        refine left_bin1 hv hth hbh hbpL (by rw [← hbpB]; exact hnt) het ?_
+        rw [← hlo, ← hbpB]; exact hl
+      · rw [e8, e16, e24, hsp, hbx, hbp, h12, h14, h15] at hm'
+        simp only [frame5]
+        xsep hm'
     · intro s2 st' img' vi' gen' ws' hrun hok' hvok' hva' hgr hwl' hm' hsl'
       have hrun' : instRevGoF2 memoNever x.args x.vs.length x.k ty s.regs.rbp.toBitVec.toNat { st := x.st } =
           some (s2.regs.rax.toBitVec.toNat, { st := st' }) := by

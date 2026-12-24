@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Bridge.CrDoor
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Values.SgLoopOf
 import ConLecheX86.F2.Compose.Values.SgGatesGeo
 
@@ -29,7 +30,7 @@ structure LoopPlaces : Prop where
   termGuard : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard k
   tpGuard : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard k
   tpCheck : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.dm_tp_check k
-  subst0 : ∃ k, XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 k
+  subst0 : ∃ k, XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 k
   substAll : ∃ k, XInfixAt ConLecheX86.Text.F2.fn.subst_const_all k
 
 section Whole
@@ -41,7 +42,7 @@ variable (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (O : Outer L2)
 structure LoopCallees : Prop where
   sca : ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstConstAllMeetsF2
   envFind : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find")
-  resolve : ConLecheX86.F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve")
+  resolve : ConLecheX86.F2.Compose.Bridge.CrDoor
   variant : ∃ d, d ≤ 1024 ∧ ConLecheX86.F2.Prove.PinsC16.pnVariantEC.Meets d (Kraken.Labels.label! "pn_variant")
   wrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")
   app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")

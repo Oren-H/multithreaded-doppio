@@ -8,33 +8,32 @@ open Kraken.X64
 
 open X86WP X86WP.Heap X86WP.Mech SepProp
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk ConLecheX86.Prove.Env
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells)
 
 namespace ConLecheX86.F2.Prove.F9.Cr
 open_if_ns ConLecheX86.Prove.F9.Cr ConLecheX86.Prove.F9 ConLecheX86.Prove
 
-/-- The entry's area and fuel keep what the post asks. -/
-theorem aokf_init {ans : Handle → Option Bool} {x : CArgs} (hl : x.aws.length = aWords)
-    (hm : MemoOK (CrP ans) crKind x.gen x.aws) (hs : StampsLe x.gen x.aws) : AOKf ans x x.aws x.f :=
-  ⟨⟨hl, hm, hs, fun k _ _ => LiveFrom.refl k x.gen x.aws⟩, Nat.le_refl _⟩
+theorem aokf_init {ans : Handle → Option Bool} {x : GArgs} (hm : MOK ans x.nst) : AOKf ans x x.nst x.f :=
+  ⟨⟨hm, SameNum.refl _⟩, Nat.le_refl _⟩
 
 variable [XHost]
 
 omit [XHost] in
-theorem post_intro {ans : Handle → Option Bool} {x : CArgs} {aws : List (BitVec 64)} {f : Nat} {r : BitVec 64}
-    (hok : AOKf ans x aws f) : CrCells x aws f r ⊢ ∃∗ aws' : List (BitVec 64), ∃∗ f' : Nat,
-      ⌜AOK ans x aws' ∧ f' ≤ x.f⌝ ∗ CrCells x aws' f' r :=
-  X86WP.Heap.Entails.sepExists_right aws (X86WP.Heap.Entails.sepExists_right f (SepProp.pure_intro hok))
+theorem post_intro {ans : Handle → Option Bool} {x : GArgs} {nst : NumSt} {f : Nat} {r : BitVec 64}
+    (hok : AOKf ans x nst f) : CrCells x nst f r ⊢ ∃∗ nst' : NumSt, ∃∗ f' : Nat,
+      ⌜AOK ans x nst' ∧ f' ≤ x.f⌝ ∗ CrCells x nst' f' r :=
+  X86WP.Heap.Entails.sepExists_right nst (X86WP.Heap.Entails.sepExists_right f (SepProp.pure_intro hok))
 
 /-- **A return with nothing pushed.** -/
-theorem cr_ret0 {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
-    {aws : List (BitVec 64)} {f : Nat} {b : Bool}
+theorem cr_ret0 {ans : Handle → Option Bool} {x : GArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {nst : NumSt} {f : Nat} {b : Bool}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOKf ans x aws f)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOKf ans x nst f)
     (hans : ans x.h = some b) (hres : st.regs.rax.toBitVec = if b then 1#64 else 0#64)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
-      (CrCells x aws f t.regs.rsp.toBitVec ∗ R)) :
-    (crGoX ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hans, hres⟩⟩
+      (CrCells x nst f t.regs.rsp.toBitVec ∗ R)) :
+    OutC ans x R ra t ⟨st, ra⟩ := by
+  refine Or.inl (Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, ⟨b, hans, hres⟩⟩)
   apply sysv_ret_mem (by lia)
   refine SepProp.Satisfies.mono ?_ hm
   exact SepProp.sepConj_mono (pointsTo64_memRegion _ _)
@@ -53,21 +52,21 @@ theorem frame1_merge {lo r : BitVec 64} (hlo : lo.toNat + 8 ≤ r.toNat) (a : Bi
   exact SepProp.sepConj_mono_left (pointsTo64_memRegion (r - 8#64) a)
 
 /-- **A return after the pop** (`cr_go__pop`): the pushed word goes back into the stack area. -/
-theorem cr_ret1 {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
-    {aws : List (BitVec 64)} {f : Nat} {b : Bool} (hlo : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat)
+theorem cr_ret1 {ans : Handle → Option Bool} {x : GArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+    {nst : NumSt} {f : Nat} {b : Bool} (hlo : x.lo.toNat + 8 ≤ t.regs.rsp.toBitVec.toNat)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
-    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOKf ans x aws f)
+    (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hok : AOKf ans x nst f)
     (hans : ans x.h = some b) (hres : st.regs.rax.toBitVec = if b then 1#64 else 0#64)
-    (hm : st.dmem ⊨ Mem1 x R ra t aws f) :
-    (crGoX ans).Outcome 0 x R ra t ⟨st, ra⟩ := by
-  refine cr_ret0 (aws := aws) (f := f) hrsp hdf hsaved hkept hok hans hres (SepProp.Satisfies.mono ?_ hm)
+    (hm : st.dmem ⊨ Mem1 x R ra t nst f) :
+    OutC ans x R ra t ⟨st, ra⟩ := by
+  refine cr_ret0 (nst := nst) (f := f) hrsp hdf hsaved hkept hok hans hres (SepProp.Satisfies.mono ?_ hm)
   simp only [Mem1, CrCells]
   have hm1 := frame1_merge hlo t.regs.rbp.toBitVec
   rw [memRegion_zero]
   refine SepProp.entails_trans (Q := (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ emp ∗
         ((StoreCells2 x.B x.S x.img ∗ EnvCells x.S x.e ∗ FuelCell x.S f ∗ LitCell x.S x.lr ∗
           ConLecheX86.Prove.Store.pointsToWords32 (x.S + 8192#64) x.hs ∗ ((x.S + 56#64) ↦₆₄ x.lim) ∗
-          ((x.S + 532#64) ↦₃₂ x.gen) ∗ (x.A ↦₆₄* aws)) ∗
+          NumCells x.S nst) ∗
           (((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
             memRegion x.lo ((t.regs.rsp.toBitVec - 8#64).toNat - x.lo.toNat)) ∗ R)) (by xent) ?_
   refine SepProp.entails_trans (SepProp.sepConj_mono (SepProp.entails_refl _) (SepProp.sepConj_mono
@@ -75,18 +74,59 @@ theorem cr_ret1 {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : I
   xent
 
 /-- **A give-up** (`cl_exhausted`), with `r14`, `r15` as at the call. -/
-theorem cr_exh {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem cr_exh {ans : Handle → Option Bool} {x : GArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
     {P : SepProp} (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false)
     (hkept : Kept t st) (hm : st.dmem ⊨ P ∗ R) :
-    (crGoX ans).Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
-  Or.inr ⟨⟨⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, h14, h15, hdf, hkept⟩, rfl⟩,
-    SepProp.Satisfies.mono (SepProp.sepConj_mono_left (X86WP.Heap.SepProp.entails_anyHeap _)) hm⟩
+    OutC ans x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
+  Or.inl (Or.inr ⟨⟨⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, h14, h15, hdf, hkept⟩, rfl⟩,
+    SepProp.Satisfies.mono (SepProp.sepConj_mono_left (X86WP.Heap.SepProp.entails_anyHeap _)) hm⟩)
+
+omit [XHost] in
+theorem mem0_wholeC {ans : Handle → Option Bool} {x : GArgs} {R : SepProp} {ra : Int64} {t : MachineData} {c : NumSt} (hok : AOK ans x c) :
+    Mem0 x R ra t c ⊢ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (WholeC ans x t.regs.rsp.toBitVec ∗ R) := by
+  unfold Mem0 WholeC CrCells
+  rw [memRegion_zero, emp_sepConj]
+  have hf : FuelCell x.S x.f ⊢ ∃∗ f : Nat, ⌜f ≤ x.f⌝ ∗ FuelCell x.S f := Entails.sepExists_right x.f (pure_intro (Nat.le_refl _))
+  have hc : NumCells x.S c ⊢ ∃∗ c : NumSt, ⌜AOK ans x c⌝ ∗ NumCells x.S c := Entails.sepExists_right c (pure_intro hok)
+  refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono_left (sepConj_mono_right (sepConj_mono_right (sepConj_mono hf
+    (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left hc))))))))) ?_
+  generalize (∃∗ f : Nat, ⌜f ≤ x.f⌝ ∗ FuelCell x.S f) = A
+  generalize (∃∗ c : NumSt, ⌜AOK ans x c⌝ ∗ NumCells x.S c) = N
+  exact Entails.of_eq (by ac_rfl)
+
+omit [XHost] in
+theorem whole_upC {ans : Handle → Option Bool} {x : GArgs} {c : NumSt} {f : Nat} {h : Handle} (hok : AOKf ans x c f) {r : BitVec 64} (hlo : x.lo.toNat + 16 ≤ r.toNat)
+    (w a : BitVec 64) (R : SepProp) :
+    memRegion (r - 8#64 - 8#64) 8 ∗ (WholeC ans { x with h := h, nst := c, f := f } (r - 8#64 - 8#64) ∗ (((r - 8#64) ↦₆₄ w) ∗ ((r ↦₆₄ a) ∗ R))) ⊢ (r ↦₆₄ a) ∗ (WholeC ans x r ∗ R) := by
+  have h32 := r.isLt
+  have hA : memRegion x.lo (r.toNat - x.lo.toNat) = memRegion (r - 8#64) 8 ∗ (memRegion (r - 8#64 - 8#64) 8 ∗ memRegion x.lo ((r - 8#64 - 8#64).toNat - x.lo.toNat)) := by
+    rw [split_ret (lo := x.lo) (r := r) (by lia), split_ret (lo := x.lo) (r := r - 8#64) (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)]
+  unfold WholeC
+  dsimp only
+  rw [hA]
+  have hf : (∃∗ f' : Nat, ⌜f' ≤ f⌝ ∗ FuelCell x.S f') ⊢ ∃∗ f' : Nat, ⌜f' ≤ x.f⌝ ∗ FuelCell x.S f' := by
+    rintro m ⟨f', hm⟩
+    refine ⟨f', ?_⟩
+    dsimp only at hm ⊢
+    rw [pure_sepConj] at hm ⊢
+    exact ⟨Nat.le_trans hm.1 hok.2, hm.2⟩
+  have hc : (∃∗ c' : NumSt, ⌜AOK ans { x with h := h, nst := c, f := f } c'⌝ ∗ NumCells x.S c') ⊢ ∃∗ c' : NumSt, ⌜AOK ans x c'⌝ ∗ NumCells x.S c' := by
+    rintro m ⟨c', hm⟩
+    refine ⟨c', ?_⟩
+    dsimp only at hm ⊢
+    rw [pure_sepConj] at hm ⊢
+    exact ⟨⟨hm.1.1, hok.1.2.trans hm.1.2⟩, hm.2⟩
+  refine SepProp.entails_trans (sepConj_mono_right (sepConj_mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono hf (sepConj_mono_left hc)))))))
+    (sepConj_mono_left (pointsTo64_memRegion _ _)))) ?_
+  generalize (∃∗ f : Nat, ⌜f ≤ x.f⌝ ∗ FuelCell x.S f) = A
+  generalize (∃∗ c : NumSt, ⌜AOK ans x c⌝ ∗ NumCells x.S c) = N
+  exact Entails.of_eq (by ac_rfl)
 
 /-- `cr_exh` with the memory as the region's assertion has it (`A ∗ (B ∗ R)`). -/
-theorem cr_exh2 {ans : Handle → Option Bool} {x : CArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem cr_exh2 {ans : Handle → Option Bool} {x : GArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
     {A B : SepProp} (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false)
     (hkept : Kept t st) (hm : st.dmem ⊨ A ∗ (B ∗ R)) :
-    (crGoX ans).Outcome 0 x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
+    OutC ans x R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ :=
   cr_exh (P := A ∗ B) h14 h15 hdf hkept (by rw [SepProp.sepConj_assoc]; exact hm)
 
 /-! ## The tag tests and the base test -/

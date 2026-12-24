@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.NestState.TblKeep
 import ConLecheX86.F2.Prove.F11.NestC
@@ -58,7 +58,7 @@ theorem nckC_mono_need_f2 {nd nd' : Nat} (hle : nd ≤ nd') {l : Int64}
 end Mono
 
 theorem tbl_keep_c3M {ro : Program} :
-    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
+    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ro] (T : ConLecheX86.F2.Prove.F11.TierI),
       (ConLecheX86.F2.Prove.F11.NestSt.tblKC T).Meets 0 (Kraken.Labels.label! "ib_nest_tbl") := by
   intro _ _ T
   obtain ⟨_, hk⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro)
@@ -67,7 +67,7 @@ theorem tbl_keep_c3M {ro : Program} :
     (ConLecheX86.F2.Compose.Closed.PartCallees.ib_alloc_closed_c3 (ro := ro)) T
 
 theorem walkFuelK_nest_tierOfM {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ro] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) :
     (ConLecheX86.F2.Prove.F11.NestN.walkFuelK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 1024).Meets 0
       (Kraken.Labels.label! "ib_walk_fuel") :=
@@ -77,7 +77,7 @@ theorem walkFuelK_nest_tierOfM {ro : Program} [XHost]
     (ConLecheX86.F2.Compose.Closed.NestShareHwfM.walkFuelK_tierOfM (ro := ro) M V)
 
 theorem seeds_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
-    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] (nK : Nat),
+    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata] (nK : Nat),
       nK ≤ 1024 →
       (∀ mode, (ConLecheX86.F2.Prove.F11.Nest.instTypeKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) mode
         1024).Meets 0 (Kraken.Labels.label! "ib_nest_inst_type")) →
@@ -87,7 +87,7 @@ theorem seeds_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.
         (Kraken.Labels.label! "ib_nest_seeds") := by
   intro _ _ nK hnK hit hck
   exact ConLecheX86.F2.Compose.Closed.SeedsC3M.ib_nest_seeds_closed_c3M M V
-    (walkFuelK_nest_tierOfM (ro := ConLecheX86.Text.Version30.rodata) M V) hit
+    (walkFuelK_nest_tierOfM (ro := ConLecheX86.Text.Version37.rodata) M V) hit
     (nckC_mono_need_f2 _ hnK hck)
 
 end ConLecheX86.F2.Compose.Closed.TblSeedsM

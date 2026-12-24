@@ -106,9 +106,8 @@ structure Ans (x : LrArgs V Λ) (B S : BitVec 64) (κ : Kd) (st : Store) (c : LS
   ext : Ext st c.st
   ok : LOK x B S c
 
-/-- The memo key of the visit and its place in the table, an offset. -/
 abbrev keyL (x : LrArgs V Λ) (t : MachineData) : BitVec 64 := keyN (hOf t) (dOf t) x.gen.toNat
-abbrev slotL (x : LrArgs V Λ) (t : MachineData) : BitVec 64 := BitVec.ofNat 64 (16 * slotN (keyL x t))
+abbrev slotL (x : LrArgs V Λ) (_ : MachineData) : BitVec 64 := x.pl.off
 
 /-- The registers inside an arm, `j` bytes below the return cell. -/
 def InL (x : LrArgs V Λ) (t s : MachineData) (j : Nat) (bx : BitVec 64) (d : Nat) : Prop :=
@@ -149,7 +148,7 @@ noncomputable def cuts (V : Tables2) (Λ : LvSide) (dd : Nat) (x : LrArgs V Λ) 
     | .kw .u .. => "inst_lr_go__uw" | .kw .v .. => "inst_lr_go__vw" | .kw .w .. => "inst_lr_go__ww" | .kw .x .. => "inst_lr_go__xw"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧
-        s.regs.rdi = t.regs.rdi
+        s.regs.rdi = t.regs.rdi ∧ x.pl = Wn.Place.own (slotN (keyL x t))
     | .miss => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧
         s.regs.rdi = t.regs.rdi ∧ s.regs.rdx.toBitVec = keyL x t ∧ s.regs.rcx.toBitVec = slotL x t
     | .kn σ κ c => fun s => InL x t s σ.depth κ.rb κ.d ∧ s.regs.rdi.toBitVec.toNat = κ.c ∧ Done x t c.st κ σ ∧
@@ -202,6 +201,6 @@ noncomputable def cuts (V : Tables2) (Λ : LvSide) (dd : Nat) (x : LrArgs V Λ) 
 /-- The contract's outcome. -/
 abbrev PostL (V : Tables2) (Λ : LvSide) (dm dd : Nat) (x : LrArgs V Λ) (R : SepProp) (ra : Int64) (t : MachineData) :
     MachineState → Prop :=
-  (lrGoC V Λ dm dd).Outcome dd x R ra t
+  fun st => (lrGoC V Λ dm dd).Outcome dd x R ra t st ∨ LrBackX x dd R ra t st
 
 end ConLecheX86.F2.Prove.Walk.Lr

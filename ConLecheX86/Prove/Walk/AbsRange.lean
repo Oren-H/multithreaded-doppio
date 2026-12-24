@@ -18,11 +18,6 @@ variable [XHost]
 
 /-! ## The cut table -/
 
-/-- The cuts of `abs_range`. -/
-inductive RangeCut
-  | entry
-  | run (g : BitVec 32) (ws : List (BitVec 64))
-
 /-- The registers every cut keeps from the entry `t`. -/
 def RangeRegs (t s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
@@ -66,17 +61,6 @@ theorem rAbs_ne0 {a : BitVec 64} (h : (a == 0#64) = false) : a.toNat ≠ 0 := by
 omit [XHost] in
 theorem rAbs_eq0 {a : BitVec 64} (h : a = 0#64) : a.toNat = 0 := by
   rw [h]; rfl
-
-omit [XHost] in
-/-- The F_FVAR test of the text (`testl $256, 0(%r15,%rdi,8)`): the low 32 bits of the header word and `256`. -/
-theorem rAbs_fvb (w : BitVec 64) : (BitVec.setWidth 32 w &&& 256#32 = 0#32) ↔ fld w 8 1 = 0 := by
-  rw [show (256#32 : BitVec 32) = BitVec.twoPow 32 8 from rfl, BitVec.and_twoPow]
-  have e : w.toNat % 4294967296 / 256 % 2 = w.toNat / 256 % 2 := by lia
-  have hne : BitVec.twoPow 32 8 ≠ 0#32 := by decide
-  by_cases h : w.toNat / 256 % 2 = 1
-  · simp [fld, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq, e, h, hne]
-  · have h0 : w.toNat / 256 % 2 = 0 := by lia
-    simp [fld, BitVec.getLsbD, Nat.testBit_eq_decide_div_mod_eq, e, h0]
 
 omit [XHost] in
 theorem rAbs_lt32 {a : BitVec 64} (h : a >>> 32 = 0#64) : a.toNat < 2 ^ 32 := by

@@ -18,14 +18,14 @@ open_if_ns ConLecheX86.Prove
 variable [XHost] (W : KView)
 
 /-- The block `unfold_def`'s blocks inside the text of `unfold_def.s` (`code_eq_text`; `codeUD` is the leftmost part). -/
-theorem codeUD_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.unfold_def k) :
+theorem codeUD_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.unfold_def k) :
     XInfixAt ConLecheX86.F2.Prove.F7.UnfoldCode.codeUD k := by
   rw [ConLecheX86.F2.Prove.F7.UnfoldCode.code_eq_text] at hk
   exact X86WP.infix_append_left (X86WP.infix_append_left hk)
 
 /-- The regions of the four cuts are the whole run of the function: every entry the System V convention
 admits reaches an outcome of `udC`. -/
-theorem meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.unfold_def k) (nd nu : Nat) (hnd : nd ≤ 65536)
+theorem meets_code {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.unfold_def k) (nd nu : Nat) (hnd : nd ≤ 65536)
     (hnu : 128 ≤ nu)
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hCV : (ConLecheX86.F2.Prove.F5c.constValAtK (ConLecheX86.F2.Prove.F7.KView.withEnv W)).Meets 0

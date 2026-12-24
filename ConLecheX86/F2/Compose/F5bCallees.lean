@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.DeclTKeep
@@ -78,17 +78,17 @@ carries the names' declaration words, so `decl` is discharged; the five native m
 theorem f5c_callees_dw [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {T : Tables2} (G : ConLecheX86.F2.Compose.Bridge.B11.GenPart T)
     (keep : TablesKeep2 T) {dm : Nat}
     {k_app k_lam k_pi k_sort k_const k_fvar k_let k_proj k_llist k_wrap k_gf : Nat}
-    (h_app : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app k_app)
-    (h_lam : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam k_lam)
-    (h_pi : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k_pi)
-    (h_sort : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort k_sort)
-    (h_const : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_const k_const)
-    (h_fvar : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k_fvar)
-    (h_let : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let k_let)
-    (h_proj : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj k_proj)
-    (h_llist : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k_llist)
+    (h_app : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_app k_app)
+    (h_lam : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lam k_lam)
+    (h_pi : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi k_pi)
+    (h_sort : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_sort k_sort)
+    (h_const : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_const k_const)
+    (h_fvar : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_fvar k_fvar)
+    (h_let : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_let k_let)
+    (h_proj : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_proj k_proj)
+    (h_llist : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_llist k_llist)
     (h_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (h_gf : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix k_gf)
+    (h_gf : XInfixAt ConLecheX86.Text.Version37.fn.st_gen_fix k_gf)
     (mkLListVC_of_native : ∀ [XHost] {V : ConLecheX86.Prove.Store.Tables2}
       (_G : ConLecheX86.F2.Compose.Bridge.B11.GenPart V) {e : Int64},
       ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 e → ∀ {d : Nat} (hs : List (BitVec 32)),
@@ -135,17 +135,17 @@ theorem f5c_callees_dw [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {T : Tables2} (G
 /-- **The walks' callee bundle at every entry image**, at the view that carries the declaration words. -/
 theorem f5c_callees_wTg_dw [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {dm : Nat}
     {k_app k_lam k_pi k_sort k_const k_fvar k_let k_proj k_llist k_wrap k_gf : Nat}
-    (h_app : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app k_app)
-    (h_lam : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam k_lam)
-    (h_pi : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k_pi)
-    (h_sort : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort k_sort)
-    (h_const : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_const k_const)
-    (h_fvar : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_fvar k_fvar)
-    (h_let : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let k_let)
-    (h_proj : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj k_proj)
-    (h_llist : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_llist k_llist)
+    (h_app : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_app k_app)
+    (h_lam : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lam k_lam)
+    (h_pi : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi k_pi)
+    (h_sort : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_sort k_sort)
+    (h_const : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_const k_const)
+    (h_fvar : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_fvar k_fvar)
+    (h_let : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_let k_let)
+    (h_proj : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_proj k_proj)
+    (h_llist : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_llist k_llist)
     (h_wrap : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_wrap)
-    (h_gf : XInfixAt ConLecheX86.Text.Version30.fn.st_gen_fix k_gf)
+    (h_gf : XInfixAt ConLecheX86.Text.Version37.fn.st_gen_fix k_gf)
     (mkLListVC_of_native : ∀ [XHost] {V : ConLecheX86.Prove.Store.Tables2}
       (_G : ConLecheX86.F2.Compose.Bridge.B11.GenPart V) {e : Int64},
       ConLecheX86.F2.Prove.Store.MkLList.mkLListC.Meets 0 e → ∀ {d : Nat} (hs : List (BitVec 32)),

@@ -8,34 +8,79 @@ open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.F11.MentionsAnyCode
 
-/-- `ib_mentions_any:` (2 instructions). -/
-def b0 : Program := ⸨prog|
+def t0 : Program := ⸨prog|
 ib_mentions_any:
-  addl $1, 532(%r14)
+  testb $1, 96(%r14)
+  jne ib_mentions_any_b⸩
+
+def b0 : Program := ⸨prog|
+ib_mentions_any__door:
+  addl $65536, 3640(%r14)
   jb ib_mentions_any__wrap⸩
 
-/-- `ib_mentions_any__run:` (11 instructions). -/
+/-- `ib_mentions_any__run:` (27 instructions). -/
 def b1 : Program := ⸨prog|
 ib_mentions_any__run:
   pushq %rbx
   pushq %rbp
+  pushq %r12
+  pushq %r13
+  pushq %rdi
+  pushq %rsi
+  pushq %rdx
+  subq $8, %rsp
   movq %rdi, %rbx
   movq %rsi, %rbp
   movl %edx, %edi
-  subq $8, %rsp
+  movl 3908(%r14), %eax
+  pushq %rax
+  movl $0, 3908(%r14)
+  leaq -8(%rsp), %rax
+  movq %rax, 3920(%r14)
   callq ib_mentions_any_go
-  addq $8, %rsp
+  cmpq $0, 3920(%r14)
+  je ib_mentions_any__full
+  popq %rcx
+  movl %ecx, 3908(%r14)
+  addq $32, %rsp
+  popq %r13
+  popq %r12
   popq %rbp
   popq %rbx
   retq⸩
+
+def b1n1 : Program := ⸨prog|
+ib_mentions_any__full:
+  popq %rcx
+  movl %ecx, 3908(%r14)
+  subq $1, 96(%r14)
+  addq $8, %rsp
+  popq %rdx
+  popq %rsi
+  popq %rdi
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp ib_mentions_any_b⸩
 
 /-- `ib_mentions_any__wrap:` (4 instructions). -/
 def b2 : Program := ⸨prog|
 ib_mentions_any__wrap:
   subq $8, %rsp
-  callq walk_wrap
+  callq bw_clear
   addq $8, %rsp
   jmp ib_mentions_any__run⸩
+
+def b2F : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq
+  retq
+  retq⸩
 
 /-- `ib_mentions_const:` (8 instructions). -/
 def b3 : Program := ⸨prog|
@@ -83,27 +128,26 @@ ib_mentions_any_go__const:
   addq $8, %rsp
   retq⸩
 
-/-- `ib_mentions_any_go__memo:` (13 instructions). -/
+/-- `ib_mentions_any_go__memo:` (12 instructions). -/
 def b6 : Program := ⸨prog|
 ib_mentions_any_go__memo:
-  movabsq $11400714819323198485, %rcx
-  imulq %rdi, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq 928(%r14), %rcx
-  addq $1048576, %rcx
-  cmpq %rdi, 0(%rcx)
-  jne ib_mentions_any_go__miss
-  movl 532(%r14), %edx
-  cmpl %edx, 8(%rcx)
-  jne ib_mentions_any_go__miss
-  movl 12(%rcx), %eax
+  movl 3640(%r14), %edx
+  shlq $32, %rdx
+  addq %rdi, %rdx
+  imulq $-1640531535, %rdx, %rcx
+  shrq $29, %rcx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb ib_mentions_any_go__miss
+  ja ib_mentions_any_go__over
+  movl 278921224(%r14,%rcx,8), %eax
+  subl $1, %eax
   retq⸩
 
 /-- `ib_mentions_any_go__miss:` (17 instructions). -/
 def b7 : Program := ⸨prog|
 ib_mentions_any_go__miss:
-  pushq %rdi
+  pushq %rdx
   pushq %rcx
   pushq %r12
   cmpb $2, %al
@@ -115,7 +159,7 @@ ib_mentions_any_go__miss:
   movl 4(%r15,%rdi,4), %edi
   callq ib_mentions_any_go
   movl %eax, %r12d
-  movq 16(%rsp), %rdi
+  movl 16(%rsp), %edi
   movl 8(%r15,%rdi,4), %edi
   callq ib_mentions_any_go
   orl %r12d, %eax
@@ -134,11 +178,11 @@ ib_mentions_any_go__let:
   movl 8(%r15,%rdi,4), %edi
   callq ib_mentions_any_go
   movl %eax, %r12d
-  movq 16(%rsp), %rdi
+  movl 16(%rsp), %edi
   movl 12(%r15,%rdi,4), %edi
   callq ib_mentions_any_go
   orl %eax, %r12d
-  movq 16(%rsp), %rdi
+  movl 16(%rsp), %edi
   movl 24(%r15,%rdi,4), %edi
   callq ib_mentions_any_go
   orl %r12d, %eax
@@ -150,28 +194,40 @@ ib_mentions_any_go__proj:
   movl 12(%r15,%rdi,4), %edi
   callq ib_mentions_any_go
   movl %eax, %r12d
-  movq 16(%rsp), %rdi
+  movl 16(%rsp), %edi
   movl 8(%r15,%rdi,4), %edx
   movq %rbx, %rdi
   movq %rbp, %rsi
   callq lps_has
   orl %r12d, %eax⸩
 
-/-- `ib_mentions_any_go__put:` (8 instructions). -/
+/-- `ib_mentions_any_go__put:` (7 instructions). -/
 def b11 : Program := ⸨prog|
 ib_mentions_any_go__put:
   popq %r12
   popq %rcx
-  popq %rdi
-  movq %rdi, 0(%rcx)
-  movl 532(%r14), %edx
-  movl %edx, 8(%rcx)
-  movl %eax, 12(%rcx)
+  popq %rdx
+  movq %rdx, 278921216(%r14,%rcx,8)
+  leal 1(%rax), %edx
+  movl %edx, 278921224(%r14,%rcx,8)
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11
+def b12 : Program := ⸨prog|
+ib_mentions_any_go__over:
+  callq wk_look
+  testl %eax, %eax
+  je ib_mentions_any_go__again
+  subl $1, %eax
+  retq⸩
 
-end ConLecheX86.F2.Prove.F11.MentionsAnyCode
+def b13 : Program := ⸨prog|
+ib_mentions_any_go__again:
+  cmpl $-1, 3908(%r14)
+  jae wk_own_full
+  movl 0(%r15,%rdi,4), %eax
+  jmp ib_mentions_any_go__miss⸩
 
-namespace ConLecheX86.F2.Prove.F11.MentionsAnyCode
+/-- The whole file. -/
+def code : Program := t0 ++ b0 ++ b1 ++ b1n1 ++ b2 ++ b2F ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13
+
 end ConLecheX86.F2.Prove.F11.MentionsAnyCode

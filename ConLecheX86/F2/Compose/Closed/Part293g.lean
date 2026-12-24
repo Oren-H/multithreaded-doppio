@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.Drv.BlockFlagsSpec
@@ -34,7 +34,7 @@ theorem ib_block_flags_check_closed
     [XHost] {code ro : Program} [HostOf code ro]
     (P_ib_member_flags_check : ConLecheX86.Text.F2.fn.ib_member_flags_check <:+: code)
     (P_env_find_table : ConLecheX86.Text.F2.fn.env_find_table <:+: code)
-    (P_lvl_zeroness : ConLecheX86.Text.Version30.fn.lvl_zeroness <:+: code)
+    (P_lvl_zeroness : ConLecheX86.Text.Version37.fn.lvl_zeroness <:+: code)
     {σ : Type} [IndCtx σ] {k : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_block_flags_check k) :
     (ConLecheX86.F2.Prove.F11.Drv.BlockFlagsCheck.bfC (σ := σ)).Meets 0

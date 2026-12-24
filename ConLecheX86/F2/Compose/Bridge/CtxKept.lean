@@ -24,9 +24,6 @@ namespace ConLecheX86.F2.Compose.Bridge.CtxKept
 
 /-! ## The image with another seventh tenant -/
 
-/-- The kept image with another seventh tenant. -/
-def setCx (k : ConLecheX86.F2.Prove.View.KeptW) (c : FrCtx.Img) : ConLecheX86.F2.Prove.View.KeptW := { k with mem := { k.mem with fr := { k.mem.fr with ctx := c } } }
-
 /-- The kept cells other than the walk's three and the open context's. -/
 def restCx (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) : SepProp :=
   XCells S k.x ∗ PairCells S k.p ∗ LGCells S k.l ∗ LitCell S k.lr ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗
@@ -46,12 +43,51 @@ theorem keptCellsW_cx (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec
   simp only [ConLecheX86.F2.Prove.View.WholeM.keptRestW, ConLecheX86.F2.Prove.View.irTailW, tblAll, tblRest, frCells, restCx]
   ac_rfl
 
-/-- The kept cells behind `ctx_close`: the walk's generation and area, the tenant. -/
-theorem keptCellsW_close (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) (c : FrCtx.Img) (g : BitVec 32)
-    (ws : List (BitVec 64)) :
-    ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B (ConLecheX86.F2.Compose.Bridge.AbsKnot.keptOfA (setCx k c) g ws) =
-      restCx M S k ∗ (((S + 928#64) ↦₆₄ k.wb) ∗ ((S + 532#64) ↦₃₂ g) ∗ (k.wb ↦₆₄* ws)) ∗ FrCtx.cells S c := by
-  rw [keptCellsW_cx]; rfl
+def setCn (k : ConLecheX86.F2.Prove.View.KeptW) (c : FrCtx.Img) (n : ConLecheX86.F2.Prove.Walk.Wn.NumK) (w : BitVec 64) : ConLecheX86.F2.Prove.View.KeptW :=
+  { k with irK48 := w, mem := { k.mem with fr := { k.mem.fr with ctx := c }, num := n } }
+
+def restCn (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) : SepProp :=
+  XCells S k.x ∗ PairCells S k.p ∗ LGCells S k.l ∗ LitCell S k.lr ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗
+    DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
+    ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
+    ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
+    ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗ ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
+    k.lbvI.cells S ∗ T1MCells S k.t1m ∗ T2MCells S k.t2m ∗ tblCells0 S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗
+    FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
+    FrXs.cells S k.mem.fr.xs ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
+
+theorem restCx_num (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) :
+    restCx M S k = restCn M S k ∗ ((S + 3840#64) ↦₆₄ k.irK48) ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S k.mem.num.1 := by
+  simp only [restCx, restCn, tblCells_split]
+  ac_rfl
+
+theorem keptCellsW_cn (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) :
+    ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B k =
+      restCn M S k ∗ (((S + 3840#64) ↦₆₄ k.irK48) ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S k.mem.num.1) ∗ ConLecheX86.F2.Prove.View.walkCellsW S k ∗
+        FrCtx.cells S k.mem.fr.ctx := by
+  rw [keptCellsW_cx, restCx_num, sepConj_assoc]
+
+theorem keptCellsW_close (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) (c : FrCtx.Img)
+    (n : ConLecheX86.F2.Prove.Walk.Wn.NumK) (w : BitVec 64) (g : BitVec 32) (ws : List (BitVec 64)) :
+    ConLecheX86.F2.Prove.View.WholeM.keptCellsW M S B (ConLecheX86.F2.Compose.Bridge.AbsKnot.keptOfA (setCn k c n w) g ws) =
+      restCn M S k ∗ (((S + 3840#64) ↦₆₄ w) ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S n.1) ∗ (((S + 928#64) ↦₆₄ k.wb) ∗ ((S + 532#64) ↦₃₂ g) ∗ (k.wb ↦₆₄* ws)) ∗
+        FrCtx.cells S c := by
+  rw [keptCellsW_cn]; rfl
+
+def restCd (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) : SepProp :=
+  XCells S k.x ∗ PairCells S k.p ∗ LGCells S k.l ∗ LitCell S k.lr ∗ DCells S oRuleB oRuleM oRuleS k.rule ∗
+    DCells S oLeqvB oLeqvM oLeqvS k.leqv ∗
+    ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
+    ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
+    ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗ ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
+    k.lbvI.cells S ∗ T1MCells S k.t1m ∗ T2MCells S k.t2m ∗ tblCellsD S k.mem ∗ ((S + 640#64) ↦₆₄ k.mem.zmask) ∗
+    FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗ FrPwm.cells S k.mem.fr.pwm ∗
+    FrXs.cells S k.mem.fr.xs ∗ FrAsk.cells S k.mem.fr.ask ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
+
+theorem restCn_door (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) :
+    restCn M S k = ConLecheX86.Hand.Kept.WkTab.doorCells S ∗ restCd M S k := by
+  simp only [restCn, restCd, tblCells0]
+  ac_rfl
 
 def setCq (k : ConLecheX86.F2.Prove.View.KeptW) (c : FrCtx.Img) (q : BitVec 32) : ConLecheX86.F2.Prove.View.KeptW :=
   { k with mem := { k.mem with fr := { k.mem.fr with ctx := c, xs := { k.mem.fr.xs with w := { k.mem.fr.xs.w with mqPlace := q } } } } }
@@ -112,8 +148,10 @@ theorem frOK_setCq {fe : EnvV} {σ : RState} {f : FrImg} {c : FrCtx.Img} {o : Li
 theorem memSame_setCq (k : ConLecheX86.F2.Prove.View.KeptW) {c : FrCtx.Img} (q : BitVec 32) (h : FrCtx.Same k.mem.fr.ctx c) : MemSame k.mem (setCq k c q).mem :=
   ⟨TblSame.refl _, FrLpu.Same.refl _, FrLx.Same.refl _, FrWsc.Same.refl _, FrLlq.Same.refl _, FrPwm.Same.refl _, ⟨rfl, rfl, rfl, rfl⟩, h, FrAsk.Same.refl _, FrHome.Same.refl _, FrLater.Same.refl _⟩
 
-theorem memSame_setCx (k : ConLecheX86.F2.Prove.View.KeptW) {c : FrCtx.Img} (h : FrCtx.Same k.mem.fr.ctx c) : MemSame k.mem (setCx k c).mem :=
-  ⟨TblSame.refl _, FrLpu.Same.refl _, FrLx.Same.refl _, FrWsc.Same.refl _, FrLlq.Same.refl _, FrPwm.Same.refl _, FrXs.Same.refl _, h, FrAsk.Same.refl _, FrHome.Same.refl _, FrLater.Same.refl _⟩
+theorem memSame_setCn (k : ConLecheX86.F2.Prove.View.KeptW) {c : FrCtx.Img} (n : ConLecheX86.F2.Prove.Walk.Wn.NumK) (w : BitVec 64) (h : FrCtx.Same k.mem.fr.ctx c) :
+    MemSame k.mem (setCn k c n w).mem :=
+  ⟨⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, FrLpu.Same.refl _, FrLx.Same.refl _, FrWsc.Same.refl _, FrLlq.Same.refl _, FrPwm.Same.refl _, FrXs.Same.refl _, h, FrAsk.Same.refl _,
+    FrHome.Same.refl _, FrLater.Same.refl _⟩
 
 variable [XHost]
 

@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Bridge.CrDoor
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Values.F9PinsCompM
 import ConLecheX86.F2.Compose.Values.F9PinsCapM
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -48,7 +49,7 @@ theorem divMod_capM (hSCA : ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstCon
     (hk : XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k)
     (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG)
     (hkS : XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS)
-    (hkS0 : XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 kS0)
+    (hkS0 : XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 kS0)
     (hkSA : XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA)
     (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
     (hkDTG : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG)
@@ -68,7 +69,7 @@ theorem divMod_capM (hSCA : ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstCon
           x.σ).decodeE v).isSome)
     (dPV : Nat) (hdPV : dPV ≤ 1024)
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hCR : ConLecheX86.F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve"))
+    (hCR : ConLecheX86.F2.Compose.Bridge.CrDoor)
     (hPV : ConLecheX86.F2.Prove.PinsC16.pnVariantEC.Meets dPV (Kraken.Labels.label! "pn_variant"))
     (hWW : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
     (hMk : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))

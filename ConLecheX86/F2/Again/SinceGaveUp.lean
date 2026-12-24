@@ -42,8 +42,11 @@ theorem zeroArea_words {S : BitVec 64} {q : Nat × Nat} (h : q.2 % 8 = 0) : zero
   exact (words_area S o (n / 8) n (by have h' : n % 8 = 0 := h; lia)).symm
 
 set_option maxRecDepth 100000 in
-/-- The routine's areas are the small map's and the bound variables' table. -/
-theorem restart_numbers : ∀ q ∈ restartAreas.filter (fun q => q.1 ≠ bvarOff), q.2 % 8 = 0 ∧ q ∈ smallNumbers := by decide
+theorem restart_numbers : ∀ q ∈ restartAreas.filter (fun q => q.1 ≠ bvarOff), q.2 % 8 = 0 ∧ (q ∈ smallNumbers ∨ q = (6979325952, 134217728 + ConLecheX86.Hand.Prove.F0.WkLayout.C_WKA_BYTES + 16777216)) := by decide
+
+set_option maxRecDepth 100000 in
+theorem three_in : ∀ q ∈ [(6979325952, 134217728), (6979325952 + 134217728, ConLecheX86.Hand.Prove.F0.WkLayout.C_WKA_BYTES), (6979325952 + (134217728 + ConLecheX86.Hand.Prove.F0.WkLayout.C_WKA_BYTES), 16777216)],
+    q ∈ smallNumbers := by decide
 
 /-- **Each area of the routine is zero at the first start.** -/
 theorem area_of_areasZ {a : CallArgs} {m0 : DataMem} (hs : mapOf a = small (Lof a)) (h : m0 ⊨ AreasZ a ∗ anyHeap) :
@@ -53,7 +56,9 @@ theorem area_of_areasZ {a : CallArgs} {m0 : DataMem} (hs : mapOf a = small (Lof 
   rw [← zeroArea_words h8]
   refine Satisfies.mono (drop_right ?_) h
   unfold AreasZ zeroList
-  exact zeroAreas_one (List.mem_cons_of_mem _ (by rw [hs, tableAreas_small]; exact hq'))
+  rcases hq' with hq' | rfl
+  · exact zeroAreas_one (List.mem_cons_of_mem _ (by rw [hs, tableAreas_small]; exact hq'))
+  · exact ConLecheX86.F2.Compose.FrPost.AreasZero.x2_wka _ (fun q hq => List.mem_cons_of_mem _ (by rw [hs, tableAreas_small]; exact three_in q hq))
 
 /-- **The instantiation memo is zero at the first start.** -/
 theorem memo_of_areasZ {a : CallArgs} {m0 : DataMem} {n : Nat} (hs : mapOf a = small (Lof a)) (h : m0 ⊨ AreasZ a ∗ anyHeap) (hn : n = (instArea (mapOf a) a.b.size).2) :

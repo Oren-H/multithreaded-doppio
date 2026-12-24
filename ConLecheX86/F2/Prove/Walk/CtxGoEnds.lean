@@ -29,7 +29,7 @@ theorem post_of {V : Tables2} {mk dd : Nat} {x : CtxArgs V} {t st : MachineData}
     (hp : clGoF2 x.d x.vs t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat x.st = some (st.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
       ws'.length = aWords ∧ MemoOK (ClP x.d x.vs st') absWalkKind x.gen ws' ∧ StampsLe x.gen ws' ∧
-      (∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws x.gen ws') ∧ pw'.top = x.pw.top ∧ PwOK st' x.opened pw') :
+      (∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws x.gen ws') ∧ pw'.fix = x.pw.fix ∧ PwOK st' x.opened pw') :
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
       CxCells t.regs.r14.toBitVec x.lim x.gen x.wbase ws' x.low x.cw pw') ⊢ (ctxGoC V mk dd).post x t.noMem st.noMem :=
   Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'

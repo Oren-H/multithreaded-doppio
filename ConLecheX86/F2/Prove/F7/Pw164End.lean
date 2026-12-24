@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F7.Pw164Regions
 import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.Compose.HostOf

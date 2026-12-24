@@ -20,7 +20,7 @@ section E
 variable [XHost]
 
 theorem ccvEC_meets (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb) {nc : Nat}
-    (hnc : ccvNeed ≤ nc) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k)
+    (hnc : ccvNeed ≤ nc) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.check_constant_val k)
     (hF : ∀ cap, (ConLecheX86.F2.Prove.F9.Arms.CcvI.envFindW (T.toCcvE K hlb hf cap)).Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : ∀ cap, (ConLecheX86.F2.Prove.F9.Arms.CcvI.litShapeW (T.toCcvE K hlb hf cap)).Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
     (hND : ∀ cap, (ConLecheX86.F2.Prove.F9.Arms.CcvI.lpsNodupW (T.toCcvE K hlb hf cap)).Meets 0 (Kraken.Labels.label! "lps_nodup"))

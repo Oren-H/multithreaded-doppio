@@ -15,7 +15,7 @@ open ConLecheX86.F2.Prove.Walk.GoCode
 variable [XHost]
 
 theorem r_bvar {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm dd : Nat}
-    (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    (x : GoPArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (hargs : (goPC V dm dd).args x t.noMem) (hacc : (goPC V dm dd).acc x t.noMem)
     (hstk : StackOK dd t) (_hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hdd : dd < 2 ^ 64) :
     (cuts V dm dd x R ra t).Region ((goPC V dm dd).Outcome dd x R ra t) .bvar := by
@@ -23,7 +23,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi⟩, i, hv⟩ := hpre
   dsimp only [goPC, goMC] at hargs hacc
   have hy0 := MidOK.init (dm := dm) (dd := dd) hargs hacc
-  obtain ⟨⟨hok, -, -, hkn, -, -, htop, -, hdec, hbpL, hcut, -⟩, hfit, hcl⟩ := hargs
+  obtain ⟨⟨hok, -, -, hkn, -, -, htop, -, hdec, hbpL, hcut, -⟩, hfit, hcl, hr12⟩ := hargs
   obtain ⟨hsa, -, -, hrA⟩ := hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
   have hspB : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := by rw [hsp]
@@ -31,17 +31,17 @@ theorem r_bvar {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm 
   rw [← h14, ← h15] at hsa'
   have hstk' : StackAt dd s.regs.rsp.toBitVec := by rw [hspB]; exact hstk
   have ⟨hsr, _⟩ := hstk'
-  simp only [EntryMem, goPC_pre, StoreCells2, WalkCellsM, WalkCells, StateCells]
+  simp only [EntryMem, goPC_pre, StoreCells2, PlainCells]
   rw [← h14, ← h15]
   xstep 1
-  refine var_step (y := Mid.of x) hkn htop hy0 hok.wf hv hdec hcut hbpL hfit (by rw [hdi]) (by rw [hbp])
-    (by dsimp only [Mid.of]; xent) (by xent) (by xent) hsa'.arena hsa'.state hrA (fun W C fl hW hrunW => ?_)
+  refine var_step (y := Mid.of x) hkn htop hy0 hok.wf hv hdec hcut hbpL hfit (by rw [hdi]) (by rw [hbp]) (by rw [h12, hbp]; exact hr12)
+    (by dsimp only [Mid.of]; xent) (by xent) hsa'.arena hrA (fun W C hW hrunW => ?_)
   xrun hk
   xend
   refine ret_out hdd (Mid.of x) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hspB]) hdf
     ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept ((enter_go hcut).symm.trans hrunW) hy0 ?_
   show m ⊨ _
-  simp only [MidCells, Mid.of, StoreCells2, WalkCellsM, WalkCells, StateCells]
+  simp only [MidCells, Mid.of, StoreCells2, PlainCells]
   rw [← hspB, ← h14, ← h15]
   xsep hm
 

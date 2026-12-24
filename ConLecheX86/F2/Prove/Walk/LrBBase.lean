@@ -22,10 +22,11 @@ structure Given (V : Tables2) (Λ : LvSide) (dm dd : Nat) (x : LrArgs V Λ) (t :
   dd64 : dd < 2 ^ 64
   al : t.regs.rsp.toBitVec.toNat % 16 = 8
   slack : ConLecheX86.Prove.F7.cStackSlack ≤ 48 + dm
+  pl : Wn.IsPlace x.pl
 
 /-- The callees of the walk at every reservation. -/
 structure CalleesL (V : Tables2) (Λ : LvSide) (dm : Nat) : Prop extends CalleesM V (dm - 672) where
-  rev : ∀ dd, (GoN.B.goBC V (dm - 672) dd).Meets dd (Kraken.Labels.label! "inst_rev_go_b")
+  rev : ∀ dd, Whole.MeetsW (GoN.B.goBC V (dm - 672) dd) (GoN.Back dd) dd (Kraken.Labels.label! "inst_rev_go_b")
   lc : ∀ dd, (lcC V Λ dm dd).Meets dd (Kraken.Labels.label! "inst_lr_lc")
 
 variable {dm dd : Nat} {x : LrArgs V Λ} {t : MachineData}

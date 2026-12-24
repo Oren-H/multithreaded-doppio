@@ -30,7 +30,18 @@ st_mk_bvar__miss:
     orl $4097, %eax
     movq %rax, 0(%r15,%rcx,4)
     movq %rdi, 8(%r15,%rcx,4)
+    xorl %eax, %eax
+    subl %edi, %eax
+    movl %eax, 4(%r15,%rcx,4)
     movq $0, 16(%r15,%rcx,4)
     movl %ecx, %eax
+    retq
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    xorl %eax, %eax
+    xorl %eax, %eax
     retq
 .size st_mk_bvar, .-st_mk_bvar

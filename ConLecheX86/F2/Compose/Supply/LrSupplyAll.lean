@@ -16,8 +16,8 @@ theorem instLrK_whole (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (
   let ⟨_, hl⟩ := P.lr
   let ⟨_, _, _, _, ht, _, _, _⟩ := ConLecheX86.F2.Prove.Walk.Lr.lr_infix hl
   ConLecheX86.F2.Compose.Bridge.LrKnot.instLrK_of_topCM M L
-    (fun st0 vi0 g fe dd => ConLecheX86.F2.Prove.Walk.LrTop.inst_lr_meets ht _ g fe lrDm_ge (top_at P st0 vi0 g fe w ⟨lrDm_ge16, lrDm_lt⟩) (w.clear (calleesM_at P st0 vi0 g fe ⟨lrDm_ge16, lrDm_lt⟩).zero)
-      (fun p d => go_at P st0 vi0 g fe w p lrDm_lt lrDm_ge d) dd) lrDm_le
+    (fun st0 vi0 g fe dd => ConLecheX86.F2.Prove.Walk.LrTop.inst_lr_meets ht _ g fe lrDm_ge (top_at P st0 vi0 g fe w ⟨lrDm_ge16, lrDm_lt⟩) (w.clear (calleesM_at P st0 vi0 g fe ⟨lrDm_ge16, lrDm_lt⟩).zero (calleesM_at P st0 vi0 g fe ⟨lrDm_ge16, lrDm_lt⟩).wk)
+      (fun p d => walk_at P st0 vi0 g fe w p lrDm_lt lrDm_ge d) dd) lrDm_le
 
 /-- **`inst_lr` in the form `wm_inst_l` calls it.** -/
 theorem lrK_whole (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (P : Places) (w : Walks)

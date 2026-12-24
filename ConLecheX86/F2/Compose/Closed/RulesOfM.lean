@@ -1,4 +1,7 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Supply.CrDoorAt
+import ConLecheX86.F2.Compose.Supply.BlockWalksText
+import ConLecheX86.F2.Compose.Supply.ZeroWordsText
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.View
@@ -44,7 +47,9 @@ import ConLecheX86.Hand.F2.Compose.TierF11R
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
 import ConLecheX86.F2.Prove.F11.Leaf.ParamLevelsROText
 import ConLecheX86.F2.Compose.Bridge.LeafAbsMapMText
-import ConLecheX86.F2.Prove.F9.F9ResolveMText
+import ConLecheX86.F2.Prove.F9.CrBin
+import ConLecheX86.F2.Prove.F9.CrBridge
+import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Hand.Compose.NamesFirstClosed
 
 open Kraken.X64
@@ -127,14 +132,14 @@ structure Callees (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.
     T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL → ∀ nd, 96 ≤ nd →
     (ConLecheX86.F2.Prove.F7.mkLamK T.V nd).Meets 0 (Kraken.Labels.label! "st_mk_lam")
   mentionsAnyH : ∀ (T : ConLecheX86.F2.Prove.F11.TierI),
-    T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL → ∀ nd, 32 ≤ nd →
+    T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL → ∀ nd, 80 ≤ nd →
     (ConLecheX86.F2.Prove.F11.G4.P7.mentionsAnyHIC T nd).Meets 0 (Kraken.Labels.label! "ib_mentions_any")
   slotVar : ∀ nd, (ConLecheX86.F2.Prove.F11.G4.P1.slotVarC
     (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0 (Kraken.Labels.label! "ib_gen_slot_var")
 
 section C3
 
-variable {ro : Program} [hro : HostOf ConLecheX86.Text.Version30.code ro]
+variable {ro : Program} [hro : HostOf ConLecheX86.Text.Version37.code ro]
 include hro
 
 theorem paramLevelsIC_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
@@ -149,9 +154,11 @@ theorem paramLevelsIC_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.L
 theorem gen_rule_coreM (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) (C : Callees M V) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_rule k) (nd : Nat) (h96 : 96 ≤ nd)
+    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_class_gen_rule k) (nd : Nat) (hnd : 112 ≤ nd)
     (hsv : (ConLecheX86.F2.Prove.F11.G4.P1.slotVarC T nd).Meets 0 (Kraken.Labels.label! "ib_gen_slot_var")) :
     (ConLecheX86.F2.Prove.F11.G4.P0b.genRuleC T nd).Meets 0 (Kraken.Labels.label! "ib_class_gen_rule") := by
+  have h96 : 96 ≤ nd := by omega
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
   haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨_, p_alloc⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_alloc
   obtain ⟨_, p_ar⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F5B1_abs_range
@@ -166,7 +173,7 @@ theorem gen_rule_coreM (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
     (C.openPis T hV nd h96) (C.piDoms T hV nd h96) hsv (C.ihParts T hV nd h96) (C.mkAppN T hV nd h96)
     (ConLecheX86.F2.Compose.Bridge.MakerKnot.MLM.mkConstK_wholeM M V.WL T hV C.mkConst nd)
     (C.mkApp T hV nd h96) (C.bind T)
-    (ConLecheX86.F2.Compose.Bridge.LeafAbsMapM.g4AbsRangeK_checker2M M V.WL T hV p_ar nd (by lia)
+    (ConLecheX86.F2.Compose.Bridge.LeafAbsMapM.g4AbsRangeK_checker2M M V.WL T hV p_ar nd (by omega)
       p_app p_lam p_pi p_bvar p_let p_proj p_wrap)
     (C.mkLam T hV nd h96)
 
@@ -177,6 +184,7 @@ theorem rule_check_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
     (hI : (ConLecheX86.F2.Prove.F7.inferC T.V T.K ConLecheX86.Prove.F7.fuelTop).Meets 0
       (Kraken.Labels.label! "infer")) :
     (ConLecheX86.F2.Prove.F11.G4.P7.rcC T mode nd).Meets 0 (Kraken.Labels.label! "ib_class_rule_check") := by
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11Gen1_ib_class_rules_ok
   obtain ⟨_, hkw⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap
   obtain ⟨_, hkal⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_G9c1_all_lparams_defined
@@ -187,8 +195,6 @@ theorem rule_check_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
   have hw := ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn hkw
   have hma := ConLecheX86.F2.Compose.Supply.PartF11.mentions_any_field hkm
     (ConLecheX86.F2.Prove.F9.LpsHas.lps_has_meets_f2 hkl) hw
-  have hUc : ConLecheX86.F2.Prove.F9.Uc.UcLink T.V := by
-    rw [hV]; exact ConLecheX86.F2.Prove.F9.UcM.ucLinkOfWholeM M V.WL
   obtain ⟨_, hksp⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_strip_pis
   have Lb : ConLecheX86.F2.Prove.F5.HasLooseBVar.LbvView T.V :=
     hV ▸ ConLecheX86.F2.Compose.Bridge.Kept.lbvViewOf _
@@ -202,17 +208,16 @@ theorem rule_check_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap
         ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap ConLecheX86.Hand.Compose.PlacedLpu.inf3_lpu ConLecheX86.Hand.Compose.PlacedLpu2.inf3_lpu2 T M nd hnd V.WL hV
         hkal (ConLecheX86.Hand.Compose.NamesFirstClosed.names_first_at (ro := ro))))
     (ConLecheX86.F2.Compose.Bridge.B15.constsResolveK_of_constsResolveDC
-      (ConLecheX86.F2.Prove.F9.CrHrunM.consts_resolve_meets_resKM M T hUc (by lia) V.WL hV hkcr hkef
-        (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_stored_at (ro := ro)) hw)
+      ((ConLecheX86.F2.Compose.Supply.crDoor_at ro).knot M V.WL T hV (by omega))
       (Nat.le_refl nd))
     hI (ConLecheX86.F2.Compose.Supply.EdgesAt33.stripLamsIC_meets (T := T) nd hksp) 
-    (ConLecheX86.F2.Compose.Bridge.MentAnyIM.mentionsAnyIC_of_mentAnyCM' M V.WL T hV (by lia)
-      (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M V.WL) hma) (C.mentionsAnyH T hV nd (by lia))
+    (ConLecheX86.F2.Compose.Bridge.MentAnyTwo.mentionsAnyIC_of_door M V.WL T hV (by omega)
+      (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M V.WL) hma) (C.mentionsAnyH T hV nd (by omega))
 
 theorem ib_class_rules_of_c3vM (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) (C : Callees M V) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-    (mode : ConLeche.CheckMode) (nd : Nat) (h96 : 96 ≤ nd)
+    (mode : ConLeche.CheckMode) (nd : Nat) (hnd : 112 ≤ nd)
     (hsv : (ConLecheX86.F2.Prove.F11.G4.P1.slotVarC T nd).Meets 0 (Kraken.Labels.label! "ib_gen_slot_var"))
     (hI : (ConLecheX86.F2.Prove.F7.inferC T.V T.K ConLecheX86.Prove.F7.fuelTop).Meets 0
       (Kraken.Labels.label! "infer")) :
@@ -221,17 +226,17 @@ theorem ib_class_rules_of_c3vM (D : Drivers) (M : ConLecheX86.F2.Prove.F0.Layout
   obtain ⟨_, h_al⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11G0_1_ib_alloc
   obtain ⟨_, hkg⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11Gen1_ib_class_gen_rule
   exact D.ib_class_rules_of_closed_of (fun h => ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h) T mode nd hk h_al
-    (paramLevelsIC_c3M (ro := ro) D M V C T hV nd (by lia))
-    (gen_rule_coreM (ro := ro) D M V C T hV hkg nd h96 hsv)
-    (rule_check_c3M (ro := ro) D M V C T hV mode nd (by lia) hI)
+    (paramLevelsIC_c3M (ro := ro) D M V C T hV nd (by omega))
+    (gen_rule_coreM (ro := ro) D M V C T hV hkg nd hnd hsv)
+    (rule_check_c3M (ro := ro) D M V C T hV mode nd (by omega) hI)
 
 theorem ib_class_rules_of_c3M (D : Drivers) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     (V : ConLecheX86.F2.Compose.Views) (C : Callees M V)
-    (F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL) (mode : ConLeche.CheckMode) (nd : Nat) (h96 : 96 ≤ nd) :
+    (F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL) (mode : ConLeche.CheckMode) (nd : Nat) (hnd : 112 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.G4.P7.rulesOfC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) mode nd).Meets 0
       (Kraken.Labels.label! "ib_class_rules_of") :=
   ib_class_rules_of_c3vM (ro := ro) D M V C (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
-    (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL) mode nd h96 (C.slotVar nd)
+    (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL) mode nd hnd (C.slotVar nd)
     (ConLecheX86.F2.Compose.KnotM.infer_at_fuelTop M V.WL F)
 
 end C3

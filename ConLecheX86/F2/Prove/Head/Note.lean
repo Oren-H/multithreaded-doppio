@@ -2,6 +2,7 @@ import ConLecheX86.F2.Models.Head.ForceLink
 import ConLecheX86.F2.Prove.F7.Knot
 import ConLecheX86.F2.Prove.Walk.WnMemo
 import ConLecheX86.F2.Prove.Walk.WnCount
+import ConLecheX86.F2.Prove.Walk.WkLaw
 
 open Kraken.X64
 
@@ -12,27 +13,27 @@ open X86WP X86WP.Heap SepProp
 
 namespace ConLecheX86.F2.Prove.Head
 
-/-- **Where the kept image holds the numbered walk's table**: the word of the running number, the word of the number that the older table's generation was taken for, the
-table's words; the two words' cells apart. -/
 structure WMem (W : KView) where
   gen : W.Kept → BitVec 32
   old : W.Kept → BitVec 32
-  walk : W.Kept → List (BitVec 64)
+  walk : W.Kept → List (BitVec 64) × ConLecheX86.Hand.Kept.WkTab.WkSt
   /-- the kept cells without the two words' -/
   rest : BitVec 64 → BitVec 64 → W.Kept → SepProp
   cells : ∀ S B k, W.keptCells S B k = (rest S B k ∗ ((S + 3640#64) ↦₃₂ gen k) ∗ ((S + 3644#64) ↦₃₂ old k))
+  rest0 : BitVec 64 → BitVec 64 → W.Kept → SepProp
+  opener : ∀ S B k, rest S B k = (memRegion (S + 4020#64) 4 ∗ rest0 S B k)
 
 /-- The number that a word holds. -/
 def numOf (g : BitVec 32) : Nat := g.toNat / 65536
 
 /-- What the slots with the number of the word `gen` hold when the array `args` has `n` values. -/
-def TabTrue (args : Array Handle) (n : Nat) (st : Store) (gen : BitVec 32) (ws : List (BitVec 64)) : Prop :=
-  ConLecheX86.F2.Prove.Walk.Wn.NInv args n n st (numOf gen) ws
+def TabTrue (args : Array Handle) (n : Nat) (st : Store) (gen : BitVec 32) (ws : List (BitVec 64) × ConLecheX86.Hand.Kept.WkTab.WkSt) : Prop :=
+  ConLecheX86.F2.Prove.Walk.Wn.NInv args n n st (numOf gen) ws.1 ∧ ConLecheX86.F2.Prove.Walk.Wn.WkInv ConLecheX86.F2.Prove.Walk.Rest.none args n n st (numOf gen) ws.2
 
 /-- What the slots hold stands at a larger store. -/
-theorem TabTrue.ext {args : Array Handle} {n : Nat} {st st' : Store} {g : BitVec 32} {ws : List (BitVec 64)} {As : Array Expr} (h : TabTrue args n st g ws)
+theorem TabTrue.ext {args : Array Handle} {n : Nat} {st st' : Store} {g : BitVec 32} {ws : List (BitVec 64) × ConLecheX86.Hand.Kept.WkTab.WkSt} {As : Array Expr} (h : TabTrue args n st g ws)
     (hn : n ≤ args.size) (hwf : st.WF) (ha : ArgsDec st args As) (hwf' : st'.WF) (hx : st.Ext st') : TabTrue args n st' g ws :=
-  ConLecheX86.F2.Prove.Walk.Wn.NInv.ext hn h hwf ha hwf' hx
+  ⟨ConLecheX86.F2.Prove.Walk.Wn.NInv.ext hn h.1 hwf ha hwf' hx, ConLecheX86.F2.Prove.Walk.Wn.WkInv.ext_none hn h.2 hwf ha hwf' hx⟩
 
 /-- The note's word for the environment with the top `e` and the number's word `g`. -/
 def noteW (e : Nat) (g : BitVec 32) : BitVec 64 := BitVec.ofNat 64 (Area.off e * 2 ^ 32 + g.toNat)
@@ -91,11 +92,18 @@ theorem NoteOK.step {A' : Area} {st' : Store} {k' : W.Kept} (h : NoteOK m lo nt 
   · rw [hb, hg, hw]; exact h4.ext (by simp [Area.hsBelow]) hwf.toWF h3 hwf'.toWF hx
 
 /-- **The table's slots, true for the values nearest to a top, are true for more of them**: no node in them has a variable that the first values do not cover. -/
-theorem TabTrue.grow {A : Area} {e n n' : Nat} {st : Store} {g : BitVec 32} {ws : List (BitVec 64)} {As : Array Expr} (hn : n ≤ n') (he : n' ≤ e) (hwf : st.WF)
+theorem TabTrue.grow {A : Area} {e n n' : Nat} {st : Store} {g : BitVec 32} {ws : List (BitVec 64) × ConLecheX86.Hand.Kept.WkTab.WkSt} {As : Array Expr} (hn : n ≤ n') (he : n' ≤ e) (hwf : st.WF)
     (ha : ArgsDec st (A.hsBelow e n') As) (h : TabTrue (A.hsBelow e n) n st g ws) : TabTrue (A.hsBelow e n') n' st g ws := by
-  intro j hj t d hk ht hd
-  obtain ⟨h1, ⟨E, hE, hb⟩, h3, h4⟩ := h j hj t d hk ht hd
-  have hb' : E.looseBVarsBounded (d + n') = true := bounded_iff.mpr (Nat.le_trans (bounded_iff.mp hb) (by lia))
-  exact ⟨h1, ⟨E, hE, hb'⟩, h3, (ConLecheX86.F2.Prove.Walk.stableAt_hsBelow A hn he hwf ha hE hb hb').mp h4⟩
+  refine ⟨fun j hj t d hk ht hd => ?_, fun p hp t d hk ht hd hc => ?_⟩
+  · obtain ⟨h1, ⟨E, hE, hb⟩, h3, h4⟩ := h.1 j hj t d hk ht hd
+    have hb' : E.looseBVarsBounded (d + n') = true := bounded_iff.mpr (Nat.le_trans (bounded_iff.mp hb) (by lia))
+    exact ⟨h1, ⟨E, hE, hb'⟩, h3, (ConLecheX86.F2.Prove.Walk.stableAt_hsBelow A hn he hwf ha hE hb hb').mp h4⟩
+  · obtain ⟨E, hE, hs⟩ := h.2 p hp t d hk ht hd hc
+    have hq : ConLecheX86.F2.Prove.Walk.Rest.none.other E = false := rfl
+    refine ⟨E, hE, ?_⟩
+    rw [hq, ite_eq_right (by decide)] at hs ⊢
+    obtain ⟨h1, hb, h3, h4⟩ := hs
+    have hb' : E.looseBVarsBounded (d + n') = true := bounded_iff.mpr (Nat.le_trans (bounded_iff.mp hb.1) (by lia))
+    exact ⟨h1, ⟨hb', hb.2⟩, h3, (ConLecheX86.F2.Prove.Walk.stableAt_hsBelow A hn he hwf ha hE hb.1 hb').mp h4⟩
 
 end ConLecheX86.F2.Prove.Head

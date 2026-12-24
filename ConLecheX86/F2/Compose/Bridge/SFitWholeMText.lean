@@ -20,7 +20,7 @@ theorem inst1C_plainM_of_callees {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {L
     (hcal : ∀ st0 i0, ConLecheX86.F2.Prove.Walk.CalleesM
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT (ConLecheX86.F2.Compose.Bridge.wTg i0)) st0)
       dm)
-    {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.Version30.fn.inst_rev_m k) :
+    {k : Nat} (hk : X86WP.XInfixAt ConLecheX86.Text.Version37.fn.inst_rev_m k) :
     (ConLecheX86.F2.Prove.F11.Dread.inst1C T nd).Meets 0 (Kraken.Labels.label! "inst1_m") :=
   ConLecheX86.F2.Compose.Bridge.L38.meets_of_withSFit (inst1C_fitM hM L T hTV nd)
     (inst1C_of_calleesM M L T hTV hD hnd hdm hcal hk)

@@ -102,19 +102,19 @@ theorem mkAppQ_of_mkAppCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim
     exact (ConLecheX86.Prove.Store.MakerEnds.of_exh hsp h14' h15' hdf hk).1
 
 /-- **The field `app`**: `st_mk_app` on a host that holds the text. -/
-theorem app_supply [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+theorem app_supply [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
     ∃ nd, nd + 48 ≤ ConLecheX86.Prove.F7.cStackSlack ∧
       (ConLecheX86.F2.Prove.Head.mkAppQ (KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) nd).Meets 0 (Kraken.Labels.label! "st_mk_app") := by
-  obtain ⟨_, p⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
+  obtain ⟨_, p⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
   exact ⟨0, by decide, mkAppQ_of_mkAppCM M V.WL (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p) 0⟩
 
 /-- **The field `mkp`**: `st_mk_proj` on a host that holds the text. -/
-theorem mkp_supply [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+theorem mkp_supply [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) :
     ∃ nd, nd + 48 ≤ ConLecheX86.Prove.F7.cStackSlack ∧
       (ConLecheX86.F2.Prove.F7.mkProjK (KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) nd).Meets 0 (Kraken.Labels.label! "st_mk_proj") := by
-  obtain ⟨_, p⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
+  obtain ⟨_, p⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
   exact ⟨0, by decide, ConLecheX86.F2.Compose.Bridge.L10M.mkProjK_wholeM M V.WL (ConLecheX86.F2.Prove.Store.MkProj.st_mk_proj_meets_f2 p) 0⟩
 
 end ConLecheX86.F2.Compose.Supply.RunSupplyMk

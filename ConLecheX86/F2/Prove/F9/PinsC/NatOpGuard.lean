@@ -203,7 +203,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     rw [BitVec.toNat_setWidth, BitVec.toNat_setWidth,
       Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le (Nat.mod_lt _ (by decide)) (by decide))]
     exact hrec.2.1.1
-  · refine sat_cut (x.x.f, x.x.gen, x.x.ws) (Nat.le_refl _) hrep ?_
+  · refine sat_cut (x.x.f, x.x.gen, x.x.ws, x.x.num) (Nat.le_refl _) hrep ?_
     show m ⊨ BodyMem x s ra R x.x
     simp only [BodyMem, QCells, DeclCells, NatOpTblCells, HCells, ConLecheX86.Prove.F9.PinsB.HCells]
     rw [hS, ← h14, ← h15, words_rec4 x.a.d.db _ x.a.d.dw (4 * x.a.k) (by lia) hA]
@@ -844,7 +844,7 @@ theorem r_depsOk {k : Nat} (hk : XInfixAt code k) (T : Tables2)
 /-- A return of `nat_op_guard` with the model's answer `b` in `rax` and the entry `j`'s address in `rdx`; the frame's
 four cells and the 8 bytes below them are the stack area again. -/
 theorem nog_ret {T : Tables2} {x : QArgs T NOGArgs} {R : SepProp} {ra : Int64} {t st : MachineData}
-    {q : Nat × BitVec 32 × List (BitVec 64)} (hq1 : q.1 ≤ x.x.f) (hq2 : QRep (x.x.upd q))
+    {q : Nat × BitVec 32 × List (BitVec 64) × ConLecheX86.F2.Prove.Walk.Wn.NumK} (hq1 : q.1 ≤ x.x.f) (hq2 : QRep (x.x.upd q))
     (hroom : x.x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)

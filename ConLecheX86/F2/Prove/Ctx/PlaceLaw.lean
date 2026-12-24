@@ -150,7 +150,7 @@ theorem PlaceTab.number (h : PlaceTab st l ser sers tab) {q : Nat} (hq : q < 655
     · exact h.claim i hi hk hp hn
 
 /-- **A slot is written** with the number that its place has. -/
-theorem PlaceTab.put (h : PlaceTab st l ser sers tab) {i e q : Nat} {w : BitVec 64} (hi : i < 65536) (he : e < 2 ^ 32) (hq : q < 65536) (hw : w.toNat = e + q * 2 ^ 32)
+theorem PlaceTab.put (h : PlaceTab st l ser sers tab) {i e q : Nat} {w : BitVec 64} (hi : i < 65536) (he : e < 2 ^ 32) (hq : q < 65536) (hw0 : w.toNat % 2 ^ 32 = e) (hw1 : w.toNat / 2 ^ 32 % 65536 = q)
     (hn : sers.getD q 0#64 ≠ 0#64) (hp : Part st l e q) : PlaceTab st l ser sers ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)) := by
   have hl := h.lenT
   have g0 : ∀ j, ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)).getD (2 * j) 0#64 = if j = i then w else tab.getD (2 * j) 0#64 := by
@@ -167,11 +167,11 @@ theorem PlaceTab.put (h : PlaceTab st l ser sers tab) {i e q : Nat} {w : BitVec 
     · rw [if_neg (by lia), if_neg e, getD_set64_at _ _ _ _ (by lia), if_neg (by lia)]
   have k0 : ∀ j, pKey ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)) j = if j = i then e else pKey tab j := by
     intro j; unfold pKey; rw [g0]; split
-    · rw [hw]; lia
+    · exact hw0
     · rfl
   have p0 : ∀ j, pPlc ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)) j = if j = i then q else pPlc tab j := by
     intro j; unfold pPlc; rw [g0]; split
-    · rw [hw]; lia
+    · exact hw1
     · rfl
   have n0 : ∀ j, pNum ((tab.set (2 * i) w).set (2 * i + 1) (sers.getD q 0#64)) j = if j = i then (sers.getD q 0#64).toNat else pNum tab j := by
     intro j; unfold pNum; rw [g1]; split <;> rfl

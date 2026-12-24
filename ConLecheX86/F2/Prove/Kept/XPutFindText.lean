@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Kept.XPutFind
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -12,6 +12,6 @@ namespace ConLecheX86.F2.Prove.Kept.XPut
 open ConLecheX86.Prove.Kept
 open ConLecheX86.F2.Prove.Kept.KrFarX
 
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.kr_x_put := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.kr_x_put := by rfl
 
 end ConLecheX86.F2.Prove.Kept.XPut

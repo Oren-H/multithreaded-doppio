@@ -56,7 +56,7 @@ def offCtors {V : Tables2} (gh : Ghost V) : Nat := u32At gh.e.ews (gh.i + 4) 1
 def offTab {V : Tables2} (gh : Ghost V) : Nat := u32At gh.e.ews (gh.i + 5) 0
 
 def listArgs {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) (off : Nat) : ListArgs V :=
-  { src := x.st, sus := scrW x, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
+  { src := x.st, sus := gh.sc, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
     lo := x.lo, lr := x.lr, a := gh.e.eb + BitVec.ofNat 64 (8 * off + 4), hs := ConLecheX86.Prove.Cap16.TopInd.listHs gh.e.ews off,
     eb := gh.e.eb, off := off }
 
@@ -70,7 +70,7 @@ abbrev rhoL {V : Tables2} (gh : Ghost V) (off : Nat) (hs' : List (BitVec 32)) : 
 def afterList {V : Tables2} (gh : Ghost V) (k0 : Nat) (row : (Handle → Handle) → CInfoH) (off : Nat)
     (st' : Store) (img' : StoreImg2) (vi' : V.Img) (hs' : List (BitVec 32)) : Ghost V :=
   { st := st', img := img', vi := vi', e := gh.e.setHalves (2 * off + 1) hs',
-    V := vSet gh k0 (row (rhoL gh off hs')), rho := rhoL gh off hs', i := gh.i }
+    V := vSet gh k0 (row (rhoL gh off hs')), rho := rhoL gh off hs', i := gh.i, sc := gh.sc }
 
 /-- **`cap_promote_list`'s post at `listArgs`, its pure part** (`listC.post`, conjunct for conjunct, with the
 ghost's fields read off). -/
@@ -78,7 +78,7 @@ def ListPost {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) (off : Nat) (st' : 
     (vi' : V.Img) (hs' : List (BitVec 32)) : Prop :=
   PromotedList x.sb x.st gh.st st' ((ConLecheX86.Prove.Cap16.TopInd.listHs gh.e.ews off).map (·.toNat)) (hs'.map (·.toNat)) ∧
     StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ Grow2 gh.img img' ∧ LitResOK st' x.lr ∧
-    ScratchOK x.st img'.us (scrW x) ∧ SrcAgree x.st st' x.sb ∧ st'.decl = gh.st.decl ∧
+    ScratchOK x.st img'.us gh.sc.old ∧ SrcAgree x.st st' x.sb ∧ st'.decl = gh.st.decl ∧
     (∀ (hh : Handle) (w : NodeN), st'.node? hh = some (.n w) → gh.st.node? hh = none →
       F2.Prove.Env.nw img'.us hh = 0) ∧
     hs'.length = (ConLecheX86.Prove.Cap16.TopInd.listHs gh.e.ews off).length ∧

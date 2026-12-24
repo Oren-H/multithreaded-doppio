@@ -27,8 +27,8 @@ open ConLecheX86.F2.Prove.Head
 
 namespace ConLecheX86.F2.Compose.Supply.WmHeadSupply
 
-local notation "CODE" => ConLecheX86.Text.Version30.code
-local notation "RO" => ConLecheX86.Text.Version30.rodata
+local notation "CODE" => ConLecheX86.Text.Version37.code
+local notation "RO" => ConLecheX86.Text.Version37.rodata
 
 /-- **What `wm_head` calls and reads**, at the rank `n`. -/
 structure HeadCallees [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH) (num : EnvV → Handle → Nat) (n : Nat) : Prop where

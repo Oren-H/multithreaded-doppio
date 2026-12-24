@@ -26,10 +26,9 @@ variable [XHost] {V : Tables2} {p : PinP}
 /-- LX's words of a stage. -/
 abbrev LSt.lxw (c : LSt V (lvSide p)) : List (BitVec 64) := c.li
 
-/-- The cells of the substitution walk that the level walk does not touch. -/
 def restMem (x : LrArgs V (lvSide p)) (S : BitVec 64) (m : GoN.MemN) : SepProp :=
   ((S + 448#64) ↦₆₄ x.top) ∗ (((S + 456#64) ↦₆₄ BitVec.ofNat 64 x.k) ∗
-    (ConLecheX86.Prove.Store.pointsToWords32 (x.top - BitVec.ofNat 64 (4 * x.vs.length)) x.vs ∗ (((S + 3840#64) ↦₆₄ m.c48) ∗ Wn.NumCells S m.nst)))
+    (ConLecheX86.Prove.Store.pointsToWords32 (x.top - BitVec.ofNat 64 (4 * x.vs.length)) x.vs ∗ (((S + 3840#64) ↦₆₄ m.c48) ∗ (Wn.NumCells S m.nst ∗ GoN.MarkLaw x.mark x.lim m))))
 
 /-- The walk's memory with LX's words in two pieces and the pins one by one. -/
 def lcMem (x : LrArgs V (lvSide p)) (B S : BitVec 64) (img : StoreImg2) (vi : V.Img) (m : GoN.MemN) (pb : BitVec 64)
@@ -52,7 +51,7 @@ theorem lcMem_eq (x : LrArgs V (lvSide p)) (B S : BitVec 64) (c : LSt V (lvSide 
     lrCells x B S c = lcMem x B S c.img c.vi c.ws (poolBase p.lxb) (tblWs c.lxw) (poolWs c.lxw) := by
   show StoreCells2 B S c.img ∗ V.cells S c.vi ∗ ((((S + 56#64) ↦₆₄ x.lim) ∗ ((S + 448#64) ↦₆₄ x.top) ∗ ((S + 456#64) ↦₆₄ BitVec.ofNat 64 x.k)) ∗
       ((((S + 532#64) ↦₃₂ c.ws.gen) ∗ ((S + 928#64) ↦₆₄ x.wbase) ∗ (x.wbase ↦₆₄* c.ws.ws) ∗ ((S + 3840#64) ↦₆₄ c.ws.c48)) ∗ Wn.NumCells S c.ws.nst) ∗
-      ConLecheX86.Prove.Store.pointsToWords32 (x.top - BitVec.ofNat 64 (4 * x.vs.length)) x.vs) ∗
+      ConLecheX86.Prove.Store.pointsToWords32 (x.top - BitVec.ofNat 64 (4 * x.vs.length)) x.vs ∗ GoN.MarkLaw x.mark x.lim c.ws) ∗
       ((((S + 3632#64) ↦₆₄ p.lxb) ∗ (p.lxb ↦₆₄* c.lxw)) ∗ ((p.pin ↦₆₄* p.words B) ∗ EnvCells S p.e)) = _
   rw [pins_eq, ConLecheX86.Hand.Lx.lxCells_split _ hl]
   unfold lcMem restMem ConLecheX86.Hand.Lx.TblCells ConLecheX86.Hand.Lx.PoolCells

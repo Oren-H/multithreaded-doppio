@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Closed.G3GrtM
 import ConLecheX86.F2.Compose.Bridge.B16MakersM
 import ConLecheX86.F2.Compose.Supply.OpenPisM
@@ -35,33 +35,33 @@ variable [XHost]
 /-! ## The two edges of `ib_gen_motive_ty` at the map -/
 
 theorem edge_ib_gen_motive_ty__st_mk_sortM
-    (f_st_mk_sort : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort k →
+    (f_st_mk_sort : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_sort k →
       ConLecheX86.F2.Prove.Store.MkSort.mkSortC.Meets 0 (Kraken.Labels.label! "st_mk_sort"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (p_st_mk_sort : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_sort k) (nd : Nat) :
+    (p_st_mk_sort : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_sort k) (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.G4.mkSortK T nd).Meets 0 (Kraken.Labels.label! "st_mk_sort") :=
   ConLecheX86.F2.Compose.Bridge.G4MkSort.g4MkSortK_of_leaf T
     (ConLecheX86.F2.Compose.Bridge.MakerKnot.MLM.leafMkSortK_of_mkSortCM M L T hV
       (f_st_mk_sort p_st_mk_sort) nd)
 
 theorem edge_ib_gen_motive_ty__st_mk_piM
-    (f_st_mk_pi : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k →
+    (f_st_mk_pi : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi k →
       ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {k : Nat}
-    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k) (nd : Nat) :
+    (p_st_mk_pi : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi k) (nd : Nat) :
     (ConLecheX86.F2.Prove.F11.G4.mkPiK T nd).Meets 0 (Kraken.Labels.label! "st_mk_pi") :=
   ConLecheX86.F2.Compose.Bridge.LeafMakersA.MLM.leafMkPiK_of_mkPiCM M L T hV (f_st_mk_pi p_st_mk_pi) nd
 
-theorem llistK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem llistK_c3M {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) (nm : Nat) :
     (ConLecheX86.F2.Prove.F11.G4.mkLListK T nm).Meets 0 (Kraken.Labels.label! "st_mk_llist") := by
   obtain ⟨_, h_ll⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_llist
   exact ConLecheX86.F2.Compose.Bridge.B16MakersM.mkLListK_g4_of_textM h_ll M L T hV nm
 
-theorem openPisIC_c3M {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem openPisIC_c3M {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
     {nd : Nat} (hnd : 80 ≤ nd) :
@@ -97,7 +97,7 @@ theorem openPisIC_c3M {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
 
 section C3
 
-variable {ro : Program} [hro : HostOf ConLecheX86.Text.Version30.code ro]
+variable {ro : Program} [hro : HostOf ConLecheX86.Text.Version37.code ro]
 include hro
 
 /-! ## `ib_class_gen_rec_ty` at the map's tier, nothing left -/
@@ -123,6 +123,7 @@ theorem ib_gen_motive_ty_c3vM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb :
     (hslack : nM + 464 ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hno : ∀ S B x, X86WP.Heap.SepProp.NoRO (ConLecheX86.F2.Prove.F7.KCells T.V S B x)) :
     (ConLecheX86.F2.Prove.F11.G4.P2.motiveTyIC T nd).Meets 0 (Kraken.Labels.label! "ib_gen_motive_ty") := by
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
   haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨_, h_al⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_alloc
   obtain ⟨_, h_na⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nanon
@@ -137,7 +138,7 @@ theorem ib_gen_motive_ty_c3vM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb :
   obtain ⟨_, h_wr⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
   obtain ⟨_, h_ar⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_abs_range
   obtain ⟨_, h_ct⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_close_tele
-  have hc : 16 + 64 ≤ ConLecheX86.Prove.F7.cStackSlack := by unfold ConLecheX86.Prove.F7.cStackSlack; lia
+  have hc : 112 + 64 ≤ ConLecheX86.Prove.F7.cStackSlack := by unfold ConLecheX86.Prove.F7.cStackSlack; lia
   exact ConLecheX86.F2.Prove.F11.G4.P1.ib_gen_motive_ty_meets T hk nd nm nM hnm hnM (by lia) hno
     (ib_tmaj_at_closedM (fun h => ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h) M T nm hk h_al h_na h_gf
       V.WL hV (llistK_c3M (ro := ro) M V.WL T hV nm))
@@ -149,11 +150,11 @@ theorem ib_gen_motive_ty_c3vM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb :
       (fun h => ConLecheX86.F2.Prove.Store.MkPi.st_mk_pi_meets h) M V.WL T hV h_pi nd)
     (ConLecheX86.F2.Prove.F11.G4.P1.ib_gen_binders_meets T hk
       (ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h_al))
-    (ConLecheX86.F2.Compose.F11Edges.Part151e.edge_ib_gen_motive_ty__ib_close_tele T h_ct hnd 16 hc
-      (ConLecheX86.F2.Compose.Bridge.LeafAbsMapM.leafAbsRangeK_f5b1M M V.WL T hV h_ar 16 (Nat.le_refl 16)
+    (ConLecheX86.F2.Compose.F11Edges.Part151e.edge_ib_gen_motive_ty__ib_close_tele T h_ct hnd 112 hc
+      (ConLecheX86.F2.Compose.Bridge.LeafAbsMapM.leafAbsRangeK_f5b1M M V.WL T hV h_ar 112 (Nat.le_refl 112)
         h_ap h_la h_pi h_bv h_le h_pr h_wr)
       (ConLecheX86.F2.Compose.Bridge.LeafMakersA.MLM.leafMkPiK_of_mkPiCM M V.WL T hV
-        (ConLecheX86.F2.Prove.Store.MkPi.st_mk_pi_meets h_pi) 16))
+        (ConLecheX86.F2.Prove.Store.MkPi.st_mk_pi_meets h_pi) 112))
 
 /-- **`ib_gen_motive_ty` at the map's tier** (room and ceiling as `ib_gen_motive_ty_c3vM`). -/
 theorem gen_motive_ty_closed_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (hM : M.Is Lb)

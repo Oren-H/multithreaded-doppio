@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Walk.LrDoorC
 import ConLecheX86.F2.Prove.Walk.LrTopPin
 import ConLecheX86.F2.Prove.Walk.LrDecl
 
@@ -14,7 +15,7 @@ open ConLecheX86.Hand.Kept.LrTab (IsKey Means valsOf findH_keep)
 namespace ConLecheX86.F2.Prove.Walk.LrTop
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 open_if_ns ConLecheX86.F2.Prove.Walk
-open ConLecheX86.F2.Prove.Walk.Lr (TopArgs TopPre TopMem topC topF PinP PinOK PinFix SideOK lvSide go LrArgs LSt LPre LAcc LPost LOK lrCells lrGoC topF_stays Stays go_decl)
+open ConLecheX86.F2.Prove.Walk.Lr (TopArgs TopPre TopMem topC topF PinP PinOK PinFix SideOK lvSide go LrArgs LSt LPre LAcc LPost LOK lrCellsW lrWC lrDC LPostD topF_stays Stays go_decl)
 open ConLecheX86.F2.Prove.Walk.LrTopWays
 open ConLecheX86.F2.Prove.Walk.LrTopKey (keyOf slotWords)
 open ConLecheX86.F2.Prove.Walk.GoN (MemN)
@@ -143,14 +144,14 @@ def walkArgs (N : NumSide V V0) (x : TopArgs V) (t : MachineData) (Λ : Lr.LvSid
 /-- The walk's memory is the routine's with the pins. -/
 theorem mem_walk (N : NumSide V V0) (x : TopArgs V) (t : MachineData) (p : PinP) (hp : p.lxb = x.lxb ∧ p.e = x.e ∧ p.pin = fp t) (B S : BitVec 64)
     (c0 : NumSt) (li0 : List (BitVec 64)) (c : LSt V0 (lvSide p)) :
-    lrCells (walkArgs N x t (lvSide p) li0 c0) B S c =
+    lrCellsW (walkArgs N x t (lvSide p) li0 c0) B S c =
       TopMemN V0 x B S t.regs.rsi.toBitVec c.img c.vi t.regs.rsi.toBitVec (BitVec.ofNat 64 x.vs.length) c.ws c.li ∗ (fp t ↦₆₄* p.words B) := by
   obtain ⟨h1, h2, h3⟩ := hp
-  unfold lrCells TopMemN Range.Cells
-  show StoreCells2 B S c.img ∗ (V0.cells S c.vi ∗ (GoN.WalkCellsM S _ _ c.ws ∗ (ConLecheX86.Hand.Lx.LxCells S p.lxb c.li ∗
+  unfold lrCellsW TopMemN Range.Cells
+  show StoreCells2 B S c.img ∗ (V0.cells S c.vi ∗ ((GoN.StateCells S _ _ _ ∗ GoN.OldPart S _ c.ws ∗ ConLecheX86.Prove.Store.pointsToWords32 _ _) ∗ (ConLecheX86.Hand.Lx.LxCells S p.lxb c.li ∗
     ((p.pin ↦₆₄* p.words B) ∗ ConLecheX86.Prove.Env.EnvCells S p.e)))) = _
   rw [h1, h2, h3]
-  unfold GoN.WalkCellsM GoN.WalkCells GoN.StateCells GoN.OldPart walkArgs
+  unfold GoN.StateCells GoN.OldPart walkArgs
   simp only
   ac_rfl
 
@@ -168,11 +169,14 @@ structure TSt (V : Tables2) where
 def TSt.of (N : NumSide V V0) {p : PinP} (c : LSt V0 (lvSide p)) (h : NumOK c.ws.nst) : TSt V :=
   ⟨c.st, c.img, N.up c.vi c.ws.nst h, c.ws.gen, c.ws.ws, c.ws.c48, c.li⟩
 
+theorem wpS_shift {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {A B C F : SepProp}
+    (h : wpS p Q E s (Satisfies (A ∗ (B ∗ (C ∗ F))))) : wpS p Q E s (Satisfies (A ∗ ((B ∗ C) ∗ F))) := by
+  rwa [sepConj_assoc]
+
 /-! ## The region -/
 
-/-- What is called: the walk at every reservation, on every level side of a call. -/
 def GoCal (V : Tables2) (dm : Nat) : Prop :=
-  ∀ (p : PinP) (dd : Nat), (lrGoC V (lvSide p) dm dd).Meets dd (Kraken.Labels.label! "inst_lr_go")
+  ∀ (p : PinP) (dd : Nat), (lrDC V (lvSide p) 0#32 dm dd).Meets dd (Kraken.Labels.label! "wk_walk_l")
 
 /-- The memory behind the walk's call: the room, the routine's cells at the walk's last stage, the pins, the rest of the frame. -/
 def genOut (K : KeepSide V fe) (dd : Nat) (x : TopArgs V) (R : SepProp) (t : MachineData) (kp : Kp) (pooled : Bool) (pa : Nat) (A A4 : SepProp)
@@ -265,7 +269,7 @@ set_option maxHeartbeats 8000000 in
 theorem r_gen (hl : x.lim.toNat ≤ (fp t).toNat) (kp : Kp) (pooled : Bool) (pa : Nat) (cn : NumSt) :
     (pcuts K N dd x R ra t).Region (pinPost dm dd x R ra t) (.gen kp pooled pa cn) := by
   xenter hk
-  obtain ⟨⟨hsp, h14, h15, hdf⟩, hdi, hbp, h12, hpin, hkp, hnok, hn1, hold, hmemo⟩ := hpre
+  obtain ⟨⟨hsp, h14, h15, hdf⟩, hdi, hbp, h12, hbx, hpin, hkp, hnok, hn1, hold, hmemo⟩ := hpre
   obtain ⟨hP, hrcx, hrdx, htop, hrdi, hE, -⟩ := id G.args
   obtain ⟨n1, n2, n3, n4⟩ := G.nums
   obtain ⟨hsa, hva, hwa, hra, hlx, hea⟩ := id G.acc
@@ -286,6 +290,9 @@ theorem r_gen (hl : x.lim.toNat ≤ (fp t).toNat) (kp : Kp) (pooled : Bool) (pa 
   simp only [genMem]
   generalize hA : savedMem ra t = A
   generalize hAr : args4 t (fp t) = A4
+  obtain ⟨A3, hA4⟩ : ∃ A3, A4 = ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ s.regs.rdi.toBitVec) ∗ A3 := ⟨_, by rw [← hAr, hdi, hsp]; rfl⟩
+  have h40 : s.regs.rsp.toBitVec - 8 + 40#64 = s.regs.rsp.toBitVec + 32#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  have h8 : s.regs.rsp.toBitVec - 8 + 8#64 = s.regs.rsp.toBitVec := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   simp only [TopMemN, Range.Cells, NumCells]
   rw [← h14, ← h15]
   generalize hN0 : numW cn.num = n0
@@ -293,11 +300,11 @@ theorem r_gen (hl : x.lim.toNat ≤ (fp t).toNat) (kp : Kp) (pooled : Bool) (pa 
   xstep 3
   have hside := side_ok (dm := dm) (dd := dd) x t G hw hpin
   refine wpS_callR' (x := walkArgs N x t (lvSide (pinP x t pooled pa)) x.lxws cn) (D := dd - 168) (d := dd - 176)
-    (F := (A ∗ (kp.mem K (fp t) ∗ A4)) ∗ R) (by xtgt) (go_ (pinP x t pooled pa) (dd - 176)) (by lia) (by lia) ?_ hal0 hdf ?_ ?_ ?_ ?_ hst0
+    (F := (A ∗ (kp.mem K (fp t) ∗ A3)) ∗ R) (by xtgt) (go_ (pinP x t pooled pa) (dd - 176)) (by lia) (by lia) ?_ hal0 hdf ?_ ?_ ?_ ?_ hst0
   · show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 168)) (dd - 168) ∗
-      (lrCells (walkArgs N x t (lvSide (pinP x t pooled pa)) x.lxws cn) s.regs.r15.toBitVec s.regs.r14.toBitVec
-        (LSt.init (walkArgs N x t (lvSide (pinP x t pooled pa)) x.lxws cn)) ∗ _)
-    rw [mem_walk N x t _ ⟨rfl, rfl, rfl⟩]
+      ((lrCellsW (walkArgs N x t (lvSide (pinP x t pooled pa)) x.lxws cn) s.regs.r15.toBitVec s.regs.r14.toBitVec
+        (LSt.init (walkArgs N x t (lvSide (pinP x t pooled pa)) x.lxws cn)) ∗ ((s.regs.rsp.toBitVec - 8 + 40#64) ↦₆₄ s.regs.rdi.toBitVec)) ∗ _)
+    rw [mem_walk N x t _ ⟨rfl, rfl, rfl⟩, h40, hA4]
     have esd : s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 168) = t.regs.rsp.toBitVec - BitVec.ofNat 64 dd := by
       rw [hsp]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
     rw [esd]
@@ -305,11 +312,12 @@ theorem r_gen (hl : x.lim.toNat ≤ (fp t).toNat) (kp : Kp) (pooled : Bool) (pa 
   · have hk0 := hw.kpos
     have hlp := hw.lp
     have hopn := hw.opn
-    refine ⟨⟨hP.ok, N.ok hP.vok, hP.args, hP.closed, rfl, ⟨hk0, Nat.le_refl _, Or.inr rfl⟩, htop, hP.wlen, hP.wbase,
+    refine ⟨⟨⟨hP.ok, N.ok hP.vok, hP.args, hP.closed, rfl, ⟨hk0, Nat.le_refl _, Or.inr rfl⟩, htop, hP.wlen, hP.wbase,
       ⟨hnok, hnum.symm, (show 1 ≤ (BitVec.ofNat 32 cn.num).toNat by rw [hnum]; exact hn1),
-        (show ConLecheX86.F2.Prove.Walk.Wn.NInvQ _ x.args x.vs.length x.vs.length x.st (BitVec.ofNat 32 cn.num).toNat cn.wn by rw [hnum]; exact hmemo _ _),
-         ConLecheX86.F2.Prove.Walk.Wn.OldOK.start hold⟩, hP.stamps, hside, ?_, rfl, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_,
-      ?_, ?_⟩
+        (show ConLecheX86.F2.Prove.Walk.Wn.NInvQ _ x.args x.vs.length x.vs.length x.st (BitVec.ofNat 32 cn.num).toNat cn.wn by rw [hnum]; exact (hmemo _ _).1),
+         ConLecheX86.F2.Prove.Walk.Wn.OldOK.start hold,
+        (show ConLecheX86.F2.Prove.Walk.Wn.WkInv _ x.args x.vs.length x.vs.length x.st (BitVec.ofNat 32 cn.num).toNat cn.wk by rw [hnum]; exact (hmemo _ _).2)⟩, hP.stamps, hside, ?_, rfl, ?_⟩, ?_, ?_, ?_, ?_, ?_, ?_,
+      ?_, ?_⟩, ?_⟩
     · show s.regs.r12.toBitVec = fp t
       exact h12
     · show x.E.looseBVarsBounded (s.regs.rbp.toBitVec.toNat + x.vs.length) = true
@@ -329,17 +337,28 @@ theorem r_gen (hl : x.lim.toNat ≤ (fp t).toNat) (kp : Kp) (pooled : Bool) (pa 
       rw [hdi, hbp0]; exact hopn
     · show (BitVec.setWidth 64 n0) <<< 32 = keyN 0 s.regs.rbp.toBitVec.toNat (BitVec.ofNat 32 cn.num).toNat
       rw [hbp0, hnum, ← hN0]
-      have h := ConLecheX86.F2.Prove.Walk.Wn.keyN_again (d := 0) (by decide) hnok.num (rbp := 0#64) rfl
+      have h := ConLecheX86.F2.Prove.Walk.Wn.keyN_again (d := 0) (by decide) hn1 hnok.num (rbp := 0#64) rfl
       rw [← show numW cn.num = BitVec.ofNat 32 (cn.num * 65536) by unfold numW; rfl] at h
-      rwa [BitVec.or_zero] at h
+      rwa [BitVec.zero_mul, BitVec.sub_zero, BitVec.sub_zero] at h
     · show 48 + dm ≤ x.lim.toNat
       lia
     · show x.lim.toNat ≤ (s.regs.rsp.toBitVec - 8).toNat + 48 ∧ (s.regs.rsp.toBitVec - 8).toNat + 48 + dm ≤ dd - 176 + x.lim.toNat
       have hfp : (fp t).toNat = t.regs.rsp.toBitVec.toNat - 168 := by unfold fp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       rw [esn]; lia
+    · have hfp : (fp t).toNat = t.regs.rsp.toBitVec.toNat - 168 := by unfold fp; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+      have h3 : x.lim.toNat ≤ (s.regs.rsp.toBitVec - 8).toNat + 32 ∧ dm + 16 ≤ dd - 176 ∧ dm + 16 ≤ (s.regs.rsp.toBitVec - 8).toNat := by rw [esn]; lia
+      refine ⟨h3.1, h3.2.1, h3.2.2, hbp, ?_, fun li => ?_, by show ConLecheX86.F2.Prove.Walk.Wn.NumGeom s.regs.r14.toBitVec; rw [h14]; exact hnacc.2.1⟩
+      · show s.regs.r12.toBitVec = s.regs.rsp.toBitVec - 8 + 8#64
+        rw [h8]; exact h12.trans hsp.symm
+      ·
+        show ∃ G : SepProp, ConLecheX86.Hand.Lx.LxCells _ _ li ∗ ((fp t ↦₆₄* (pinP x t pooled pa).words _) ∗ ConLecheX86.Prove.Env.EnvCells _ _) = (s.regs.r12.toBitVec ↦₆₄ s.regs.rbx.toBitVec) ∗ G
+        rw [h12, hbx]
+        unfold PinP.words
+        rw [pointsToWords64_cons]
+        exact ⟨_, by rw [sepConj_assoc, sepConj_left_comm]⟩
   · intro s1 _
-    refine wpS_ex fun c => wpS_pu fun hφ => ?_
-    obtain ⟨hrun, hfix, hdec, hok⟩ := hφ
+    refine wpS_shift (wpS_ex fun c => wpS_pu fun hφ => ?_)
+    obtain ⟨⟨hrun, hfix, hdec, hok⟩, -⟩ := hφ
     change go x.ks x.us x.args x.vs.length x.vs.length s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat x.st =
       some (s1.regs.rax.toBitVec.toNat, c.st) at hrun
     rw [hdi, hbp0] at hrun
@@ -356,11 +375,14 @@ theorem r_gen (hl : x.lim.toNat ≤ (fp t).toNat) (kp : Kp) (pooled : Bool) (pa 
       intro q kw W h; subst h; exact hkp.2.2.1
     refine wpS_conseq (M' := Satisfies (genOut K dd x R t kp pooled pa A A4 cc)) (fun m1 hm1 => Satisfies.mono ?_ hm1) ?_
     · show memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 168)) (dd - 168) ∗
-        (lrCells (walkArgs N x t (lvSide (pinP x t pooled pa)) x.lxws cn) s.regs.r15.toBitVec s.regs.r14.toBitVec c ∗ _) ⊢ _
+        (lrCellsW (walkArgs N x t (lvSide (pinP x t pooled pa)) x.lxws cn) s.regs.r15.toBitVec s.regs.r14.toBitVec c ∗
+          (((s.regs.rsp.toBitVec - 8 + 40#64) ↦₆₄ s.regs.rdi.toBitVec) ∗ ((A ∗ (kp.mem K (fp t) ∗ A3)) ∗ R))) ⊢ _
+      have eF : ((s.regs.rsp.toBitVec - 8 + 40#64) ↦₆₄ s.regs.rdi.toBitVec) ∗ ((A ∗ (kp.mem K (fp t) ∗ A3)) ∗ R) = (A ∗ (kp.mem K (fp t) ∗ A4)) ∗ R := by
+        rw [h40, hA4]; ac_rfl
       have esd : s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - 168) = t.regs.rsp.toBitVec - BitVec.ofNat 64 dd := by
         rw [hsp]; apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
       have hup := topMem_up N x t.regs.r15.toBitVec t.regs.r14.toBitVec t.regs.rsi.toBitVec c.img c.vi t.regs.rsi.toBitVec (BitVec.ofNat 64 x.vs.length) c.ws hok.memo.1 c.li
-      rw [mem_walk N x t _ ⟨rfl, rfl, rfl⟩, esd, h14, h15, ← hup, hcc]
+      rw [eF, mem_walk N x t _ ⟨rfl, rfl, rfl⟩, esd, h14, h15, ← hup, hcc]
       exact entails_refl _
     have hInF : ∀ s' : MachineData, s'.regs.rsp = s.regs.rsp → s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = false → InF t s' :=
       fun s' a b c d => ⟨by rw [a]; exact hsp, b.trans h14, c.trans h15, d⟩
@@ -463,17 +485,23 @@ theorem r_gen (hl : x.lim.toNat ≤ (fp t).toNat) (kp : Kp) (pooled : Bool) (pa 
     refine Runs.done (Or.inl (Or.inl (Or.inr ⟨⟨h1, h2.trans h14, h3.trans h15, h4, Kept.intro⟩, Satisfies.mono ?_ hm1⟩)))
     rw [← sepConj_assoc]
     exact sepConj_mono_left (entails_anyHeap _)
-  · refine ⟨?_, ?_, hwa, hra, ?_, ?_, ?_, hea⟩
+  · refine ⟨⟨?_, ?_, hwa, hra, ⟨?_, ?_⟩, ?_, ?_, hea⟩, ?_, ?_⟩
     · show StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img
       rw [h14, h15]; exact hsa
     · show V0.acc s.regs.r14.toBitVec (N.down x.vi)
       rw [h14]; exact hva0
     · show WrOK (s.regs.r14.toBitVec + oWn) (8 * wnWords)
       rw [h14]; exact hnacc.1
+    · show ConLecheX86.Hand.Kept.WkTab.WkAcc s.regs.r14.toBitVec
+      rw [h14]; exact hnacc.2.2
     · show ConLecheX86.Hand.Lx.LxAcc s.regs.r14.toBitVec x.lxb
       rw [h14]; exact hlx
     · show RdOK (fp t) 32
       rw [hsav]; exact fun j hj => hfrd j (by lia)
+    · show RdOK (s.regs.rsp.toBitVec - 8 + 8#64) 8
+      rw [h8]; exact fun j hj => hfrd j (by lia)
+    · show RdOK (s.regs.rsp.toBitVec - 8 + 40#64) 8
+      rw [h40]; exact hfrd.sub 32 8 (by lia)
 
 end regions
 

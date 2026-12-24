@@ -13,8 +13,9 @@ open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86
   ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit
 
 namespace ConLecheX86.F2.Prove.F11.Rfv.HoleM
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt Place IsPlace)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Says)
 
-open ConLecheX86.Prove.F11 (WalkCells)
 open ConLecheX86.Prove.F11.Rfv (FvRO)
 open ConLecheX86.Prove.F11.Rfv.HoleM (Recs Mine roplain_fvro fvro_open sat_open4)
 open ConLecheX86.F2.Prove.F11.Replace
@@ -23,7 +24,7 @@ variable [XHost]
 
 /-- The contract's cells with the records' copy held twice, the second copy opened. -/
 theorem pre_open {V : Tables2} {x : RA V} {ctx : NestCtx} {prog : List NestHole} {N : Nat}
-    (hF : x.F = .holeImg ctx prog N) (S B M : BitVec 64) (img : StoreImg2) (vi : V.Img) (ws : List (BitVec 64)) :
+    (hF : x.F = .holeImg ctx prog N) (S B M : BitVec 64) (img : StoreImg2) (vi : V.Img) (ws : NumSt) :
     RCells S B M x img vi ws ⊢ ∃∗ mw : List (BitVec 64), ∃∗ cw : List (BitVec 64),
       ∃∗ nvs : List (BitVec 32), ∃∗ pvs : List (BitVec 32),
       ⌜Recs ctx N M mw cw nvs pvs⌝ ∗ (RCells S B M x img vi ws ∗ Mine M prog mw cw nvs pvs) := by
@@ -49,7 +50,7 @@ the cycle's callees (`hc`) and the cycle at every smaller reservation (`hb`); `h
 hold no read-only cell. -/
 theorem hole_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (V : Tables2) (dm dd : Nat)
     (hc : RfvCallees V dm) (hb : RBelow V dm dd) (hnoro : ∀ S vi, SepProp.NoRO (V.cells S vi)) :
-    (holeC V dm dd).Meets dd (Kraken.Labels.label! "ib_nest_hole_img") := by
+    ConLecheX86.F2.Prove.Walk.Whole.MeetsW (holeC V dm dd) (RBack fvRun dd) dd (Kraken.Labels.label! "ib_nest_hole_img") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hd64 | hd64
   · intro x R ra t hcall hargs hacc hstk
     have hmem := sysv_call_heap (by lia) hcall
@@ -67,6 +68,6 @@ theorem hole_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCod
           r_dsdone hk V dm dd hc hnoro x R ra t ctx prog N mw cw nvs pvs he hF m' hw dvs ys ls
       | .out o ls => r_out hk V dm dd x R ra t ctx prog N mw cw nvs pvs hF he o ls) .entry rfl
       ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl⟩ hm
-  · exact Contract.Meets.of_large hd64 _
+  · exact ConLecheX86.F2.Prove.Walk.Whole.MeetsW.of_large hd64 _
 
 end ConLecheX86.F2.Prove.F11.Rfv.HoleM

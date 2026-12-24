@@ -45,7 +45,7 @@ ps_lines__x_noroom:
   movq $0, 24(%rsp)
   jmp ps_lines__app_on⸩
 
-/-- `ps_lines__x_arg:` (30 instructions). -/
+/-- `ps_lines__x_arg:` (31 instructions). -/
 def c_x_arg : Program := ⸨prog|
 ps_lines__x_arg:
   cmpb $44, (%rdx)
@@ -76,10 +76,11 @@ ps_lines__x_arg:
   movq (%rdx), %rax
   cmpq 0(%rsp), %rax
   jne ps_lines__x_fnum2
-  movl %r11d, %edi
-  jmp ps_lines__x_ie1⸩
+  jmp ps_lines_more__x_prev
+  xorl %eax, %eax
+  retq⸩
 
-/-- `ps_lines__x_tab:` (17 instructions). -/
+/-- `ps_lines__x_tab:` (9 instructions). -/
 def c_x_tab : Program := ⸨prog|
 ps_lines__x_tab:
   movq 14(%rbx), %rax
@@ -87,18 +88,22 @@ ps_lines__x_tab:
   imulq %rax, %rcx
   shrq $52, %rcx
   cmpq 2097152(%r14,%rcx,8), %rax
-  jne ps_lines__x_slow
+  jne ps_lines_more__x_short
   movl 2129924(%r14,%rcx,8), %edx
   movl 2129920(%r14,%rcx,8), %esi
-  movl 3112960(%r14,%rcx,4), %ecx
+  movl 3112960(%r14,%rcx,4), %ecx⸩
+
+def c_x_tabin : Program := ⸨prog|
+ps_lines__x_tab_in:
   leaq 14(%rbx,%rdx), %rdx
   movq (%rdx), %rax
   cmpq 0(%rsp), %rax
   jne ps_lines__x_fnum2
   cmpq %r12, 6(%rdx,%r10)
   jne ps_lines__x_fnum2
-  movl %r11d, %edi
-  jmp ps_lines__x_ie1⸩
+  jmp ps_lines_more__x_prev
+  xorl %eax, %eax
+  retq⸩
 
 /-- `ps_lines__x_on:` (29 instructions). -/
 def c_x_on : Program := ⸨prog|
@@ -250,7 +255,7 @@ ps_lines__x_ie2:
   jne ps_lines__x_end_old
   leaq 31(%rdx,%r10,2), %rbx⸩
 
-/-- `ps_lines__x_any:` (7 instructions). -/
+/-- `ps_lines__x_any:` (8 instructions). -/
 def c_x_any : Program := ⸨prog|
 ps_lines__x_any:
   movl %edi, %eax
@@ -258,8 +263,9 @@ ps_lines__x_any:
   cmovbl %esi, %eax
   cmpl %r11d, %eax
   je ps_lines__x_mk
-  leaq 3(%rax), %rax
-  jmp ps_lines__x_nold⸩
+  jmp ps_lines_more__x_look
+  xorl %eax, %eax
+  xorl %eax, %eax⸩
 
 /-- `ps_lines__x_nmade:` (9 instructions). -/
 def c_x_nmade : Program := ⸨prog|
@@ -1257,7 +1263,7 @@ ps_lines__z_noroom:
   movq $0, 24(%rsp)
   jmp ps_lines__app_on⸩
 
-/-- `ps_lines__z_arg:` (34 instructions). -/
+/-- `ps_lines__z_arg:` (35 instructions). -/
 def c_z_arg : Program := ⸨prog|
 ps_lines__z_arg:
   cmpb $44, (%rdx)
@@ -1292,10 +1298,11 @@ ps_lines__z_arg:
   movq (%rdx), %rax
   cmpq 0(%rsp), %rax
   jne ps_lines__z_fnum2
-  movl %r11d, %edi
-  jmp ps_lines__z_ie1⸩
+  jmp ps_lines_more__z_prev
+  xorl %eax, %eax
+  retq⸩
 
-/-- `ps_lines__z_tab:` (17 instructions). -/
+/-- `ps_lines__z_tab:` (9 instructions). -/
 def c_z_tab : Program := ⸨prog|
 ps_lines__z_tab:
   movq 14(%rbx), %rax
@@ -1303,18 +1310,22 @@ ps_lines__z_tab:
   imulq %rax, %rcx
   shrq $52, %rcx
   cmpq 2097152(%r14,%rcx,8), %rax
-  jne ps_lines__z_slow
+  jne ps_lines_more__z_short
   movl 2129924(%r14,%rcx,8), %edx
   movl 2129920(%r14,%rcx,8), %esi
-  movl 3112960(%r14,%rcx,4), %ecx
+  movl 3112960(%r14,%rcx,4), %ecx⸩
+
+def c_z_tabin : Program := ⸨prog|
+ps_lines__z_tab_in:
   leaq 14(%rbx,%rdx), %rdx
   movq (%rdx), %rax
   cmpq 0(%rsp), %rax
   jne ps_lines__z_fnum2
   cmpq %r12, 6(%rdx,%r10)
   jne ps_lines__z_fnum2
-  movl %r11d, %edi
-  jmp ps_lines__z_ie1⸩
+  jmp ps_lines_more__z_prev
+  xorl %eax, %eax
+  retq⸩
 
 /-- `ps_lines__z_on:` (36 instructions). -/
 def c_z_on : Program := ⸨prog|
@@ -1477,7 +1488,7 @@ ps_lines__z_ie2:
   jne ps_lines__z_end_old
   leaq 31(%rdx,%r10,2), %rbx⸩
 
-/-- `ps_lines__z_any:` (7 instructions). -/
+/-- `ps_lines__z_any:` (8 instructions). -/
 def c_z_any : Program := ⸨prog|
 ps_lines__z_any:
   movl %edi, %eax
@@ -1485,8 +1496,9 @@ ps_lines__z_any:
   cmovbl %esi, %eax
   cmpl %r11d, %eax
   je ps_lines__z_mk
-  leaq 3(%rax), %rax
-  jmp ps_lines__z_nold⸩
+  jmp ps_lines_more__z_look
+  xorl %eax, %eax
+  xorl %eax, %eax⸩
 
 /-- `ps_lines__z_nmade:` (9 instructions). -/
 def c_z_nmade : Program := ⸨prog|
@@ -2394,14 +2406,14 @@ ps_lines__z_slow:
 
 /-- The blocks of the loop, in the text's order: they stand at the end of the routine. -/
 def lcode : Program :=
-  c_app_re ++ c_x_set ++ c_x_go ++ c_x_noroom ++ c_x_arg ++ c_x_tab ++ c_x_on ++ c_x_ie1 ++ c_x_mk ++ c_x_wrap ++
+  c_app_re ++ c_x_set ++ c_x_go ++ c_x_noroom ++ c_x_arg ++ c_x_tab ++ c_x_tabin ++ c_x_on ++ c_x_ie1 ++ c_x_mk ++ c_x_wrap ++
   c_x_carry ++ c_x_fnum2 ++ c_x_ie2 ++ c_x_any ++ c_x_nmade ++ c_x_nfar ++ c_x_nfarw ++ c_x_nfirst ++ c_x_nsame ++
   c_x_non ++ c_x_nlook ++ c_x_nold ++ c_x_ntab ++ c_x_nmiss ++ c_x_nbeh ++ c_x_found ++ c_x_fshort1 ++ c_x_fshort2 ++
   c_x_ffar2 ++ c_x_ffar ++ c_x_ffar3 ++ c_x_out ++ c_kl ++ c_kl_body ++ c_kl_name ++ c_kl_type ++ c_kl_app ++
   c_kl_oth ++ c_kl_k2 ++ c_kl_k3 ++ c_kl_k4 ++ c_kl_nmiss ++ c_kl_nput ++ c_kl_tmiss ++ c_kl_tput ++ c_kl_slow ++
   c_kp ++ c_kp_body ++ c_kp_name ++ c_kp_type ++ c_kp_app ++ c_kp_lam ++ c_kp_oth ++ c_kp_k2 ++ c_kp_k3 ++ c_kp_k4 ++
   c_kp_nmiss ++ c_kp_nput ++ c_kp_tmiss ++ c_kp_tput ++ c_kp_slow ++ c_kl_wrap ++ c_kp_wrap ++ c_x_end ++ c_x_end_pi ++
-  c_x_end_old ++ c_x_gen ++ c_x_slow ++ c_z_nine ++ c_z_go ++ c_z_noroom ++ c_z_arg ++ c_z_tab ++ c_z_on ++ c_z_ie1 ++
+  c_x_end_old ++ c_x_gen ++ c_x_slow ++ c_z_nine ++ c_z_go ++ c_z_noroom ++ c_z_arg ++ c_z_tab ++ c_z_tabin ++ c_z_on ++ c_z_ie1 ++
   c_z_mk ++ c_z_wrap ++ c_z_carry ++ c_z_fnum2 ++ c_z_ie2 ++ c_z_any ++ c_z_nmade ++ c_z_nfar ++ c_z_nfarw ++
   c_z_nfirst ++ c_z_nsame ++ c_z_non ++ c_z_nlook ++ c_z_nold ++ c_z_ntab ++ c_z_nmiss ++ c_z_nbeh ++ c_z_found ++
   c_z_fshort1 ++ c_z_fshort2 ++ c_z_ffar2 ++ c_z_ffar ++ c_z_ffar3 ++ c_z_out ++ c_ql ++ c_ql_body ++ c_ql_name ++

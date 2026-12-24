@@ -36,7 +36,7 @@ variable [XHost]
 
 theorem b5_at {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) :
     XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b5 (k + b0.length + b1.length + b4.length + b4a.length) := by
-  have h : XInfixAt (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ (b6o ++ b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m) ++ (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j) ++ b8 ++ b9 ++ b10 ++ b11 ++ b12) k := hk
+  have h : XInfixAt (b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ (b6o ++ b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m) ++ (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j) ++ b8 ++ b9 ++ (b10 ++ b10o) ++ b11 ++ b12) k := hk
   exact X86WP.Loop.infix_right_at
     (infix_append_left (infix_append_left (infix_append_left (infix_append_left
       (infix_append_left (infix_append_left (infix_append_left h)))))))

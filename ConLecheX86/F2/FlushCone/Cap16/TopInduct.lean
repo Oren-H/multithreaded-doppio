@@ -36,7 +36,7 @@ every placement of the text. -/
 theorem induct_region {V : Tables2} (hC : Callees V)
     (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us)
     {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) : InductRegion V := by
-  intro x hsrc R ra t
+  intro x _ R ra t
   xenter hk
   have hpre' : Regs x t s := hpre
   obtain ⟨h14, h15, hsp, hdf, hal, hkept, hargs, hacc⟩ := hpre'
@@ -72,15 +72,7 @@ theorem induct_region {V : Tables2} (hC : Callees V)
       BitVec.toNat_ofNat]
     have := Nat.mod_le (8 * gh.i + 20) (2 ^ 64)
     unfold valJ at hj1; lia
-  have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit (scrW x) := by
-    unfold ScratchAcc; rw [hlim]
-    by_cases hpl : x.pl ≤ x.img.us.length
-    · refine hsa.2.1.within ?_
-      rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
-      have := Nat.mod_le (8 * x.pl) (2 ^ 64)
-      simp only [scrW, List.length_drop]; lia
-    · have e : (scrW x).length = 0 := by simp only [scrW, List.length_drop]; lia
-      rw [e]; exact RdOK.zero _
+  have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit gh.sc.old := hinv.scr_acc hsa
   xrun hk
   xcallHe hC.field with (fa x gh) (frame := F)
   case F => exact Fr x R ra t gh
@@ -98,7 +90,7 @@ theorem induct_region {V : Tables2} (hC : Callees V)
   case hargs =>
     simp only [fieldC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
-    refine ⟨by rw [hrbx]; rfl, by simp [fa], hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv.litres,
+    refine ⟨by rw [hrbx]; rfl, by simp [fa], hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hinv.src_is⟩, hinv.litres,
       hinv.scratch, hinv.src_agree, ?_, hlive, ⟨hfit.1, ?_⟩, hinv.pads⟩
     · show gh.img.limit ≤ x.sb
       rw [hlim]; exact hZ.below_scratch

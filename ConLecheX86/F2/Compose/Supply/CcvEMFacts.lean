@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Supply.CcvE
 import ConLecheX86.F2.Compose.Supply.PartCcvFacts
 import ConLecheX86.F2.Compose.TierF11M
@@ -188,7 +188,7 @@ noncomputable abbrev theCcvEM (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.V
   (ConLecheX86.F2.Compose.TierM.theTierMR M L).toCcvE (ConLecheX86.F2.Compose.Tier.theColdM3 L2) theHlb
     (ccvFactsM M L) cap
 
-theorem lpsNodupW_atM {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem lpsNodupW_atM {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) :
     ∀ cap, (CcvI.lpsNodupW (theCcvEM M L cap)).Meets 0 (Kraken.Labels.label! "lps_nodup") := by
   intro cap

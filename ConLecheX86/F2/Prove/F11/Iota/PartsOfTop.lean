@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.Iota.PartsOfAsm
 import ConLecheX86.F2.Prove.F11.Iota.Contracts
 import ConLecheX86.F2.Prove.F11.Iota.PartsOfForms
@@ -64,7 +65,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11.Iota ConLecheX86.Prove.F11.Io
 
 open_if_ns ConLecheX86.F2.Prove.F11.Iota
 
-theorem code_eq_textF2 : ConLecheX86.Prove.F11.Iota.PartsOfT.code = ConLecheX86.Text.F2.fn.ib_iota_parts_of := by
+theorem code_eq_textF2 : ConLecheX86.Prove.F11.Iota.PartsOfT.code = ConLecheX86.Text.Version37.fn.ib_iota_parts_of := by
   rfl
 
 variable [XHost] (T : TierI)
@@ -72,11 +73,11 @@ variable [XHost] (T : TierI)
 /-- **`ib_iota_parts_of`** meets `iotaPartsOfC` once the regions of the two
 loop heads hold. -/
 theorem ib_iota_parts_of_meets_of_loops {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_iota_parts_of k)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_iota_parts_of k)
     (nd : Nat) (hnd : nd + 64 ≤ cStackSlack)
     (hal : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
     (hsp : (@ConLecheX86.F2.Prove.F11.G0.stripPisC _ RState T.I).Meets 0 (Kraken.Labels.label! "ib_strip_pis"))
-    (hll : (liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose"))
+    (hll : (liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_ln"))
     (hpt : (piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele"))
     (hsl : (spineLenK T nd).Meets 0 (Kraken.Labels.label! "spine_len"))
     (hsf : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill"))

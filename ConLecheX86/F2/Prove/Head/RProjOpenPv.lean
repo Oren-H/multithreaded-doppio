@@ -51,7 +51,7 @@ omit [XHost] in
 /-- A variable's number. -/
 theorem bvar_words {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h : Nat} {j : Nat} (hv : st.viewE? h = some (.bvar j)) :
     u64At img.us (h + 2) = BitVec.ofNat 64 j ∧ h + 4 ≤ img.us.length := by
-  have hF : u64At img.us (h + 2) = BitVec.ofNat 64 j := ConLecheX86.F2.Prove.F7.Infer.Body.Proj.fields_of_view hok.arena hv
+  have hF : u64At img.us (h + 2) = BitVec.ofNat 64 j := (ConLecheX86.F2.Prove.F7.Infer.Body.Proj.fields_of_view hok.arena hv).1
   have hs := (live_facts2 hok hv).2.2.2.1
   have hu : (Node.e (.bvar j)).units = 6 := rfl
   rw [hu] at hs

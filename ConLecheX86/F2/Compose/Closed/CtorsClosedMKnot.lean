@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Supply.UnresAt
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Closed.CtorsClosedMClosed
 import ConLecheX86.F2.Compose.Supply.CtorsPortM
 import ConLecheX86.F2.Compose.Supply.CcvEM
@@ -29,6 +30,8 @@ import ConLecheX86.Hand.F2.Compose.TierF11MR
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 import ConLecheX86.F2.Compose.Supply.LitFlagsAt
 import ConLecheX86.Hand.Compose.NamesFirstClosed
+import ConLecheX86.F2.Compose.Supply.ZeroWordsText
+import ConLecheX86.F2.Compose.Supply.BlockWalks
 
 open Kraken.X64
 
@@ -45,7 +48,7 @@ namespace ConLecheX86.F2.Compose.Closed.CtorsClosedMKnot
 
 theorem ctors_closedM
     (openPisC_wkE_fM : ConLecheX86.F2.Compose.Supply.IdxM.OpenPisCWkEFM) :
-    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL →
       ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
@@ -56,6 +59,7 @@ theorem ctors_closedM
   have hV : (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V =
       ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL :=
     ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
   obtain ⟨_, h_hl⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_has_loose_bvar
   obtain ⟨_, h_lp⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_all_lparams_defined
   obtain ⟨_, h_ww⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
@@ -79,14 +83,17 @@ theorem ctors_closedM
         (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn h_ww))
       (nd := ConLecheX86.F2.Prove.F9.Arms.calleeNeed) (Nat.le_refl _)
       (fun _ _ _ h => ConLecheX86.F2.Prove.View.sorryLive_of_hOKW h.1 h.2.2.2.1)
-      (ConLecheX86.F2.Prove.F9.CrHrunM.cv_resolve_meets_viewMR M (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
+      (let ⟨_, hb⟩ := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.walksB
+      let ⟨_, _, _, _, _, _, _, _, _, _, q⟩ := ConLecheX86.F2.Prove.Walk.WalksBCode.placed hb
+      ConLecheX86.F2.Prove.F9.CrHrunM.cv_resolve_meets_viewMR M (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
         (by decide) V.WL hV
-        (by rw [ConLecheX86.F2.Prove.F9.UcCodeR.code_eq_text]; exact h_uc) h_cr h_ef
+        (by rw [ConLecheX86.F2.Prove.F9.UcCodeR.code_eq_text]; exact h_uc) h_cr q.cr h_ef
         (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_stored_at (ro := ro))
-        (ConLecheX86.F2.Compose.Supply.LitFlagsAt.lit_ok_at (ro := ro) 2)
+        (ConLecheX86.F2.Compose.Supply.UnresAt.unres_at (ro := ro))
         (ConLecheX86.F2.Prove.Kept.Fresh.X.resMarkX_meets_text h_rw)
-        (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn h_ww))
-  have hleq : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+        (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn h_ww)
+        ConLecheX86.F2.Compose.Supply.ZeroWords.look_ok ConLecheX86.F2.Compose.Supply.ZeroWords.clear_ok ConLecheX86.F2.Compose.Supply.ZeroWords.leaf_ok)
+  have hleq : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
       (vi0 : ConLecheX86.Prove.Store.StoreTImg),
       (ConLecheX86.F2.Prove.Lvl.LvlC.leqC (ConLecheX86.Hand.Prove.Lvl.LlqT.llqT (ConLecheX86.F2.Compose.Bridge.wTg vi0))).Meets 0
         (Kraken.Labels.label! "lvl_leq") := by

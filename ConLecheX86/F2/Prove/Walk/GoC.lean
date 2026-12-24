@@ -1,4 +1,9 @@
 import ConLecheX86.F2.Prove.Walk.InstRevStable
+import ConLecheX86.F2.Prove.Walk.WkCode
+import ConLecheX86.F2.Prove.Walk.WkDeepCode
+import ConLecheX86.F2.Prove.Walk.WasCode
+import ConLecheX86.F2.Prove.Walk.WkBackCode
+import ConLecheX86.F2.Prove.Walk.SpineCode
 import ConLecheX86.Prove.Walk.Memo
 import ConLecheX86.Prove.Walk.Wrap
 import ConLecheX86.Prove.Cap16.ZeroSide.Defs
@@ -225,6 +230,11 @@ structure CalleesM (V : Tables2) (dm : Nat) : Prop where
   wrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")
   /-- Called by `inst_rev_n_clear`, when the numbers of the walks are used up. -/
   zero : ConLecheX86.Prove.Cap16.ZeroSide.zwC.Meets 0 (Kraken.Labels.label! "cap_zero_words")
+  wk : ∃ k, XInfixAt WkCode.code_walk_keep k
+  deep : ∃ k, XInfixAt WkDeepCode.code_walk_deep k
+  spine : ∃ k, XInfixAt SpineCode.code_inst_rev_q k
+  was : ∃ k, XInfixAt WasCode.code_walk_was k
+  back : ∃ k, XInfixAt WkBackCode.code_wk_back k
   decl : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us
   dm_lt : dm < 2 ^ 64
   /-- `inst_rev_go_n` with `inst_rev_n_old` writes 64 bytes below the stack's limit: 48 and these. -/

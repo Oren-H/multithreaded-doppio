@@ -2,6 +2,7 @@ import ConLecheX86.F2.Prove.F7.DefeqBody
 import ConLecheX86.F2.Prove.F7.QuickDefeq
 import ConLecheX86.F2.Prove.F7.V13.ArmNe
 import ConLecheX86.F2.Prove.F7.V13.CtorTarget
+import ConLecheX86.F2.Prove.F7.ByteLit.TailAt
 import ConLecheX86.Prove.Walk.AbsModel
 
 open Kraken.X64
@@ -108,6 +109,40 @@ def cuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData
     | .full _ => fun _ => 2
     | .second .. => fun _ => 1
     | .lazy .. => fun _ => 0
+
+theorem mid_tail {n : Nat}
+    (hlz : (armNeC V K (fun e k fe => M3c.defeqLazyLHF2 e k fe (PI k fe) (LDS e k fe) (LR e k fe)) n).Meets 0 (Kraken.Labels.label! "defeq_lazy"))
+    {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t s st : MachineData} {x' : KImg V} {σ' : RState} {φ' : Nat} {a' b' : Handle}
+    (hpre : MidPre V K PI LDS LR n x t x' σ' φ' a' b'
+      (M3c.defeqLazyLHF2 x.e (K x.fe n x.e) x.fe (PI (K x.fe n x.e) x.fe) (LDS x.e (K x.fe n x.e) x.fe) (LR x.e (K x.fe n x.e) x.fe) x.a.d a' b') s)
+    (hne : a' ≠ b') (harea : StackArea x.lo t.regs.rsp.toBitVec) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8)
+    (hdi : st.regs.rdi.toBitVec.toNat = a') (hsi : st.regs.rsi.toBitVec.toNat = b') (hdx : st.regs.rdx.toBitVec.toNat = x.a.d)
+    (hrsp : st.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 40#64) (hsaved : Kraken.X64.SysV.SavedRegs t st) (hdf : st.df = false) (hkept : Kept t st)
+    {M : DataMem → Prop} (hM : ∀ mm, M mm → mm ⊨ MidMem V x R ra t x' φ' s.regs.rsp.toBitVec) {T : MachineState → Prop}
+    (hT : ∀ st, (armC V K (fun e k fe => M3c.defeqBodyLH e k fe (M3c.defeqLazyLHF2 e k fe (PI k fe) (LDS e k fe) (LR e k fe))) n).Outcome 0 x R ra t st → T st) :
+    ExitS (fun a s' => Runs a s' T) (Kraken.Labels.label! "defeq_lazy") st M := by
+  obtain ⟨hc, hs14, hs15, -, -, h14, h15, -, -, -, hrep, hG, hX, hΦ, hX_pk, hφn, hφt, hla, hlb, hrun, hlim, hcn, hslk, -, hacc, -, -, -⟩ := hpre
+  have ht : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec := hrsp.trans hc
+  have hrt : st.regs.rsp = t.regs.rsp := by rw [← UInt64.ofBitVec_toBitVec st.regs.rsp, ht, UInt64.ofBitVec_toBitVec]
+  refine ConLecheX86.F2.Prove.F7.tail_exit_at V hlz x x' σ' φ' (⟨a', b', x.a.d⟩ : HHD) id hG hX hΦ hX_pk hT ?_ hrt hsaved hkept hdf (by rw [ht]; exact hal) ?_ ?_
+    (fun v σ2 h => hrun.trans h) rfl rfl (fun _ _ _ h => h)
+  · intro mm hmm
+    have hm := hM mm hmm
+    have h40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by unfold cStackSlack at hslk; lia
+    rw [ht, ← hc, ProofIrrel.frame5 (by rw [hc]; exact h40)]
+    obtain ⟨e8, e16, e24, e32, e40⟩ := add40_lits s.regs.rsp.toBitVec
+    rw [e8, e16, e24, e32, e40]
+    simp only [MidMem] at hm
+    have hm' := Satisfies.mono (sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
+      (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (pointsTo64_memRegion _ _)))))) hm
+    simp only [KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
+    xsep hm'
+  · refine ⟨?_, ?_, ⟨⟨hdi, hsi, hdx, hla, hlb⟩, hne⟩, hrep, Nat.le_trans hΦ hφn, Nat.le_trans hΦ hφt, hlim, ?_⟩
+    · show st.regs.r14.toBitVec = x.S; rw [hsaved.2.2.2.2.1, ← hs14]; exact h14
+    · show st.regs.r15.toBitVec = x.B; rw [hsaved.2.2.2.2.2, ← hs15]; exact h15
+    · show x.lo.toNat + 0 ≤ st.regs.rsp.toBitVec.toNat; rw [ht]; lia
+  · refine ⟨hacc.of_geom hG, trivial, ?_⟩
+    show StackArea x.lo st.regs.rsp.toBitVec; rw [ht]; exact harea
 
 set_option maxHeartbeats 4000000 in
 /-- **The region at `defeq_body`**: the three tests before the guard and the frame. In the plain tower a free variable in either

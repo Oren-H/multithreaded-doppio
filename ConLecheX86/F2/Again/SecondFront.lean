@@ -78,21 +78,20 @@ theorem frontBody_view {a : CallArgs} {q : FrontGhost (MMi a).I} {lo r : BitVec 
     ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom (mapAtOf a).M (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) ∗ anyHeap))) ?_
   exact sepConj_mono_right (entails_anyHeap _)
 
-/-- `second_view` at a map that is the small one. -/
-theorem second_view_at {L2 : ConLecheX86.Model.Lim2} {M : LMap} {p : Places} {L Lw : Nat} (hM : M = small L) {B : BitVec 64} {inl : Nat} {σ : St L2} {st : ConLecheX86.Model.Store}
+theorem second_view_at_in {L2 : ConLecheX86.Model.Lim2} {M : LMap} {p : Places} {L Lw : Nat} (hM : M = small L) {B : BitVec 64} {inl : Nat} {σ : St L2} {st : ConLecheX86.Model.Store}
     {img img' : StoreImg2} {tv tv' : StoreTImg} {lsp : List (BitVec 64)} {lw : List (BitVec 32)} {hs : List (BitVec 32)} {wi : ConLecheX86.Prove.F1.PgView.LImg} {a : CallArgs}
-    {cg : ConLecheX86.Compose.OuterCap.CapG} {d : ConLecheX86.Prove.F1.Decl.DeclImg} {ob : BitVec 64} {os : List (BitVec 32)} {Fl Fr G : SepProp} {m0 m1 : DataMem} (hp : AtPlaces p L a inl σ hs d ob os)
+    {cg : ConLecheX86.Compose.OuterCap.CapG} {d : ConLecheX86.Prove.F1.Decl.DeclImg} {ob : BitVec 64} {os : List (BitVec 32)} {Fl Fr G : SepProp} {m0 m1 : DataMem} {Reg : BitVec 64 → HeapCell → Prop} {g0 : Heap} (hK : ByKind Reg) (hp : AtPlaces p L a inl σ hs d ob os)
     (hf : Fits img tv) (hlsp : 8 * lsp.length ≤ 2 ^ 64) (hFl : Loose (Outside1 p) Fl ⊢ Fl)
     (hk : ConLecheX86.Check.V2.DomKeep.SameKeys m0 m1) (ho : SameOut (Outside1 p) m0 m1)
-    (h0 : m0 ⊨ (((ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ VW (OFM (L2 := L2) M Lw) M p.S B σ (gE M Lw p.S inl st img tv lsp lw hs wi a cg)) ∗
-      ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os) ∗ Fl) ∗ Fr)
+    (hg0 : Has g0 (((ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ VW (OFM (L2 := L2) M Lw) M p.S B σ (gE M Lw p.S inl st img tv lsp lw hs wi a cg)) ∗
+      ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os) ∗ Fl)) (hr : ∀ x c, g0.phys x = some c → Reg x c) (h0 : m0 ⊨ exactly g0 ∗ Fr)
     (h1 : m1 ⊨ (StoreCells2 B p.S img' ∗ wT.cells p.S tv') ∗ G) (hsp : SamePlaces img img' tv tv') (hg : Grow2 img img')
     (hi : GenImgsOK2 σ.rs.store img' tv'.gen) (hb : BvarOK σ.rs.store tv'.bv) :
     ∃ (lsp' : List (BitVec 64)) (lw' : List (BitVec 32)) (sbuf' : List (BitVec 8)), lsp'.length = lsp.length ∧ lw'.length = lw.length ∧ sbuf'.length = wi.sbuf.length ∧
-      m1 ⊨ (((ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ VW (OFM (L2 := L2) M Lw) M p.S B σ (gE M Lw p.S inl st img' tv' lsp' lw' hs { wi with sbuf := sbuf' } a cg)) ∗
-        ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os) ∗ Fl) ∗ Loose (Outside1 p) Fr := by
+      ∃ g1 : Heap, Has g1 (((ConLecheX86.Prove.F1.Decl.DeclCells p.S d ∗ VW (OFM (L2 := L2) M Lw) M p.S B σ (gE M Lw p.S inl st img' tv' lsp' lw' hs { wi with sbuf := sbuf' } a cg)) ∗
+        ConLecheX86.Prove.F9.Decl.OrderCells p.S ob os) ∗ Fl) ∧ (∀ x c, g1.phys x = some c → Reg x c) ∧ m1 ⊨ exactly g1 ∗ Loose (Outside1 p) Fr := by
   subst hM
-  exact second_view (ConLecheX86.F2.Prove.View.wholeLaws L2) hp hf hlsp hFl hk ho h0 h1 hsp hg hi hb
+  exact second_view_in hK (ConLecheX86.F2.Prove.View.wholeLaws L2) hp hf hlsp hFl hk ho hg0 hr h0 h1 hsp hg hi hb
 
 /-- The arena's room may hold any bytes. -/
 theorem room_stays {W : Nat → Prop} (M : LMap) (S B : BitVec 64) :
@@ -211,21 +210,21 @@ theorem small_fits {a : CallArgs} (hok : ElOK a) {L : Nat} (hM : (mapAtOf a).M =
   have e4 : (small L).cLimb = 536871424 := rfl
   exact ⟨by rw [e1, e2, e3]; lia, by rw [e4]; decide⟩
 
-/-- **The junction, true once more behind `cap_restart`.** What stood beside it (`Fr`) is there with other bytes in `Outside1`. -/
-theorem second_start {a : CallArgs} {L : Nat} (hok : ElOK a) (hM : (mapAtOf a).M = small L) (q : FrontGhost (MMi a).I) {lo r : BitVec 64}
+theorem second_start_in {a : CallArgs} {L : Nat} (hok : ElOK a) (hM : (mapAtOf a).M = small L) (q : FrontGhost (MMi a).I) {lo r : BitVec 64}
     (hq : frontPure (MMi a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) lo q) (hE : ERec2 a q.g0) (hA : AtEntry a q.g0) (hro : ROApart a q)
-    {m0 m1 : DataMem} {Fr G : SepProp} (hk : ConLecheX86.Check.V2.DomKeep.SameKeys m0 m1) (ho : SameOut (Outside1 (placesOf a q)) m0 m1)
-    (h0 : m0 ⊨ frontBody a q lo r ∗ Fr) {x : RsArgs} {t s : MachineData} (hxS : x.S = Wof a) (hxB : x.B = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
+    {m0 m1 : DataMem} {Fr G : SepProp} {Reg : BitVec 64 → HeapCell → Prop} {g0 : Heap} (hK : ByKind Reg) (hk : ConLecheX86.Check.V2.DomKeep.SameKeys m0 m1) (ho : SameOut (Outside1 (placesOf a q)) m0 m1)
+    (hg0 : (frontBody a q lo r).holds g0) (hr : ∀ x c, g0.phys x = some c → Reg x c) (h0 : m0 ⊨ exactly g0 ∗ Fr) {x : RsArgs} {t s : MachineData} (hxS : x.S = Wof a) (hxB : x.B = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
     (hx0 : x.img0 = (gOf q).w.img) (hxg : x.g0 = (gOf q).w.tv.gen) (hxst : x.st = (sOf q).rs.store) (htb : x.tb = (gOf q).w.tv.bv.base) (h1 : m1 ⊨ capRestartC.post x t s ∗ G) :
     ∃ q' : FrontGhost (MMi a).I, SameWitness q q' ∧ frontPure (MMi a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) lo q' ∧ ERec2 a q'.g0 ∧ AtEntry a q'.g0 ∧
-      m1 ⊨ frontBody a q' lo r ∗ Loose (Outside1 (placesOf a q)) Fr := by
+      ∃ g1 : Heap, (frontBody a q' lo r).holds g1 ∧ (∀ x c, g1.phys x = some c → Reg x c) ∧ m1 ⊨ exactly g1 ∗ Loose (Outside1 (placesOf a q)) Fr := by
+  have hg0 : Has g0 (frontBody a q lo r) := hg0
   obtain ⟨img', g', bv, ⟨p1, p2, p4, p5, p6, p7, p10⟩, h2⟩ := post_store h1
   rw [hxS, hxB] at h2
   rw [hx0] at p2 p4 p5 p6
   rw [hxg] at p7
   rw [hxst] at p1 p10
   rw [htb] at p10 h2
-  obtain ⟨⟨hio, htv, -, -, hko⟩, hhs⟩ := ConLecheX86.F2.Prove.F9.IfaceWholeM.inv_ofW _ _ _ _ _ _ _ _ (frontBody_view (Satisfies.mono (sepConj_mono_right (entails_anyHeap _)) h0))
+  obtain ⟨⟨hio, htv, -, -, hko⟩, hhs⟩ := ConLecheX86.F2.Prove.F9.IfaceWholeM.inv_ofW _ _ _ _ _ _ _ _ (frontBody_view (Satisfies.mono (sepConj_mono (by rintro _ rfl; exact hg0) (entails_anyHeap _)) h0))
   obtain ⟨hend, hlim⟩ := small_fits hok hM
   obtain ⟨⟨st, img, tv, lsp, lw, hs, wi, cg, hg⟩, hSP⟩ := hA
   have hf := fits_of hok hio htv hSP.us
@@ -234,22 +233,22 @@ theorem second_start {a : CallArgs} {L : Nat} (hok : ElOK a) (hM : (mapAtOf a).M
   have htop : (gOf q).w.img.top = (sOf q).rs.store.top := hio.top
   have hbl : bv.length = (gOf q).w.tv.bv.slots.length := p10.len.trans htv.1.len.symm
   have hold : ∀ u, u < (sOf q).rs.store.top → img'.us.getD u 0 = (gOf q).w.img.us.getD u 0 := fun u hu => p2.old u (htop ▸ hu)
-  rw [frontBody_eq] at h0
+  rw [frontBody_eq] at hg0
   have hg' : gOf q = gE (mapAtOf a).M (mapAtOf a).Lw (Wof a) a.b.size st img tv lsp lw hs wi a cg := hg
   have e1 : (gOf q).w.img = img := by rw [hg']; rfl
   have e2 : (gOf q).w.tv = tv := by rw [hg']; rfl
   have e3 : (gOf q).w.hs = hs := by rw [hg']; rfl
   have e4 : (gOf q).w.kept.lsp = lsp := by rw [hg']; rfl
-  rw [hg'] at h0
+  rw [hg'] at hg0
   rw [e1] at p2 p4 p5 p6 hf
   rw [e2] at p7 p10 h2 hbl hf
   rw [e3] at hP
   rw [e4] at hl8
-  obtain ⟨lsp', lw', sbuf', f1, f2, f3, h3⟩ := second_view_at (p := placesOf a q) (L2 := (mapAtOf a).M.lim2 a.b.size) (Lw := (mapAtOf a).Lw) (B := ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
+  obtain ⟨lsp', lw', sbuf', f1, f2, f3, g1, h3, hr1, hm1⟩ := second_view_at_in (p := placesOf a q) (L2 := (mapAtOf a).M.lim2 a.b.size) (Lw := (mapAtOf a).Lw) (B := ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
     (tv' := ⟨⟨tv.bv.base, bv⟩, g'⟩) (Fl := memRegion lo (r.toNat - lo.toNat) ∗ ConLecheX86.F2.Prove.F9.ClCheckCap.topRoom (mapAtOf a).M (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a))
-    hM hP hf hl8 (entails_trans loose_sepConj (sepConj_mono loose_region (room_stays _ _ _))) hk ho h0 h2 ⟨p2.len, p4, p5, p6, p7, rfl, hbl⟩ p2 p1 p10
+    hM hK hP hf hl8 (entails_trans loose_sepConj (sepConj_mono loose_region (room_stays _ _ _))) hk ho hg0 hr h0 h2 ⟨p2.len, p4, p5, p6, p7, rfl, hbl⟩ p2 p1 p10
   refine ⟨withG q (gE (mapAtOf a).M (mapAtOf a).Lw (Wof a) a.b.size st img' ⟨⟨tv.bv.base, bv⟩, g'⟩ lsp' lw' hs { wi with sbuf := sbuf' } a cg), ⟨rfl, rfl, rfl, rfl, rfl, e3.symm, ?_⟩,
-    frontPure_again hq hold ?_, eRec2_again hq.1 hE hold ?_ ?_ ?_ ?_, ⟨⟨st, img', _, lsp', lw', hs, _, cg, rfl⟩, ?_⟩, ?_⟩
+    frontPure_again hq hold ?_, eRec2_again hq.1 hE hold ?_ ?_ ?_ ?_, ⟨⟨st, img', _, lsp', lw', hs, _, cg, rfl⟩, ?_⟩, g1, ?_, hr1, hm1⟩
   · rw [e1]; exact p2.len
   · rw [hg']; rfl
   · rw [hg']; rfl
@@ -260,6 +259,7 @@ theorem second_start {a : CallArgs} {L : Nat} (hok : ElOK a) (hM : (mapAtOf a).M
     rw [e1, e2] at hSP
     exact ⟨p2.len.trans hSP.us, p4.base.trans hSP.app, Nat.le_trans (Nat.le_of_eq p4.lg) hSP.appLg, p5.base.trans hSP.lam, Nat.le_trans (Nat.le_of_eq p5.lg) hSP.lamLg,
       p6.base.trans hSP.pi, Nat.le_trans (Nat.le_of_eq p6.lg) hSP.piLg, p7.base.trans hSP.gen, Nat.le_trans (Nat.le_of_eq p7.lg) hSP.genLg, hSP.bv⟩
-  · rw [frontBody_eq]; exact h3
+  · show Has g1 _
+    rw [frontBody_eq]; exact h3
 
 end ConLecheX86.F2.Again

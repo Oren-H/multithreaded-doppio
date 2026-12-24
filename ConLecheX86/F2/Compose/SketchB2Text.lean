@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.SketchB2
 import ConLecheX86.Carry.Tie
 
@@ -13,20 +13,20 @@ open ConLecheX86.F2.Prove.F9.ClCheckCap (PartsCE)
 namespace ConLecheX86.F2.Compose.B
 
 set_option maxRecDepth 100000 in
-theorem f2_cl_reject_infix : ConLecheX86.Text.F2.fn.cl_reject <:+: ConLecheX86.Text.Version30.code := by
+theorem f2_cl_reject_infix : ConLecheX86.Text.F2.fn.cl_reject <:+: ConLecheX86.Text.Version37.code := by
   rw [← ConLecheX86.Carry.Tie.cl_reject]
-  delta ConLecheX86.Text.Version30.code
+  delta ConLecheX86.Text.Version37.code
   infix_tree
 
 set_option maxRecDepth 100000 in
-theorem f2_cl_decline_infix : ConLecheX86.Text.F2.fn.cl_decline <:+: ConLecheX86.Text.Version30.code := by
+theorem f2_cl_decline_infix : ConLecheX86.Text.F2.fn.cl_decline <:+: ConLecheX86.Text.Version37.code := by
   rw [← ConLecheX86.Carry.Tie.cl_decline]
-  delta ConLecheX86.Text.Version30.code
+  delta ConLecheX86.Text.Version37.code
   infix_tree
 
 set_option maxRecDepth 100000 in
-theorem f2_cl_exhausted_infix : ConLecheX86.Text.Version30.fn.cl_exhausted <:+: ConLecheX86.Text.Version30.code := by
-  delta ConLecheX86.Text.Version30.code
+theorem f2_cl_exhausted_infix : ConLecheX86.Text.Version37.fn.cl_exhausted <:+: ConLecheX86.Text.Version37.code := by
+  delta ConLecheX86.Text.Version37.code
   infix_tree
 
 end ConLecheX86.F2.Compose.B

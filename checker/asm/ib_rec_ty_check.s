@@ -32,7 +32,7 @@ ib_stream_pre__unres:
     popq %r12
     popq %rbp
     popq %rbx
-    jmp unres_class
+    jmp unres_walk
 .size ib_stream_pre, .-ib_stream_pre
 
 .globl ib_rec_ty_check

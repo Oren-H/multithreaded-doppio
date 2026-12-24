@@ -150,7 +150,7 @@ theorem envTC_of_find {T : Tables2} (hP : PinsCIR A T) {l : Int64}
   have hQA := hacc1 hA
   refine ⟨⟨x1.st, x1.V, x1.img, x1.e, y.a.1, 0, x1.f⟩, (T.cells x1.S x1.tv ∗
       ConLecheX86.Prove.F9.PinsC.LimitCell x1.S x1.lim ∗ ConLecheX86.Prove.F9.PinsB.HCells x1.S x1.hs ∗
-      ConLecheX86.Prove.F9.PinsC.WalkArea x1.S x1.gen x1.wb x1.ws ∗ ConLecheX86.Prove.Store.LitCell x1.S x1.lr) ∗ (F1 ∗ DeclCells y.S y.d ∗
+      ConLecheX86.Prove.F9.PinsC.WalkArea x1.S x1.gen x1.wb x1.ws ∗ ConLecheX86.Prove.Store.LitCell x1.S x1.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells x1.S x1.num) ∗ (F1 ∗ DeclCells y.S y.d ∗
       memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat)), ?_,
     ⟨⟨hrep1.img, hrep1.env, by rw [hst1]; exact hnode, hdi⟩, hrep1.fuel⟩, ?_, ?_, fun _ _ => trivial, fun _ _ h => h⟩
   · simp only [envTC, amCR, ACellsR, ConLecheX86.F2.Prove.Env.envFindC]

@@ -4,6 +4,7 @@ import ConLecheX86.Hand.Prove.F0.AskLayout
 import ConLecheX86.Hand.Prove.F0.FarLayout
 import ConLecheX86.Hand.Prove.F0.Pair2Layout
 import ConLecheX86.Hand.Prove.F0.X2Layout
+import ConLecheX86.Hand.Prove.F0.WkLayout
 import ConLecheX86.Hand.Prove.F0.IdmapLayout
 import ConLecheX86.Prove.F0.LayoutMap
 import ConLecheX86.F2.Model.Layout
@@ -205,7 +206,7 @@ def small (L : Nat) : LMap where
 /-! ## The regions and the map's facts -/
 
 def fixedAreas (M : LMap) : List (Nat × Nat) :=
-  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+  [(2490368, 151552), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (W_STACK_LO, M.stackHi - W_STACK_LO), (M.xstk, M.cXstk), (M.limb, M.cLimb),
    (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog), (M.inst, 16 * 2 ^ M.sideMaxLog),
    (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.pair, 32 * 2 ^ M.pairMaxLog),
@@ -219,7 +220,7 @@ def fixedAreas (M : LMap) : List (Nat × Nat) :=
    (M.tgen, 8 * 2 ^ M.tgenMaxLog), (M.pwm, ConLecheX86.Hand.Prove.F0.PwmLayout.C_PWM_BYTES),
    (M.ask, ConLecheX86.Hand.Prove.F0.AskLayout.C_ASK_BYTES), (M.far, 16 * 2 ^ M.farMaxLog),
    (M.pair2, ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES),
-   (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES)]
+   (M.x2, ConLecheX86.Hand.Prove.F0.X2Layout.C_X2_BYTES), (ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA, ConLecheX86.Hand.Prove.F0.WkLayout.C_WKA_BYTES)]
 
 /-- The arena up to the parse's room (4-byte units), the three id maps and HOISTIX. -/
 def topAreas (M : LMap) : List (Nat × Nat) :=
@@ -436,6 +437,11 @@ theorem LMap.Is.x2_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : M.x2 + ConLecheX8
       decide
     have c : W_SMALL_MIN = 14159970304 := rfl
     lia
+
+theorem LMap.Is.wka_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA + ConLecheX86.Hand.Prove.F0.WkLayout.C_WKA_BYTES < M.endB := by
+  have he := h.small_le_endB
+  have c : ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA + ConLecheX86.Hand.Prove.F0.WkLayout.C_WKA_BYTES < W_SMALL_MIN := by decide
+  lia
 
 /-- The second home of the pairs' table ends inside both maps. -/
 theorem LMap.Is.pair2_lt_endB {M : LMap} {L : Nat} (h : M.Is L) : M.pair2 + ConLecheX86.Hand.Prove.F0.Pair2Layout.C_PAIR2_BYTES < M.endB := by

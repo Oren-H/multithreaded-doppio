@@ -200,38 +200,6 @@ def formerShapeC (σ : Type) [IndCtx σ] : Contract (GArgs σ) where
   acc x t := ArenaAcc t.regs.r15.toBitVec x.img ∧ RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧
     StackArea x.lo t.regs.rsp.toBitVec
 
-/-! ## `ib_fvar_range`: the free-variable range, a T14 walk of kind 7 (calls `walk_wrap` at a wrap) -/
-
-structure FArgs (σ : Type) where
-  s : σ
-  img : StoreImg2
-  lim : BitVec 64
-  gen : BitVec 32
-  wbase : BitVec 64
-  mws : List (BitVec 64)
-  lo : BitVec 64
-
-/-- **`ib_fvar_range(edi e)`** (the low 32 bits): M4b `fvarB coreWalkFuel e` (= con-leche's `Expr.fvarRange` of the
-decode). The generation moves (a bump, or `walk_wrap`'s 1): at the return the area is whole and no slot's stamp
-is above the new generation (`StampsLe`), which is what the next walk's bump needs; the arena unchanged. Stack:
-16 bytes at the top (`lo + 16 ≤ rsp`), then `ib_fvr_go`'s frames behind its guard (`lo + 48 ≤ lim`). -/
-def fvarRangeC (σ : Type) [IndCtx σ] : Contract (FArgs σ) where
-  pre x t := Arena t.regs.r15.toBitVec x.img ∗ ConLecheX86.Prove.F11.WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.mws ∗
-    ConLecheX86.Prove.F11.G0.StackMem x.lo t
-  args x t := ArenaR (IndCtx.store x.s) x.img ∧
-    ((IndCtx.store x.s).viewE? (t.regs.rdi.toBitVec.toNat % 2 ^ 32)).isSome ∧
-    x.mws.length = aWords ∧ StampsLe x.gen x.mws ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧
-    x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat ∧ x.lo.toNat + 48 ≤ x.lim.toNat
-  post x t _ := ∃∗ gen' : BitVec 32, ∃∗ mws' : List (BitVec 64),
-    ⌜mws'.length = aWords ∧ StampsLe gen' mws'⌝ ∗
-      (Arena t.regs.r15.toBitVec x.img ∗ ConLecheX86.Prove.F11.WalkCells t.regs.r14.toBitVec x.lim gen' x.wbase mws' ∗ ConLecheX86.Prove.F11.G0.StackMem x.lo t)
-  res x t s := ∃ r, fvarB coreWalkFuel (t.regs.rdi.toBitVec.toNat % 2 ^ 32) x.s = .ok (r, x.s) ∧
-    s.regs.rax.toBitVec.toNat = r
-  ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
-  acc x t := ArenaAcc t.regs.r15.toBitVec x.img ∧ RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧
-    WrOK (t.regs.r14.toBitVec + 532#64) 4 ∧ RdOK (t.regs.r14.toBitVec + 928#64) 8 ∧ WrOK x.wbase (8 * aWords) ∧
-    StackArea x.lo t.regs.rsp.toBitVec
-
 /-- The store as `ib_open_pis`'s callees see it. -/
 structure SView where
   Img : Type

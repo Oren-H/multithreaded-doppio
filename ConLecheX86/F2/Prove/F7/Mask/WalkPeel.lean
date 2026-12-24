@@ -119,7 +119,7 @@ theorem bvar_word {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h j
   rw [hn] at hfit
   have hu : (Node.e (NodeE.bvar j)).units = 6 := by simp [Node.units, Node.small, Node.words]
   have hj : j < 65536 := by simpa [Node.fits] using hfit
-  exact ⟨hF, by lia, by lia⟩
+  exact ⟨hF.1, by lia, by lia⟩
 
 section Value
 

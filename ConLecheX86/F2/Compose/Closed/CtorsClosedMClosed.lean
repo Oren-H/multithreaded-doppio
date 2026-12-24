@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Closed.CtorsClosedM
 import ConLecheX86.F2.Compose.Closed.st_gen_fix
 import ConLecheX86.F2.Prove.Store.MkLListMeets2
@@ -23,9 +23,9 @@ namespace ConLecheX86.F2.Compose.Closed.CtorsClosedMClosed
 
 /-- **`ib_check_ctors` at the map's tier, from `F`**, relative only to the hypotheses whose providers are not in
 front2. -/
-theorem ctors_closedM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ctors_closedM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (M : LMap) (V : Views) (F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL)
-    (ctors_atM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) (V : Views),
+    (ctors_atM : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (M : LMap) (V : Views),
       (∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
         (ConLecheX86.F2.Prove.F11.StreamRecs.EC.ccvEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
           (Kraken.Labels.label! "check_constant_val")) →
@@ -68,7 +68,7 @@ theorem ctors_closedM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.
       (ConLecheX86.F2.Prove.F11.StreamRecs.EC.ccvEC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
         (Kraken.Labels.label! "check_constant_val"))
     (openPisC_wkE_fM : ConLecheX86.F2.Compose.Supply.IdxM.OpenPisCWkEFM)
-    (fieldSortsG_c3M_at_views : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+    (fieldSortsG_c3M_at_views : ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
       (M : LMap) (V : Views) (T : TierI), T.V = ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL →
       ∀ (c nd : Nat), 80 + c ≤ nd → 48 ≤ c →
       (ConLecheX86.F2.Prove.F7.inferC T.V T.K ConLecheX86.Model.knotFuel).Meets 0

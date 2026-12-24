@@ -34,7 +34,7 @@ cl_parse:
   movabsq $4611686018427387904, %rax
   movq %rax, 64(%r14)
   leaq 2097152(%r10), %rsp
-  callq entry_layout_x
+  callq wk_entry
   movq 2144(%r14), %r15
   movq 1216(%r14), %rsp
   callq fr_main

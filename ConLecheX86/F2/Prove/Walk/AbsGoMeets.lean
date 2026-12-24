@@ -7,6 +7,8 @@ import ConLecheX86.F2.Prove.Walk.AbsGoRBin
 import ConLecheX86.F2.Prove.Walk.AbsGoRLet
 import ConLecheX86.F2.Prove.Walk.AbsGoROut
 import ConLecheX86.F2.Prove.Walk.AbsGoHMeets
+import ConLecheX86.F2.Prove.Walk.AbsGnMeets
+import ConLecheX86.F2.Prove.Walk.AbsGnHMeets
 import ConLecheX86.F2.Prove.Walk.AbsRange
 import ConLecheX86.F2.Prove.Walk.Abs1
 import X86WP.Mech.Conseq
@@ -73,7 +75,7 @@ theorem absGo_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk : Nat)
     exact absGo_meets_at hk V mk dd ⟨keep, decl, fun h48 => ih (dd - 48) (by lia), fun h32 => ih (dd - 32) (by lia),
       absMeets_of_zero app mk, absMeets_of_zero lam mk, absMeets_of_zero pi mk, bvar, lett, proj⟩
 
-theorem absRange_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
+theorem absRange_meets {k kn kh : Nat} (hk : XInfixAt code k) (hkn : XInfixAt AbsGnCode.code_gn kn) (hkh : XInfixAt AbsGnHCode.code_gnh kh) (V : Tables2) (mk dd : Nat) (hmk : 32 ≤ mk)
     (keep : TablesKeep2 V) (decl : VDecl V)
     (app : (ConLecheX86.F2.Prove.Store.binC Store.mkApp2).Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (lam : (ConLecheX86.F2.Prove.Store.binC Store.mkLam2).Meets 0 (Kraken.Labels.label! "st_mk_lam"))
@@ -81,12 +83,15 @@ theorem absRange_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : N
     (bvar : (ConLecheX86.F2.Prove.Store.mkBVarVC V).Meets mk (Kraken.Labels.label! "st_mk_bvar"))
     (lett : (ConLecheX86.F2.Prove.Store.mkLetVC V).Meets mk (Kraken.Labels.label! "st_mk_let"))
     (proj : (ConLecheX86.F2.Prove.Store.mkProjVC V).Meets mk (Kraken.Labels.label! "st_mk_proj"))
-    (wrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
+    (wrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
+    (look : Wn.Key.KLookRuns) (clear : Wn.Key.bwClearC.Meets 64 (Kraken.Labels.label! "bw_clear")) :
     (walkAbsRangeC V mk dd).Meets (dd + 16) (Kraken.Labels.label! "abs_range") :=
-  AbsRange.absRange_meets_code hk (absGo_meets hk V mk keep decl app lam pi bvar lett proj dd)
-    (AbsGoH.absGo_meets hk V mk keep decl app lam pi bvar lett proj dd) wrap
+  AbsRange.absRange_meets_code hk hmk look.2
+    (AbsGn.absGn_meets hkn V mk keep decl app lam pi bvar lett proj (absGo_meets hk V mk keep decl app lam pi bvar lett proj) look)
+    (AbsGnH.absGn_meets hkh V mk keep decl app lam pi bvar lett proj (AbsGoH.absGo_meets hk V mk keep decl app lam pi bvar lett proj) look)
+    (absGo_meets hk V mk keep decl app lam pi bvar lett proj dd) (AbsGoH.absGo_meets hk V mk keep decl app lam pi bvar lett proj dd) wrap clear
 
-theorem abs1_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
+theorem abs1_meets {k kn kh : Nat} (hk : XInfixAt code k) (hkn : XInfixAt AbsGnCode.code_gn kn) (hkh : XInfixAt AbsGnHCode.code_gnh kh) (V : Tables2) (mk dd : Nat) (hmk : 32 ≤ mk)
     (keep : TablesKeep2 V) (decl : VDecl V)
     (app : (ConLecheX86.F2.Prove.Store.binC Store.mkApp2).Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (lam : (ConLecheX86.F2.Prove.Store.binC Store.mkLam2).Meets 0 (Kraken.Labels.label! "st_mk_lam"))
@@ -94,8 +99,9 @@ theorem abs1_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat)
     (bvar : (ConLecheX86.F2.Prove.Store.mkBVarVC V).Meets mk (Kraken.Labels.label! "st_mk_bvar"))
     (lett : (ConLecheX86.F2.Prove.Store.mkLetVC V).Meets mk (Kraken.Labels.label! "st_mk_let"))
     (proj : (ConLecheX86.F2.Prove.Store.mkProjVC V).Meets mk (Kraken.Labels.label! "st_mk_proj"))
-    (wrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
+    (wrap : Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
+    (look : Wn.Key.KLookRuns) (clear : Wn.Key.bwClearC.Meets 64 (Kraken.Labels.label! "bw_clear")) :
     (walkAbs1C V mk dd).Meets (dd + 32) (Kraken.Labels.label! "abs1") :=
-  Abs1.abs1_meets_code hk (absRange_meets hk V mk dd keep decl app lam pi bvar lett proj wrap)
+  Abs1.abs1_meets_code hk (absRange_meets hk hkn hkh V mk dd hmk keep decl app lam pi bvar lett proj wrap look clear)
 
 end ConLecheX86.F2.Prove.Walk.AbsGo

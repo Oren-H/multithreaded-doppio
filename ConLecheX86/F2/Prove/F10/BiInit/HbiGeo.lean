@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F10.BiInit.LiftGeo
 import ConLecheX86.F2.Prove.F10.BiInit.LiftGeoLit
 import ConLecheX86.F2.Prove.F10.BiInit.LitLift
@@ -45,7 +45,7 @@ theorem hbi_geo (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
       (ConLecheX86.F2.Prove.F10.BiInit.GeoLit.mkNatLitVC_geo M i0 hnatlit 0 lr)))
 
 theorem hbi_closed (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.bi_init k)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.bi_init k)
     (hstr : ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str"))
     (hnanon : ConLecheX86.F2.Prove.F10.Mk0.mkNAnonC.Meets 0 (Kraken.Labels.label! "st_mk_nanon"))
     (hnstr : ConLecheX86.F2.Prove.Store.MkNStr.mkNStrC.Meets 0 (Kraken.Labels.label! "st_mk_nstr"))

@@ -1178,7 +1178,7 @@ theorem r_i_lpe_bv {kc : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code
   simp only [hS', hB']
   have hj16 : j < 2 ^ 16 := bvar_lt hrep.1.wf hvc
   obtain ⟨-, hfl, -, hspan6, -⟩ := live_facts2 hrep.1 hvc
-  have hpk : u64At x.x.img.us (cur + 2) = BitVec.ofNat 64 j := hfl
+  have hpk : u64At x.x.img.us (cur + 2) = BitVec.ofNat 64 j := hfl.1
   have hspan6' : cur + 6 ≤ x.x.img.us.length := by
     first
       | simpa [Node.units, Node.small, Node.words] using hspan6

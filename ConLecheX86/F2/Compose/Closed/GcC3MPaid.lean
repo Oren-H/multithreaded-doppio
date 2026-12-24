@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.GcC3M
 import ConLecheX86.F2.Compose.Closed.GcC3
@@ -19,7 +19,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 namespace ConLecheX86.F2.Compose.Closed.GcC3MPaid
 
 theorem group_ctors_c3M :
-    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) (V : Views)
+    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (M : LMap) (V : Views)
       (EL : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V) {nd : Nat}
       (_hnd : 160 ≤ nd)
       (_hnc : (ConLecheX86.F2.Prove.F11.Nest.nestContainerC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) EL 80).Meets 0

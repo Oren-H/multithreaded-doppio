@@ -116,7 +116,7 @@ theorem negN_toNat {i : Nat} (h1 : 1 ≤ i) (h2 : i ≤ 32) : (negN i).toNat = 2
 set_option maxHeartbeats 4000000 in
 /-- The region `kl`. -/
 theorem r_kl : r_kl_stmt := by
-  intro V G dm dd k lows hk x R ra t
+  intro V G en dm dd k lows hk x R ra t
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩, hk4, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -129,17 +129,17 @@ theorem r_kl : r_kl_stmt := by
     rw [hsiv]; exact hracc
   have htopS : 4 * x.vs.length ≤ s.regs.rsi.toBitVec.toNat := by rw [hsiv]; exact htop
   have hrdiS : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by rw [hdi]; exact hrdi
-  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+  simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
   rw [← hsiv]
   xstep 10
   · xcut .base
     · exact ⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩
-    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv]
       xsep hm
   · xcut .base
     · exact ⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩
-    · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+    · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
       rw [← hsiv]
       xsep hm
   · have hk32 := km1_le (c := 31) (d := s.regs.rdx.toBitVec) (by decide) (by rw [← hr8]; assumption)
@@ -196,12 +196,12 @@ theorem r_kl : r_kl_stmt := by
     xrun hk
     · xcut (.klobs Y)
       · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], hr11, hkey, hrax⟩
-      · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+      · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
         rw [← hsiv, hB]
         xsep hm
     · xcut (.klobs Y)
       · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], hr11, hkey, hrax⟩
-      · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+      · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
         rw [← hsiv, hB]
         xsep hm
     · rename_i e0 e2
@@ -213,7 +213,7 @@ theorem r_kl : r_kl_stmt := by
       xcut (.klcmp Y n)
       · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcxs⟩, ⟨h13, h32, hrc0⟩, hY, by rw [← hB, h14], hr11,
           hn1.1, Nat.le_of_eq hn, e0, e2, fun j h1 h2 => absurd h1 (Nat.not_lt.mpr (by rw [hn]; exact h2))⟩
-      · simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
+      · simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, Cells, ← words32_eq]
         rw [← hsiv, hB]
         xsep hm
       · lia

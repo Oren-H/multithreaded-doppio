@@ -182,7 +182,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         obtain ⟨i, rfl⟩ : ∃ i, va = .bvar i := by cases va <;> simp [tagOf] at h1v ⊢
         have hid : s.regs.rdx.toBitVec.toNat ≤ i := ConLecheX86.Link.not_cut_bvar hok.wf hva hnca hd
         have hi16 : i < 2 ^ 16 := bvar_fits hok hva
-        have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfla
+        have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfla.1
         have hWn : (u64At x.img.us (a + 2)).toNat = i := by rw [hW, BitVec.toNat_ofNat]; lia
         have hjN : (u64At x.img.us ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2) -
             s.regs.rdx.toBitVec).toNat = i - s.regs.rdx.toBitVec.toNat := by
@@ -210,7 +210,7 @@ theorem r_app {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         obtain ⟨i, rfl⟩ : ∃ i, va = .bvar i := by cases va <;> simp [tagOf] at h1v ⊢
         have hid : s.regs.rdx.toBitVec.toNat ≤ i := ConLecheX86.Link.not_cut_bvar hok.wf hva hnca hd
         have hi16 : i < 2 ^ 16 := bvar_fits hok hva
-        have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfla
+        have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfla.1
         have hWn : (u64At x.img.us (a + 2)).toNat = i := by rw [hW, BitVec.toNat_ofNat]; lia
         have hjN : (u64At x.img.us ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2) -
             s.regs.rdx.toBitVec).toNat = i - s.regs.rdx.toBitVec.toNat := by

@@ -163,7 +163,7 @@ theorem tblAll_eq_cnt (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.T
 
 /-- The seventh tenant's cells without the eight bytes at `S + 3712`. -/
 def ctxNW (S : BitVec 64) (f : FrCtx.Img) : SepProp := ((S + 3672#64) ↦₆₄ f.top) ∗ ((S + 3680#64) ↦₃₂ f.low) ∗ X86WP.Heap.pointsToWords32 (S + 277872640#64) f.ws ∗
-  ConLecheX86.F2.Prove.Ctx.PlaceCells S f.first f.left f.ser f.sers f.tab
+  ConLecheX86.F2.Prove.Ctx.PlaceCells S f.first f.left f.ser f.sers f.tab ∗ ConLecheX86.F2.Prove.Ctx.FvCells S f.fv
 
 /-- The kept memo field's cells without the explicit stack and without the eight bytes at `S + 3712`. -/
 def memNW (S : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) : SepProp :=

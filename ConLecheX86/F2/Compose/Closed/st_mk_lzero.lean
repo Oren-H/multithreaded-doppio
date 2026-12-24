@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.Store.GenMk0Full2
@@ -12,8 +12,8 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Compose.Closed
 
 theorem st_mk_lzero_closed [XHost] {code ro : Program} [ConLecheX86.Compose.HostOf code ro]
-    (P_st_gen_fix : ConLecheX86.Text.Version30.fn.st_gen_fix <:+: code) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lzero k) :
+    (P_st_gen_fix : ConLecheX86.Text.Version37.fn.st_gen_fix <:+: code) {k : Nat}
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lzero k) :
     ConLecheX86.F2.Prove.F10.Mk0.mkLZeroC.Meets 0 (Kraken.Labels.label! "st_mk_lzero") := by
   obtain ⟨_, h_st_gen_fix⟩ := ConLecheX86.Compose.HostOf.placed (ro := ro) P_st_gen_fix
   exact ConLecheX86.F2.Prove.F10.Mk0.st_mk_lzero_meets_full_f2 hk h_st_gen_fix

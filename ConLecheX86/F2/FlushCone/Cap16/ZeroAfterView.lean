@@ -113,7 +113,7 @@ theorem opened_after {S B : BitVec 64} {d : DeclImg} {s' : St L2} {g' : DG (theO
     (hpre : ZavPre M F11 Front Lw L W DF (RV := RV) (promote := promote) scan S B d s' g' w gw aw) :
     (szOf M F11 Front Lw L S B d s' g' w).rs.store.ctx = [] := by
   have hVQ : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front M Lw) M S B w.s w.g ∧
-      ConLecheX86.F2.Compose.OuterCap.CapPureM M Lw w.s w.g.o.2 := hpre.2.2.1.2.2.2.2.2.2
+      ConLecheX86.F2.Compose.OuterCap.CapPureM M Lw w.s w.g.o.2 := hpre.2.2.1.2.2.2.2.2.2.1
   have hs : s' = ConLecheX86.F2.Prove.Cap16.PartStep.afterSt w.s w.g.o.2.promoTop.toNat w.st2 w.rho :=
     congrArg Prod.fst hpre.2.2.1.2.1
   have hag : w.st2.ctx = (W.store w.s).ctx := hpre.2.2.1.2.2.2.2.2.1.2.1.low.2

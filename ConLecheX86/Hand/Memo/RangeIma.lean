@@ -31,7 +31,7 @@ elab "xgen_and " m:term " as " y:ident " with " h:ident : tactic => Lean.Elab.Ta
 
 /-- **A hit in the first table**: a slot whose three key words are the call's key holds the memo-free answer of
 the call in its word 3, the store unchanged. -/
-theorem hit1_res {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) {Y : BitVec 64}
+theorem hit1_res {V : Tables2} {G : TblImg} {en : BitVec 32} (x : Args (imT0E V G en)) (t : MachineData) {Y : BitVec 64}
     (htok : TblOK x.st x.vi.2) (hwf : x.st.WF) (hrdi : t.regs.rdi.toBitVec.toNat < 2 ^ 32)
     (hcx : t.regs.rcx.toBitVec.toNat < satLbr) (hY : Y.toNat % 32 = 0)
     (hkey : KeyOK x t (x.vi.2.ws.getD (Y.toNat / 8) 0) (x.vi.2.ws.getD (Y.toNat / 8 + 1) 0)
@@ -52,7 +52,7 @@ theorem hit1_res {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineDa
 
 set_option maxHeartbeats 4000000 in
 theorem r_ima : r_ima_stmt := by
-  intro V G dm dd k lows hk x R ra t
+  intro V G en dm dd k lows hk x R ra t
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hcx'⟩, hk4, hkey⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,
@@ -67,7 +67,7 @@ theorem r_ima : r_ima_stmt := by
   have hgeo := htok.geom
   have hgend := geom_end1 hgeo
   have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
-  simp only [MemF, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   xrun hk
   xgen_and (x.vi.snd.mask >>> 5) as J with hJe
   obtain ⟨hJ, hY32, hYlen⟩ : J.toNat < 524288 ∧ (J <<< 5).toNat % 32 = 0 ∧ (J <<< 5).toNat + 32 ≤ 8 * x.vi.snd.ws.length := by
@@ -97,25 +97,25 @@ theorem r_ima : r_ima_stmt := by
     xcutp (.miss1 (J <<< 5))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, rfl⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     xcutp (.miss1 (J <<< 5))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, rfl⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     xcutp (.miss1 (J <<< 5))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, rfl⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     xcutp (.miss1 (J <<< 5))
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, Kept.intro, hF, hL, hcx'⟩, hk4, hkey, ⟨hY32, hYlen⟩, rfl⟩
     · have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     rename_i hh0 hh1 hh2
@@ -148,7 +148,7 @@ theorem r_ima : r_ima_stmt := by
     · xnormt
       rw [← hsp, ← h14, ← h15, cells_vi]
       have hm := TagByte.sat_back hm hJ (by decide) heb (by xent)
-      simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 end ConLecheX86.F2.Prove.Kept.RangeMF3.T2

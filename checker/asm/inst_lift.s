@@ -3,6 +3,9 @@
 .globl inst_lift
 .type inst_lift, @function
 inst_lift:
+    testb $1, 96(%r14)
+    jne inst_lift_b
+inst_lift__door:
     movl %edi, %eax
     movzwl 2(%r15,%rdi,4), %r8d
     cmpq $65535, %r8
@@ -12,27 +15,67 @@ inst_lift:
 inst_lift__go:
     cmpq $65535, %rcx
     jae cl_exhausted
-    addl $1, 532(%r14)
+    addl $65536, 3640(%r14)
     jb inst_lift__wrap
 inst_lift__begun:
     movq %rdx, %r8
     shrq $32, %r8
     jne cl_exhausted
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    pushq %rdi
+    pushq %rsi
+    pushq %rdx
+    pushq %rcx
     movq %rsi, 472(%r14)
     movl %edx, 480(%r14)
-    movl 532(%r14), %r8d
-    movl %r8d, 484(%r14)
     movq %rcx, %rsi
-    subq $8, %rsp
+    movl 3908(%r14), %eax
+    pushq %rax
+    movl $0, 3908(%r14)
+    leaq -8(%rsp), %rax
+    movq %rax, 3920(%r14)
     callq inst_lift_go
-    addq $8, %rsp
+    cmpq $0, 3920(%r14)
+    je inst_lift__full
+    popq %rcx
+    movl %ecx, 3908(%r14)
+    addq $32, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
 inst_lift__ret:
     retq
 inst_lift__wrap:
     subq $8, %rsp
-    callq walk_wrap
+    callq bw_clear
     addq $8, %rsp
     jmp inst_lift__begun
+inst_lift__full:
+    popq %rcx
+    movl %ecx, 3908(%r14)
+    subq $1, 96(%r14)
+    popq %rcx
+    popq %rdx
+    popq %rsi
+    popq %rdi
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp inst_lift_b
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    retq
 .size inst_lift, .-inst_lift
 .globl inst_lift_go
 .type inst_lift_go, @function
@@ -42,20 +85,17 @@ inst_lift_go:
     movl 0(%r15,%rdi,4), %eax
     cmpb $1, %al
     je inst_lift_go__bvar
-    movq %rsi, %rdx
+    movl 3640(%r14), %edx
+    subq %rsi, %rdx
     shlq $32, %rdx
-    orq %rdi, %rdx
-    movabsq $11400714819323198485, %rcx
-    imulq %rdx, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq 928(%r14), %rcx
-    cmpq %rdx, 4194304(%rcx)
-    jne inst_lift_go__miss
-    movl 484(%r14), %r9d
-    cmpl %r9d, 4194312(%rcx)
-    jne inst_lift_go__miss
-    movl 4194316(%rcx), %eax
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $29, %rcx
+    andl $262142, %ecx
+    cmpq %rdx, 278921216(%r14,%rcx,8)
+    jb inst_lift_go__miss
+    ja inst_lift_go__over
+    movl 278921224(%r14,%rcx,8), %eax
     retq
 inst_lift_go__miss:
     pushq %rdx
@@ -93,11 +133,21 @@ inst_lift_go__out:
     popq %rbx
     popq %rcx
     popq %rdx
-    movq %rdx, 4194304(%rcx)
-    movl 484(%r14), %r9d
-    movl %r9d, 4194312(%rcx)
-    movl %eax, 4194316(%rcx)
+    movq %rdx, 278921216(%r14,%rcx,8)
+    movl %eax, 278921224(%r14,%rcx,8)
     retq
+inst_lift_go__over:
+    pushq %rsi
+    callq wk_look
+    popq %rsi
+    testl %eax, %eax
+    je inst_lift_go__again
+    retq
+inst_lift_go__again:
+    cmpl $-1, 3908(%r14)
+    jae wk_own_full
+    movl 0(%r15,%rdi,4), %eax
+    jmp inst_lift_go__miss
 inst_lift_go__notapp:
     cmpb $6, %al
     je inst_lift_go__bin
@@ -125,12 +175,6 @@ inst_lift_go__bvar:
     subq $8, %rsp
     callq lift_loose
     addq $8, %rsp
-    movl 532(%r14), %r8d
-    cmpl %r8d, 484(%r14)
-    ja inst_lift_go__carry
-    retq
-inst_lift_go__carry:
-    movl %r8d, 484(%r14)
     retq
 inst_lift_go__lower:
     movq 8(%r15,%rdi,4), %rdi
@@ -251,20 +295,17 @@ inst_lift_go__let_e:
 inst_lift_go_e:
     cmpb $1, 0(%r15,%rdi,4)
     je inst_lift_go_e__bvar
-    movl $65535, %edx
+    movl 3640(%r14), %edx
+    subl $65535, %edx
     shlq $32, %rdx
-    orq %rdi, %rdx
-    movabsq $11400714819323198485, %rcx
-    imulq %rdx, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq 928(%r14), %rcx
-    cmpq %rdx, 4194304(%rcx)
-    jne inst_lift_go_e__miss
-    movl 484(%r14), %r9d
-    cmpl %r9d, 4194312(%rcx)
-    jne inst_lift_go_e__miss
-    movl 4194316(%rcx), %eax
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $29, %rcx
+    andl $262142, %ecx
+    cmpq %rdx, 278921216(%r14,%rcx,8)
+    jb inst_lift_go_e__miss
+    ja inst_lift_go_e__over
+    movl 278921224(%r14,%rcx,8), %eax
     retq
 inst_lift_go_e__bvar:
     movl $65535, %esi
@@ -296,11 +337,21 @@ inst_lift_go_e__out:
     popq %rbx
     popq %rcx
     popq %rdx
-    movq %rdx, 4194304(%rcx)
-    movl 484(%r14), %r9d
-    movl %r9d, 4194312(%rcx)
-    movl %eax, 4194316(%rcx)
+    movq %rdx, 278921216(%r14,%rcx,8)
+    movl %eax, 278921224(%r14,%rcx,8)
     retq
+inst_lift_go_e__over:
+    pushq %rsi
+    callq wk_look
+    popq %rsi
+    testl %eax, %eax
+    je inst_lift_go_e__again
+    retq
+inst_lift_go_e__again:
+    cmpl $-1, 3908(%r14)
+    jae wk_own_full
+    movl 0(%r15,%rdi,4), %eax
+    jmp inst_lift_go_e__miss
 inst_lift_go_e__app:
     movl 4(%r15,%rbx,4), %edi
     movzwl 2(%r15,%rdi,4), %eax

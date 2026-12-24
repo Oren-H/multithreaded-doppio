@@ -24,7 +24,7 @@ abbrev oLongv : BitVec 64 := 2490368#64
 /-- `C_PWM_BYTES`: PWM's table in bytes. -/
 abbrev cPwmBytes : Nat := 16777216
 
-abbrev cLongvBytes : Nat := 147456
+abbrev cLongvBytes : Nat := 151552
 
 /-- `W_FMASK`: the offset of the masks' table from `S`. -/
 abbrev oFmask : BitVec 64 := 2850816#64

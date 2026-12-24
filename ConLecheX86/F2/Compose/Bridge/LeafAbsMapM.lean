@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Compose.Bridge.KeptNum
 import ConLecheX86.F2.Prove.Walk.AbsGrow
 import ConLecheX86.F2.Compose.Bridge.LeafAbsA
 import ConLecheX86.F2.Compose.Bridge.Reindex
@@ -41,6 +42,10 @@ variable {L2 : ConLecheX86.Model.Lim2}
 
 variable [XHost]
 
+omit [XHost] in
+theorem others_walk (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) (g : BitVec 32) (ws : List (BitVec 64)) :
+    ConLecheX86.F2.Compose.Bridge.RangeTabK.keptOthersW M S (ConLecheX86.F2.Compose.Bridge.LeafAbsA.keptNew k g ws) = ConLecheX86.F2.Compose.Bridge.RangeTabK.keptOthersW M S k := rfl
+
 set_option maxHeartbeats 4000000 in
 /-- **The bridge at one reservation and one entry state** (one `Contract.Meets.refine`). -/
 theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {mk nd : Nat} {entry : Int64}
@@ -49,8 +54,8 @@ theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F
       (x.kept : ConLecheX86.F2.Prove.View.KeptW).wb.toNat + 8 * aWords ≤ 2 ^ 64)
     (h : ∀ (st0 : Store) (vi0 : StoreTImg) (dd : Nat),
       (ConLecheX86.F2.Prove.Walk.walkAbsRangeC (absV vi0 st0) mk dd).Meets (dd + 16) entry)
-    (hnd : 16 ≤ nd) (hmk : 48 + mk ≤ cStackSlack)
-    (dd : Nat) (st0 : Store) (vi0 : T.V.T.Img) :
+    (hnd : 112 ≤ nd) (hmk : 48 + mk ≤ cStackSlack)
+    (dd : Nat) (h112 : 112 ≤ dd + 16) (st0 : Store) (vi0 : T.V.T.Img) :
     (fixA T nd dd st0 vi0).Meets 0 entry := by
   obtain ⟨V, K, I, I_eq, cn⟩ := T
   subst hV
@@ -84,18 +89,20 @@ theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F
   have hde : (y.σ.store.decodeE y.a.e).isSome := liveE_decodes hso.wf2 hlive
   have hdi' : (y.σ.store.decodeE t.noMem.regs.rdi.toBitVec.toNat).isSome := by rw [hdi]; exact hde
   obtain ⟨E, hE⟩ := Option.isSome_iff_exists.mp hde
-  refine ⟨(⟨y.σ.store, y.x.img, y.x.tv, y.x.kept.walk, y.x.kept.wb, y.x.kept.gen, y.lim⟩, y.lo),
+  refine ⟨(⟨⟨y.σ.store, y.x.img, y.x.tv, y.x.kept.walk, y.x.kept.wb, y.x.kept.gen, y.lim⟩, ConLecheX86.F2.Compose.Bridge.KeptNum.numOf y.x.kept⟩, y.lo),
     ConLecheX86.F2.Prove.View.wEnvCells y.S y.B y.x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗
-      ConLecheX86.F2.Prove.View.WholeM.keptRestW M y.S y.x.kept ∗ FuelCell y.S y.φ ∗ TowerCell y.S y.e, ?_, ?_, ?_, ?_,
+      (ConLecheX86.F2.Compose.Bridge.RangeTabK.keptOthersW M y.S y.x.kept ∗ ConLecheX86.F2.Compose.Bridge.KeptTblB.memRest y.S (ConLecheX86.F2.Prove.View.KeptW.mem y.x.kept) ∗
+        ConLecheX86.Hand.Kept.WkTab.doorLeft y.S ∗ ConLecheX86.F2.Prove.Kept.MemoTable.tblCellsD y.S (ConLecheX86.F2.Prove.View.KeptW.mem y.x.kept) ∗ ((y.S + 448#64) ↦₆₄ ConLecheX86.F2.Prove.View.KeptW.irTop y.x.kept) ∗
+        ((y.S + 456#64) ↦₆₄ ConLecheX86.F2.Prove.View.KeptW.irK y.x.kept) ∗ ((y.S + 3840#64) ↦₆₄ ConLecheX86.F2.Prove.View.KeptW.irK48 y.x.kept)) ∗ FuelCell y.S y.φ ∗ TowerCell y.S y.e, ?_, ?_, ?_, ?_,
     fun _ _ => trivial, fun _ _ he => he⟩
   ·
     simp only [fixA, ConLecheX86.F2.Prove.F11.Leaf.absRangeK, ConLecheX86.F2.Prove.F7.rmC, withArea, ConLecheX86.F2.Prove.Walk.walkAbsRangeC, absV, freshT, dwT, wTg, ConLecheX86.F2.Prove.F7.KCells,
-      KnotWords, LimitCell, LiftCells, ConLecheX86.F2.Prove.View.WholeM.wholeKView, ConLecheX86.F2.Prove.View.WholeM.keptCellsW, F2.Prove.View.KeptW.lbvI, ConLecheX86.F2.Prove.View.wT]
+      KnotWords, LimitCell, LiftCells, ConLecheX86.F2.Prove.View.WholeM.wholeKView, ConLecheX86.F2.Compose.Bridge.KeptNum.cells_numOf, ConLecheX86.F2.Compose.Bridge.KeptNum.others, ConLecheX86.F2.Compose.Bridge.RangeTabK.walkW, ConLecheX86.F2.Prove.View.walkCellsW, ConLecheX86.F2.Prove.View.wT, ConLecheX86.F2.Prove.Kept.MemoTable.tblCells0, ConLecheX86.Hand.Kept.WkTab.doorCells_slot]
     rw [show t.regs.r14.toBitVec = y.S from h14, show t.regs.r15.toBitVec = y.B from h15]
     xentU2
   ·
     refine ⟨⟨hso, ⟨⟨⟨hwt, ?_⟩, ?_⟩, ?_⟩, ?_, ?_, hk.walkLen, hwfit y.fe y.x y.σ hrep, hk.stamps,
-      ?_, ?_, ?_⟩, ?_⟩
+      ?_, ?_, ?_, ConLecheX86.F2.Compose.Bridge.KeptNum.numOK _, h112⟩, ?_⟩
     · show ConLecheX86.F2.Prove.View.wTGeom vi0 y.x.tv
       rw [hvi0]; exact ⟨rfl, rfl, rfl⟩
     · show DeclWordOK2 y.σ.store y.x.img.us
@@ -107,7 +114,7 @@ theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F
     · exact hdi'
     · show 48 + mk ≤ y.lim.toNat
       lia
-    · show 16 ≤ t.noMem.regs.rsp.toBitVec.toNat
+    · show 80 ≤ t.noMem.regs.rsp.toBitVec.toNat
       lia
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 32 + mk ≤ dd + y.lim.toNat
@@ -115,20 +122,22 @@ theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F
     · show y.lo.toNat + (dd + 16) ≤ t.noMem.regs.rsp.toBitVec.toNat
       lia
   ·
-    refine ⟨⟨?_, hta, ?_⟩, harea⟩
+    refine ⟨⟨?_, hta, ?_, ?_⟩, harea⟩
     · show StoreAcc2 t.noMem.regs.r15.toBitVec t.noMem.regs.r14.toBitVec y.x.img
       rw [h14, h15]; exact hsa
     · have hw := hka'.2.2.2.2.2
       rw [hk.walkLen] at hw
       first | exact hw | exact hw.1
+    · show ConLecheX86.F2.Prove.Walk.Wn.NumAcc t.noMem.regs.r14.toBitVec
+      rw [h14]; exact ConLecheX86.F2.Compose.Bridge.KeptNum.numAcc_of hka'
   ·
     intro s
     simp only [withArea, ConLecheX86.F2.Prove.Walk.walkAbsRangeC, sepExists_sepConj_left]
     refine Entails.sepExists_elim fun st' => Entails.sepExists_elim fun img' =>
       Entails.sepExists_elim fun vi' => Entails.sepExists_elim fun gen' =>
-      Entails.sepExists_elim fun ws' => ?_
+      Entails.sepExists_elim fun ws' => Entails.sepExists_elim fun nst' => ?_
     simp only [sepConj_assoc]
-    refine Entails.pure_left fun ⟨hrun, hso', ⟨⟨⟨hvok', hgeo⟩, _⟩, hnew⟩, _, hgr, hlen', hsl', _⟩ => ?_
+    refine Entails.pure_left fun ⟨hrun, hso', ⟨⟨⟨hvok', hgeo⟩, _⟩, hnew⟩, _, hgr, hlen', hsl', _, hno'⟩ => ?_
     have hrun' : absRangeWF2 memoNever y.σ.store y.a.e y.a.d y.a.k y.a.c =
         some (s.regs.rax.toBitVec.toNat, st') := by
       rw [← hdi, ← hsi, ← hdx, ← hcx,
@@ -152,17 +161,17 @@ theorem fixA_ofM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ConLecheX86.F
       unfold LiveE; rw [hv]; rfl
     refine Entails.sepExists_right s.regs.rax.toBitVec.toNat
       (Entails.sepExists_right { y.σ with store := st' }
-      (Entails.sepExists_right (⟨img', vi', y.x.env, keptNew y.x.kept gen' ws', y.x.hs⟩ :
+      (Entails.sepExists_right (⟨img', vi', y.x.env, ConLecheX86.F2.Compose.Bridge.KeptNum.setNum (keptNew y.x.kept gen' ws') nst' hno', y.x.hs⟩ :
         ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L))
       (Entails.sepExists_right y.φ ?_)))
     refine entails_trans ?_ (pure_intro ⟨?_, ⟨rfl, hlivr⟩,
       ⟨hso', hvok', L.env_step henv hso hext hstep, L.h_step hh hext,
-        ⟨⟨hk1.krel, hk1.t89, hk1.t11, hk1.side, hk1.leqvVals, hk1.inst, hlen', hsl', hk1.lrel, hk1.lbound, hk1.hbound, hk1.lbvLen, hk1.lbvFit, hk1.lbvOK, hk1.geom⟩, { hkk.2 with }⟩⟩,
+        ConLecheX86.F2.Compose.Bridge.KeptNum.keptOK_setNum (k := keptNew y.x.kept gen' ws') ⟨⟨hk1.krel, hk1.t89, hk1.t11, hk1.side, hk1.leqvVals, hk1.inst, hlen', hsl', hk1.lrel, hk1.lbound, hk1.hbound, hk1.lbvLen, hk1.lbvFit, hk1.lbvOK, hk1.geom⟩, { hkk.2 with }⟩ nst' hno'⟩,
       ⟨⟨hgr.len, hgr.top, hgr.tabs, hgr.keep⟩, hgeo', rfl, rfl,
         ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hlen'.trans hk.walkLen.symm, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩,
       hext, Nat.le_refl _, ConLecheX86.F2.Prove.F7.KPadsKept.of_old hso.top hgr.old⟩)
-    · simp only [fixA, ConLecheX86.F2.Prove.F11.Leaf.absRangeK, ConLecheX86.F2.Prove.F7.rmC, ConLecheX86.F2.Prove.Walk.walkAbsRangeC, absV, freshT, dwT, wTg, ConLecheX86.F2.Prove.F7.KCells,
-        KnotWords, LimitCell, LiftCells, ConLecheX86.F2.Prove.View.WholeM.wholeKView, ConLecheX86.F2.Prove.View.WholeM.keptCellsW, F2.Prove.View.KeptW.lbvI, ConLecheX86.F2.Prove.View.wT, keptNew]
+    · simp only [fixA, ConLecheX86.F2.Prove.F11.Leaf.absRangeK, ConLecheX86.F2.Prove.F7.rmC, ConLecheX86.F2.Prove.F7.KCells, KnotWords, LimitCell, ConLecheX86.F2.Prove.View.WholeM.wholeKView, ConLecheX86.F2.Compose.Bridge.KeptNum.cells_setNum, ConLecheX86.F2.Compose.Bridge.KeptNum.others, ConLecheX86.F2.Compose.Bridge.RangeTabK.walkW, ConLecheX86.F2.Prove.View.walkCellsW, others_walk, ConLecheX86.F2.Prove.Kept.MemoTable.tblCells0, ConLecheX86.Hand.Kept.WkTab.doorCells_slot]
+      simp only [ConLecheX86.F2.Prove.Walk.walkAbsRangeC, absV, freshT, dwT, wTg, LiftCells, ConLecheX86.F2.Prove.View.wT, keptNew]
       rw [show t.regs.r14.toBitVec = y.S from h14, show t.regs.r15.toBitVec = y.B from h15]
       xentU2
     · show @abstractRangeFastF2 RState I coreWalkFuel y.a.e y.a.d y.a.k y.a.c y.σ =
@@ -174,7 +183,7 @@ theorem leafAbsRangeK_of_absRangeCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
     {entry : Int64}
     (h : ∀ (st0 : Store) (vi0 : StoreTImg) (dd : Nat),
       (ConLecheX86.F2.Prove.Walk.walkAbsRangeC (absV vi0 st0) mk dd).Meets (dd + 16) entry)
-    (nd : Nat) (hnd : 16 ≤ nd) (hmk : 48 + mk ≤ cStackSlack) :
+    (nd : Nat) (hnd : 112 ≤ nd) (hmk : 48 + mk ≤ cStackSlack) :
     (ConLecheX86.F2.Prove.F11.Leaf.absRangeK T nd).Meets 0 entry := by
   have hD : ∀ (fe : EnvV) (x : ConLecheX86.F2.Prove.F7.KImg T.V) (σ : RState), ConLecheX86.F2.Prove.F7.KRep T.V fe x σ →
       DeclWordOK2 σ.store x.img.us := by
@@ -182,7 +191,7 @@ theorem leafAbsRangeK_of_absRangeCM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap)
   intro a R ra t hcall hargs hacc hstk
   have hlo : a.lo.toNat + nd ≤ t.noMem.regs.rsp.toBitVec.toNat := hargs.2.2.2.2.2.2.2
   exact fixA_ofM M L T hV hD (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M L) h hnd hmk
-    (t.noMem.regs.rsp.toBitVec.toNat - a.lo.toNat - 16)
+    (t.noMem.regs.rsp.toBitVec.toNat - a.lo.toNat - 16) (by lia)
     a.σ.store a.x.tv
     a R ra t hcall ⟨hargs, by lia, rfl, rfl⟩ hacc hstk
 

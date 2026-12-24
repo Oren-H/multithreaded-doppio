@@ -44,7 +44,7 @@ ib_iota_parts_of__fd:
     movl (%rax,%rbp,4), %edi
     movq 16(%rsp), %rsi
     movq %rbp, %rdx
-    callq lift_loose
+    callq lift_ln
     movq 0(%rbx), %rcx
     movl %eax, (%rcx,%rbp,4)
     addq $1, %rbp
@@ -81,7 +81,7 @@ ib_iota_parts_of__idx:
     movl %eax, %edi
     movq 16(%rsp), %rsi
     movq 8(%rsp), %rdx
-    callq lift_loose
+    callq lift_ln
     movq 16(%rbx), %rcx
     movl %eax, (%rcx,%rbp,4)
     addq $1, %rbp

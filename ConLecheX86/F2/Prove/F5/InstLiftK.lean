@@ -8,11 +8,6 @@ import ConLecheX86.Compose.Bridge.Room
 import ConLecheX86.Prove.F5.InstLiftK
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.View.RBitsIntern
-import ConLecheX86.F2.Prove.F5.InstLiftGoE
-import ConLecheX86.F2.Prove.F5.InstLiftGoRMiss
-import ConLecheX86.F2.Prove.F5.InstLiftTop
-import ConLecheX86.F2.Prove.F5.InstLiftGoRBin
-import ConLecheX86.F2.Prove.F5.InstLiftGoRLet
 
 open Kraken.X64
 
@@ -34,6 +29,7 @@ namespace ConLecheX86.F2.Prove.F5.InstLiftK
 open ConLecheX86.F2.Prove.F7 (KView KImg KArgs KCells rmC StoreStep2)
 open ConLecheX86.F2.Prove.F11 (TierI)
 open ConLecheX86.F2.Prove.F5.InstLift (Args instLiftC instLiftW_policy_indep)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc)
 
 /-! ## The view of the walk words and the scratch words -/
 
@@ -53,26 +49,29 @@ structure ILView (V : KView) where
   ilTop : V.Kept → BitVec 64
   /-- `S_ILIFT_K` (S+480) -/
   ilK : V.Kept → BitVec 64
+  num : V.Kept → NumSt
+  numOk : ∀ k, NumOK (num k)
   /-- the other kept cells -/
   rest : BitVec 64 → BitVec 64 → V.Kept → SepProp
   cells : ∀ S B k, V.keptCells S B k =
     (((S + 532#64) ↦₃₂ gen k) ∗ ((S + 928#64) ↦₆₄ wb k) ∗ (wb k ↦₆₄* walk k) ∗
-      ((S + 472#64) ↦₆₄ ilTop k) ∗ ((S + 480#64) ↦₆₄ ilK k)) ∗ rest S B k
+      ((S + 472#64) ↦₆₄ ilTop k) ∗ ((S + 480#64) ↦₆₄ ilK k) ∗ NumCells S (num k) ∗ memRegion (S + 3920#64) 8) ∗ rest S B k
   ok : ∀ {fe img k σ}, V.keptOK fe img k σ →
     (walk k).length = aWords ∧ StampsLe (gen k) (walk k) ∧ (wb k).toNat + 8 * aWords ≤ 2 ^ 64
   acc : ∀ {S B k}, V.keptAcc S B k → WrOK (wb k) (8 * (walk k).length)
-  /-- the kept image with a new generation, new area words, new scratch words -/
-  upd : V.Kept → BitVec 32 → List (BitVec 64) → BitVec 64 → BitVec 64 → V.Kept
-  upd_gen : ∀ k g w a b, gen (upd k g w a b) = g
-  upd_wb : ∀ k g w a b, wb (upd k g w a b) = wb k
-  upd_walk : ∀ k g w a b, walk (upd k g w a b) = w
-  upd_top : ∀ k g w a b, ilTop (upd k g w a b) = a
-  upd_k : ∀ k g w a b, ilK (upd k g w a b) = b
-  upd_rest : ∀ S B k g w a b, rest S B (upd k g w a b) = rest S B k
-  upd_ok : ∀ {fe img k σ g w a b}, V.keptOK fe img k σ → w.length = aWords → StampsLe g w →
+  numAcc : ∀ {S B k}, V.keptAcc S B k → NumAcc S
+  upd : V.Kept → BitVec 32 → List (BitVec 64) → BitVec 64 → BitVec 64 → (c : NumSt) → NumOK c → V.Kept
+  upd_gen : ∀ k g w a b c h, gen (upd k g w a b c h) = g
+  upd_wb : ∀ k g w a b c h, wb (upd k g w a b c h) = wb k
+  upd_walk : ∀ k g w a b c h, walk (upd k g w a b c h) = w
+  upd_top : ∀ k g w a b c h, ilTop (upd k g w a b c h) = a
+  upd_k : ∀ k g w a b c h, ilK (upd k g w a b c h) = b
+  upd_num : ∀ k g w a b c h, num (upd k g w a b c h) = c
+  upd_rest : ∀ S B k g w a b c h, rest S B (upd k g w a b c h) = rest S B k
+  upd_ok : ∀ {fe img k σ g w a b c h}, V.keptOK fe img k σ → w.length = aWords → StampsLe g w →
     (∀ kk, kk < 16 → kk ≠ liftKind → kk ≠ ilKind → LiveFrom kk (gen k) (walk k) g w) →
-    V.keptOK fe img (upd k g w a b) σ
-  upd_geom : ∀ k g w a b, w.length = (walk k).length → V.keptGeom k (upd k g w a b)
+    V.keptOK fe img (upd k g w a b c h) σ
+  upd_geom : ∀ k g w a b c h, w.length = (walk k).length → V.keptGeom k (upd k g w a b c h)
 
 end View
 
@@ -121,8 +120,8 @@ def frameOf (T : TierI) (IV : ILView T.V) (y : KArgs T.V ILA) : SepProp :=
 
 /-- The image after the call. -/
 def newImg (T : TierI) (IV : ILView T.V) (y : KArgs T.V ILA) (img' : StoreImg2) (vi' : T.V.T.Img)
-    (gen' : BitVec 32) (ws' : List (BitVec 64)) (n1 n2 : BitVec 64) : KImg T.V :=
-  ⟨img', vi', y.x.env, IV.upd y.x.kept gen' ws' n1 n2, y.x.hs⟩
+    (gen' : BitVec 32) (ws' : List (BitVec 64)) (n1 n2 : BitVec 64) (c' : NumSt) (hc : NumOK c') : KImg T.V :=
+  ⟨img', vi', y.x.env, IV.upd y.x.kept gen' ws' n1 n2 c' hc, y.x.hs⟩
 
 end Knot
 

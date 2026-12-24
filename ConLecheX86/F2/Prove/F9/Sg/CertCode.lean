@@ -420,7 +420,7 @@ theorem cert_call {α β α' β' : Type} {ι : Type} {C : Cuts ι} {n : Nat} {si
     (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15)
     (h14t : t.regs.r14.toBitVec = x.S) (h15t : t.regs.r15.toBitVec = x.B)
     (hregs : sig.regs ⟨x.S, x.B, x.d, σ, g, x.lo, a⟩ (callEntry s 0).noMem) (hlo : A.LoOK g x.lo)
-    (hneed : sig.need ≤ 32) (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d)
+    (hneed : sig.need ≤ 64) (hacc : A.Acc x.S x.B ∧ DeclRd x.S x.d)
     (hret : ∀ (s' : MachineData) (v : β) (σ' : DS A.C) (g' : A.G),
       m ⟨x.S, x.B, x.d, σ, g, x.lo, a⟩ = .ok (v, σ') →
       sig.res v σ' (afterCall s s').noMem → A.Grows σ g σ' g' →

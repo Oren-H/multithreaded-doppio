@@ -22,49 +22,28 @@ theorem r_lazy {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat)
     (hlz : (armNeC V K (fun e k fe => M3c.defeqLazyLHF2 e k fe (PI k fe) (LDS e k fe) (LR e k fe)) n).Meets 0
       (Kraken.Labels.label! "defeq_lazy"))
     (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (x' : KImg V) (σ' : RState) (φ' : Nat)
-    (a' b' : Handle) :
+    (a' b' : Handle) (harea : StackArea x.lo t.regs.rsp.toBitVec) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) :
     (cuts V K PI LDS LR n x R ra t).Region
       ((armC V K (fun e k fe => M3c.defeqBodyLH e k fe (M3c.defeqLazyLHF2 e k fe (PI k fe) (LDS e k fe) (LR e k fe))) n).Outcome 0 x R ra t)
       (.lazy false x' σ' φ' a' b') := by
   xenter hk
-  obtain ⟨⟨hrsp, hs14, hs15, hdf, hkept, h14, h15, hbx, hbp, h12, hrep, hG, hX, hΦ, hX_pk, hφn, hφt, hla, hlb, hM,
-    hlim, hcn, hslk, hal, hacc, harea, hsr, hsw⟩, hne⟩ := hpre
-  simp only [MidMem]
+  have hp := hpre
+  obtain ⟨⟨hrsp, hs14, hs15, hdf, hkept, h14, h15, hbx, hbp, h12, hrep, -, -, -, -, -, -, hla, hlb, -, -, -, -, -, -, -, hsr, hsw⟩, hne⟩ := hpre
   have ha32 : a' < 2 ^ 32 := hla.lt32 hrep.1.wf
   have hb32 : b' < 2 ^ 32 := hlb.lt32 hrep.1.wf
-  have hacc' := hacc.of_geom hG
-  xrun hk
-  xcallK hlz with (ConLecheX86.F2.Prove.F7.KArgs.next V x x' σ' φ' (⟨a', b', x.a.d⟩ : HHD)) (frame := F1)
-  case hmem =>
-    simp only [KAt, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
-    xent
-  case h14 => exact h14
-  case h15 => exact h15
-  case hregs => exact ⟨⟨zx32 hbx ha32, zx32 hbp hb32, h12, hla, hlb⟩, hne⟩
-  case hrep => exact hrep
-  case hn => exact Nat.le_trans hΦ hφn
-  case htop => exact Nat.le_trans hΦ hφt
-  case hlo => exact hlim
-  case hneed => show x.lo.toNat + 0 + 8 ≤ s.regs.rsp.toBitVec.toNat; unfold cStackSlack at hslk; lia
-  case hacc => exact hacc'
-  case hxacc => trivial
-  case harea => exact harea
-  case hal => exact hal
-  case hdf => first | rfl | exact hdf
-  case hend =>
-    intro ra' a'' s'' hg' hm'
-    exact Runs.done (Or.inl (ConLecheX86.F2.Prove.F7.rmC.out_end_of V hg' hs14 hs15 hkept (by xanyR hm')))
-  case hret =>
-  intro s1 v1 σ1 x1 φ1 hm1 hres1 hrep1 hgeo1 hext1 hφ1 hext1_pk
-  simp only [KAt, KnotWords, LimitCell, ConLecheX86.Prove.F7.FuelCell, TowerCell]
-  have hr1 : s1.regs.rax.toBitVec.toNat = v1.toNat := hres1
-  xrun hk
-  xend
-  refine mid_ret V K PI LDS LR v1 σ1 x1 φ1 hrsp hcn (by unfold cStackSlack at hslk; lia) (by first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
-    (by first | rfl | exact hdf) ⟨rfl, rfl, rfl, rfl, hs14, hs15⟩ hkept (hM.trans hm1) hr1 hrep1 (hG.trans hgeo1)
-    (hX.trans hext1) (Nat.le_trans hφ1 hΦ) (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX hext1 hX_pk hext1_pk) ?_
   simp only [MidMem]
-  xsep hm
+  xrun hk
+  refine mid_tail V K PI LDS LR hlz hp.1 hne harea hal ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ (fun st h => Or.inl h)
+  · exact zx32 hbx ha32
+  · exact zx32 hbp hb32
+  · exact h12
+  · first | rfl | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+  · exact ⟨rfl, rfl, rfl, rfl, hs14, hs15⟩
+  · first | rfl | exact hdf
+  · exact hkept
+  · intro mm hmm
+    simp only [MidMem]
+    xsep hmm
 
 set_option maxHeartbeats 4000000 in
 theorem r_second {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat) (hK : KnotMeets V K n)

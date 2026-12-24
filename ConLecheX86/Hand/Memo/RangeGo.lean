@@ -16,10 +16,10 @@ variable [XHost]
 attribute [local xside] MemRd.of_words32_w64
 
 set_option maxHeartbeats 4000000 in
-theorem r_kept {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} {k : Nat}
-    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_c k) (x : Args (imT0 V G)) (R : SepProp)
+theorem r_kept {V : Tables2} {G : TblImg} {en : BitVec 32} {dm dd : Nat} {lows : Gh} {k : Nat}
+    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_c k) (x : Args (imT0E V G en)) (R : SepProp)
     (ra : Int64) (t : MachineData) :
-    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) .kept := by
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0E V G en) dm dd lows).Outcome dd x R ra t) .kept := by
   xenter hk
   obtain ⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcx'⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,

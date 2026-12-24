@@ -10,13 +10,6 @@ namespace ConLecheX86.F2.Prove.F9.UcCode
 
 set_option maxRecDepth 8192
 
-/-- `cv_resolve__fail:` (3 instructions). -/
-def b1 : Program := ⸨prog|
-cv_resolve__fail:
-  movq %rbx, %rdi
-  popq %rbx
-  jmp unres_class⸩
-
 /-- `unres_class:` (21 instructions). -/
 def b2 : Program := ⸨prog|
 unres_class:

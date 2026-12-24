@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Bridge.CrDoor
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.OuterCap
 import ConLecheX86.F2.Compose.ValueViewsM
@@ -64,10 +65,10 @@ variable (M : LMap) {L2 : ConLecheX86.Model.Lim2} (O : Outer L2) {rd : ConLecheX
   {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray}
   (L : ConLecheX86.F2.Prove.F9.IfaceWhole.IfaceWholeLawsR L2 rd room cap preB)
 
-theorem natOp_c16_keep {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem natOp_c16_keep {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (natOp_of : ∀ {A : ArmsIR} (T : Tables2) {k kG kS kS0 : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_certify k → XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
-      XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS → XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS → XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 kS0 →
       (∀ wk V ci, A.K.natOpArmH wk V ci = ConLecheX86.Model.NatPins.natOpArmHF2 A.C V ci ci.cv.name) →
       PinsCIR A T → TablesKeep2 T → (∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us) →
       (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj") →
@@ -86,7 +87,7 @@ theorem natOp_c16_keep {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro
 
 /-- **`reduce_pin` at the per-map arms view** (relative to `reducePin_of`, the outer areas' keep and the `defeq`
 knot entry). -/
-theorem reducePin_c16_keep {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem reducePin_c16_keep {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (reducePin_of : ∀ {A : ArmsIR} (T : Tables2) {k kTG : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.reduce_pin k → XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
       TablesKeep2 T → PinsCIR A T → AtDeclR A →
@@ -94,7 +95,7 @@ theorem reducePin_c16_keep {ro : Program} [HostOf ConLecheX86.Text.Version30.cod
       ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin.CoreLaws A.C → ConLecheX86.F2.Prove.F9.PinsC.ReducePin.RecFactsR A →
       ConLecheX86.Prove.F9.PinsC.ReducePin.pinMatchesOC.Meets 0 (Kraken.Labels.label! "pin_matches") →
       ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find") →
-      ConLecheX86.F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve") →
+      ConLecheX86.F2.Compose.Bridge.CrDoor →
       (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq") →
       ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app") →
       (reducePinCR A).Meets 0 (Kraken.Labels.label! "reduce_pin"))
@@ -117,11 +118,11 @@ open ConLecheX86.F2.Compose.Values.F9PinsGeoM (AWM)
 
 /-- **`nat_op_certify` at the arms table of the views at a map** (relative to `natOp_of` and the `defeq` knot entry
 at that table). -/
-theorem natOp_at {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) {Lw : Nat}
+theorem natOp_at {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro] (M : LMap) {Lw : Nat}
     (hM : M.Is Lw) (n : Nat)
     (natOp_of : ∀ {A : ArmsIR} (T : Tables2) {k kG kS kS0 : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_certify k → XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
-      XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS → XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS → XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 kS0 →
       (∀ wk V ci, A.K.natOpArmH wk V ci = ConLecheX86.Model.NatPins.natOpArmHF2 A.C V ci ci.cv.name) →
       PinsCIR A T → TablesKeep2 T → (∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us) →
       (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj") →
@@ -140,7 +141,7 @@ theorem natOp_at {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (M :
 
 /-- **`reduce_pin` at the arms table of the views at a map** (relative to `reducePin_of` and the `defeq` knot entry
 at that table). -/
-theorem reducePin_at {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) {Lw : Nat}
+theorem reducePin_at {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro] (M : LMap) {Lw : Nat}
     (hM : M.Is Lw) (n : Nat)
     (reducePin_of : ∀ {A : ArmsIR} (T : Tables2) {k kTG : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.reduce_pin k → XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
@@ -149,7 +150,7 @@ theorem reducePin_at {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro] 
       ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin.CoreLaws A.C → ConLecheX86.F2.Prove.F9.PinsC.ReducePin.RecFactsR A →
       ConLecheX86.Prove.F9.PinsC.ReducePin.pinMatchesOC.Meets 0 (Kraken.Labels.label! "pin_matches") →
       ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find") →
-      ConLecheX86.F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve") →
+      ConLecheX86.F2.Compose.Bridge.CrDoor →
       (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq") →
       ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app") →
       (reducePinCR A).Meets 0 (Kraken.Labels.label! "reduce_pin"))

@@ -63,7 +63,7 @@ theorem ctxGo_meets_at {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : N
       | .fvar => r_fvar hk V mk dd x R ra t
       | .num => r_num hk V mk dd hdd x R ra t
       | .fvb j => r_fvb hk V mk dd hdd hc x R ra t j
-      | .miss => r_ask hk V mk dd hdd hc.place x R ra t fun pw s m => ctxGo_walk hk V mk dd hdd hc (CtxArgs.withPw x pw) R ra t s m) .entry rfl
+      | .miss => r_ask hk V mk dd hdd hc.res hc.place x R ra t fun pw s m => ctxGo_walk hk V mk dd hdd hc (CtxArgs.withPw x pw) R ra t s m) .entry rfl
       ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hal, hargs, hacc, hstk⟩
       hmem
   · exact Contract.Meets.of_large hdd _
@@ -77,12 +77,12 @@ theorem ctxGo_meets {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk : Nat)
     (bvar : (ConLecheX86.F2.Prove.Store.mkBVarVC V).Meets mk (Kraken.Labels.label! "st_mk_bvar"))
     (lett : (ConLecheX86.F2.Prove.Store.mkLetVC V).Meets mk (Kraken.Labels.label! "st_mk_let"))
     (proj : (ConLecheX86.F2.Prove.Store.mkProjVC V).Meets mk (Kraken.Labels.label! "st_mk_proj"))
-    (place : ConLecheX86.F2.Prove.Ctx.ctxPlaceP.Meets (Kraken.Labels.label! "ctx_place")) :
+    (place : ConLecheX86.F2.Prove.Ctx.ctxPlaceP.Meets (Kraken.Labels.label! "ctx_place")) (res : 16 ≤ mk) :
     ∀ dd, (ctxGoC V mk dd).Meets dd (Kraken.Labels.label! "ctx_go") := by
   intro dd
   induction dd using Nat.strongRecOn with
   | _ dd ih =>
     exact ctxGo_meets_at hk V mk dd ⟨keep, decl, fun h48 => ih (dd - 48) (by lia), fun h32 => ih (dd - 32) (by lia),
-      absMeets_of_zero app mk, absMeets_of_zero lam mk, absMeets_of_zero pi mk, bvar, lett, proj, place⟩
+      absMeets_of_zero app mk, absMeets_of_zero lam mk, absMeets_of_zero pi mk, bvar, lett, proj, place, res⟩
 
 end ConLecheX86.F2.Prove.Walk.CtxGo

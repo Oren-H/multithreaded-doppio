@@ -49,14 +49,12 @@ theorem resolve_of_cvM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     ConLecheX86.F2.Compose.Bridge.CcvArmsB.ResolveM.resolve_preM O M L WL hO y.S y.B y.d y.σ y.g y.lo y.a t m R
       hargs hacc hm
 
-/-- **`cv_resolve` over the map** from its placement and the contracts of `consts_resolve`, `res_mark` and
-`unres_class`. -/
 theorem resolve_bridgeM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (hO : ConLecheX86.F2.Compose.Bridge.CcvArmsB.EnsureSort.OuterKeepCore O)
     {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
-    (hC : ConLecheX86.F2.Prove.F9.Uc.CrForm.crTopXE.Meets 0 (Kraken.Labels.label! "consts_resolve"))
+    (hC : ConLecheX86.F2.Prove.F9.Cr.crTopBoth.Meets 0 (Kraken.Labels.label! "consts_resolve"))
     (hW : ConLecheX86.F2.Prove.Kept.Fresh.resMarkX.Meets 0 (Kraken.Labels.label! "res_mark"))
-    (hU : ConLecheX86.F2.Prove.F9.Uc.ucTopC.Meets 0 (Kraken.Labels.label! "unres_class")) :
+    (hU : ConLecheX86.F2.Prove.F9.Un.ucTopN.Meets 0 (Kraken.Labels.label! "unres_walk")) :
     (ConLecheX86.F2.Prove.F9.Arms.resolveCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).Meets 0
       (Kraken.Labels.label! "cv_resolve") :=
   resolve_of_cvM O M L WL hO (ConLecheX86.F2.Prove.F9.Uc.CvR.cv_resolve_meetsR hk hC hW hU)

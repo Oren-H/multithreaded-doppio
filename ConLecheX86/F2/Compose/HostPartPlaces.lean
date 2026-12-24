@@ -29,11 +29,11 @@ theorem free_apart {a : CallArgs} (hok : ElOK a) : ∀ r ∈ freeRanges a, r.1 +
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases mapOf_is hok with ⟨hf, -⟩ | ⟨hf, -, -⟩
   · rw [hf] at hr hlb hib hrm ⊢
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     all_goals
       refine ⟨by first | exact hlb | exact hib | exact hrm | exact Nat.le_trans (by decide) hL, ?_, ?_, ?_, ?_, ?_⟩ <;> (unfold Two; decide)
   · rw [hf] at hr hlb hib hrm ⊢
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     all_goals
       refine ⟨by first | exact hlb | exact hib | exact hrm | exact Nat.le_trans (by decide) hL, ?_, ?_, ?_, ?_, ?_⟩ <;> (unfold Two; simp only [small]; first | exact Or.inl (by decide) | exact Or.inr (by decide) | exact Or.inr (Nat.le_trans (by decide) (Nat.le_add_right _ _)) | exact Or.inr (Nat.le_refl _))
 

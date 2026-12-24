@@ -10,9 +10,13 @@ namespace ConLecheX86.F2.Prove.F5.InstLiftCode
 
 set_option maxRecDepth 8192
 
-/-- `inst_lift:` (6 instructions). -/
 def b0 : Program := ⸨prog|
 inst_lift:
+  testb $1, 96(%r14)
+  jne inst_lift_b⸩
+
+def b28 : Program := ⸨prog|
+inst_lift__door:
   movl %edi, %eax
   movzwl 2(%r15,%rdi,4), %r8d
   cmpq $65535, %r8
@@ -25,23 +29,40 @@ def b1 : Program := ⸨prog|
 inst_lift__go:
   cmpq $65535, %rcx
   jae cl_exhausted
-  addl $1, 532(%r14)
+  addl $65536, 3640(%r14)
   jb inst_lift__wrap⸩
 
-/-- `inst_lift__begun:` (11 instructions): the guard on `k`, the range's words, the walk's stamp. -/
 def b2 : Program := ⸨prog|
 inst_lift__begun:
   movq %rdx, %r8
   shrq $32, %r8
   jne cl_exhausted
+  pushq %rbx
+  pushq %rbp
+  pushq %r12
+  pushq %r13
+  pushq %rdi
+  pushq %rsi
+  pushq %rdx
+  pushq %rcx
   movq %rsi, 472(%r14)
   movl %edx, 480(%r14)
-  movl 532(%r14), %r8d
-  movl %r8d, 484(%r14)
   movq %rcx, %rsi
-  subq $8, %rsp
+  movl 3908(%r14), %eax
+  pushq %rax
+  movl $0, 3908(%r14)
+  leaq -8(%rsp), %rax
+  movq %rax, 3920(%r14)
   callq inst_lift_go
-  addq $8, %rsp⸩
+  cmpq $0, 3920(%r14)
+  je inst_lift__full
+  popq %rcx
+  movl %ecx, 3908(%r14)
+  addq $32, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx⸩
 
 /-- `inst_lift__ret:` (1 instructions). -/
 def b3 : Program := ⸨prog|
@@ -52,11 +73,37 @@ inst_lift__ret:
 def b4 : Program := ⸨prog|
 inst_lift__wrap:
   subq $8, %rsp
-  callq walk_wrap
+  callq bw_clear
   addq $8, %rsp
   jmp inst_lift__begun⸩
 
-/-- `inst_lift_go:` (20 instructions). -/
+def b4n1 : Program := ⸨prog|
+inst_lift__full:
+  popq %rcx
+  movl %ecx, 3908(%r14)
+  subq $1, 96(%r14)
+  popq %rcx
+  popq %rdx
+  popq %rsi
+  popq %rdi
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp inst_lift_b⸩
+
+def b4n1F : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq
+  retq
+  retq
+  retq⸩
+
+/-- `inst_lift_go:` (17 instructions). -/
 def b5 : Program := ⸨prog|
 inst_lift_go:
   cmpq 56(%r14), %rsp
@@ -64,20 +111,17 @@ inst_lift_go:
   movl 0(%r15,%rdi,4), %eax
   cmpb $1, %al
   je inst_lift_go__bvar
-  movq %rsi, %rdx
+  movl 3640(%r14), %edx
+  subq %rsi, %rdx
   shlq $32, %rdx
-  orq %rdi, %rdx
-  movabsq $11400714819323198485, %rcx
-  imulq %rdx, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq 928(%r14), %rcx
-  cmpq %rdx, 4194304(%rcx)
-  jne inst_lift_go__miss
-  movl 484(%r14), %r9d
-  cmpl %r9d, 4194312(%rcx)
-  jne inst_lift_go__miss
-  movl 4194316(%rcx), %eax
+  addq %rdi, %rdx
+  imulq $-1640531535, %rdx, %rcx
+  shrq $29, %rcx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb inst_lift_go__miss
+  ja inst_lift_go__over
+  movl 278921224(%r14,%rcx,8), %eax
   retq⸩
 
 /-- `inst_lift_go__miss:` (16 instructions). -/
@@ -119,7 +163,7 @@ inst_lift_go__app_a:
   movl %r12d, %edi
   callq st_mk_app⸩
 
-/-- `inst_lift_go__out:` (10 instructions). -/
+/-- `inst_lift_go__out:` (8 instructions). -/
 def b9 : Program := ⸨prog|
 inst_lift_go__out:
   popq %r12
@@ -127,11 +171,25 @@ inst_lift_go__out:
   popq %rbx
   popq %rcx
   popq %rdx
-  movq %rdx, 4194304(%rcx)
-  movl 484(%r14), %r9d
-  movl %r9d, 4194312(%rcx)
-  movl %eax, 4194316(%rcx)
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq⸩
+
+def b26 : Program := ⸨prog|
+inst_lift_go__over:
+  pushq %rsi
+  callq wk_look
+  popq %rsi
+  testl %eax, %eax
+  je inst_lift_go__again
+  retq⸩
+
+def b27 : Program := ⸨prog|
+inst_lift_go__again:
+  cmpl $-1, 3908(%r14)
+  jae wk_own_full
+  movl 0(%r15,%rdi,4), %eax
+  jmp inst_lift_go__miss⸩
 
 /-- `inst_lift_go__notapp:` (11 instructions). -/
 def b10 : Program := ⸨prog|
@@ -148,7 +206,7 @@ inst_lift_go__notapp:
   movl %edi, %eax
   retq⸩
 
-/-- `inst_lift_go__bvar:` (18 instructions). -/
+/-- `inst_lift_go__bvar:` (15 instructions). -/
 def b11 : Program := ⸨prog|
 inst_lift_go__bvar:
   movq 8(%r15,%rdi,4), %rcx
@@ -165,15 +223,6 @@ inst_lift_go__bvar:
   subq $8, %rsp
   callq lift_loose
   addq $8, %rsp
-  movl 532(%r14), %r8d
-  cmpl %r8d, 484(%r14)
-  ja inst_lift_go__carry
-  retq⸩
-
-/-- `inst_lift_go__carry:` (2 instructions): the generation came round inside `lift_loose`. -/
-def b23 : Program := ⸨prog|
-inst_lift_go__carry:
-  movl %r8d, 484(%r14)
   retq⸩
 
 /-- `inst_lift_go__lower:` (6 instructions). -/
@@ -328,25 +377,22 @@ inst_lift_go__let_e:
   movl %eax, %edi
   jmp inst_lift_go__let_b⸩
 
-/-- `inst_lift_go_e:` (17 instructions). -/
+/-- `inst_lift_go_e:` (14 instructions). -/
 def e0 : Program := ⸨prog|
 inst_lift_go_e:
   cmpb $1, 0(%r15,%rdi,4)
   je inst_lift_go_e__bvar
-  movl $65535, %edx
+  movl 3640(%r14), %edx
+  subl $65535, %edx
   shlq $32, %rdx
-  orq %rdi, %rdx
-  movabsq $11400714819323198485, %rcx
-  imulq %rdx, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq 928(%r14), %rcx
-  cmpq %rdx, 4194304(%rcx)
-  jne inst_lift_go_e__miss
-  movl 484(%r14), %r9d
-  cmpl %r9d, 4194312(%rcx)
-  jne inst_lift_go_e__miss
-  movl 4194316(%rcx), %eax
+  addq %rdi, %rdx
+  imulq $-1640531535, %rdx, %rcx
+  shrq $29, %rcx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb inst_lift_go_e__miss
+  ja inst_lift_go_e__over
+  movl 278921224(%r14,%rcx,8), %eax
   retq⸩
 
 /-- `inst_lift_go_e__bvar:` (2 instructions). -/
@@ -379,7 +425,7 @@ inst_lift_go_e__miss:
   je inst_lift_go_e__proj
   movl %ebx, %eax⸩
 
-/-- `inst_lift_go_e__out:` (10 instructions). -/
+/-- `inst_lift_go_e__out:` (8 instructions). -/
 def e3 : Program := ⸨prog|
 inst_lift_go_e__out:
   popq %r12
@@ -387,11 +433,25 @@ inst_lift_go_e__out:
   popq %rbx
   popq %rcx
   popq %rdx
-  movq %rdx, 4194304(%rcx)
-  movl 484(%r14), %r9d
-  movl %r9d, 4194312(%rcx)
-  movl %eax, 4194316(%rcx)
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq⸩
+
+def e15 : Program := ⸨prog|
+inst_lift_go_e__over:
+  pushq %rsi
+  callq wk_look
+  popq %rsi
+  testl %eax, %eax
+  je inst_lift_go_e__again
+  retq⸩
+
+def e16 : Program := ⸨prog|
+inst_lift_go_e__again:
+  cmpl $-1, 3908(%r14)
+  jae wk_own_full
+  movl 0(%r15,%rdi,4), %eax
+  jmp inst_lift_go_e__miss⸩
 
 /-- `inst_lift_go_e__app:` (6 instructions). -/
 def e4 : Program := ⸨prog|
@@ -497,13 +557,13 @@ inst_lift_go_e__proj_e:
   jmp inst_lift_go_e__out⸩
 
 /-- `inst_lift`, the top level. -/
-def code_top : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4
+def code_top : Program := b0 ++ b28 ++ b1 ++ b2 ++ b3 ++ b4 ++ b4n1 ++ b4n1F
 
 /-- `inst_lift_go`, the walk. -/
-def code_go : Program := b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b23 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b24 ++ b25
+def code_go : Program := b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b26 ++ b27 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b24 ++ b25
 
 /-- `inst_lift_go_e`, the walk at the depth 65,535. -/
-def code_go_e : Program := e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5 ++ e6 ++ e7 ++ e8 ++ e9 ++ e10 ++ e11 ++ e12 ++ e13 ++ e14
+def code_go_e : Program := e0 ++ e1 ++ e2 ++ e3 ++ e15 ++ e16 ++ e4 ++ e5 ++ e6 ++ e7 ++ e8 ++ e9 ++ e10 ++ e11 ++ e12 ++ e13 ++ e14
 
 variable [X86WP.XHost]
 

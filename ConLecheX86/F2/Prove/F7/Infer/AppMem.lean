@@ -384,7 +384,7 @@ theorem bvar_facts {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
     (hv : st.viewE? h = some (.bvar c)) :
     u64At img.us (h + 2) = BitVec.ofNat 64 c ∧ c < 2 ^ 16 ∧ h + 6 ≤ img.us.length := by
   obtain ⟨-, hf, -, hu, -⟩ := ConLecheX86.F2.Prove.F5.HLB.live_facts2 hok hv
-  refine ⟨hf, ?_, by simpa [Node.units, Node.small, Node.words] using hu⟩
+  refine ⟨hf.1, ?_, by simpa [Node.units, Node.small, Node.words] using hu⟩
   have hn := ConLecheX86.Prove.F5.Spine.node_of_viewE hv
   obtain ⟨ent, hent, hev⟩ := ConLecheX86.Prove.Store.node?_eq_some hn
   have := hok.wf.fits h ent hent

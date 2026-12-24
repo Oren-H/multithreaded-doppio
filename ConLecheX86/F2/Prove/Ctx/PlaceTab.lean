@@ -31,8 +31,7 @@ structure Stands (st : Store) (opened : List Handle) (e q : Nat) : Prop where
 
 /-- A slot's node. -/
 def pKey (tab : List (BitVec 64)) (i : Nat) : Nat := (tab.getD (2 * i) 0#64).toNat % 2 ^ 32
-/-- A slot's place. -/
-def pPlc (tab : List (BitVec 64)) (i : Nat) : Nat := (tab.getD (2 * i) 0#64).toNat / 2 ^ 32
+def pPlc (tab : List (BitVec 64)) (i : Nat) : Nat := (tab.getD (2 * i) 0#64).toNat / 2 ^ 32 % 65536
 /-- A slot's number. -/
 def pNum (tab : List (BitVec 64)) (i : Nat) : Nat := (tab.getD (2 * i + 1) 0#64).toNat
 
@@ -99,9 +98,52 @@ theorem PlaceTab.zero (st : Store) (l : List Handle) (ser : BitVec 64) : PlaceTa
 
 /-! ## Its cells -/
 
-/-- The words of the table and of its numbers, and the two words of the asking, at the state block `S`. -/
+def placeDeep (S : BitVec 64) : SepProp := memRegion (S + 4000#64) 8
+
+theorem placeDeep_out (S : BitVec 64) : placeDeep S ⊢ ∃∗ v : BitVec 64, (S + 4000#64) ↦₆₄ v := by
+  unfold placeDeep
+  rw [memRegion_cells _ 1 (by decide)]
+  exact sepExists_elim fun v => entails_trans (Entails.of_eq (sepConj_emp _)) (sepExists_intro (P := fun v : BitVec 64 => (S + 4000#64) ↦₆₄ v) v)
+
+theorem placeDeep_in (S v : BitVec 64) : ((S + 4000#64) ↦₆₄ v) ⊢ placeDeep S := pointsTo64_memRegion _ _
+
+def placeSpent (S : BitVec 64) : SepProp := memRegion (S + 3976#64) 8
+
+theorem placeSpent_out (S : BitVec 64) : placeSpent S ⊢ ∃∗ v : BitVec 64, (S + 3976#64) ↦₆₄ v := by
+  unfold placeSpent
+  rw [memRegion_cells _ 1 (by decide)]
+  exact sepExists_elim fun v => entails_trans (Entails.of_eq (sepConj_emp _)) (sepExists_intro (P := fun v : BitVec 64 => (S + 3976#64) ↦₆₄ v) v)
+
+theorem placeSpent_in (S v : BitVec 64) : ((S + 3976#64) ↦₆₄ v) ⊢ placeSpent S := pointsTo64_memRegion _ _
+
 def PlaceCells (S : BitVec 64) (first left : BitVec 32) (ser : BitVec 64) (sers tab : List (BitVec 64)) : SepProp :=
-  ((S + 3660#64) ↦₃₂ first) ∗ ((S + 3684#64) ↦₃₂ left) ∗ ((S + 3664#64) ↦₆₄ ser) ∗ ((S + 54525952#64) ↦₆₄* sers) ∗ ((S + 55050240#64) ↦₆₄* tab)
+  ((S + 3660#64) ↦₃₂ first) ∗ ((S + 3684#64) ↦₃₂ left) ∗ ((S + 3664#64) ↦₆₄ ser) ∗ ((S + 54525952#64) ↦₆₄* sers) ∗ ((S + 55050240#64) ↦₆₄* tab) ∗ placeDeep S ∗ placeSpent S
+
+def placeFloor (S lim : BitVec 64) : SepProp := ∃∗ v : BitVec 64, ⌜lim.toNat ≤ v.toNat⌝ ∗ ((S + 4000#64) ↦₆₄ v)
+
+theorem placeFloor_out (S lim : BitVec 64) : placeFloor S lim ⊢ ∃∗ v : BitVec 64, ⌜lim.toNat ≤ v.toNat⌝ ∗ ((S + 4000#64) ↦₆₄ v) := entails_refl _
+
+theorem placeFloor_in {S lim v : BitVec 64} (h : lim.toNat ≤ v.toNat) : ((S + 4000#64) ↦₆₄ v) ⊢ placeFloor S lim := by
+  intro m hm
+  refine ⟨v, ?_⟩
+  show (⌜lim.toNat ≤ v.toNat⌝ ∗ ((S + 4000#64) ↦₆₄ v)).holds m
+  rw [pure_sepConj]
+  exact ⟨h, hm⟩
+
+theorem placeFloor_deep (S lim : BitVec 64) : placeFloor S lim ⊢ placeDeep S := by
+  intro m hm
+  obtain ⟨v, hv⟩ := hm
+  change (⌜lim.toNat ≤ v.toNat⌝ ∗ ((S + 4000#64) ↦₆₄ v)).holds m at hv
+  rw [pure_sepConj] at hv
+  exact placeDeep_in S v m hv.2
+
+attribute [irreducible] placeFloor
+
+def PlaceFl (S lim : BitVec 64) (first left : BitVec 32) (ser : BitVec 64) (sers tab : List (BitVec 64)) : SepProp :=
+  ((S + 3660#64) ↦₃₂ first) ∗ ((S + 3684#64) ↦₃₂ left) ∗ ((S + 3664#64) ↦₆₄ ser) ∗ ((S + 54525952#64) ↦₆₄* sers) ∗ ((S + 55050240#64) ↦₆₄* tab) ∗ placeFloor S lim ∗ placeSpent S
+
+theorem PlaceFl_cells (S lim : BitVec 64) (first left : BitVec 32) (ser : BitVec 64) (sers tab : List (BitVec 64)) : PlaceFl S lim first left ser sers tab ⊢ PlaceCells S first left ser sers tab :=
+  sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (placeFloor_deep S lim))))))
 
 /-- Its bytes may be written. -/
 def PlaceAcc [X86WP.XHost] (S : BitVec 64) : Prop := X86WP.WrOK (S + 54525952#64) (8 * 65536) ∧ X86WP.WrOK (S + 55050240#64) (8 * 131072)

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.DreadSlotsEntry
 import ConLecheX86.F2.Prove.F11.DreadSlotsLoop
 import ConLecheX86.F2.Prove.F11.DreadSlotsPr
@@ -55,7 +55,7 @@ variable (T : TierI) [XHost]
 /-- **`ib_class_read_slots` meets `slotsC T nd`**, when its callees meet their contracts: the code the reader
 reads from the pinned text of `ib_class_read_minor.s`, placed anywhere in any host program. -/
 theorem ib_class_read_slots_meets {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_class_read_slots k)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_class_read_slots k)
     (L : F2.Prove.F11.Leaf.EnvLink T.V)
     {nm ni nf nd : Nat} (hnm : nm + 144 ≤ nd) (hni : ni + 144 ≤ nd) (hnf : nf + 144 ≤ nd)
     (hmi : (minorC T nm).Meets 0 (Kraken.Labels.label! "ib_class_read_minor"))

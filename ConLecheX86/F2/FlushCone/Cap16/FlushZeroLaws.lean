@@ -32,7 +32,6 @@ open ConLecheX86.F2.Prove.Cap16.Part119 (M2Pure PostPure PostCells PromoData gho
 
 variable [XHost] {I : Iface} {F : FlushI I}
 
-/-- **The ten witnesses of `M3`'s existential**, in its order. -/
 structure M3W (I : Iface) where
   s : I.P.St
   g : I.G
@@ -44,6 +43,7 @@ structure M3W (I : Iface) where
   e2 : EnvImg
   st2 : Store
   rho : Handle → Handle
+  sus : List (BitVec 32)
 
 /-- **`M3`'s pure part** at the state `(s', g')` and a witness. -/
 def M3Pure (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D : PromoData I)
@@ -51,12 +51,14 @@ def M3Pure (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D : PromoDa
     (w : M3W I) : Prop :=
   promote w.s w.g s' g' ∧ (s', g') = D.after S B w.s w.g w.img2 w.vi2 w.e2 w.st2 w.rho ∧ F.Tiled w.s w.g ∧
     I.Inv w.s w.g ∧ M2Pure W RV S B w.s w.g w.img' w.gg ∧
-    PostPure S (ghost W RV D S B w.s w.g w.img' w.gg w.lo) w.img2 w.vi2 w.e2 w.st2 w.rho ∧ D.VQ S B w.s w.g
+    PostPure S (ghost W RV D S B w.s w.g w.img' w.gg w.lo) w.img2 w.vi2 w.e2 w.st2 w.rho ∧ D.VQ S B w.s w.g ∧
+    w.sus.length = ((ghost W RV D S B w.s w.g w.img' w.gg w.lo).img.us.drop
+      (ghost W RV D S B w.s w.g w.img' w.gg w.lo).pl).length
 
 /-- **`M3`'s cells** at a witness. -/
 def M3Cells (W : BvarView I) (RV : RehashView2 I F W) (D : PromoData I) (S B : BitVec 64) (d : DeclImg)
     (w : M3W I) : SepProp :=
-  PostCells S B (ghost W RV D S B w.s w.g w.img' w.gg w.lo) w.img2 w.vi2 w.e2 w.st2 ∗ frame D S B d w.s w.g
+  PostCells S B (ghost W RV D S B w.s w.g w.img' w.gg w.lo) w.img2 w.vi2 w.e2 w.st2 w.sus ∗ frame D S B d w.s w.g
 
 /-- **`zsC`'s post** at the state block `S`. -/
 abbrev ZsPost (x : ZsArgs) (S : BitVec 64) : SepProp :=

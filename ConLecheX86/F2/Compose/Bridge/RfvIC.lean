@@ -50,11 +50,11 @@ theorem lent_meetsI (mws : List (BitVec 64)) {V : Tables2} {dm dd d : Nat} {e : 
       simp only [sepConj_assoc]
       exact entails_refl _)
     (fun _ _ _ => Lend.post_sepExists fun _ => Lend.post_sepExists fun _ => Lend.post_sepExists fun _ =>
-      Lend.post_sepExists fun _ => Lend.post_sepExists fun _ => post_keep3)
+      Lend.post_sepExists fun _ => post_keep3)
     (fun _ _ _ => SepProp.NoRO.sepExists fun _ => SepProp.NoRO.sepExists fun _ => SepProp.NoRO.sepExists fun _ =>
-      SepProp.NoRO.sepExists fun _ => SepProp.NoRO.sepExists fun _ =>
+      SepProp.NoRO.sepExists fun _ =>
       SepProp.NoRO.sepConj (SepProp.NoRO.pure _) (SepProp.NoRO.sepConj (storeCells_noRO _ _ _)
-        (SepProp.NoRO.sepConj (V.noro _ _) (walkCells_noRO _ _ _ _ _))))
+        (SepProp.NoRO.sepConj (V.noro _ _) (SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo64 _ _) (ConLecheX86.F2.Prove.Walk.twoCells_noro _ _)))))
 
 /-! ## Steps 2 and 3: the stack area and the union over the entry's view, reservation and words -/
 

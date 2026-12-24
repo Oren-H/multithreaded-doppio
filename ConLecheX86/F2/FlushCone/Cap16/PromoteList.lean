@@ -218,7 +218,7 @@ def LFacts (V : Tables2) (x : ListArgs V) (t : MachineData) (g : LG V) : Prop :=
   g.i ≤ x.hs.length ∧ g.ws.length = x.hs.length ∧ g.ws.drop g.i = x.hs.drop g.i ∧
     PromotedList x.sb x.src x.st g.st ((x.hs.take g.i).map (·.toNat)) ((g.ws.take g.i).map (·.toNat)) ∧
     StoreImgOK2 g.st g.img ∧ V.ok g.st g.img g.vi ∧ V.acc t.regs.r14.toBitVec g.vi ∧ Grow2 x.img g.img ∧
-    LitResOK g.st x.lr ∧ ScratchOK x.src g.img.us x.sus ∧ SrcAgree x.src g.st x.sb ∧ g.st.decl = x.st.decl ∧
+    LitResOK g.st x.lr ∧ ScratchOK x.src g.img.us x.sus.old ∧ SrcAgree x.src g.st x.sb ∧ g.st.decl = x.st.decl ∧
     NameZ x.st g.st g.img ∧
     ConLecheX86.F2.Flush.Promote.CacheZero2 g.st g.img.us x.st.top ∧
     ConLecheX86.Model.Store.PadsOK2 g.st g.img.us
@@ -244,7 +244,7 @@ def cuts (V : Tables2) (x : ListArgs V) (R : SepProp) (ra : Int64) (t : MachineD
         (memRegion (t.regs.rsp.toBitVec - 32#64) 8 ∗
         (memRegion x.lo ((t.regs.rsp.toBitVec - 32#64).toNat - x.lo.toNat) ∗
         (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec g.img ∗
-        (ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit x.sus ∗
+        (ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit (x.sus.cur g.vi) ∗
         (V.cells t.regs.r14.toBitVec g.vi ∗
         (((t.regs.r14.toBitVec + 2048#64) ↦₆₄ BitVec.ofNat 64 x.sb) ∗
         (LitCell t.regs.r14.toBitVec x.lr ∗
@@ -263,7 +263,7 @@ theorem l_ret {V : Tables2} {x : ListArgs V} {R : SepProp} {ra : Int64} {t st : 
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hφ : PromotedList x.sb x.src x.st st' x.ns (hs'.map (·.toNat)) ∧ StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧
       V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧ LitResOK st' x.lr ∧
-      ScratchOK x.src img'.us x.sus ∧ SrcAgree x.src st' x.sb ∧ st'.decl = x.st.decl ∧
+      ScratchOK x.src img'.us x.sus.old ∧ SrcAgree x.src st' x.sb ∧ st'.decl = x.st.decl ∧
       NameZ x.st st' img' ∧ hs'.length = x.hs.length ∧
       ConLecheX86.F2.Flush.Promote.CacheZero2 st' img'.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st' img'.us)
     (hroom : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat) (v1 v2 : BitVec 64)
@@ -274,7 +274,7 @@ theorem l_ret {V : Tables2} {x : ListArgs V} {R : SepProp} {ra : Int64} {t st : 
         (memRegion (t.regs.rsp.toBitVec - 32#64) 8 ∗
         (memRegion x.lo ((t.regs.rsp.toBitVec - 32#64).toNat - x.lo.toNat) ∗
         (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗
-        (ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit x.sus ∗
+        (ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit (x.sus.cur vi') ∗
         (V.cells t.regs.r14.toBitVec vi' ∗
         (((t.regs.r14.toBitVec + 2048#64) ↦₆₄ BitVec.ofNat 64 x.sb) ∗
         (LitCell t.regs.r14.toBitVec x.lr ∗
@@ -291,7 +291,7 @@ theorem l_ret {V : Tables2} {x : ListArgs V} {R : SepProp} {ra : Int64} {t st : 
       ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_SCR_BASE) ↦₆₄ BitVec.ofNat 64 x.sb) ∗
       LitCell t.regs.r14.toBitVec x.lr ∗ ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
       memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗
-      ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit x.sus) ∗
+      ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.img.limit (x.sus.cur vi')) ∗
       ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ x.eb) ∗
       ((x.eb + BitVec.ofNat 64 (8 * x.off)) ↦₃₂ BitVec.ofNat 32 x.hs.length) ∗
       (ConLecheX86.Prove.Store.pointsToWords32 (x.eb + BitVec.ofNat 64 (8 * x.off + 4)) hs')) ⊢
@@ -378,7 +378,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
       ((s.regs.r14.toBitVec + 2048#64) ↦₆₄ BitVec.ofNat 64 x.sb) ∗
       LitCell s.regs.r14.toBitVec x.lr ∗ ConLecheX86.Prove.F7.LimitCell s.regs.r14.toBitVec x.lim ∗
       memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) ∗
-      ConLecheX86.F2.Flush.Promote.ScratchCells2 s.regs.r15.toBitVec x.img.limit x.sus) ∗
+      ConLecheX86.F2.Flush.Promote.ScratchCells2 s.regs.r15.toBitVec x.img.limit (x.sus.cur x.vi)) ∗
     ((s.regs.r14.toBitVec + 1248#64) ↦₆₄ x.eb) ∗
     ((x.eb + BitVec.ofNat 64 (8 * x.off)) ↦₃₂ BitVec.ofNat 32 x.hs.length) ∗
     (ConLecheX86.Prove.Store.pointsToWords32 (x.eb + BitVec.ofNat 64 (8 * x.off + 4)) x.hs) from rfl]
@@ -403,7 +403,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
 
 set_option maxHeartbeats 8000000 in
 theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote_list k)
-    (hgo : (goC V).Meets 0 (Kraken.Labels.label! "cap_promote_go"))
+    (hgo : (goCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_go"))
     (x : ListArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (g : LG V) :
     (cuts V x R ra t).Region ((listC V).Outcome 0 x R ra t) (.loop g) := by
   rcases g with ⟨i, st, img, vi, ws⟩
@@ -449,7 +449,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
         lia
       have hlv := hlive _ (getD_mem hi) hhigh
       have hw32 := (x.hs.getD i 0#32).isLt
-      xcallHe hgo with (⟨x.src, x.sus, st, img, vi, x.sb, x.lim, x.lo, x.lr⟩ : GoArgs V) (frame := F)
+      xcallHe hgo with (⟨x.src, x.sus, st, img, vi, x.sb, x.lim, x.lo, x.lr⟩ : CallArgs V) (frame := F)
       case F =>
         exact (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
           (((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
@@ -463,7 +463,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
             (ws.drop (i + 1))) ∗ R))))))))
       case hd => lia
       case hmem =>
-        simp only [goC, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
+        simp only [goCallC, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,
           UInt64.toBitVec_ofBitVec, show O_SCR_BASE = 2048 from rfl]
         rw [memRegion_zero, SepProp.emp_sepConj,
           show t.regs.rsp.toBitVec - 24#64 - 8 = t.regs.rsp.toBitVec - 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), hlim]
@@ -474,7 +474,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
         lia
       case hdf => xn hdf
       case hargs =>
-        simp only [goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, UInt64.toBitVec_ofBitVec]
+        simp only [goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, UInt64.toBitVec_ofBitVec]
         refine ⟨hok, hvok, hok.wf2, hsb, hlr, hsok, hsag, by rw [hlim]; exact hlimx, ?_, ?_, ?_, ?_, ⟨hfit.1, ?_⟩, hpz⟩
         · simp only [BitVec.toNat_setWidth]; lia
         · simp only [BitVec.toNat_setWidth, hw]; lia
@@ -489,7 +489,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
           rw [show t.regs.rsp.toBitVec - 24#64 - 8 = t.regs.rsp.toBitVec - 32#64 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), e32]
           lia
       case hacc =>
-        simp only [goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, UInt64.toBitVec_ofBitVec]
+        simp only [goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, UInt64.toBitVec_ofBitVec]
         refine ⟨hacc1, hvacc, ?_, by rw [hlim]; exact hscacc⟩
         rw [show t.regs.rsp.toBitVec - 24#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 32 from by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         exact harea.below (by lia)
@@ -508,9 +508,9 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
           (any_absorb' (any_absorb' (any_absorb' (any_absorb' (any_absorb' hm'))))))))⟩))
       case hret =>
         intro s'' hres
-        simp only [goC]
+        simp only [goCallC]
         refine wpS_open3 (fun st1 img1 vi1 hφ => ?_)
-        simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64,
+        simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64,
           UInt64.toBitVec_ofBitVec] at hφ hres ⊢
         obtain ⟨hpr, hok1, hvok1, hvacc1, hgrow1, hlr1, hsok1, hsag1, hdecl1, hnz1, hcz1, hpz1⟩ := hφ
         have hres' : s''.regs.rax.toBitVec.toNat < 2 ^ 32 := hres
@@ -597,7 +597,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
 /-- **`cap_promote_list` meets `listC V`** on every host that holds the fixed text's `cap_promote_list` at `k`,
 given `cap_promote_go`'s contract. -/
 theorem list_meets_code {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote_list k)
-    (hgo : (goC V).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
+    (hgo : (goCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
     (listC V).Meets 0 (Kraken.Labels.label! "cap_promote_list") := by
   intro x R ra t hcall hargs hacc _
   have hmem := sysv_call_heap (by lia) hcall

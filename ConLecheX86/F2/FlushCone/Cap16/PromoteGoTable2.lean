@@ -31,15 +31,15 @@ def code : Program :=
     Code.b_cap_promote_go__bignat_copy ++ Code.b_cap_promote_go__bignat_mk ++
     Code.b_cap_promote_go__tstr ++ Code.b_cap_promote_go__tstr_copy ++ Code.b_cap_promote_go__tstr_mk ++
     Code.b_cap_promote_go__llist ++ Code.b_cap_promote_go__llist_loop ++ Code.b_cap_promote_go__llist_mk ++
-    Code.b_cap_promote_go__out ++ Code.b_cap_promote_go__ret
+    Code.b_cap_promote_go__out ++ Code.b_cap_promote_go__ret ++ Code.b_cap_promote_go__moved
 
 /-- **`cap_promote_kid` for the handles below `n`**: `kidC` with `rdi < n` added. -/
 def kidBelow (V : Tables2) (n : Nat) : Contract (GoArgs V) :=
   { kidC V with args := fun x t => (kidC V).args x t ∧ t.regs.rdi.toBitVec.toNat < n }
 
 def ArmNode {V : Tables2} (x : GoArgs V) (h : Nat) : Nat → Prop
-  | 12 => ∃ nd, x.src.node? h = some nd ∧ tagOf nd = 9 ∧ ((x.img.us ++ x.sus).getD h 0).toNat &&& 2048 ≠ 0
-  | tg => ∃ nd, x.src.node? h = some nd ∧ tagOf nd = tg
+  | 12 => ∃ nd, x.src.node? h = some nd ∧ tagOf nd = 9 ∧ Moved.Whole x.img.limit x.old x.sus h nd ∧ ((x.img.us ++ x.sus).getD h 0).toNat &&& 2048 ≠ 0
+  | tg => ∃ nd, x.src.node? h = some nd ∧ tagOf nd = tg ∧ Moved.Whole x.img.limit x.old x.sus h nd
 
 /-- **The registers in the body of `cap_promote_go`**, after `pushq %rbx`: the stack pointer 8 below the
 entry's, the callee-saved registers but `rbx` as at the entry, the flags and machine constants, and the
@@ -71,15 +71,16 @@ def BodyMem {V : Tables2} (x : GoArgs V) (R : SepProp) (ra : Int64) (t : Machine
 /-- **What a finished arm leaves at `out`**: `goC`'s post at the stack pointer `t.rsp - 8` (the result in
 `rax` of the state `s` at `out`). The pure part is `goC`'s, conjunct for conjunct, in its order. -/
 def GoDone {V : Tables2} (x : GoArgs V) (t s : MachineData) : SepProp :=
-  ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img,
+  ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ sus' : List (BitVec 32),
     ⌜Promoted x.src x.st st' x.sb t.regs.rdi.toBitVec.toNat s.regs.rax.toBitVec.toNat ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      LitResOK st' x.lr ∧ ScratchOK x.src img'.us x.sus ∧ SrcAgree x.src st' x.sb ∧ st'.decl = x.st.decl ∧
+      LitResOK st' x.lr ∧ ScratchOK x.src img'.us x.old ∧ SrcAgree x.src st' x.sb ∧ st'.decl = x.st.decl ∧
       (∀ (h : Handle) (v : NodeN), st'.node? h = some (.n v) → x.st.node? h = none →
         ConLecheX86.F2.Prove.Env.nw img'.us h = 0) ∧
       ConLecheX86.F2.Flush.Promote.CacheZero2 st' img'.us x.st.top ∧
-      ConLecheX86.Model.Store.PadsOK2 st' img'.us⌝ ∗
-    x.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' (t.regs.rsp.toBitVec - 8#64)
+      ConLecheX86.Model.Store.PadsOK2 st' img'.us ∧
+      Moved.Marks x.src st' x.img.limit x.sb x.old sus' ∧ Moved.KeepFrom x.img.limit (t.regs.rdi.toBitVec.toNat + 2) x.sus sus'⌝ ∗
+    ({ x with sus := sus' } : GoArgs V).cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' (t.regs.rsp.toBitVec - 8#64)
 
 /-- The memory at `out`. -/
 def OutMem {V : Tables2} (x : GoArgs V) (R : SepProp) (ra : Int64) (t s : MachineData) : SepProp :=
@@ -102,7 +103,8 @@ def cuts (V : Tables2) (n nw : Nat) (L : LoopCuts V) (x : GoArgs V) (R : SepProp
   lab := GoCut.lab
   pre
     | .entry => fun s => EntRegs V n x t s
-    | .miss => fun s => EntRegs V n x t s ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat
+    | .miss => fun s => EntRegs V n x t s ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧
+        ¬ Moved.IsMoved (Moved.suAt x.img.limit x.sus t.regs.rdi.toBitVec.toNat)
     | .arm tg => fun s => BodyRegs V n x t s ∧ s.regs.rbx.toBitVec = t.regs.rdi.toBitVec ∧
         ArmNode x t.regs.rdi.toBitVec.toNat tg
     | .copyW j => fun s => L.preW x R ra t j s

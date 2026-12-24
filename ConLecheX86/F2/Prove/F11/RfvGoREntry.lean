@@ -101,12 +101,12 @@ theorem at0_of {V : Tables2} {dm dd : Nat} {x : RA V} {s s' : MachineData} (hE :
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (V : Tables2) (dm dd : Nat) (x : RA V) (R : SepProp)
     (ra : Int64) (t : MachineData) :
-    (ConLecheX86.F2.Prove.F11.Rfv.GoM.cuts V dm dd x R ra t).Region ((goC V dm dd).Outcome dd x R ra t) .entry := by
+    (ConLecheX86.F2.Prove.F11.Rfv.GoM.cuts V dm dd x R ra t).Region (GoOut V dm dd x R ra t) .entry := by
   xenter hk
   obtain ⟨hst, hE⟩ := hpre
   subst hst
   have hrs0 : RdOK s.regs.rsp.toBitVec 8 := hE.stk.ret hE.dd64
-  have h56 := hE.r56
+  have h56 : RdOK (s.regs.r14.toBitVec + 56#64) 8 := RdOK.of_wr (hE.sacc.state.sub 56 8 (by lia))
   have hdec := hE.hdec
   obtain ⟨v, hv⟩ := view_of_isSome hdec
   have htag : BitVec.setWidth 8 (x.img.us.getD s.regs.rdi.toBitVec.toNat 0#32) = BitVec.ofNat 8 (tagOf (.e v)) :=
@@ -114,7 +114,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k
   have hix : s.regs.rdi.toBitVec.toNat < x.img.us.length := by have := (MkApp.kid_facts2 hE.iok hdec).2.1; simp only [hOf] at this; lia
   obtain ⟨hwS, hwB, -, -, -⟩ := id hE.sacc
   rw [goC_pre]
-  simp only [GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+  simp only [GCells, RCells, StoreCells2, HotCells, NWalk, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
   as_aux_lemma =>
     xrun hk
     ·
@@ -126,42 +126,42 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k
       obtain ⟨i, ty, rfl⟩ := v_fvar (tag_eq (by decide) h2)
       xcut (.fvar i ty)
       · exact ⟨at0_of hE rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl ⟨rfl, rfl, rfl, rfl⟩ (lim_le hg), hv⟩
-      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, NWalk, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
         xsep hm
     · rename_i hg h2 h5
       rw [htag] at h5
       xcut (.memo v)
       · exact ⟨at0_of hE rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl ⟨rfl, rfl, rfl, rfl⟩ (lim_le hg), rfl, hv,
           comp_of_tag (Or.inl (tag_eq (by decide) h5))⟩
-      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, NWalk, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
         xsep hm
     · rename_i hg h2 h5 h6
       rw [htag] at h6
       xcut (.memo v)
       · exact ⟨at0_of hE rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl ⟨rfl, rfl, rfl, rfl⟩ (lim_le hg), rfl, hv,
           comp_of_tag (Or.inr (Or.inl (tag_eq (by decide) h6)))⟩
-      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, NWalk, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
         xsep hm
     · rename_i hg h2 h5 h6 h7
       rw [htag] at h7
       xcut (.memo v)
       · exact ⟨at0_of hE rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl ⟨rfl, rfl, rfl, rfl⟩ (lim_le hg), rfl, hv,
           comp_of_tag (Or.inr (Or.inr (Or.inl (tag_eq (by decide) h7))))⟩
-      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, NWalk, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
         xsep hm
     · rename_i hg h2 h5 h6 h7 h8
       rw [htag] at h8
       xcut (.memo v)
       · exact ⟨at0_of hE rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl ⟨rfl, rfl, rfl, rfl⟩ (lim_le hg), rfl, hv,
           comp_of_tag (Or.inr (Or.inr (Or.inr (Or.inl (tag_eq (by decide) h8)))))⟩
-      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, NWalk, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
         xsep hm
     · rename_i hg h2 h5 h6 h7 h8 h11
       rw [htag] at h11
       xcut (.memo v)
       · exact ⟨at0_of hE rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl ⟨rfl, rfl, rfl, rfl⟩ (lim_le hg), rfl, hv,
           comp_of_tag (Or.inr (Or.inr (Or.inr (Or.inr (tag_eq (by decide) h11)))))⟩
-      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+      · simp only [Mem0, GCells, RCells, StoreCells2, HotCells, NWalk, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
         xsep hm
     ·
       rename_i hg h2 h5 h6 h7 h8 h11
@@ -173,7 +173,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k
       · show ConLecheX86.F2.Prove.F11.Replace.rfv _ _ _ = some ((BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec)).toNat, x.st)
         rw [zext_rdi hE.h32]
         exact rfv_leaf hv hleaf
-      · simp only [GCells, RCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
+      · simp only [GCells, RCells, StoreCells2, HotCells, NWalk, ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.ofA]
         exact hm
 
 end ConLecheX86.F2.Prove.F11.Rfv.GoM

@@ -16,6 +16,7 @@ import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.F9.PinsC.Iface
 import ConLecheX86.Prove.F7.LitSlots
 import ConLecheX86.Prove.Store.GenMakers
+import ConLecheX86.Hand.Kept.NumTab
 
 open Kraken.X64
 
@@ -51,11 +52,16 @@ structure QX (T : Tables2) where
   lo : BitVec 64
   /-- the word `S_LIT_RES` -/
   lr : BitVec 64
+  num : ConLecheX86.F2.Prove.Walk.Wn.NumK
+
+@[irreducible] def MemoCells (S : BitVec 64) (c : ConLecheX86.F2.Prove.Walk.Wn.NumK) : SepProp := ConLecheX86.F2.Prove.Walk.Wn.NumCells S c.1 ∗ memRegion (S + 3920#64) 8
+
+theorem memoCells_eq (S : BitVec 64) (c : ConLecheX86.F2.Prove.Walk.Wn.NumK) : MemoCells S c = ConLecheX86.F2.Prove.Walk.Wn.NumCells S c.1 ∗ memRegion (S + 3920#64) 8 := by unfold MemoCells; rfl
 
 /-- **The helpers' cells.** -/
 def QCells {T : Tables2} (x : QX T) : SepProp :=
   StoreCells2 x.B x.S x.img ∗ T.cells x.S x.tv ∗ EnvCells x.S x.e ∗ FuelCell x.S x.f ∗ LimitCell x.S x.lim ∗
-    HCells x.S x.hs ∗ WalkArea x.S x.gen x.wb x.ws ∗ ConLecheX86.Prove.Store.LitCell x.S x.lr
+    HCells x.S x.hs ∗ WalkArea x.S x.gen x.wb x.ws ∗ ConLecheX86.Prove.Store.LitCell x.S x.lr ∗ MemoCells x.S x.num
 
 /-- **What the images stand for.** -/
 structure QRep {T : Tables2} (x : QX T) : Prop where
@@ -88,11 +94,8 @@ theorem litBasis_of_decl {st st' : Store} {V : EnvV} {lr : BitVec 64} {hs : List
 /-- **The access facts of the cells**. -/
 def QAcc [XHost] {T : Tables2} (x : QX T) : Prop :=
   StoreAcc2 x.B x.S x.img ∧ T.acc x.S x.tv ∧ EnvAcc x.e ∧ RdOK (x.S + 8192#64) (4 * x.hs.length) ∧
-    WrOK x.wb (8 * ConLecheX86.Prove.Walk.aWords)
+    WrOK x.wb (8 * ConLecheX86.Prove.Walk.aWords) ∧ ConLecheX86.F2.Prove.Walk.Wn.NumAcc x.S
 
-/-- **A check's step**: the store, its images, the environment, the H area, the limit and the walk base unchanged;
-the fuel did not rise; the generation and the memo's words may change (the stamps at most the generation, the length
-kept: `QRep` of the result). -/
 def CheckStep {T : Tables2} (x x' : QX T) : Prop :=
   x'.S = x.S ∧ x'.B = x.B ∧ x'.st = x.st ∧ x'.img = x.img ∧ x'.tv = x.tv ∧ x'.V = x.V ∧ x'.env = x.env ∧
     x'.e = x.e ∧ x'.hs = x.hs ∧ x'.f ≤ x.f ∧ x'.lim = x.lim ∧ x'.wb = x.wb ∧ x'.lo = x.lo ∧ x'.lr = x.lr
@@ -179,10 +182,9 @@ def natShapeM {T : Tables2} (x : QX T) (n kd t lp : Nat) : Bool :=
 
 /-! ## The helpers' contracts (and the stated contract of `consts_resolve`, a callee) -/
 
-/-- An expression handle in `rdi` (zero-extended). The stack: 32 bytes below `rsp` before `cr_go`'s guard. -/
 def sigE (T : Tables2) : QSig T Handle where
   regs x e t := t.regs.rdi.toBitVec.toNat = e ∧ ∃ v, x.st.node? e = some (.e v)
-  need := 32
+  need := 64
 
 def crC (T : Tables2) : Contract (QArgs T Handle) := qC (sigE T) (fun x e => crM x e)
 

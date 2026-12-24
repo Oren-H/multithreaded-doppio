@@ -33,7 +33,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt codeG k) (n : Nat) (x : GoA) (R : SepPro
   obtain ⟨htagt, hflt, h1t, h2t, h32t⟩ := live_facts2 hok hvt
   have hid : s.regs.rdx.toBitVec.toNat ≤ i := ConLecheX86.Link.not_cut_bvar hok.wf hv hc hd
   have hi16 : i < 2 ^ 16 := bvar_fits hok hv
-  have hW : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := hfl
+  have hW : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := hfl.1
   have hWn : (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2)).toNat = i := by
     rw [hW, BitVec.toNat_ofNat]; lia
   have hw1 : s.regs.rdi.toBitVec.toNat + 2 + 1 < x.img.us.length := by

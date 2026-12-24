@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.BrdTopM
 import ConLecheX86.F2.Prove.F11.Iota.AnnEq
@@ -44,13 +44,13 @@ theorem partsAtClosedCallees : ConLecheX86.F2.Compose.Closed.PartsAtM.ClosedCall
     ConLecheX86.F2.Compose.allF5_of_c3 ro V
       (fun hk cal => ConLecheX86.F2.Prove.F5c.ILPGo.inst_lparams_meets hk cal)
       ConLecheX86.F2.Prove.F5c.CtAt.Facts.ilp_res
-  inst_lift_tab := fun hk hkl cal dd =>
-    ConLecheX86.F2.Compose.F5Walk.instLift_of_callees cal hk hkl dd
+  inst_lift_tab := fun hk hkl cal h32 dd =>
+    ConLecheX86.F2.Compose.F5Walk.instLift_of_callees cal hk hkl h32 dd
   walkCallees_c3 := @fun ro _ _ i0 st0 _ hdm =>
     ConLecheX86.F2.Compose.Closed.PartLiftGo.walkCallees_c3 (ro := ro) i0 st0 hdm
 
-theorem hBR_closed : ConLecheX86.F2.Compose.Closed.BrdTopM.HBlockReads ConLecheX86.Text.Version30.rodata :=
-  ConLecheX86.F2.Compose.Closed.BlockReadsC3MDis.ib_block_reads_c3m_dis2 (ro := ConLecheX86.Text.Version30.rodata)
+theorem hBR_closed : ConLecheX86.F2.Compose.Closed.BrdTopM.HBlockReads ConLecheX86.Text.Version37.rodata :=
+  ConLecheX86.F2.Compose.Closed.BlockReadsC3MDis.ib_block_reads_c3m_dis2 (ro := ConLecheX86.Text.Version37.rodata)
     (fun T L _ hk nd nd1 nd2 h64 hnd1 hnd2 hal hsl hsf hmf hsp hdv =>
       ConLecheX86.F2.Prove.F11.Iota.RecOf.ib_iota_rec_of_meets T L hk nd nd1 nd2 h64 hnd1 hnd2
         hal hsl hsf hmf hsp hdv)
@@ -72,7 +72,7 @@ theorem rr_of (ann_ident : ConLecheX86.F2.Compose.Closed.BrdTopM.HAnnIdent) :
 
 section Consumer
 
-variable [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+variable [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
 
 end Consumer
 

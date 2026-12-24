@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Compose.Supply.BlockWalks
 import ConLecheX86.F2.Compose.Bridge.RfvK
 import ConLecheX86.F2.Compose.Bridge.RappK
 import ConLecheX86.F2.Compose.Bridge.DeclT
@@ -119,7 +120,7 @@ theorem mkLZeroVC_knot {V : Tables2} (st0 : Store) {d : Nat} {e : Int64}
         · exact hw)
       (mkVC_dw (by intro _ _ _ _ hmd; exact ⟨_, hmd, fun _ h => by cases h⟩) hm))
 
-theorem rfvCallees_knot {V : Tables2} {dm : Nat} (st0 : Store)
+theorem rfvCallees_knot [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] {V : Tables2} {dm : Nat} (st0 : Store)
     (app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (lam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
     (pi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
@@ -133,7 +134,7 @@ theorem rfvCallees_knot {V : Tables2} {dm : Nat} (st0 : Store)
       (Kraken.Labels.label! "st_mk_lzero"))
     (appN : (ConLecheX86.F2.Prove.F5.MkAppN.mkAppNC (declT (freshT (dwT V) st0) st0)).Meets dm
       (Kraken.Labels.label! "mk_app_n"))
-    (wrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
+    (_wrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
     (hdm : dm < 2 ^ 32) :
     ConLecheX86.F2.Prove.F11.Rfv.RfvCallees (declT (freshT (dwT V) st0) st0) dm where
   app := app
@@ -147,11 +148,12 @@ theorem rfvCallees_knot {V : Tables2} {dm : Nat} (st0 : Store)
   fvar := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨.fvar _ _, (fun _ _ h => by cases h), rfl, (ConLecheX86.Link.mkFVar2_ok hmd).2⟩) fvar
   lzero := mkLZeroVC_knot st0 lzero
   appN := appN
-  wrap := wrap
+  clear := ConLecheX86.F2.Compose.Supply.ZeroWords.bw_ok
+  look := ConLecheX86.F2.Compose.Supply.ZeroWords.look_ok
   decl := fun _ _ _ h => h.1.1.2
   dm_lt := hdm
 
-theorem rappCallees_knot {V : Tables2} {dm : Nat} (st0 : Store)
+theorem rappCallees_knot [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] {V : Tables2} {dm : Nat} (st0 : Store)
     (app : ConLecheX86.F2.Prove.Store.MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (lam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
     (pi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
@@ -162,7 +164,7 @@ theorem rappCallees_knot {V : Tables2} {dm : Nat} (st0 : Store)
     (fvar : (ConLecheX86.F2.Prove.Store.mkFVarVC V).Meets dm (Kraken.Labels.label! "st_mk_fvar"))
     (lzero : (mkVC2 V (fun _ _ _ => True) (fun st _ => st.mkLZero2) [2]).Meets dm
       (Kraken.Labels.label! "st_mk_lzero"))
-    (wrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
+    (_wrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
     (hdm : dm < 2 ^ 32) :
     ConLecheX86.F2.Prove.F11.Rapp.RappCallees (declT (freshT (dwT V) st0) st0) dm where
   app := app
@@ -174,7 +176,8 @@ theorem rappCallees_knot {V : Tables2} {dm : Nat} (st0 : Store)
   sort := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨_, (fun _ _ h => by cases h), rfl, hmd⟩) sort
   fvar := mkVC_knotE st0 (by intro _ _ _ _ hmd; exact ⟨.fvar _ _, (fun _ _ h => by cases h), rfl, (ConLecheX86.Link.mkFVar2_ok hmd).2⟩) fvar
   lzero := mkLZeroVC_knot st0 lzero
-  wrap := wrap
+  clear := ConLecheX86.F2.Compose.Supply.ZeroWords.bw_ok
+  look := ConLecheX86.F2.Compose.Supply.ZeroWords.look_ok
   decl := fun _ _ _ h => h.1.1.2
   dm_lt := hdm
 

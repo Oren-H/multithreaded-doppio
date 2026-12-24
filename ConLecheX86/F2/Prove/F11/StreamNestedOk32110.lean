@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.G4.RecsIC32283
 import ConLecheX86.F2.Prove.F11.StreamNestedBv
 import ConLecheX86.F2.Prove.F11.StreamNested3292
@@ -111,7 +112,7 @@ abbrev EntryOf (nd : Nat) : Prop :=
       ((C T (FRo FR32 R32) nd).Outcome 0 a (R ∗ Dgen.ROCells32 R32) ra t) .entry
 
 theorem nestedOk32_meets_of {k : Nat} (hk : XInfixAt code k) (nd nm nb : Nat)
-    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose"))
+    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_ln"))
     (hB : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
     (hnm : nm + 8 ≤ 331776) (hnb : nb + 8 ≤ 331776) (h40 : 40 ≤ nd)
     (hentry : EntryOf T FR32 nd) :
@@ -156,11 +157,11 @@ theorem fireFR32_live : ∀ st R R32 m M rP, fireFR32 st R R32 m M rP → ∀ d 
   exact hl
 
 theorem ib_stream_nested_ok_meets32 {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_nested_ok k) (nd nf ns nl nm nb : Nat)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_stream_nested_ok k) (nd nf ns nl nm nb : Nat)
     (hF : (auxFireIC32 T FR32 nf).Meets 0 (Kraken.Labels.label! "ib_aux_rule_fire"))
     (hS : (stripPisBodyIC T ns).Meets 0 (Kraken.Labels.label! "ib_strip_pis_body"))
     (hL : (spineLenK T nl).Meets 0 (Kraken.Labels.label! "spine_len"))
-    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose"))
+    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_ln"))
     (hB : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
     (hFR : ∀ st R R32 m M rP, FR32 st R R32 m M rP → ∀ d ∈ M.ds, LiveE st d)
     (hnm : nm + 8 ≤ 331776) (hnb : nb + 8 ≤ 331776)
@@ -173,11 +174,11 @@ theorem ib_stream_nested_ok_meets32 {k : Nat}
 
 /-- The same at the generator's predicate `fireFR32` (the row's form). -/
 theorem ib_stream_nested_ok_meets_fireFR32 {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_stream_nested_ok k) (nd nf ns nl nm nb : Nat)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_stream_nested_ok k) (nd nf ns nl nm nb : Nat)
     (hF : (auxFireIC32 T fireFR32 nf).Meets 0 (Kraken.Labels.label! "ib_aux_rule_fire"))
     (hS : (stripPisBodyIC T ns).Meets 0 (Kraken.Labels.label! "ib_strip_pis_body"))
     (hL : (spineLenK T nl).Meets 0 (Kraken.Labels.label! "spine_len"))
-    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose"))
+    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_ln"))
     (hB : (mkBVarK T nb).Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
     (hnm : nm + 8 ≤ 331776) (hnb : nb + 8 ≤ 331776)
     (hnd : 64 + nf ≤ nd ∧ 64 + ns ≤ nd ∧ 64 + nl ≤ nd ∧ 64 + nm ≤ nd ∧ 64 + nb ≤ nd) :

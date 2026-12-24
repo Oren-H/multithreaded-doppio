@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Closed.GenRecMClose
 import ConLecheX86.F2.Compose.Supply.G2LeafishM
 import ConLecheX86.F2.Compose.Supply.PinsSrM
@@ -56,7 +56,7 @@ namespace ConLecheX86.F2.Compose.Supply.HtlAtKGen
 
 theorem genRec_K
     (h_fieldsAgree : fieldsAgree_S) :
-    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+    ∀ [XHost] {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat} (_hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views)
       (_F : ConLecheX86.F2.Compose.KnotM.KnotFnsM M V.WL),
       ∀ nG : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 32 ≤ nG →
@@ -115,8 +115,8 @@ theorem genRec_K
     intro _ ro _ M V hwhnf nc hnc
     exact ConLecheX86.F2.Compose.Supply.G2M.ensureSortKC_atM (ro := ro) M V hwhnf nc hnc
   have h_mentAny : mentAny_S @ConLecheX86.F2.Prove.F11.G4.P7.mentionsAnyHIC := by
-    intro _ L2 M L T hV nd hnd hwfit entry h
-    exact ConLecheX86.F2.Compose.Bridge.MentAnyHM.mentionsAnyHIC_of_mentAnyCM M L T hV hnd hwfit h
+    intro _ L2 M L T hV nd hnd hwfit h
+    exact ConLecheX86.F2.Compose.Bridge.MentAnyTwo.mentionsAnyHIC_of_door M L T hV hnd hwfit h
   have h_lparam : lparam_S := by
     intro ro _ _
     exact ConLecheX86.F2.Compose.supply_st_mk_lparam_c3 (ro := ro)
@@ -128,7 +128,7 @@ theorem genRec_K
     intro _ M L2 L T hV entry h nd
     exact ConLecheX86.F2.Compose.Bridge.MakerKnot.PartRM.leafMkFVarIK_of_mkFVarCM M L T hV h nd
   have h_targetAbs : targetAbs_S := by
-    intro _ _ M L2 L T hV k hk kap kla kpi kbv kle kpr kwr hap hla hpi hbv hle hpr hwr
+    intro _ _ _ M L2 L T hV k hk kap kla kpi kbv kle kpr kwr hap hla hpi hbv hle hpr hwr
     exact ConLecheX86.F2.Prove.F11.TargetAbs.Knot152M.targetAbsK_of_codeM M L T hV hk hap hla hpi hbv hle hpr hwr
   have h_rfv : rfv_S := by
     intro _ ro _ dm h32 hlt i0 st0 dd
@@ -171,17 +171,17 @@ theorem genRec_K
         mkLList := ConLecheX86.F2.Compose.Closed.st_mk_llist_closed p_llist
         mkConst := ConLecheX86.F2.Compose.Closed.G3M.st_mk_const_c3R (ro := ro)
         openPis := fun T hV nd h96 =>
-          ConLecheX86.F2.Compose.Closed.G3M.openPisIC_c3M (ro := ro) M V.WL T hV (by lia)
+          ConLecheX86.F2.Compose.Closed.G3M.openPisIC_c3M (ro := ro) M V.WL T hV (by omega)
         piDoms := fun T hV nd h96 =>
           ConLecheX86.F2.Compose.Closed.G3M.ib_target_pi_doms_with_closed_ofM
-            (fun h => ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h) M hM V.WL T hV p_pdw nd 32 (by lia)
-            (by lia) p_al p_app p_bvar p_lam p_pi p_let p_proj p_wrap p_irm
+            (fun h => ConLecheX86.F2.Prove.F11.G0.Alloc.ib_alloc_meets_f2 h) M hM V.WL T hV p_pdw nd 32 (by omega)
+            (by omega) p_al p_app p_bvar p_lam p_pi p_let p_proj p_wrap p_irm
         ihParts := fun T hV nd h96 =>
-          ConLecheX86.F2.Compose.Closed.G3M.ib_gen_ih_parts_c3M (ro := ro) M V.WL T hV nd (by lia)
+          ConLecheX86.F2.Compose.Closed.G3M.ib_gen_ih_parts_c3M (ro := ro) M V.WL T hV nd (by omega)
         mkAppN := fun T hV nd h96 =>
           ConLecheX86.F2.Compose.F11Edges.G3M.mkAppNK_g4_atM M (V := V)
             (fun hk' hV' hdg' => ConLecheX86.F2.Compose.Closed.G3M.mk_app_n_c3R (ro := ro) hk' hV' hdg')
-            T hV p_mkappn (by lia)
+            T hV p_mkappn (by omega)
         mkApp := fun T hV _ _ =>
           ConLecheX86.F2.Compose.F11Edges.G3M.edge_ib_class_gen_rule__st_mk_appM M
             (fun h => ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 h) V.WL T hV p_app
@@ -191,7 +191,7 @@ theorem genRec_K
           ConLecheX86.F2.Compose.F11Edges.G3M.edge_ib_class_gen_rule__st_mk_lamM M
             (fun h => ConLecheX86.F2.Prove.Store.MkLam.st_mk_lam_meets h) V.WL T hV p_lam
         mentionsAnyH := fun T hV _ hnd =>
-          ConLecheX86.F2.Compose.Bridge.MentAnyHM.mentionsAnyHIC_of_mentAnyCM M V.WL T hV hnd
+          ConLecheX86.F2.Compose.Bridge.MentAnyTwo.mentionsAnyHIC_of_door M V.WL T hV hnd
             (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M V.WL)
             (ConLecheX86.F2.Compose.Closed.MentionsC3.ib_mentions_any_closed_c3 (ro := ro))
         slotVar := fun nd =>

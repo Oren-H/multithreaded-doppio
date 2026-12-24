@@ -121,7 +121,7 @@ theorem rd_app {k : Nat} (hk : XInfixAt codeM k) (n : Nat) (x : LvA) (R : SepPro
         have h2v : a + 6 ≤ x.img.us.length := (live_facts2 hok hvw).2.2.2.1
         have hid : s.regs.rdx.toBitVec.toNat ≤ i := ConLecheX86.Link.not_cut_bvar hok.wf hvw hc hd
         have hi16 : i < 2 ^ 16 := bvar_fits hok hvw
-        have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfl
+        have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfl.1
         have hWn : (u64At x.img.us (a + 2)).toNat = i := by rw [hW, BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (Nat.lt_trans hi16 (by decide))
         have hjN : (u64At x.img.us (a + 2) - s.regs.rdx.toBitVec).toNat = i - s.regs.rdx.toBitVec.toNat := by rw [BitVec.toNat_sub, hWn]; lia
         have hb3 : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2 + 1 < x.img.us.length := by rw [ea]; lia

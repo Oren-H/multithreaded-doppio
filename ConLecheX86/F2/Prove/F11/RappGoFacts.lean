@@ -49,6 +49,11 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rapp Co
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace ConLecheX86.F2.Prove.F11.Rapp
 
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace wnWords oWn numW)
+open ConLecheX86.F2.Prove.Walk.Wn (keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK)
+open ConLecheX86.Hand.Kept.WkTab (WkAcc WkSt WkOK)
+
 variable [XHost]
 
 /-! ## The ghost state -/
@@ -58,65 +63,57 @@ omit [XHost] in
 theorem grow_tr {a b c : StoreImg2} (h1 : Grow2 a b) (h2 : Grow2 b c) : Grow2 a c := ConLecheX86.Prove.Store.Grow2.comp h1 h2
 
 omit [XHost] in
-/-- `RappP` survives a growth of the store. -/
 theorem RappP.mono {names : List Handle} {us : Handle} {n : Nat} {st st' : Store} (hwf : st.WF) (hx : Ext st st')
-    (hwf' : st'.WF) {key : BitVec 64} {res : BitVec 32} (h : RappP names us n st key res) :
-    RappP names us n st' key res :=
-  fun e he hk => ConLecheX86.F2.Prove.F11.Replace.StableA.mono names us 0 n (h e he hk) hwf hx hwf'
+    (hwf' : st'.WF) {e d : Nat} {res : BitVec 32} (h : RappP names us n st e d res) :
+    RappP names us n st' e d res :=
+  ConLecheX86.F2.Prove.F11.Replace.StableA.mono names us 0 n h hwf hx hwf'
 
 /-- The entry's ghost state is OK. -/
 theorem GS.OK.ofA {V : Tables2} {dm dd : Nat} {x : PA V} {t : MachineData} (hE : PEntry dm dd x t)
     (hacc : PAcc x t) : ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK x t.regs.r14.toBitVec (ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA x) :=
-  ⟨hE.1, hE.2.1, hacc.2.1, Grow2.refl _, Ext.refl _, hE.2.2.2.2.2.2.2.1, hE.2.2.2.2.2.2.2.2.2.1,
-    hE.2.2.2.2.2.2.2.2.2.2.1, fun k _ _ => LiveFrom.refl k x.gen x.ws⟩
+  ⟨hE.1, hE.2.1, hacc.2.1, Grow2.refl _, Ext.refl _, hE.2.2.2.2.2.2.2.1, rfl, hE.2.2.2.2.2.2.2.2.1⟩
 
 theorem GS.OK.after_go {V : Tables2} {x : PA V} {S : BitVec 64} {g : GS V} (hg : ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK x S g)
-    {h r : Nat} {st' : Store} {img' : StoreImg2} {vi' : V.Img} {ws' : List (BitVec 64)}
+    {h r : Nat} {st' : Store} {img' : StoreImg2} {vi' : V.Img} {ws' : NumSt}
     (hd : (g.st.decodeE h).isSome) (hrun : rapp x.names x.us 0 x.n h g.st = some (r, st'))
     (hp : PAfter S (ConLecheX86.F2.Prove.F11.Rapp.GoM.PA.sub x g) st' img' vi' ws') :
     ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK x S ⟨st', img', vi', ws'⟩ ∧ (st'.decodeE r).isSome ∧ Ext g.st st' := by
-  obtain ⟨hok, hvok, hvacc, hgr, hlen, hmemo, hst, hlive⟩ := hp
+  obtain ⟨hok, hvok, hvacc, hgr, hmemo, hol, hmk⟩ := hp
   have hG := rapp_grows x.names x.us 0 x.n h g.st r st' hg.img.wf hd hrun
-  exact ⟨⟨hok, hvok, hvacc, grow_tr hg.grow hgr, Ext.trans hg.ext hG.2.1, hlen, hmemo, hst,
-    fun k hk hne => (hg.live k hk hne).trans (hlive k hk hne)⟩, hG.2.2, hG.2.1⟩
+  exact ⟨⟨hok, hvok, hvacc, grow_tr hg.grow hgr, Ext.trans hg.ext hG.2.1, hmemo, hol.trans hg.old, hmk⟩, hG.2.2, hG.2.1⟩
 
 omit [XHost] in
-/-- **After a maker call** (or `ib_canon_sub`) from the ghost state `g` (the area untouched): the new ghost state
-is OK. -/
 theorem GS.OK.after_mk {V : Tables2} {x : PA V} {S : BitVec 64} {g : GS V} (hg : ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK x S g)
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} (hx : Ext g.st st') (hok : StoreImgOK2 st' img')
     (hvok : V.ok st' img' vi') (hvacc : V.acc S vi') (hgr : Grow2 g.img img') :
     ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK x S ⟨st', img', vi', g.ws⟩ :=
-  ⟨hok, hvok, hvacc, grow_tr hg.grow hgr, Ext.trans hg.ext hx, hg.len,
-    hg.memo.mono (fun _ _ hp => RappP.mono hg.img.wf hx hok.wf hp), hg.stamps, hg.live⟩
+  ⟨hok, hvok, hvacc, grow_tr hg.grow hgr, Ext.trans hg.ext hx,
+    hg.memo.mono (ConLecheX86.F2.Prove.Walk.Wn.Key.Says.mono fun _ _ _ hq => RappP.mono hg.img.wf hx hok.wf hq), hg.old, hg.mark⟩
 
 /-! ## The put -/
 
+def GS.put {V : Tables2} (x : PA V) (t : MachineData) (g : GS V) (r : Nat) : NumSt := putK g.ws x.pl (keyA x t) (BitVec.ofNat 32 r)
+
 theorem put_facts {V : Tables2} {x : PA V} {t : MachineData} {r : Nat} {g : GS V} {S : BitVec 64}
-    (hiok : StoreImgOK2 x.st x.img) (hh32 : hOf t < 2 ^ 32)
+    (hiok : StoreImgOK2 x.st x.img) (hh32 : hOf t < 2 ^ 32) (hpl : IsPlace x.pl)
     (hrun : rapp x.names x.us 0 x.n (hOf t) x.st = some (r, g.st)) (hr32 : r < 2 ^ 32) (hg : ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.OK x S g) :
-    let res : BitVec 32 := BitVec.ofNat 32 r
-    let j := kslot rappKind (slotOf t.regs.rdi.toBitVec)
-    MemoOK (RappP x.names x.us x.n g.st) rappKind x.gen (wPut g.ws j t.regs.rdi.toBitVec x.gen res) ∧
-    StampsLe x.gen (wPut g.ws j t.regs.rdi.toBitVec x.gen res) ∧
-    (wPut g.ws j t.regs.rdi.toBitVec x.gen res).length = aWords ∧
-    ∀ k, k < 16 → k ≠ rappKind → LiveFrom k x.gen x.ws x.gen (wPut g.ws j t.regs.rdi.toBitVec x.gen res) := by
-  intro res j
-  have hs := slotOf_lt t.regs.rdi.toBitVec
-  have hj : 2 * j + 1 < g.ws.length := by
-    rw [hg.len]; simp only [j, kslot, rappKind, kSlots, aWords, kWords] at *; lia
-  refine ⟨memo_put hg.memo hg.len (by decide) hs ?_, stamps_put hg.stamps _ hj _ _,
-    by rw [length_wPut, hg.len], fun k hk hne => (hg.live k hk hne).put_ne hne hs _ _ _⟩
-  intro e he hk
-  have hee : e = hOf t := by
-    have := congrArg BitVec.toNat hk
-    simp only [BitVec.toNat_ofNat] at this
-    rw [Nat.mod_eq_of_lt (by lia)] at this
-    exact this.symm
-  subst hee
-  have hres : res.toNat = r := by simp only [res, BitVec.toNat_ofNat]; lia
+    RappM x.names x.us x.n g.st x.num (GS.put x t g r) ∧ (GS.put x t g r).old = x.nst.old ∧ (GS.put x t g r).wk.mark = x.mark := by
+  have hN := hg.memo.lt
+  have hN1 := hg.memo.pos
+  refine ⟨hg.memo.put hpl (ConLecheX86.F2.Prove.Walk.Wn.keyP_of hh32 (Nat.zero_le _) hN1 hN) (ConLecheX86.F2.Prove.Walk.Wn.Key.Says.mkP hh32 (Nat.zero_le _) hN1 hN ?_), (ConLecheX86.F2.Prove.Walk.Wn.Key.putK_old _ _ _ _).trans hg.old, (ConLecheX86.F2.Prove.Walk.Wn.Key.putK_mark _ _ _ _).trans hg.mark⟩
+  have hres : (BitVec.ofNat 32 r).toNat = r := by rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt hr32
+  show rapp x.names x.us 0 x.n (hOf t) g.st = some ((BitVec.ofNat 32 r).toNat, g.st)
   rw [hres]
   exact ConLecheX86.F2.Prove.F11.Replace.StableA.self x.names x.us 0 x.n hiok.wf hrun
+
+omit [XHost] in
+theorem keyA_node {V : Tables2} {x : PA V} {t : MachineData} (hh32 : hOf t < 2 ^ 32) (hN1 : 1 ≤ x.num) (hN : x.num < 2 ^ 16) :
+    BitVec.setWidth 64 (BitVec.setWidth 32 (keyA x t)) = t.regs.rdi.toBitVec := by
+  rw [ConLecheX86.F2.Prove.Walk.Wn.keyP_node hh32 (Nat.zero_le _) hN1 hN]
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat]
+  simp only [hOf] at hh32 ⊢
+  lia
 
 /-! ## The stack -/
 
@@ -191,12 +188,12 @@ macro "xaf" : tactic => `(tactic| (repeat (first | exact af_base _ | refine af_c
 /-- **A give-up of the walk**: the contract's end. -/
 theorem go_end {V : Tables2} {dm dd : Nat} {x : PA V} {R : SepProp} {ra : Int64} {t st : MachineData}
     {a : Int64} (h : GiveUpAt t a st) {P : SepProp} (hm : st.dmem ⊨ P) (hP : P ⊢ anyHeap ∗ R) :
-    (rgoC V dm dd).Outcome dd x R ra t ⟨st, a⟩ :=
-  Or.inr ⟨h, SepProp.Satisfies.mono hP hm⟩
+    RappOut V dm dd x R ra t ⟨st, a⟩ :=
+  Or.inl (Or.inr ⟨h, SepProp.Satisfies.mono hP hm⟩)
 
 /-- **The post of the walk** from the ghost values, the facts and the cells. -/
 theorem post_of {V : Tables2} {dm dd : Nat} {x : PA V} {t st : MachineData} (st' : Store) (img' : StoreImg2)
-    (vi' : V.Img) (ws' : List (BitVec 64))
+    (vi' : V.Img) (ws' : NumSt)
     (hp : rapp x.names x.us 0 x.n t.regs.rdi.toBitVec.toNat x.st = some (st.regs.rax.toBitVec.toNat, st') ∧
       PAfter t.regs.r14.toBitVec x st' img' vi' ws') :
     PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x img' vi' ws' ⊢
@@ -210,10 +207,95 @@ theorem go_ret {V : Tables2} {dm dd : Nat} {x : PA V} {R : SepProp} {ra : Int64}
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hdd : dd ≤ 2 ^ 64)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ ((rgoC V dm dd).post x t.noMem st.noMem ∗ R))) :
-    (rgoC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
+    RappOut V dm dd x R ra t ⟨st, ra⟩ := by
+  refine Or.inl (Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩)
   apply sysv_ret_mem hdd
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
+
+section Left
+
+variable {names : List Handle} {us : Handle} {n : Nat} {h a b c a' b' : Handle} {st st1 st2 stp : Store}
+
+omit [XHost] in
+theorem _root_.ConLecheX86.F2.Prove.F11.Rapp.RappLeft.refl (hwf : st.WF) : RappLeft names us n h st st := ⟨hwf, Ext.refl _, rfl⟩
+
+omit [XHost] in
+theorem again (hwf : st.WF) (h1 : rapp names us 0 n a st = some (a', st1)) :
+    st1.WF ∧ Ext st st1 ∧ ∀ stp : Store, stp.WF → Ext st1 stp → rapp names us 0 n a stp = some (a', stp) :=
+  have g := rapp_grows names us 0 n a st a' st1 hwf (isSome_of_rapp names us 0 n hwf h1) h1
+  ⟨g.1, g.2.1, fun _ hw hx => StableA.of_run names us 0 n hwf h1 hx hw⟩
+
+omit [XHost] in
+theorem left_one {K : Handle → NodeE} (hr : ∀ stp : Store, stp.WF → Ext st stp → rapp names us 0 n h stp = desc1 (rapp names us 0 n) K a stp) (hwf : st.WF) (hl : RappLeft names us n a st stp) :
+    RappLeft names us n h st stp :=
+  ⟨hl.wf, hl.ext, by rw [hr _ hl.wf hl.ext, hr _ hwf (Ext.refl _)]; simp only [desc1, hl.run]⟩
+
+omit [XHost] in
+theorem left_two1 {K : Handle → Handle → NodeE} (hr : ∀ stp : Store, stp.WF → Ext st stp → rapp names us 0 n h stp = desc2 (rapp names us 0 n) K a b stp) (hwf : st.WF)
+    (hl : RappLeft names us n a st stp) : RappLeft names us n h st stp :=
+  ⟨hl.wf, hl.ext, by rw [hr _ hl.wf hl.ext, hr _ hwf (Ext.refl _)]; simp only [desc2, hl.run]⟩
+
+omit [XHost] in
+theorem left_two2 {K : Handle → Handle → NodeE} (hr : ∀ stp : Store, stp.WF → Ext st stp → rapp names us 0 n h stp = desc2 (rapp names us 0 n) K a b stp) (hwf : st.WF)
+    (h1 : rapp names us 0 n a st = some (a', st1)) (hl : RappLeft names us n b st1 stp) : RappLeft names us n h st stp := by
+  obtain ⟨-, hx1, e1⟩ := again hwf h1
+  refine ⟨hl.wf, hx1.trans hl.ext, ?_⟩
+  rw [hr _ hl.wf (hx1.trans hl.ext), hr _ hwf (Ext.refl _)]
+  simp only [desc2, e1 _ hl.wf hl.ext, h1, hl.run]
+
+omit [XHost] in
+theorem left_three1 {K : Handle → Handle → Handle → NodeE} (hr : ∀ stp : Store, stp.WF → Ext st stp → rapp names us 0 n h stp = desc3 (rapp names us 0 n) K a b c stp) (hwf : st.WF)
+    (hl : RappLeft names us n a st stp) : RappLeft names us n h st stp :=
+  ⟨hl.wf, hl.ext, by rw [hr _ hl.wf hl.ext, hr _ hwf (Ext.refl _)]; simp only [desc3, hl.run]⟩
+
+omit [XHost] in
+theorem left_three2 {K : Handle → Handle → Handle → NodeE} (hr : ∀ stp : Store, stp.WF → Ext st stp → rapp names us 0 n h stp = desc3 (rapp names us 0 n) K a b c stp) (hwf : st.WF)
+    (h1 : rapp names us 0 n a st = some (a', st1)) (hl : RappLeft names us n b st1 stp) : RappLeft names us n h st stp := by
+  obtain ⟨-, hx1, e1⟩ := again hwf h1
+  refine ⟨hl.wf, hx1.trans hl.ext, ?_⟩
+  rw [hr _ hl.wf (hx1.trans hl.ext), hr _ hwf (Ext.refl _)]
+  simp only [desc3, e1 _ hl.wf hl.ext, h1, hl.run]
+
+omit [XHost] in
+theorem left_three3 {K : Handle → Handle → Handle → NodeE} (hr : ∀ stp : Store, stp.WF → Ext st stp → rapp names us 0 n h stp = desc3 (rapp names us 0 n) K a b c stp) (hwf : st.WF)
+    (h1 : rapp names us 0 n a st = some (a', st1)) (h2 : rapp names us 0 n b st1 = some (b', st2)) (hl : RappLeft names us n c st2 stp) : RappLeft names us n h st stp := by
+  obtain ⟨hwf1, hx1, e1⟩ := again hwf h1
+  obtain ⟨-, hx2, e2⟩ := again hwf1 h2
+  refine ⟨hl.wf, hx1.trans (hx2.trans hl.ext), ?_⟩
+  rw [hr _ hl.wf (hx1.trans (hx2.trans hl.ext)), hr _ hwf (Ext.refl _)]
+  simp only [desc3, e1 _ hl.wf (hx2.trans hl.ext), h1, e2 _ hl.wf hl.ext, h2, hl.run]
+
+end Left
+
+omit [XHost] in
+theorem cell32_region (a : BitVec 64) (v : BitVec 32) : (a ↦₃₂ v) ⊢ memRegion a 4 := by
+  have h := pointsToBytes_memRegion a (bytesW .W32 v)
+  rw [← ptsW_eq] at h; simp only [bytesW_length, Width.bytes] at h; exact h
+
+omit [XHost] in
+theorem frame3_area {r q : BitVec 64} {dd : Nat} (hq : r = q + 24#64) (h32 : 32 ≤ dd) (hd : dd < 2 ^ 64) {ra k sl a : BitVec 64} {A B C R : SepProp} (hA : A ⊢ memRegion q 4)
+    (hB : B ⊢ memRegion (q + 4#64) 4) :
+    ((q - 8#64) ↦₆₄ a) ∗ (memRegion (q - 8#64 - BitVec.ofNat 64 (dd - 32)) (dd - 32) ∗ (C ∗ (((q + 24#64) ↦₆₄ ra) ∗ (((q + 16#64) ↦₆₄ k) ∗ (((q + 8#64) ↦₆₄ sl) ∗ (A ∗ (B ∗ R)))))))
+      ⊢ (r ↦₆₄ ra) ∗ (memRegion (r - BitVec.ofNat 64 dd) dd ∗ (C ∗ R)) := by
+  subst hq
+  rw [frame3 (q + 24#64) h32 hd, show q + 24#64 - 8#64 = q + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show q + 24#64 - 16#64 = q + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show q + 24#64 - 24#64 = q by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show q + 24#64 - 20#64 = q + 4#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show q + 24#64 - 32#64 = q - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  refine SepProp.entails_trans (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _)
+    (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono hA (sepConj_mono_left hB)))))))) ?_
+  generalize memRegion (q - 8#64 - BitVec.ofNat 64 (dd - 32)) (dd - 32) = M
+  exact Entails.of_eq (by ac_rfl)
+
+theorem go_left {V : Tables2} {dm dd : Nat} {x : PA V} {R : SepProp} {ra ra' : Int64} {t t' : MachineData} {s : MachineState} {g : GS V} {q k sl : BitVec 64} {A B : SepProp} {c : Nat}
+    (h : RappFull (dd - 32) (PA.sub x g) (((q + 24#64) ↦₆₄ ra.toBitVec) ∗ (((q + 16#64) ↦₆₄ k) ∗ (((q + 8#64) ↦₆₄ sl) ∗ (A ∗ (B ∗ R))))) ra' t' s)
+    (h32 : 32 ≤ dd) (hd : dd < 2 ^ 64) (hg : GS.OK x t.regs.r14.toBitVec g) (hq : t.regs.rsp.toBitVec = q + 24#64) (hsp : t'.regs.rsp.toBitVec = q - 8#64) (hbx : t'.regs.rbx = t.regs.rbx)
+    (h14 : t'.regs.r14 = t.regs.r14) (h15 : t'.regs.r15 = t.regs.r15) (hA : A ⊢ memRegion q 4) (hB : B ⊢ memRegion (q + 4#64) 4) (hc : t'.regs.rdi.toBitVec.toNat = c)
+    (hl : ∀ stp, RappLeft x.names x.us x.n c g.st stp → RappLeft x.names x.us x.n (hOf t) x.st stp) : RappOut V dm dd x R ra t s := by
+  obtain ⟨h1, h2, h3, h4, st', img', vi', ws', ⟨p1, p2, p3, p4, p5, p6, p7⟩, hlf, hm⟩ := h
+  rw [hsp, hbx, h14, h15] at hm
+  rw [h14] at p3
+  rw [hc] at hlf
+  exact Or.inr ⟨h1, h2.trans h14, h3.trans h15, h4, st', img', vi', ws', ⟨p1, p2, p3, grow_tr hg.grow p4, p5, p6.trans hg.old, p7⟩, hl _ hlf, Satisfies.mono (frame3_area hq h32 hd hA hB) hm⟩
 
 /-! ## Node words -/
 

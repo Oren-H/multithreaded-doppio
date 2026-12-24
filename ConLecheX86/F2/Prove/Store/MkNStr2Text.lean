@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Store.MkNStr2
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -13,9 +13,9 @@ namespace ConLecheX86.F2.Prove.Store.MkNStr
 variable [XHost]
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.st_mk_nstr := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.st_mk_nstr := by rfl
 
-theorem st_mk_nstr_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_nstr k)
+theorem st_mk_nstr_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_nstr k)
     (hfix : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     mkNStrC.Meets 0 (Kraken.Labels.label! "st_mk_nstr") :=
   mkNStr_meets_code (code_eq_text ▸ hk) hfix

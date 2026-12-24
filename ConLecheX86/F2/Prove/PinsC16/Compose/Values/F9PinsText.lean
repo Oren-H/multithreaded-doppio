@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Compose.Bridge.CrDoor
 import ConLecheX86.F2.Prove.PinsC16.Compose.Values.F9Pins
 import ConLecheX86.F2.Prove.PinsC16.Compose.Bridge.ScaHypsDwText
 import ConLecheX86.F2.Prove.PinsC16.F9.PinsC.DmCertCheckText
@@ -43,23 +44,23 @@ theorem natOpGuard_val {kG kS : Nat} (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_
   ConLecheX86.F2.Prove.F9.PinsC.NatOpGuard.nat_op_guard_meets hkG T (natShape_val T hkS hEF) hEF
 
 theorem termGuard_val {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard k)
-    (hCR : F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve")) :
+    (hCR : ConLecheX86.F2.Compose.Bridge.CrDoor) :
     (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_guard") :=
   ConLecheX86.F2.Prove.F9.PinsC.PinTermGuard.pin_term_guard_meets hk T (crC_val T hCR)
 
 theorem dmTpGuard_val {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard k)
     (hEF : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hCR : F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve")) :
+    (hCR : ConLecheX86.F2.Compose.Bridge.CrDoor) :
     (dmTpGuardC T).Meets 0 (Kraken.Labels.label! "dm_tp_guard") :=
   ConLecheX86.F2.Prove.F9.PinsC.DmTpGuard.dm_tp_guard_meets hk T hEF (crC_val T hCR)
 
 theorem dmCertGuard_val {k kTG : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.dm_cert_guard k)
     (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
-    (hCR : F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve")) :
+    (hCR : ConLecheX86.F2.Compose.Bridge.CrDoor) :
     (dmCertGuardC T).Meets 0 (Kraken.Labels.label! "dm_cert_guard") :=
   ConLecheX86.F2.Prove.F9.PinsC.DmCertGuard.dm_cert_guard_meets hk T (termGuard_val T hkTG hCR) (crC_val T hCR)
 
-theorem substConst0_val {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 k)
+theorem substConst0_val {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 k)
     (hTK : TablesKeep2 T) (hdw : ∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us)
     (hpj : (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj"))
     (hM : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")) :
@@ -86,7 +87,7 @@ theorem dmCertCheck_val {k kDG kTG : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.
     (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
     (T₂ : Tables2) (hP₂ : PinsCIR A T₂) (hTK₂ : TablesKeep2 T₂) (hMF₂ : F2.Prove.F9.PinsC.C16.DmCertCheck.MkFQ T₂)
     (hL : Laws A.C) (hAt : AtDeclR A)
-    (hCR : F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve"))
+    (hCR : ConLecheX86.F2.Compose.Bridge.CrDoor)
     (hFV : ConLecheX86.F2.Prove.Store.MkFVar.mkFVarC.Meets 0 (Kraken.Labels.label! "st_mk_fvar"))
     (hM : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
     (hI : (inferDCR A).Meets 0 (Kraken.Labels.label! "infer"))
@@ -98,7 +99,7 @@ theorem dmCertCheck_val {k kDG kTG : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.
 theorem natOp_of {k kG kS kS0 : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.nat_op_certify k)
     (hkG : XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG)
     (hkS : XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS)
-    (hkS0 : XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 kS0)
+    (hkS0 : XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 kS0)
     (hK : ∀ wk V ciF2, A.K.natOpArmH wk V ciF2 = NatPins.natOpArmHF2 A.C V ciF2 ciF2.cv.name)
     (hP : PinsCIR A T) (hTK : TablesKeep2 T) (hdw : ∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us)
     (hpj : (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj"))
@@ -122,7 +123,7 @@ theorem reducePin_of {k kTG : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.reduce_
     (hL : Laws A.C) (hR : ConLecheX86.F2.Prove.F9.PinsC.ReducePin.RecFactsR A)
     (hPM : ReducePin.pinMatchesOC.Meets 0 (Kraken.Labels.label! "pin_matches"))
     (hEF : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hCR : F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve"))
+    (hCR : ConLecheX86.F2.Compose.Bridge.CrDoor)
     (hD : (defeqDCR A).Meets 0 (Kraken.Labels.label! "defeq"))
     (hM : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app")) :
     (reducePinCR A).Meets 0 (Kraken.Labels.label! "reduce_pin") :=

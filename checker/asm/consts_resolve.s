@@ -3,26 +3,58 @@
 .globl consts_resolve
 .type consts_resolve, @function
 consts_resolve:
+    testb $1, 96(%r14)
+    jne consts_resolve_b
+consts_resolve__door:
     pushq %rbx
+    pushq %rbp
     pushq %r12
-    subq $8, %rsp
+    pushq %r13
+    pushq %rdi
     xorl %r12d, %r12d
     cmpq $0, 536(%r14)
     sete %r12b
-    addl $1, 532(%r14)
+    movl %edi, %edi
+    addl $65536, 3640(%r14)
     jb consts_resolve__wrap
 consts_resolve__go:
-    movq 928(%r14), %rbx
-    addq $5242880, %rbx
-    movl %edi, %edi
+    movl 3908(%r14), %eax
+    movl %eax, 3912(%r14)
+    movl $0, 3908(%r14)
+    leaq -8(%rsp), %rax
+    movq %rax, 3920(%r14)
     callq cr_go
+    cmpq $0, 3920(%r14)
+    je consts_resolve__full
+    movl 3912(%r14), %ecx
+    movl %ecx, 3908(%r14)
     addq $8, %rsp
+    popq %r13
     popq %r12
+    popq %rbp
     popq %rbx
     retq
+consts_resolve__full:
+    movl 3912(%r14), %ecx
+    movl %ecx, 3908(%r14)
+    subq $1, 96(%r14)
+    popq %rdi
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp consts_resolve_b
 consts_resolve__wrap:
-    callq walk_wrap
+    callq wk_clear
     jmp consts_resolve__go
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
 .size consts_resolve, .-consts_resolve
 .globl cr_go
 .type cr_go, @function
@@ -69,84 +101,101 @@ cr_go__natlit:
 cr_go__strlit:
     jmp lit_stored
 cr_go__compound:
-    movabsq $11400714819323198485, %rcx
-    imulq %rdi, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq %rbx, %rcx
-    cmpq %rdi, 0(%rcx)
-    jne cr_go__miss
-    movl 532(%r14), %edx
-    cmpl %edx, 8(%rcx)
+    movl 3640(%r14), %edx
+    shlq $32, %rdx
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $29, %rcx
+    andl $262142, %ecx
+    cmpq %rdx, 278921216(%r14,%rcx,8)
     je cr_go__one
+    ja cr_go__over
 cr_go__miss:
     pushq %rbp
-    movq %rdi, %rbp
+    shlq $31, %rcx
+    leaq (%rcx,%rdi), %rbp
     cmpb $2, %al
     je cr_go__second
     cmpb $11, %al
     je cr_go__proj
-    movl 8(%r15,%rbp,4), %edi
+    movl 8(%r15,%rdi,4), %edi
     callq cr_go
     testl %eax, %eax
     je cr_go__pop
 cr_go__second:
-    movl 12(%r15,%rbp,4), %edi
+    movl %ebp, %edi
+    movl 12(%r15,%rdi,4), %edi
     callq cr_go
     testl %eax, %eax
     je cr_go__pop
-    cmpb $8, 0(%r15,%rbp,4)
+    movl %ebp, %edi
+    cmpb $8, 0(%r15,%rdi,4)
     jne cr_go__mark
-    movl 24(%r15,%rbp,4), %edi
+    movl 24(%r15,%rdi,4), %edi
     callq cr_go
     testl %eax, %eax
     je cr_go__pop
     jmp cr_go__mark
 cr_go__c3:
-    movabsq $11400714819323198485, %rcx
-    imulq %rdi, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq %rbx, %rcx
-    cmpq %rdi, 0(%rcx)
-    jne cr_go__m3
-    movl 532(%r14), %edx
-    cmpl %edx, 8(%rcx)
+    movl 3640(%r14), %edx
+    shlq $32, %rdx
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $29, %rcx
+    andl $262142, %ecx
+    cmpq %rdx, 278921216(%r14,%rcx,8)
     je cr_go__one
+    ja cr_go__over3
 cr_go__m3:
     pushq %rbp
-    movq %rdi, %rbp
-    movl 4(%r15,%rbp,4), %edi
+    shlq $31, %rcx
+    leaq (%rcx,%rdi), %rbp
+    movl 4(%r15,%rdi,4), %edi
     testl $1024, 0(%r15,%rdi,4)
     je cr_go__k1
     callq cr_go_set
     testl %eax, %eax
     je cr_go__pop
 cr_go__k1:
-    movl 8(%r15,%rbp,4), %edi
+    movl %ebp, %edi
+    movl 8(%r15,%rdi,4), %edi
     testl $1024, 0(%r15,%rdi,4)
     je cr_go__mark
     callq cr_go_set
     testl %eax, %eax
     je cr_go__pop
 cr_go__mark:
-    movabsq $11400714819323198485, %rcx
-    imulq %rbp, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq %rbx, %rcx
-    movq %rbp, 0(%rcx)
-    movl 532(%r14), %edx
-    movl $1, %eax
+    movl %ebp, %edx
+    movq %rbp, %rcx
+    sarq $31, %rcx
+    andq $-2, %rcx
+    movl 3640(%r14), %eax
     shlq $32, %rax
-    orq %rdx, %rax
-    movq %rax, 8(%rcx)
+    addq %rax, %rdx
     movl $1, %eax
+    movq %rdx, 278921216(%r14,%rcx,8)
+    movl %eax, 278921224(%r14,%rcx,8)
 cr_go__pop:
     popq %rbp
     retq
+cr_go__over:
+    callq wk_look
+    testl %eax, %eax
+    jne cr_go__one
+    cmpl $-1, 3908(%r14)
+    jae wk_own_full
+    movl 0(%r15,%rdi,4), %eax
+    jmp cr_go__miss
+cr_go__over3:
+    callq wk_look
+    testl %eax, %eax
+    jne cr_go__one
+    cmpl $-1, 3908(%r14)
+    jae wk_own_full
+    jmp cr_go__m3
 cr_go__proj:
-    movl 8(%r15,%rbp,4), %edi
+    movl %ebp, %edi
+    movl 8(%r15,%rdi,4), %edi
     callq cr_find
     testl %eax, %eax
     je cr_go__pop

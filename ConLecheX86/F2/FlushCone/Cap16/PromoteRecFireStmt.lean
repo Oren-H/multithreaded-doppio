@@ -46,7 +46,7 @@ def RecInvFire : Prop :=
     (_hl : PromotedList x.sb x.st gh.st st' (fireHs gh.e.ews gh.i) (ruleHs rs' ++ fi'.hs))
     (_hok' : StoreImgOK2 st' img')
     (_hvok' : V.ok st' img' vi') (_hgr' : Grow2 gh.img img') (_hlr' : LitResOK st' x.lr)
-    (_hsc' : ScratchOK x.st img'.us (scrW x)) (_hsa' : SrcAgree x.st st' x.sb)
+    (_hsc' : ScratchOK x.st img'.us gh.sc.old) (_hsa' : SrcAgree x.st st' x.sb)
     (_hdecl' : st'.decl = gh.st.decl)
     (_hnw' : ∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → gh.st.node? hh = none →
       ConLecheX86.F2.Prove.Env.nw img'.us hh = 0)

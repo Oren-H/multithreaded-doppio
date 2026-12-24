@@ -1,4 +1,5 @@
-import ConLecheX86.F2.Again.Twice
+import ConLecheX86.F2.Again.FoldHead
+import ConLecheX86.Isa.OutKeep
 import ConLecheX86.F2.Again.GiveUpMem
 
 open Kraken.X64
@@ -77,39 +78,41 @@ theorem region_alone {m : DataMem} {a : BitVec 64} {n : Nat} {F : SepProp} (h : 
   exact ⟨h1, ha, Heap.KMatches.union_left hm⟩
 
 /-- **From the walk's facts to what is given of the two memories.** -/
-theorem gaveUp_of [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} {w : Saved} {ra : BitVec 64} {R M : SepProp} {hT hE hF : Heap}
+theorem gaveUp_of [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} {w : Saved} {ra v0 v : BitVec 64} {R0 R M : SepProp} {hT hE hF0 hF : Heap}
     {ws : List (BitVec 64)} {m m0 mg : DataMem} {W : Nat → Prop} {E : (MMi x).I.G → Prop} {q : FrontGhost (MMi x).I} {bs : List (BitVec 8)} {F : SepProp}
-    (hM : Marked1 P x w hT hE ws) (hf : (FirstFrame code ro k0 k1 x w ra hE ws R).holds hF) (hm0 : m0 ⊨ (exactly hT ∗ M) ∗ exactly hF)
+    (hM : Marked1 P x w hT hE ws) (hf0 : (FirstFrame code ro k0 k1 x w ra v0 hE ws R0).holds hF0) (hm0 : m0 ⊨ (exactly hT ∗ M) ∗ exactly hF0)
+    (hf : (FirstFrame code ro k0 k1 x w ra v hE ws R).holds hF)
     (htop : P.top x = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x) (hB : P.B x = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) (hel : ElOK x) (hs : SliceOk x.work x.wlen)
     (hl : bs.length = x.wlen) (hbs : m ⊨ (x.work ↦ₛ bs) ∗ F) (hk0 : SameKeys m m0)
     (hfront : m0 ⊨ FrontAt (MMi x).I E x.b x.pb (Wof x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo x) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x - 8#64) q ∗ anyHeap)
     (hkeys : SameKeys m0 mg) (hout : SameOut W m0 mg) (hmg : mg ⊨ anyHeap ∗ exactly hF)
     (hin : ∀ y : BitVec 64, W y.toNat → InRegion x.work x.wlen y) (hmay : MayWrite (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) (storeAt x q) W) (hv : ws.getD 273 0#64 ≠ 0#64) :
-    GaveUp x E q ws w (ws.getD 273 0#64) W Heap.empty m0 mg := by
+    GaveUp x E q ws w v W Heap.empty m0 mg := by
   have hfF := exactly_of hf
+  have hfF0 := exactly_of hf0
   have hwE := exactly_of hM.words
   have hb0 : m0 ⊨ (Wof x ↦₆₄* ws) ∗ anyHeap := by
     refine Satisfies.mono ?_ hm0
-    refine entails_trans (sepConj_mono_right hfF) ?_
+    refine entails_trans (sepConj_mono_right hfF0) ?_
     unfold FirstFrame
     generalize (Wof x + 57737216#64) ↦₆₄* ws = C
-    generalize Flag (Wof x) (ws.getD 273 0#64) = Fl
-    refine entails_trans (Entails.of_eq (by ac_rfl : _ = (exactly hT ∗ exactly hE) ∗ (M ∗ (C ∗ Fl ∗ RO2 code ro k0 k1 x ∗ ((w.ersp ↦₆₄ ra) ∗ R))))) ?_
+    generalize Flag (Wof x) v0 = Fl
+    refine entails_trans (Entails.of_eq (by ac_rfl : _ = (exactly hT ∗ exactly hE) ∗ (M ∗ (C ∗ Fl ∗ RO2 code ro k0 k1 x ∗ ((w.ersp ↦₆₄ ra) ∗ R0))))) ?_
     rw [← exactly_union hM.disj]
     refine entails_trans (sepConj_mono_left hM.block) ?_
     rw [sepConj_assoc]; exact sepConj_mono_right (entails_anyHeap _)
   have hw0 : m0 ⊨ BlockWords x w (P.top x) (P.B x) ∗ anyHeap := by
     refine Satisfies.mono ?_ hm0
-    refine entails_trans (sepConj_mono_right (entails_trans hfF (by unfold FirstFrame; exact sepConj_mono hwE (entails_anyHeap _)))) ?_
+    refine entails_trans (sepConj_mono_right (entails_trans hfF0 (by unfold FirstFrame; exact sepConj_mono hwE (entails_anyHeap _)))) ?_
     refine entails_trans (Entails.of_eq (by ac_rfl : _ = BlockWords x w (P.top x) (P.B x) ∗ ((exactly hT ∗ M) ∗ anyHeap))) ?_
     exact sepConj_mono_right (entails_anyHeap _)
   have hlen := hM.len
-  have hg : mg ⊨ FirstFrame code ro k0 k1 x w ra hE ws R ∗ anyHeap := by
+  have hg : mg ⊨ FirstFrame code ro k0 k1 x w ra v hE ws R ∗ anyHeap := by
     refine Satisfies.mono ?_ hmg
     rw [sepConj_comm]; exact sepConj_mono_left hfF
   have hreg : m0 ⊨ memRegion (Wof x) (Lof x) ∗ exactly Heap.empty :=
     region_alone (sat_region_again hk0 (hF := Heap.empty) (fun a c h => by cases h) (region_alone (region_block hM.boot hs hl hbs)))
-  refine ⟨hM.boot, hel, hs, hfront, hlen, hb0, ?_, ?_, hreg, hkeys, hout, hin, hmay, (fun a c h => by cases h), ?_, ?_, rfl, hv, ?_⟩
+  refine ⟨hM.boot, hel, hs, hfront, hlen, hb0, ?_, ?_, hreg, hkeys, hout, hin, hmay, (fun a c h => by cases h), ?_, ?_, hv, ?_⟩
   · exact (words_getD (i := 152) hb0 (by lia) (Satisfies.mono (drop_right (drop_left (drop_right (beside_any _)))) hw0)).trans htop
   · exact (words_getD (i := 268) hb0 (by lia) (Satisfies.mono (drop_right (drop_left (drop_left (drop_right (beside_any _))))) hw0)).trans hB
   · exact Satisfies.mono (drop_right (drop_left (drop_right (beside_any _)))) hg

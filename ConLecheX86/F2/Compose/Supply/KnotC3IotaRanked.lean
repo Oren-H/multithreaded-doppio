@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Knot.PlugIR
 import ConLecheX86.F2.Compose.Bridge.KeptTblB
 import ConLecheX86.F2.Compose.Supply.KnotC3Maps
@@ -95,6 +95,10 @@ import ConLecheX86.F2.Prove.Lvl.ZeronessMeetsText
 import ConLecheX86.F2.Prove.F7.ProofIrrelText
 import ConLecheX86.F2.Compose.Supply.AsksSupply
 import ConLecheX86.F2.Prove.View.StkWhole
+import ConLecheX86.F2.Compose.Supply.BlockWalks
+import ConLecheX86.F2.Compose.Bridge.LeafGuardTwoWays
+import ConLecheX86.F2.Prove.F7.LeafGuardBMain
+import ConLecheX86.F2.Prove.Walk.TwoWaysAt
 
 open Kraken.X64
 
@@ -183,14 +187,14 @@ theorem fixIW_ofM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm nd dd : Nat} {en
     · rw [hdi]; exact (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hso hde).2.2
     · rw [hdi]; exact hE
     · show 4816 + dm ≤ y.lim.toNat
-      lia
-    · lia
-    · lia
+      omega
+    · omega
+    · omega
     · intro _
       show t.noMem.regs.rsp.toBitVec.toNat + 4816 + dm ≤ dd + y.lim.toNat
-      lia
+      omega
     · show y.lo.toNat + dd ≤ t.noMem.regs.rsp.toBitVec.toNat
-      lia
+      omega
   ·
     refine ⟨⟨?_, ⟨hta, by
       show ConLecheX86.F2.Prove.Kept.MemoTable.TblAcc t.noMem.regs.r14.toBitVec _
@@ -263,7 +267,7 @@ theorem rangeSigK_of_rangeCM (M : LMap) {L2 : Lim2} (L : WholeLaws L2) {dm : Nat
   exact fixIW_ofM M L a.σ.store a.x.tv a.x.kept.mem hm hdm hnd
     (ConLecheX86.Compose.Bridge.meets_area (h a.σ.store a.x.tv a.x.kept.mem (t.regs.rsp.toBitVec.toNat - a.lo.toNat)))
     a R ra t hcall
-    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by lia,
+    ⟨hargs, show t.regs.rsp.toBitVec.toNat = a.lo.toNat + (t.regs.rsp.toBitVec.toNat - a.lo.toNat) by omega,
       rfl, rfl, rfl⟩
     hacc hstk
 
@@ -290,7 +294,7 @@ theorem natSuccSlot_wholeM [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) 
 
 /-- **`iota_rec`'s six ranked callees at every map, views and rank under the knot** (`PlugIR.IotaRanked`), and three that `wm_iota` asks too: `major_to_ctor`,
 `whnf`, `lit_major_to_ctor`; with no hypothesis. -/
-theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] :
+theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata] :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
@@ -307,39 +311,39 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
   have hK : ConLecheX86.F2.Prove.F7.KnotMeets
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) f := hb f (Nat.lt_succ_self f)
-  obtain ⟨_, p_dl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_defeq_list
-  obtain ⟨_, p_io⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_dl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_defeq_list
+  obtain ⟨_, p_io⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_iota_index_ok
-  obtain ⟨_, p_pres⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_pres⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_pi_residual
-  obtain ⟨_, p_cf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_cf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_iota_certs_full
-  obtain ⟨_, p_il⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_inst_list
-  obtain ⟨_, p_ir⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_inst_rev_m
-  obtain ⟨_, p_app⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
-  obtain ⟨_, p_lam⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
-  obtain ⟨_, p_pi⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
-  obtain ⟨_, p_bv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
-  obtain ⟨_, p_let⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_let
-  obtain ⟨_, p_prj⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_il⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_inst_list
+  obtain ⟨_, p_ir⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_inst_rev_m
+  obtain ⟨_, p_app⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
+  obtain ⟨_, p_lam⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
+  obtain ⟨_, p_pi⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
+  obtain ⟨_, p_bv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
+  obtain ⟨_, p_let⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_let
+  obtain ⟨_, p_prj⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
-  obtain ⟨_, p_ww⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
-  obtain ⟨_, p_ca⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_ww⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
+  obtain ⟨_, p_ca⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_iota_case_at
-  obtain ⟨_, p_fnz⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_fnz⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_former_never_zero
-  obtain ⟨_, p_fsl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_fsl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_former_sort_loop
-  obtain ⟨_, p_fv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
-  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
-  obtain ⟨_, p_z⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_fv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
+  obtain ⟨_, p_gf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
+  obtain ⟨_, p_z⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_lvl_zeroness
-  obtain ⟨_, p_ef⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_env_find
-  obtain ⟨_, p_sp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_spine
-  obtain ⟨_, p_pm⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_ef⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_env_find
+  obtain ⟨_, p_sp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_spine
+  obtain ⟨_, p_pm⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_prepare_major
-  obtain ⟨_, p_mc⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_const
-  obtain ⟨_, p_wsc⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_wscoped
+  obtain ⟨_, p_mc⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_const
+  obtain ⟨_, p_wsc⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_wscoped
   have hilpM : (ConLecheX86.F2.Prove.F7.instLPK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) 64).Meets 0
       (Kraken.Labels.label! "inst_lparams") :=
     ConLecheX86.F2.Compose.Supply.KnotC3Lvl.instLPK_c3 M hM V 64 (by decide)
@@ -351,8 +355,8 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
       (Kraken.Labels.label! "st_mk_const") :=
     ConLecheX86.F2.Compose.Bridge.MakersViaM.mkConstK_withEnv_wholeM M V.WL
       (ConLecheX86.F2.Prove.Store.GenMk.st_mk_const_meets_d10 p_mc p_gf) 65536
-  obtain ⟨_, p_bn⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bignat
-  obtain ⟨_, p_gv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_var
+  obtain ⟨_, p_bn⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bignat
+  obtain ⟨_, p_gv⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_gen_var
   have hbnM : (ConLecheX86.F2.Prove.F7.mkBigNatK
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) 65536).Meets 0
       (Kraken.Labels.label! "st_mk_bignat") :=
@@ -371,7 +375,7 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
     ConLecheX86.F2.Compose.Supply.KnotC3Wc.RangeMap.instRevRangeK_of_rangeCM M V.WL
       (fun st0 i0 dd => ConLecheX86.F2.Compose.Supply.StepWalk.rangeM_wk p_ir p_app p_lam p_pi p_bv p_let p_prj
         p_ww i0 st0 dd)
-      65536 (by lia) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
+      65536 (by omega) ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack
   have hdl : (ConLecheX86.F2.Prove.F7.Arm.listC
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) f).Meets 0 (Kraken.Labels.label! "defeq_list") :=
@@ -387,7 +391,7 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) 65536).Meets 0
       (Kraken.Labels.label! "inst1_m") :=
     ConLecheX86.F2.Compose.Supply.KnotC3Wc.Inst1Map.inst1K_of_native_plainM hM V.WL
-      (ConLecheX86.F2.Compose.Supply.KnotC3Wc.Inst1Map.declWords_wholeM M V.WL) (nd := 65536) (by lia)
+      (ConLecheX86.F2.Compose.Supply.KnotC3Wc.Inst1Map.declWords_wholeM M V.WL) (nd := 65536) (by omega)
       ConLecheX86.F2.Compose.Supply.StepWalk.dm16_slack1
       (fun st0 vi0 dd => ConLecheX86.F2.Compose.Supply.StepWalk.inst1M_wk p_ir p_app p_lam p_pi p_bv p_let p_prj
         p_ww vi0 st0 dd)
@@ -400,17 +404,17 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
         (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) p_fsl f 65536 (Nat.le_refl _) hK
         (ConLecheX86.F2.Compose.Supply.CtxSupply.ctxFree_c3M (V := V) M V.WL)
-        (ConLecheX86.F2.Compose.Supply.CtxSupply.ctxOpen_c3N (V := V) (nd := 65536) (by lia) M V.WL) hin)
+        (ConLecheX86.F2.Compose.Supply.CtxSupply.ctxOpen_c3N (V := V) (nd := 65536) (by omega) M V.WL) hin)
       hilpM hlsM (ConLecheX86.F2.Prove.Lvl.Zeroness.lvl_zeroness_meets p_z)
-  obtain ⟨_, p_mip⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_mip⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_major_is_proof
-  obtain ⟨_, p_ppw⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_ppw⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3l_F7_PropPw_code
-  obtain ⟨_, p_pls⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_pls⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3l_F7_PropPwLsub_code
-  obtain ⟨_, p_eft⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_eft⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_env_find_table
-  obtain ⟨_, p_ipt⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_ipt⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_is_prop_type
   have hpw : (ConLecheX86.F2.Prove.F7.propPwC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) 320).Meets 0
       (Kraken.Labels.label! "prop_pw") :=
@@ -421,7 +425,7 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
       (ConLecheX86.F2.Prove.F7.G7aStated.prop_pw_lsub_meets (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) 64
         p_pls (ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets p_ef) hlsM)
       (ConLecheX86.F2.Compose.Bridge.PwmInM.pwmInWhole M V.WL)
-      (ConLecheX86.F2.Compose.Bridge.PwmInM.pwm_put_meets_placed (ro := ConLecheX86.Text.Version30.rodata)
+      (ConLecheX86.F2.Compose.Bridge.PwmInM.pwm_put_meets_placed (ro := ConLecheX86.Text.Version37.rodata)
         ConLecheX86.F2.Compose.Placed3.inf3_pwm_put)
   have hLZ : ConLecheX86.F2.Prove.F7.LZeroSlot
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) :=
@@ -434,30 +438,30 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) p_ipt f hK
       (ConLecheX86.F2.Compose.Bridge.LvlM.lvl_equiv_meetsK_closedM M V.WL
-        (ConLecheX86.F2.Compose.Supply.RestIMcB.lvl_equiv_wTg_f2_closed (ro := ConLecheX86.Text.Version30.rodata)) _)
+        (ConLecheX86.F2.Compose.Supply.RestIMcB.lvl_equiv_wTg_f2_closed (ro := ConLecheX86.Text.Version37.rodata)) _)
       hLZ
   have hmip : (ConLecheX86.F2.Prove.F7.majorIsProofC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) f).Meets 0 (Kraken.Labels.label! "major_is_proof") :=
     ConLecheX86.F2.Prove.F7.MajorIsProof.major_is_proof_meets
       (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) p_mip f 320
       (by decide) (ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets p_ef) hpw hK hip
-  obtain ⟨_, p_xp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_put
-  obtain ⟨_, p_kf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_kr_fresh
-  obtain ⟨_, p_rw⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_res_walk
-  obtain ⟨_, p_mp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lm_put
+  obtain ⟨_, p_xp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_kr_x_put
+  obtain ⟨_, p_kf⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_kr_fresh
+  obtain ⟨_, p_rw⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_res_walk
+  obtain ⟨_, p_mp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lm_put
   have hxput : (ConLecheX86.F2.Prove.F7.Whnf.putC (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       (fun fe e => ConLecheX86.Model.putUMF2 V.L2 fe e .whnf) 72).Meets 0 (Kraken.Labels.label! "kr_x_put") :=
     ConLecheX86.F2.Compose.F7Edges10.whnf_putC_of_xPutK
       (ConLecheX86.F2.Compose.Bridge.Kept.xPutK_meets p_xp p_kf p_rw
-        (X86WP.Mech.Contract.Meets.mono_room (ConLecheX86.F2.Prove.Kept.LmPut.lm_put_meets_f2 p_mp) (Nat.zero_le _) (by lia))
-        (ConLecheX86.F2.Compose.F8.f8_far_x (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.F8.kr_far_in3)
+        (X86WP.Mech.Contract.Meets.mono_room (ConLecheX86.F2.Prove.Kept.LmPut.lm_put_meets_f2 p_mp) (Nat.zero_le _) (by omega))
+        (ConLecheX86.F2.Compose.F8.f8_far_x (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.F8.kr_far_in3)
         (ConLecheX86.F2.Compose.Bridge.KeptM.wholeKeptKRelM M V.WL)
         (ConLecheX86.F2.Prove.View.InstancesM.wholeFreshEnvM M V.WL)
         (ConLecheX86.F2.Compose.Bridge.PutLawsWM.putLawsWholeM M V.WL) (Nat.le_refl 72))
-  obtain ⟨_, p_lm⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_lm⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_lit_major_to_ctor
-  obtain ⟨_, p_lo⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lit_ok
-  obtain ⟨_, p_nl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_lo⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_lit_ok
+  obtain ⟨_, p_nl⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_natlit
   have hlit : (ConLecheX86.F2.Prove.F7.litOkK
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) 65536).Meets 0
@@ -466,16 +470,16 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
       (fun {_} {_} {_} hwf hd => ConLecheX86.F2.Prove.F7.Slc.nameH_hit' hwf hd)
       (ConLecheX86.F2.Compose.Bridge.LitKnotM.litBasisWk_of_keptOKWM M)
       (ConLecheX86.F2.Prove.F7.LitOk.lit_ok_meetsC p_lo (ConLecheX86.F2.Prove.Env.EnvFindX.env_find_meetsX p_ef))
-      (by lia)
+      (by omega)
   have hlm : (ConLecheX86.F2.Prove.F7.litMajorC
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) f).Meets 0 (Kraken.Labels.label! "lit_major_to_ctor") :=
     ConLecheX86.F2.Prove.F7.LitMajor.lit_major_to_ctor_meets
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) p_lm f (nl := 65536) (nn := 65536) (na := 65536) (nb := 65536) (np := 72) V.L2
-      (by unfold ConLecheX86.Prove.F7.cStackSlack; lia) (by unfold ConLecheX86.Prove.F7.cStackSlack; lia)
-      (by unfold ConLecheX86.Prove.F7.cStackSlack; lia) (by unfold ConLecheX86.Prove.F7.cStackSlack; lia)
-      (by unfold ConLecheX86.Prove.F7.cStackSlack; lia)
+      (by unfold ConLecheX86.Prove.F7.cStackSlack; omega) (by unfold ConLecheX86.Prove.F7.cStackSlack; omega)
+      (by unfold ConLecheX86.Prove.F7.cStackSlack; omega) (by unfold ConLecheX86.Prove.F7.cStackSlack; omega)
+      (by unfold ConLecheX86.Prove.F7.cStackSlack; omega)
       hlit
       (ConLecheX86.F2.Compose.Bridge.MkNatLitKM.mkNatLitK_of_mkNatLitCM M V.WL _ rfl
         (ConLecheX86.F2.Compose.Bridge.LitKnotM.litResOK_of_kRepM M V.WL)
@@ -489,13 +493,16 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
       hxput (fun h => h.2.2.2.2.2.maxNat) (ConLecheX86.F2.Compose.Bridge.MakerBigNatM.tfree_wholeM M V.WL)
       (fun _fe _st _img _hs hok (h : ConLecheX86.Prove.View.HOKW _fe _st _hs) =>
         ConLecheX86.F2.Prove.View.natSlots_of_hOKW hok h)
-  obtain ⟨_, p_mtc⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_mtc⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_major_to_ctor
-  obtain ⟨_, p_hlb⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_hlb⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_has_loose_bvar
-  obtain ⟨_, p_lg⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_leaf_guard
-  obtain ⟨_, p_man⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_mk_app_n
-  obtain ⟨_, p_pir⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, p_lg⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_leaf_guard
+  obtain ⟨_, p_wb⟩ := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.walksB
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, q_b⟩ := ConLecheX86.F2.Prove.Walk.WalksBCode.placed p_wb
+  obtain ⟨_, p_wwb⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
+  obtain ⟨_, p_man⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_mk_app_n
+  obtain ⟨_, p_pir⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_proof_irrel
   have hmtc : (ConLecheX86.F2.Prove.F7.majorToCtorC (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) f).Meets 0 (Kraken.Labels.label! "major_to_ctor") :=
@@ -508,10 +515,13 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
       (ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets p_ef)
       (ConLecheX86.F2.Prove.Env.FindTable.env_find_table_meets p_eft)
       (ConLecheX86.F2.Prove.F5.HLB.has_loose_bvar_in_meets_f2 p_hlb)
-      (ConLecheX86.F2.Compose.Bridge.AllF7FieldsM.leaf_guard_meetsM M V.WL 65536
-        (ConLecheX86.F2.Prove.F7.IotaB.Leaf.Guard.leaf_guard_meets_native p_lg
-          (fun N => ConLecheX86.F2.Prove.F7.IotaB.LeafGoProof.leaf_go_meets p_lg N)
-          (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 p_ww)))
+      (ConLecheX86.F2.Compose.Bridge.LeafGuardTwoWays.leafGuardK_two M V.WL
+        (ConLecheX86.F2.Prove.Walk.test_infix (code := ConLecheX86.F2.Prove.F7.IotaB.Leaf.code) rfl (ConLecheX86.F2.Prove.F7.IotaB.Leaf.code_eq_text ▸ p_lg))
+        (ConLecheX86.F2.Compose.Bridge.AllF7FieldsM.leaf_guard_meetsM M V.WL 65536
+          (ConLecheX86.F2.Prove.F7.IotaB.Leaf.Guard.leaf_guard_meets_native p_lg ConLecheX86.F2.Compose.Supply.ZeroWords.look_ok ConLecheX86.F2.Compose.Supply.ZeroWords.bw_ok
+            (ConLecheX86.F2.Prove.F7.IotaB.LeafB.Guard.leaf_guard_b_meets q_b.leaf (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 p_wwb))))
+        (ConLecheX86.F2.Compose.Bridge.LeafGuardBKM.leaf_guard_b_meetsM M V.WL 65536
+          (ConLecheX86.F2.Prove.F7.IotaB.LeafB.Guard.leaf_guard_b_meets q_b.leaf (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_f2 p_wwb))))
       (ConLecheX86.F2.Prove.F5.MkAppN.mk_app_n_meets p_man _ ConLecheX86.Prove.Store.storeT2_keep (by decide)
         (ConLecheX86.F2.Prove.Store.MkApp.st_mk_app_meets_f2 p_app))
       (by decide)
@@ -519,7 +529,7 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
         (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) p_pir f hK
         (ConLecheX86.F2.Compose.Bridge.LvlM.lvl_equiv_meetsK_closedM M V.WL
-          (ConLecheX86.F2.Compose.Supply.RestIMcB.lvl_equiv_wTg_f2_closed (ro := ConLecheX86.Text.Version30.rodata)) f)
+          (ConLecheX86.F2.Compose.Supply.RestIMcB.lvl_equiv_wTg_f2_closed (ro := ConLecheX86.Text.Version37.rodata)) f)
         hLZ)
       (ConLecheX86.F2.Prove.F5.Spine.spine_fill_meets_f2 p_sp) (ConLecheX86.F2.Prove.F5.Spine.spine_len_meets_f2 p_sp)
       65536 65536 (by decide) (by decide) hmcM
@@ -539,7 +549,7 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
     exact ConLecheX86.F2.Prove.F7.IotaB.Certs.iota_certs_full_meets
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) f p_cf hK (ndl := 32)
-      (by unfold ConLecheX86.Prove.F7.cStackSlack; lia)
+      (by unfold ConLecheX86.Prove.F7.cStackSlack; omega)
       (ListMap.instListK_of_rangeCM M V.WL (dm := 16)
         (fun st0 i0 dd => ConLecheX86.F2.Compose.Supply.StepWalk.instList_wk p_il p_ir p_app p_lam p_pi p_bv p_let
           p_prj p_ww i0 st0 dd)
@@ -548,21 +558,21 @@ theorem iotaRanked_major_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text
     exact ConLecheX86.F2.Prove.F7.IotaB.Idx.iota_index_ok_meets
       (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
       (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) p_io (ndp := 65536 + 48)
-      (by unfold ConLecheX86.Prove.F7.cStackSlack; lia)
+      (by unfold ConLecheX86.Prove.F7.cStackSlack; omega)
       (ConLecheX86.F2.Prove.F7.IotaB.PiRes.pi_residual_meets_closed
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) p_pres hrange)
       (ConLecheX86.F2.Prove.F5.Spine.spine_len_meets_f2 p_sp) (ConLecheX86.F2.Prove.F5.Spine.spine_fill_meets_f2 p_sp)
       f hdl
   ·
     exact ConLecheX86.F2.Compose.Bridge.LvlM.lvl_equiv_meetsK_closedM M V.WL
-      (ConLecheX86.F2.Compose.Supply.RestIMcB.lvl_equiv_wTg_f2_closed (ro := ConLecheX86.Text.Version30.rodata)) f
+      (ConLecheX86.F2.Compose.Supply.RestIMcB.lvl_equiv_wTg_f2_closed (ro := ConLecheX86.Text.Version37.rodata)) f
   ·
     exact ConLecheX86.F2.Prove.F7.PrepareMajor.prepare_major_meets_closed
       (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) p_pm f
       (natSuccSlot_wholeM M V.WL) hmtc hmip hK.whnf hlm
 
 /-- **`iota_rec`'s six ranked callees** alone. -/
-theorem iotaRanked_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] :
+theorem iotaRanked_c3 [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata] :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb →
       ∀ V : ConLecheX86.F2.Compose.Views, ∀ f, ConLecheX86.F2.Prove.F7.KnotBelow
         (ConLecheX86.F2.Prove.F7.KView.withEnv (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))

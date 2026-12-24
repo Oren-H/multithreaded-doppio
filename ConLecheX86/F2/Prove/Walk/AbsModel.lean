@@ -3,7 +3,10 @@ import ConLecheX86.Prove.Walk.AbsModel
 import ConLecheX86.M3a.Abstract
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Spine
-import ConLecheX86.F2.Prove.F7.LeafGuardC
+import ConLecheX86.Prove.F7.LeafGuardC
+import ConLecheX86.Prove.F7.LeafModel
+import ConLecheX86.F2.Prove.Kept.ResWalkDefs
+import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Store2
 import ConLecheX86.F2.Gen.OpenIf

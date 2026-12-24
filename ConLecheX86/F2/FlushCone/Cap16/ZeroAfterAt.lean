@@ -65,7 +65,7 @@ theorem pureW_after_at
   obtain ⟨c1, c2, c3⟩ := hc S B d s' g' w gw aw hpre
   obtain ⟨e1, e2⟩ := he
   have hVQ : ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front M Lw) M S B w.s w.g ∧
-      ConLecheX86.F2.Compose.OuterCap.CapPureM M Lw w.s w.g.o.2 := hpre.2.2.1.2.2.2.2.2.2
+      ConLecheX86.F2.Compose.OuterCap.CapPureM M Lw w.s w.g.o.2 := hpre.2.2.1.2.2.2.2.2.2.1
   have hg : g' = ConLecheX86.F2.Prove.Cap16.PartStep.afterG w.g
       (ConLecheX86.F2.Prove.Cap16.DataCM.wOfCM M F11 Front Lw S B w.s w.g w.img2 w.vi2 w.e2 w.st2) w.st2.top :=
     congrArg Prod.snd hpre.2.2.1.2.1

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.Env.ByteArrTest
 import ConLecheX86.F2.Prove.Env.TestText
 import ConLecheX86.F2.Prove.F9.PinsB.LitShape
@@ -13,7 +13,7 @@ open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Prove.Env.Tests
 
-open ConLecheX86.Text.Version30
+open ConLecheX86.Text.Version37
 
 theorem lit_name_ok_text : fn.byte_env = fn.byte_env.take 24 ++ (codeName ++ fn.byte_env.drop 39) := by rfl
 

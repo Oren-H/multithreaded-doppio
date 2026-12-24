@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Closed.NckC3M
 import ConLecheX86.F2.Compose.Closed.NckC3MPaid.Ilp
 import ConLecheX86.F2.Compose.Closed.NestKeepM
@@ -29,7 +29,7 @@ open ConLecheX86.Model (Lim2)
 namespace ConLecheX86.F2.Compose.Closed.NckC3MPaid
 
 theorem instLPXK_c3M :
-    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (M : LMap) {L2 : Lim2}
+    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (M : LMap) {L2 : Lim2}
       (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw →
       ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) {nd : Nat}, 32 ≤ nd →
@@ -39,7 +39,7 @@ theorem instLPXK_c3M :
     (ConLecheX86.F2.Compose.Closed.PartC3.inst_lparams_c3
       ConLecheX86.F2.Compose.Closed.C3ClosedDis.part108Callees_closed (ro := ro))
 
-theorem keep_inst1K_c3M {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem keep_inst1K_c3M {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     {M : LMap} {Lb : Nat} (_hM : M.Is Lb) {L2 : Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2)
     {n : Nat} (_hn : 32 ≤ n),
     (ConLecheX86.F2.Prove.F7.inst1K (ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw) n).Meets 0
@@ -62,16 +62,17 @@ theorem keep_inst1K_c3M {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Ve
       ConLecheX86.F2.Compose.Supply.StepWalk.inst1M_wk hk hka hkl hkp hkb hke hkj hkw vi0 st0 g dd)
 
 theorem keep_instType_c3M {ro : Program} :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     {M : LMap} {Lb : Nat} (_hM : M.Is Lb) (V : Views) (T : ConLecheX86.F2.Prove.F11.TierI)
     (_hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
-    (mode : ConLeche.CheckMode) {nd dF : Nat} (_hnd : 160 ≤ nd) (_hdF : dF + 80 ≤ nd)
+    (mode : ConLeche.CheckMode) {nd dF : Nat} (_hnd : 176 ≤ nd) (_hdF : dF + 80 ≤ nd)
     (_hft : (ConLecheX86.F2.Prove.F11.Leaf.famTeleXK T mode L dF).Meets 0
       (Kraken.Labels.label! "ib_family_telescope")),
     (ConLecheX86.F2.Prove.F11.Nest.instTypeKC T mode nd).Meets 0
       (Kraken.Labels.label! "ib_nest_inst_type") := by
   intro _ _ M Lb hM V T hV L mode nd dF hnd hdF hft
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
   letI : ConLecheX86.Model.Ind.IndCtx ConLecheX86.Model.RState := T.I
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11Nest2_ib_nest_inst_type
   obtain ⟨_, h_ef⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_G6a1_env_find
@@ -88,7 +89,7 @@ theorem keep_instType_c3M {ro : Program} :
     ConLecheX86.F2.Compose.Bridge.lvlEquivK_of_equivK T (Nat.le_refl 48)
       (ConLecheX86.F2.Compose.Closed.FieldSortsC3M.equivK_c3M (ro := ro) M V V.WL T hV)
   exact ConLecheX86.F2.Prove.F11.Nest.InstType.Keep.ib_nest_inst_type_meetsK
-    (ConLecheX86.F2.Prove.F11.Nest.Code.IbNestInstType.code_eq_text ▸ hk) T mode L nd dF 32 32 48 48
+    (ConLecheX86.F2.Prove.F11.Nest.Code.IbNestInstType.code_eq_text ▸ hk) T mode L nd dF 32 32 96 48
     (by lia) hty
     (ConLecheX86.F2.Prove.Env.EnvFind.env_find_meets h_ef)
     hft
@@ -96,7 +97,7 @@ theorem keep_instType_c3M {ro : Program} :
     (instLPXK_c3M (ro := ro) M V.WL T hV L (Nat.le_refl 32))
     (ConLecheX86.F2.Prove.F11.InstPis.ib_inst_pis_with_meets_env T 32 h_ip hi1)
     (ConLecheX86.F2.Prove.F11.G0.PiBinders.ib_pi_binders_meets (σ := ConLecheX86.Model.RState) h_pb)
-    (ConLecheX86.F2.Compose.Bridge.NestOccKM.nestOccROK_of_nestOccKM_fit M V.WL T hV (Nat.le_refl 48)
+    (ConLecheX86.F2.Compose.Bridge.NestOccKM.nestOccROK_of_nestOccKM_fit M V.WL T hV (Nat.le_refl 96)
       (ConLecheX86.F2.Compose.Closed.Part293.ib_nest_occ_closed (ro := ro)
         ConLecheX86.F2.Compose.Placed3.inf3t_Lps_lps_has
         ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap h_no))
@@ -104,7 +105,7 @@ theorem keep_instType_c3M {ro : Program} :
 
 /-- **Binder `hit_c3M`**: `ib_nest_inst_type` at `TierM.tierOfM M V`, every mode, room 1024. No hypothesis. -/
 theorem hit_c3M :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] {M : LMap} {Lb : Nat}
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata] {M : LMap} {Lb : Nat}
       (_hM : M.Is Lb) (V : Views)
       (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)
       (_hft : ∀ mode : ConLeche.CheckMode,
@@ -114,7 +115,7 @@ theorem hit_c3M :
         (ConLecheX86.F2.Prove.F11.Nest.instTypeKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) mode 1024).Meets 0
           (Kraken.Labels.label! "ib_nest_inst_type") := by
   intro _ _ M Lb hM V L hft mode
-  exact keep_instType_c3M (ro := ConLecheX86.Text.Version30.rodata) hM V (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
+  exact keep_instType_c3M (ro := ConLecheX86.Text.Version37.rodata) hM V (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
     (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL) L mode (by lia) (by lia) (hft mode)
 
 end ConLecheX86.F2.Compose.Closed.NckC3MPaid

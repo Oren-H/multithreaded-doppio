@@ -176,12 +176,11 @@ def P3 (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D : PromoData I
     (w : M3W I) : SepProp :=
   ⌜M3Pure F W RV D promote S B s' g' w⌝ ∗ M3Cells W RV D S B d w
 
-/-- `M3` is the existential over its ten witnesses. -/
 theorem m3_exists (S B : BitVec 64) (d : DeclImg) (s' : I.P.St) (g' : I.G) :
     ConLecheX86.F2.Prove.Cap16.Part119.M3 W RV D promote S B d s' g' ⊢ ∃∗ w, P3 F W RV D promote S B d s' g' w := by
   intro h hm
-  obtain ⟨s, g, img', gg, lo, img2, vi2, e2, st2, rho, hh⟩ := hm
-  exact ⟨⟨s, g, img', gg, lo, img2, vi2, e2, st2, rho⟩, hh⟩
+  obtain ⟨s, g, img', gg, lo, img2, vi2, e2, st2, rho, sus, hh⟩ := hm
+  exact ⟨⟨s, g, img', gg, lo, img2, vi2, e2, st2, rho, sus⟩, hh⟩
 
 /-- **`Callees.zero` from `cap_zero_side`'s contract and the laws.** -/
 theorem callees_zero (L : ZeroLaws F W RV D promote zero)

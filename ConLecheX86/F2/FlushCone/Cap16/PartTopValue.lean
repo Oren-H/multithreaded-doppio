@@ -91,7 +91,7 @@ end Body
 /-! ## The call's ghost and its frame -/
 
 def fa {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) : FieldArgs V :=
-  { src := x.st, sus := scrW x, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
+  { src := x.st, sus := gh.sc, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
     lo := x.lo, lr := x.lr, a := gh.e.eb + BitVec.ofNat 64 (8 * gh.i), off := 20, h := valW gh }
 
 /-- What the call does not touch: the return cell and the saved words of the entry, ENV without the one
@@ -108,12 +108,12 @@ theorem call_mem {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
     (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     Spat x R ra t gh ⊢
       memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗
-        ((fa x gh).toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec gh.img gh.vi
+        ((fa x gh).toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec gh.img gh.vi
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           (((fa x gh).a + BitVec.ofNat 64 (fa x gh).off) ↦₃₂ (fa x gh).h)) ∗ Fr x R ra t gh := by
   have h40 := ConLecheX86.Prove.Cap16.TopValue.rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := ConLecheX86.Prove.Cap16.TopValue.rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, Fr, fa, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, valW]
+  simp only [Spat, Fr, fa, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, valW]
   rw [env_carve1 _ gh.e (valJ gh.i) hj, ConLecheX86.Prove.Cap16.TopValue.addr20,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
       (by rw [h40]; lia), h48]
@@ -126,13 +126,13 @@ theorem ret_mem {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t :
     (hj : valJ gh.i < 2 * gh.e.ews.length) (hlim : gh.img.limit = x.pl)
     (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗
-        ((fa x gh).toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi'
+        ((fa x gh).toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi'
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           (((fa x gh).a + BitVec.ofNat 64 (fa x gh).off) ↦₃₂ h')) ∗ Fr x R ra t gh ⊢
       Spat x R ra t (after gh k0 c st' img' vi' h') := by
   have h40 := ConLecheX86.Prove.Cap16.TopValue.rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := ConLecheX86.Prove.Cap16.TopValue.rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, Fr, fa, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, after_img, after_vi, after_e]
+  simp only [Spat, Fr, fa, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, after_img, after_vi, after_sc, after_e]
   rw [← env_fill1 _ gh.e (valJ gh.i) h' hj, ConLecheX86.Prove.Cap16.TopValue.addr20,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
       (by rw [h40]; lia), h48]
@@ -146,7 +146,7 @@ every placement of the text. -/
 theorem value_region {V : Tables2} (hC : Callees V)
     (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us)
     {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) : ValueRegion V := by
-  intro x hsrc R ra t
+  intro x _ R ra t
   xenter hk
   have hpre' : Regs x t s := hpre
   obtain ⟨h14, h15, hsp, hdf, hal, hkept, hargs, hacc⟩ := hpre'
@@ -182,15 +182,7 @@ theorem value_region {V : Tables2} (hC : Callees V)
       BitVec.toNat_ofNat]
     have := Nat.mod_le (8 * gh.i + 20) (2 ^ 64)
     unfold valJ at hj1; lia
-  have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit (scrW x) := by
-    unfold ScratchAcc; rw [hlim]
-    by_cases hpl : x.pl ≤ x.img.us.length
-    · refine hsa.2.1.within ?_
-      rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
-      have := Nat.mod_le (8 * x.pl) (2 ^ 64)
-      simp only [scrW, List.length_drop]; lia
-    · have e : (scrW x).length = 0 := by simp only [scrW, List.length_drop]; lia
-      rw [e]; exact RdOK.zero _
+  have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit gh.sc.old := hinv.scr_acc hsa
   xrun hk
   xcallHe hC.field with (fa x gh) (frame := F)
   case F => exact Fr x R ra t gh
@@ -208,7 +200,7 @@ theorem value_region {V : Tables2} (hC : Callees V)
   case hargs =>
     simp only [fieldC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
-    refine ⟨by rw [hrbx]; rfl, by simp [fa], hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv.litres,
+    refine ⟨by rw [hrbx]; rfl, by simp [fa], hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hinv.src_is⟩, hinv.litres,
       hinv.scratch, hinv.src_agree, ?_, hlive, ⟨hfit.1, ?_⟩, hinv.pads⟩
     · show gh.img.limit ≤ x.sb
       rw [hlim]; exact hZ.below_scratch

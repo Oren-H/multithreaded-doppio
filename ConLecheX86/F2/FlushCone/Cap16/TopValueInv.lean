@@ -78,7 +78,7 @@ def vAfter {V : Tables2} (gh : Ghost V) (k0 : Nat) (c : CInfoH) (h' : BitVec 32)
 def after {V : Tables2} (gh : Ghost V) (k0 : Nat) (c : CInfoH) (st' : Store) (img' : StoreImg2) (vi' : V.Img)
     (h' : BitVec 32) : Ghost V :=
   { st := st', img := img', vi := vi', e := gh.e.setHalves (valJ gh.i) [h'], V := vAfter gh k0 c h',
-    rho := rhoA gh h', i := gh.i }
+    rho := rhoA gh h', i := gh.i, sc := gh.sc }
 
 /-- The word the field held, read as the view reads it. -/
 theorem valW_eq {V : Tables2} (gh : Ghost V) :
@@ -101,6 +101,8 @@ theorem value_kind {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} {c : CInfoH}
   | indInfo cv cs => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; lia
   | ctorInfo cv nP nF T => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; lia
   | recInfo cv mI rP isK rs => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; lia
+
+variable [X86WP.XHost]
 
 theorem value_hj {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtArm x gh) {k0 : Nat} {c : CInfoH}
     (hc : x.fe.base.consts[k0]? = some c) (ho : x.e.off[k0]? = some gh.i) :
@@ -146,6 +148,7 @@ variable {V : Tables2} {gh : Ghost V} {k0 : Nat} {c : CInfoH} {st' : Store} {img
 @[simp] theorem after_st : (after gh k0 c st' img' vi' h').st = st' := rfl
 @[simp] theorem after_img : (after gh k0 c st' img' vi' h').img = img' := rfl
 @[simp] theorem after_vi : (after gh k0 c st' img' vi' h').vi = vi' := rfl
+@[simp] theorem after_sc : (after gh k0 c st' img' vi' h').sc = gh.sc := rfl
 @[simp] theorem after_i : (after gh k0 c st' img' vi' h').i = gh.i := rfl
 @[simp] theorem after_rho : (after gh k0 c st' img' vi' h').rho = rhoA gh h' := rfl
 @[simp] theorem after_e : (after gh k0 c st' img' vi' h').e = gh.e.setHalves (valJ gh.i) [h'] := rfl
@@ -211,7 +214,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} {h' : BitVec 32}
     (hpw : PromotedW x.st gh.st st' x.sb (valW gh).toNat h'.toNat) (hok' : StoreImgOK2 st' img')
     (hvok' : V.ok st' img' vi') (hgr' : Grow2 gh.img img') (hlr' : LitResOK st' x.lr)
-    (hsc' : ScratchOK x.st img'.us (scrW x)) (hsa' : SrcAgree x.st st' x.sb)
+    (hsc' : ScratchOK x.st img'.us gh.sc.old) (hsa' : SrcAgree x.st st' x.sb)
     (hdecl' : st'.decl = gh.st.decl)
     (hnw' : ∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → gh.st.node? hh = none →
       F2.Prove.Env.nw img'.us hh = 0)
@@ -341,7 +344,7 @@ theorem value_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V
       keeps_low := ?_, entries := hok'.wf.span, index := hok'.wf.index, wf := hok'.wf,
       children := fun h v _ _ hn => kids_live hok'.wf hn,
       grow := grow_trans hinv.grow hgr', imgok := hok', litres := hlr', thm_low := ?_,
-      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc',
+      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', src_is := hinv.src_is, sc_old := hinv.sc_old,
       img_top := hok'.top, img_limit := ?_, in_zone := ?_, rep := hrep,
       geom := ⟨g1, (w_len hj).trans g2, g3, g4, g5, g6, g7, g8⟩, et := hinv.et, off := hinv.off,
       word0 := ?_, tails := ?_,

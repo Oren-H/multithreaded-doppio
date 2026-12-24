@@ -14,8 +14,23 @@ ctx_open__top:
     pushq %rsi
     pushq %rdx
     pushq %rdi
+    movq %rsi, %r8
+    shlq $32, %r8
+    orq $1073741824, %r8
+    movl %esi, %ecx
+    andl $2046, %ecx
+    movl 2637824(%r14,%rcx,2), %eax
+    cmpq %r8, 8(%r15,%rax,4)
+    jne ctx_open__fv
+    cmpb $2, 0(%r15,%rax,4)
+    je ctx_open__fvd
+ctx_open__fv:
     movl $1073741824, %edi
     callq st_mk_fvar_n
+    movq 16(%rsp), %rcx
+    andl $2046, %ecx
+    movl %eax, 2637824(%r14,%rcx,2)
+ctx_open__fvd:
     popq %rdi
     movl 20(%r15,%rax,4), %ecx
     cmpq %rdi, %rcx
@@ -110,6 +125,7 @@ ctx_open__fill:
     jmp ctx_open__top
 ctx_open__far:
     jmp st_mk_fvar
+    retq
 .size ctx_open, .-ctx_open
 .globl ctx_close
 .type ctx_close, @function
@@ -130,7 +146,7 @@ ctx_close:
     movl %ecx, 3684(%r14)
 ctx_close__low:
     movl %r8d, 3680(%r14)
-    addl $1, 532(%r14)
+    addl $65536, 3640(%r14)
     jb ctx_close__wrap
 ctx_close__run:
     pushq %r13
@@ -138,7 +154,7 @@ ctx_close__run:
     orq %rdx, %rsi
     movq %rsi, %r13
     xorl %esi, %esi
-    callq ctx_go
+    callq ctx_gn_run
     popq %r13
 ctx_close__ret:
     retq
@@ -151,10 +167,13 @@ ctx_close__far:
     movl $-1, 3684(%r14)
     jmp ctx_close__low
 ctx_close__wrap:
-    subq $8, %rsp
-    callq walk_wrap
-    addq $8, %rsp
+    pushq %rdi
+    callq wk_clear
+    popq %rdi
     jmp ctx_close__run
+    retq
+    retq
+    retq
 .size ctx_close, .-ctx_close
 .globl ctx_go
 .type ctx_go, @function
@@ -407,6 +426,8 @@ ctx_go__ask:
     movl $48, 3660(%r14)
     testl %eax, %eax
     jns ctx_go__asked
+    cmpl $-1, 3908(%r14)
+    je cl_exhausted
     movl $-1, 3684(%r14)
 ctx_go__asked:
     movl 0(%r15,%rdi,4), %eax
@@ -415,6 +436,11 @@ ctx_go__none:
     movl $8, 3660(%r14)
     movl %edi, %eax
     retq
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
 .size ctx_go, .-ctx_go
 .globl ctx_place
 .type ctx_place, @function
@@ -425,25 +451,28 @@ ctx_place:
     imull $-1640531535, %edi, %ecx
     shrl $16, %ecx
     shlq $4, %rcx
-    addq %r14, %rcx
-    cmpl %edi, 55050240(%rcx)
-    jne ctx_place__miss
-    movl 55050244(%rcx), %eax
-    movq 55050248(%rcx), %rdx
+    subq $1048576, %rcx
+    cmpl %edi, 56098816(%r14,%rcx)
+    jb ctx_place__miss
+    ja ctx_place_over
+    movzwl 56098820(%r14,%rcx), %eax
+    movq 56098824(%r14,%rcx), %rdx
     cmpq %rdx, 54525952(%r14,%rax,8)
     jne ctx_place__old
     retq
 ctx_place__old:
     movl 0(%r15,%rdi,4), %eax
 ctx_place__miss:
-    cmpq 56(%r14), %rsp
-    jb ctx_place__none
+    cmpq 4000(%r14), %rsp
+    jb ctx_place__low
+    addq $1, 3976(%r14)
+    js ctx_place__deep
     pushq %rcx
     pushq %rdi
     cmpb $8, %al
     je ctx_place__let
     cmpb $11, %al
-    je ctx_place__proj
+    je ctx_place_proj
     movl 4(%r15,%rdi,4), %esi
     movl 8(%r15,%rdi,4), %edi
     xorl %eax, %eax
@@ -468,21 +497,18 @@ ctx_place__last:
 ctx_place__put:
     popq %rdi
     popq %rcx
+    cmpq $-1048576, %rcx
+    jb ctx_place_keep
     movq 54525952(%r14,%rax,8), %rdx
     testq %rdx, %rdx
-    je ctx_place__number
+    je ctx_place_number
 ctx_place__write:
-    movl %edi, 55050240(%rcx)
-    movl %eax, 55050244(%rcx)
-    movq %rdx, 55050248(%rcx)
+    movl %edi, 56098816(%r14,%rcx)
+    movl 3640(%r14), %r8d
+    leal (%rax,%r8), %r8d
+    movl %r8d, 56098820(%r14,%rcx)
+    movq %rdx, 56098824(%r14,%rcx)
     retq
-ctx_place__number:
-    movq 3664(%r14), %rdx
-    addq $1, %rdx
-    jb ctx_place__none
-    movq %rdx, 3664(%r14)
-    movq %rdx, 54525952(%r14,%rax,8)
-    jmp ctx_place__write
 ctx_place__let:
     movl 8(%r15,%rdi,4), %edi
     xorl %eax, %eax
@@ -507,29 +533,48 @@ ctx_place__let_b:
     movq (%rsp), %rdi
     movl 24(%r15,%rdi,4), %edi
     jmp ctx_place__last
-ctx_place__proj:
-    movl 12(%r15,%rdi,4), %edi
-    xorl %eax, %eax
-    jmp ctx_place__last
 ctx_place__fvar:
     movl 20(%r15,%rdi,4), %eax
     cmpq 3672(%r14), %rax
-    jae ctx_place__num
+    jae ctx_place_num
     movq %rax, %rdx
     shlq $4, %rdx
     cmpl %edi, 277872640(%r14,%rdx)
-    jne ctx_place__num
+    jne ctx_place_num
     retq
-ctx_place__num:
-    movl 8(%r15,%rdi,4), %eax
-    cmpl $65536, %eax
-    jae ctx_place__none
-    xorl %eax, %eax
-    retq
+ctx_place__low:
+    cmpq 56(%r14), %rsp
+    jb ctx_place__none
+ctx_place__deep:
+    movq $1, 3944(%r14)
+    movl $-1, 3908(%r14)
+    jmp ctx_place__none
 ctx_place__none2:
     popq %rdi
     popq %rcx
 ctx_place__none:
     movl $-1, %eax
     retq
+    retq
+    retq
+    retq
+    retq
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
 .size ctx_place, .-ctx_place

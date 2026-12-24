@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Bridge.CrDoor
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.PinsC16.Compose.Values.F9Pins
 import ConLecheX86.F2.Prove.F9.Sg.LiftCheck
 import ConLecheX86.F2.Prove.F9.Sg.LiftMake
@@ -34,7 +35,7 @@ theorem loop_of {kL kT kG kC kS kTG kDTG kDTC kS0 : Nat} (S : BitVec 64)
     (hkTG : XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG)
     (hkDTG : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG)
     (hkDTC : XInfixAt ConLecheX86.Text.F2.fn.dm_tp_check kDTC)
-    (hkS0 : XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 kS0)
+    (hkS0 : XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 kS0)
     (W : BitVec 64) (hP : PinsCIR A T) (hV : PinsVIR A T W) (hTK : TablesKeep2 T)
     (hdw : ∀ st img vi, T.ok st img vi → DeclWordOK2 st img.us)
     (hpj : (ConLecheX86.F2.Prove.F9.PinsC.SCA.mkProjVC2 T).Meets 0 (Kraken.Labels.label! "st_mk_proj"))
@@ -42,7 +43,7 @@ theorem loop_of {kL kT kG kC kS kTG kDTG kDTC kS0 : Nat} (S : BitVec 64)
     (hL : Laws A.C) (hAt : AtDeclR A) (hGE : ConLecheX86.F2.Prove.F9.PinsC.C16.DivModPin.GrowsExt A)
     (dPV : Nat) (hdPV : dPV ≤ 1024)
     (hEF : ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
-    (hCR : ConLecheX86.F2.Prove.F9.Cr.crTopC.Meets 0 (Kraken.Labels.label! "consts_resolve"))
+    (hCR : ConLecheX86.F2.Compose.Bridge.CrDoor)
     (hPV : ConLecheX86.F2.Prove.PinsC16.pnVariantEC.Meets dPV (Kraken.Labels.label! "pn_variant"))
     (hWW : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap"))
     (hSA : (substConstAllC T).Meets 0 (Kraken.Labels.label! "subst_const_all"))

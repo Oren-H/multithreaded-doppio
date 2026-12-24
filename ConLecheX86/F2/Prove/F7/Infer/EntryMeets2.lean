@@ -193,7 +193,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt InferE.code k)
         have := ConLecheX86.Prove.Kept.XImg.left_le (ConLecheX86.F2.Prove.Kept.SX a.t1) y.a.i ((ConLecheX86.F2.Prove.Kept.SX a.t1).place y.a.i 0)
         lia
     ·
-      have hclr := bit_clear hdi hh (by assumption)
+      have hclr := bit_clear (by assumption)
       have hnone' : (ConLecheX86.F2.Prove.Kept.SX a.t1).find y.a.i = none := hsok.miss hclr
       have hs' : ConLecheX86.F2.Prove.Kept.smallU a.us a.h = true := by rw [hah]; exact hs0
       obtain ⟨w, hw⟩ : ∃ w, s.regs.rdi.toBitVec * 4#64 + 5120#64 &&& BitVec.ofNat 64 ((a.t1.n - 1) * 8) = w := ⟨_, rfl⟩

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
@@ -100,7 +100,7 @@ abbrev HpurePinF2 : Prop :=
 
 abbrev HpaccPinHtF2 : Prop :=
   ∀ [XHost] {L2 : ConLecheX86.Model.Lim2} {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
-    [HostOf code ConLecheX86.Text.Version30.rodata] (_hok : ElOK a) (g : OutJ a),
+    [HostOf code ConLecheX86.Text.Version37.rodata] (_hok : ElOK a) (g : OutJ a),
     FrCallJ code ro k0 k1 a →
     postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →

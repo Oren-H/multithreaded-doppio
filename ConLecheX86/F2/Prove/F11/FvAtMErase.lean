@@ -41,6 +41,8 @@ open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.Prove.F9 (pointsToWords32RO words32RO_splitB)
 
 namespace ConLecheX86.F2.Prove.F11.Rfv.FvAtM
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt Place IsPlace)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Says)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rfv
 
 open ConLecheX86.F2.Prove.F11.RfvCode
@@ -56,18 +58,19 @@ variable [XHost]
 set_option maxHeartbeats 4000000 in
 theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (hc : RfvCallees V dm)
     (x : RA V) (R : SepProp) (ra : Int64) (t : MachineData) (hF : x.F = .erase) :
-    (cuts V dm dd x R ra t).Region ((fvAtC V dm dd).Outcome dd x R ra t) .entry := by
+    (cuts V dm dd x R ra t).Region (FvOut V dm dd x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hdi, ⟨hent, hi32⟩, hacc, hstk, hd64⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  obtain ⟨hsA, hvA, hr56, hw532, hr928, hwA⟩ := hacc
+  obtain ⟨hsA, hvA, hwA⟩ := hacc
+  have hr56 : RdOK (s.regs.r14.toBitVec + 56#64) 8 := RdOK.of_wr (hsA.state.sub 56 8 (by lia))
   refine wpS_open3 (rc_open hF (erase_open _)) fun w hw => ?_
   obtain ⟨a1, a2, a3, a4⟩ := w
   simp only [EraseCells]
   rw [← h14, ← h15, ← hbx]
   rw [← hbx] at hw
   have hret := StackOK.ret hstk hd64
-  simp only [WalkCells]
+  simp only [NWalk]
   have hl5 : [2#64, a1, a2, a3, a4].length = 5 := rfl
   have hsav : Kraken.X64.SysV.SavedRegs t s := ⟨hbx, hbp, h12, h13, h14, h15⟩
   xstep 3
@@ -78,14 +81,14 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
       simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at h
       exact h
     have hdd : 48 + dm ≤ dd := by
-      have := hent.2.2.2.2.2.2.2.2.2.2 hg; lia
+      have := hent.2.2.2.2.2.2.2 hg; lia
     have hlz := hc.lzero.mono_room (d' := dd - 16) (by lia) (by lia)
     have hso := hc.sort.mono_room (d' := dd - 16) (by lia) (by lia)
     have hfv := hc.fvar.mono_room (d' := dd - 16) (by lia) (by lia)
     have e1 : s.regs.rsp.toBitVec - 8#64 - 8 = s.regs.rsp.toBitVec - 16#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     have hst16 : StackAt (dd - 16) (s.regs.rsp.toBitVec - 16#64) := stack16 hstk (by lia) hd64
     have hal0 : (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-    obtain ⟨hok0, hv0, -, -, -, hwl, -, hmemo, hstamps, -⟩ := hent
+    obtain ⟨hok0, hv0, -, -, -, hmemo, -⟩ := hent
     have hr8 : RdOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.rd hstk hd64 (j := 8) (n := 8) (by lia) (by lia)
     have hw8 : WrOK (s.regs.rsp.toBitVec - 8#64) 8 := StackOK.wr hstk hd64 (j := 8) (n := 8) (by lia) (by lia)
     rw [grant_pad s.regs.rsp.toBitVec (by lia) hd64]
@@ -106,8 +109,8 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
       intro ra' a' s' hends hm'
       obtain ⟨ha, -, e14, e15, edf, ek⟩ := hends
       subst ha
-      exact Runs.done (Or.inl (Or.inr ⟨⟨GiveUp.exhausted, e14.trans h14, e15.trans h15, edf, kept_tr hkept ek⟩,
-        any_of (by xent) hm'⟩))
+      exact Runs.done (Or.inl (Or.inl (Or.inr ⟨⟨GiveUp.exhausted, e14.trans h14, e15.trans h15, edf, kept_tr hkept ek⟩,
+        any_of (by xent) hm'⟩)))
     case hret =>
       intro s1 _
       refine wpS_open3x (fun st1 img1 vi1 hφ => ?_)
@@ -137,8 +140,8 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
         intro ra' a' s' hends hm'
         obtain ⟨ha, -, e14, e15, edf, ek⟩ := hends
         subst ha
-        exact Runs.done (Or.inl (Or.inr ⟨⟨GiveUp.exhausted, e14.trans h14, e15.trans h15, edf, kept_tr hkept ek⟩,
-          any_of (by xent) hm'⟩))
+        exact Runs.done (Or.inl (Or.inl (Or.inr ⟨⟨GiveUp.exhausted, e14.trans h14, e15.trans h15, edf, kept_tr hkept ek⟩,
+          any_of (by xent) hm'⟩)))
       case hret =>
         intro s2 _
         refine wpS_open3x (fun st2 img2 vi2 hφ => ?_)
@@ -169,8 +172,8 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
           intro ra' a' s' hends hm'
           obtain ⟨ha, -, e14, e15, edf, ek⟩ := hends
           subst ha
-          exact Runs.done (Or.inl (Or.inr ⟨⟨GiveUp.exhausted, e14.trans h14, e15.trans h15, edf,
-            kept_tr hkept ek⟩, any_of (by xent) hm'⟩))
+          exact Runs.done (Or.inl (Or.inl (Or.inr ⟨⟨GiveUp.exhausted, e14.trans h14, e15.trans h15, edf,
+            kept_tr hkept ek⟩, any_of (by xent) hm'⟩)))
         case hret =>
           intro s3 _
           refine wpS_open3x (fun st3 img3 vi3 hφ => ?_)
@@ -188,10 +191,8 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
           rw [h14, h15, hbx, hsp] at hm
           refine fv_ret hd64 (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) (by first | exact hdf | rfl) hsav
             hkept
-            (o := some s3.regs.rax.toBitVec.toNat) (st' := st3) (img' := img3) (vi' := vi3) (ws' := x.ws) ?_ rfl
-            ⟨hok3, hv3, hva3', grow_tr (grow_tr hgr1 hgr2) hgr3, hwl,
-              hmemo.mono (fun _ _ hp => rfvP_mono hok0.wf2 hxall hwf3 hp), hstamps,
-              fun k _ _ => LiveFrom.refl k x.gen x.ws⟩ ?_
+            (o := some s3.regs.rax.toBitVec.toNat) (st' := st3) (img' := img3) (vi' := vi3) (ws' := x.nst) ?_ rfl
+            ⟨hok3, hv3, hva3', grow_tr (grow_tr hgr1 hgr2) hgr3, hmemo.mono (Says.mono (rfvP_mono hok0.wf2 hxall hwf3)), rfl⟩ ?_
           · rw [hF, ← hdi]
             show fvAt .erase _ x.st = _
             simp only [ConLecheX86.F2.Prove.F11.Replace.RfvAux.fvAt_erase_b, hm1', Option.bind_some, hm2', hm3', Option.map_some]
@@ -200,7 +201,7 @@ theorem r_erase {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
             refine Satisfies.mono (sepConj_mono_right (sepConj_mono
               (sepConj_mono_left (pointsTo64_memRegion _ s.regs.rdi.toBitVec))
               (sepConj_mono_left (rc_close hF (erase_close (w := ⟨a1, a2, a3, a4⟩) hw))))) ?_
-            simp only [WalkCells, EraseCells]
+            simp only [NWalk, EraseCells]
             xsep hm
 
 end ConLecheX86.F2.Prove.F11.Rfv.FvAtM

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.Iota.Contracts
 import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.Compose.HostOf
@@ -13,7 +13,7 @@ namespace ConLecheX86.F2.Compose.Closed.BlockReadsC3
 open ConLecheX86.Compose (HostOf)
 
 theorem ib_block_reads_c3_gen [XHost]
-    {ro : _root_.Kraken.X64.Program} [HostOf ConLecheX86.Text.Version30.code ro]
+    {ro : _root_.Kraken.X64.Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (T : ConLecheX86.F2.Prove.F11.TierI)
     (hbr : ∀ (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) {k : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.ib_block_reads k → ∀ (nd nd1 nd2 : Nat),
@@ -23,14 +23,14 @@ theorem ib_block_reads_c3_gen [XHost]
       (ConLecheX86.F2.Prove.F11.Iota.ruleReadsC T L nd2).Meets 0 (Kraken.Labels.label! "ib_rule_reads") →
       (ConLecheX86.F2.Prove.F11.Iota.blockReadsC T (ConLecheX86.F2.Prove.F11.Iota.crecV T L) nd).Meets 0
         (Kraken.Labels.label! "ib_block_reads"))
-    (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (hnd : 144 ≤ nd)
+    (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V) (nd : Nat) (hnd : 192 ≤ nd)
     (hov : ConLecheX86.F2.Prove.F11.Iota.OvlRead T (ConLecheX86.F2.Prove.F11.Iota.crecV T L))
     (hio : (ConLecheX86.F2.Prove.F11.Iota.iotaRecOfC T L 64).Meets 0 (Kraken.Labels.label! "ib_iota_rec_of"))
-    (hrr : (ConLecheX86.F2.Prove.F11.Iota.ruleReadsC T L 304).Meets 0 (Kraken.Labels.label! "ib_rule_reads")) :
+    (hrr : (ConLecheX86.F2.Prove.F11.Iota.ruleReadsC T L 352).Meets 0 (Kraken.Labels.label! "ib_rule_reads")) :
     (ConLecheX86.F2.Prove.F11.Iota.blockReadsC T (ConLecheX86.F2.Prove.F11.Iota.crecV T L) (240 + nd)).Meets 0
       (Kraken.Labels.label! "ib_block_reads") := by
   obtain ⟨k, hk⟩ := HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3_ib_block_reads
-  exact hbr L hk (240 + nd) 64 304 (by lia) (by lia) hov hio hrr
+  exact hbr L hk (240 + nd) 64 352 (by lia) (by lia) hov hio hrr
 
 end ConLecheX86.F2.Compose.Closed.BlockReadsC3

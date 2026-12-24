@@ -471,7 +471,7 @@ inst_rev_go_m__let_e:
   movl %eax, %edi
   jmp inst_rev_go_m__let_b⸩
 
-/-- `inst_rev_go_p:` (12 instructions). -/
+/-- `inst_rev_go_p:` (10 instructions). -/
 def p0 : Program := ⸨prog|
 inst_rev_go_p:
   cmpb $5, 0(%r15,%rdi,4)
@@ -482,39 +482,40 @@ inst_rev_go_p:
   movl 8(%r15,%rdi,4), %edi
   cmpb $1, 0(%r15,%rdi,4)
   jne inst_rev_go_p__app_gc
-  movq %rbp, %rcx
-  subq 8(%r15,%rdi,4), %rcx
-  movq 448(%r14), %r8
-  movl -4(%r8,%rcx,4), %eax⸩
+  movslq 4(%r15,%rdi,4), %rcx
+  movl -4(%r12,%rcx,4), %eax⸩
 
 /-- `inst_rev_go_p__app_e:` (10 instructions). -/
 def p1 : Program := ⸨prog|
 inst_rev_go_p__app_e:
   imulq $1073741824, %rax, %rcx
-  cmpl %esi, %eax
-  cmovbl %esi, %eax
   leaq (%rsi,%rcx,4), %r9
-  leaq 3(%rax), %rax
-  cmpq 72(%r14), %rax
-  je inst_rev_go_p__enew
-  cmpq %r9, 4(%r15,%rax,4)
-  je inst_rev_go_p__ebeh⸩
-
-/-- `inst_rev_go_p__etab:` (8 instructions). -/
-def p2 : Program := ⸨prog|
-inst_rev_go_p__etab:
   movabsq $21474836484, %rax
   imulq %r9, %rax
   mulq 2320(%r14)
   movq 128(%r14), %r8
   movl (%r8,%rdx,4), %eax
   cmpq %r9, 4(%r15,%rax,4)
-  jne inst_rev_go_p__app_ek
+  jne inst_rev_go_p__etn
   retq⸩
 
-/-- `inst_rev_go_p__app_ek:` (1 instructions). -/
+def p2 : Program := ⸨prog|
+inst_rev_go_p__etn:
+  movl %eax, %r11d
+  movq %rcx, %rax
+  shrq $30, %rax
+  cmpl %esi, %eax
+  cmovbl %esi, %eax
+  leaq 3(%rax), %rax
+  cmpq 72(%r14), %rax
+  je inst_rev_go_p__enew
+  cmpq %r9, 4(%r15,%rax,4)
+  je inst_rev_go_p__ebeh⸩
+
+/-- `inst_rev_go_p__etab:` (2 instructions). -/
 def p3 : Program := ⸨prog|
-inst_rev_go_p__app_ek:
+inst_rev_go_p__etab:
+  movl %r11d, %eax
   jmp st_mk_app_swk⸩
 
 /-- `inst_rev_go_p__ebeh:` (2 instructions). -/
@@ -540,7 +541,7 @@ inst_rev_go_p__ebeho:
   ja inst_rev_go_p__etab
   jmp inst_rev_go_p__ebehk⸩
 
-/-- `inst_rev_go_p__enew:` (23 instructions). -/
+/-- `inst_rev_go_p__enew:` (24 instructions). -/
 def p5 : Program := ⸨prog|
 inst_rev_go_p__enew:
   movl 0(%r15,%rsi,4), %esi
@@ -594,15 +595,13 @@ inst_rev_go_p__app_fw:
   cmpb $1, 0(%r15,%rdi,4)
   jne inst_rev_go_p__app_call⸩
 
-/-- `inst_rev_go_p__app_av:` (4 instructions). -/
+/-- `inst_rev_go_p__app_av:` (2 instructions). -/
 def p15 : Program := ⸨prog|
 inst_rev_go_p__app_av:
-  movq %rbp, %rcx
-  subq 8(%r15,%rdi,4), %rcx
-  movq 448(%r14), %r8
-  movl -4(%r8,%rcx,4), %eax⸩
+  movslq 4(%r15,%rdi,4), %rcx
+  movl -4(%r12,%rcx,4), %eax⸩
 
-/-- `inst_rev_go_p__app_a:` (10 instructions). -/
+/-- `inst_rev_go_p__app_a:` (9 instructions). -/
 def p9 : Program := ⸨prog|
 inst_rev_go_p__app_a:
   imulq $1073741824, %rax, %rcx
@@ -658,7 +657,7 @@ inst_rev_go_p__nbeho:
   ja inst_rev_go_p__ntab
   jmp inst_rev_go_p__nbehk⸩
 
-/-- `inst_rev_go_p__nnew:` (24 instructions). -/
+/-- `inst_rev_go_p__nnew:` (25 instructions). -/
 def p13 : Program := ⸨prog|
 inst_rev_go_p__nnew:
   movl 0(%r15,%rbx,4), %esi
@@ -715,13 +714,11 @@ inst_rev_go_p__notapp:
   movl %edi, %eax
   retq⸩
 
-/-- `inst_rev_go_p__bvar:` (5 instructions). -/
+/-- `inst_rev_go_p__bvar:` (3 instructions). -/
 def p17 : Program := ⸨prog|
 inst_rev_go_p__bvar:
-  movq %rbp, %rcx
-  subq 8(%r15,%rdi,4), %rcx
-  movq 448(%r14), %r8
-  movl -4(%r8,%rcx,4), %eax
+  movslq 4(%r15,%rdi,4), %rcx
+  movl -4(%r12,%rcx,4), %eax
   retq⸩
 
 /-- `inst_rev_go_p__bin:` (11 instructions). -/
@@ -729,7 +726,7 @@ def p18 : Program := ⸨prog|
 inst_rev_go_p__bin:
   pushq %rbx
   pushq %rbp
-  pushq %r12
+  pushq %r13
   movq %rdi, %rbx
   movl 4(%r15,%rbx,4), %edi
   cmpw %bp, 2(%r15,%rdi,4)
@@ -739,11 +736,12 @@ inst_rev_go_p__bin:
   callq inst_rev_go_p
   movl %eax, %edi⸩
 
-/-- `inst_rev_go_p__bin_t:` (11 instructions). -/
+/-- `inst_rev_go_p__bin_t:` (12 instructions). -/
 def p19 : Program := ⸨prog|
 inst_rev_go_p__bin_t:
-  movl %edi, %r12d
+  movl %edi, %r13d
   leaq 1(%rbp), %rbp
+  addq $4, %r12
   cmpq $65535, %rbp
   jae cl_exhausted
   movl 8(%r15,%rbx,4), %edi
@@ -754,29 +752,29 @@ inst_rev_go_p__bin_t:
   callq inst_rev_go_p
   movl %eax, %edi⸩
 
-/-- `inst_rev_go_p__bin_b:` (6 instructions). -/
+/-- `inst_rev_go_p__bin_b:` (7 instructions). -/
 def p20 : Program := ⸨prog|
 inst_rev_go_p__bin_b:
   movl %edi, %esi
-  movl %r12d, %edi
+  movl %r13d, %edi
   cmpb $6, 0(%r15,%rbx,4)
   jne inst_rev_go_p__bin_pi
   callq st_mk_lam
+  subq $4, %r12
   jmp inst_rev_go_p__out⸩
 
-/-- `inst_rev_go_p__bin_pi:` (2 instructions). -/
+/-- `inst_rev_go_p__bin_pi:` (3 instructions). -/
 def p21 : Program := ⸨prog|
 inst_rev_go_p__bin_pi:
   callq st_mk_pi
+  subq $4, %r12
   jmp inst_rev_go_p__out⸩
 
-/-- `inst_rev_go_p__bin_tv:` (4 instructions). -/
+/-- `inst_rev_go_p__bin_tv:` (2 instructions). -/
 def p22 : Program := ⸨prog|
 inst_rev_go_p__bin_tv:
-  movq %rbp, %rcx
-  subq 8(%r15,%rdi,4), %rcx
-  movq 448(%r14), %r8
-  movl -4(%r8,%rcx,4), %eax⸩
+  movslq 4(%r15,%rdi,4), %rcx
+  movl -4(%r12,%rcx,4), %eax⸩
 
 /-- `inst_rev_go_p__bin_tw:` (2 instructions). -/
 def p23 : Program := ⸨prog|
@@ -784,13 +782,11 @@ inst_rev_go_p__bin_tw:
   movl %eax, %edi
   jmp inst_rev_go_p__bin_t⸩
 
-/-- `inst_rev_go_p__bin_bv:` (4 instructions). -/
+/-- `inst_rev_go_p__bin_bv:` (2 instructions). -/
 def p24 : Program := ⸨prog|
 inst_rev_go_p__bin_bv:
-  movq %rbp, %rcx
-  subq 8(%r15,%rdi,4), %rcx
-  movq 448(%r14), %r8
-  movl -4(%r8,%rcx,4), %eax⸩
+  movslq 4(%r15,%rdi,4), %rcx
+  movl -4(%r12,%rcx,4), %eax⸩
 
 /-- `inst_rev_go_p__bin_bw:` (2 instructions). -/
 def p25 : Program := ⸨prog|
@@ -803,7 +799,7 @@ def p26 : Program := ⸨prog|
 inst_rev_go_p__let:
   pushq %rbx
   pushq %rbp
-  pushq %r12
+  pushq %r13
   movq %rdi, %rbx
   movl 8(%r15,%rbx,4), %edi
   cmpw %bp, 2(%r15,%rdi,4)
@@ -814,19 +810,20 @@ inst_rev_go_p__let:
 /-- `inst_rev_go_p__let_t:` (6 instructions). -/
 def p27 : Program := ⸨prog|
 inst_rev_go_p__let_t:
-  movl %edi, %r12d
+  movl %edi, %r13d
   movl 12(%r15,%rbx,4), %edi
   cmpw %bp, 2(%r15,%rdi,4)
   jbe inst_rev_go_p__let_v
   callq inst_rev_go_p
   movl %eax, %edi⸩
 
-/-- `inst_rev_go_p__let_v:` (10 instructions). -/
+/-- `inst_rev_go_p__let_v:` (11 instructions). -/
 def p28 : Program := ⸨prog|
 inst_rev_go_p__let_v:
   shlq $32, %rdi
-  orq %rdi, %r12
+  orq %rdi, %r13
   leaq 1(%rbp), %rbp
+  addq $4, %r12
   cmpq $65535, %rbp
   jae cl_exhausted
   movl 24(%r15,%rbx,4), %edi
@@ -835,14 +832,15 @@ inst_rev_go_p__let_v:
   callq inst_rev_go_p
   movl %eax, %edi⸩
 
-/-- `inst_rev_go_p__let_b:` (6 instructions). -/
+/-- `inst_rev_go_p__let_b:` (7 instructions). -/
 def p29 : Program := ⸨prog|
 inst_rev_go_p__let_b:
   movl %edi, %edx
-  movl %r12d, %edi
-  movq %r12, %rsi
+  movl %r13d, %edi
+  movq %r13, %rsi
   shrq $32, %rsi
   callq st_mk_let
+  subq $4, %r12
   jmp inst_rev_go_p__out⸩
 
 /-- `inst_rev_go_p__proj:` (8 instructions). -/
@@ -850,7 +848,7 @@ def p30 : Program := ⸨prog|
 inst_rev_go_p__proj:
   pushq %rbx
   pushq %rbp
-  pushq %r12
+  pushq %r13
   movq %rdi, %rbx
   movl 12(%r15,%rbx,4), %edi
   cmpb $1, 0(%r15,%rdi,4)
@@ -868,19 +866,26 @@ inst_rev_go_p__proj_x:
 /-- `inst_rev_go_p__out:` (4 instructions). -/
 def p32 : Program := ⸨prog|
 inst_rev_go_p__out:
-  popq %r12
+  popq %r13
   popq %rbp
   popq %rbx
   retq⸩
 
-/-- `inst_rev_go_p__proj_xv:` (5 instructions). -/
 def p33 : Program := ⸨prog|
 inst_rev_go_p__proj_xv:
-  movq %rbp, %rcx
-  subq 8(%r15,%rdi,4), %rcx
-  movq 448(%r14), %r8
-  movl -4(%r8,%rcx,4), %eax
-  jmp inst_rev_go_p__proj_x⸩
+  movslq 4(%r15,%rdi,4), %rcx
+  movl -4(%r12,%rcx,4), %eax
+  jmp inst_rev_go_p__proj_x
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax⸩
 
 /-- `inst_rev_go_e:` (15 instructions). -/
 def e0 : Program := ⸨prog|

@@ -627,7 +627,7 @@ theorem r_htp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.PropPw.code k) (n
     have h1 : BitVec.setWidth 32 s.regs.rax.toBitVec = 1#32 := by assumption
     obtain ⟨i, rfl⟩ := (p4_tag_bvar_iff v).mp (tag_eq_of_rax hrax (by decide) h1)
     obtain ⟨-, hfl, -, hsp6, -⟩ := live_facts2 hrep.1 hv
-    have hwi : u64At x.x.img.us (hd + 2) = BitVec.ofNat 64 i := hfl
+    have hwi : u64At x.x.img.us (hd + 2) = BitVec.ofNat 64 i := hfl.1
     have hdlt3 : s.regs.rdi.toBitVec.toNat + 2 + 1 < x.x.img.us.length := by
       simp [Node.units, Node.small, Node.words] at hsp6
       lia

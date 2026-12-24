@@ -178,7 +178,7 @@ theorem fieldsOK2_above {us us' : List (BitVec 32)} {h : Nat} {v : Node}
     (_|u|⟨u, w⟩|⟨u, w⟩|n)|hs|(_|⟨p, x⟩|⟨p, k⟩)|x|x)
   all_goals simp only [FieldsOK2] at hf ⊢
   all_goals simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ite_false, ite_true] at H U
-  · rw [U _ (by lia) (by lia)]; exact hf
+  · rw [U (h + 2) (by lia) (by lia), H (h + 1) (by lia) (by lia)]; exact hf
   · rw [U _ (by lia) (by lia)]; exact hf
   · rw [U _ (by lia) (by lia)]; exact hf
   · rw [U _ (by lia) (by lia)]; exact hf

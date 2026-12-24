@@ -1,6 +1,7 @@
-import ConLecheX86.Compose.Bridge.RappK
+import ConLecheX86.Compose.Bridge.RfvK
+import ConLecheX86.Prove.F11.RappPolicy
 import ConLecheX86.F2.Compose.Bridge.RfvK
-import ConLecheX86.F2.Prove.F11.RappC
+import ConLecheX86.F2.Prove.F11.RappTwo
 import ConLecheX86.F2.Prove.F11.RappPolicy
 import ConLecheX86.F2.Prove.F11.RappRStep
 import ConLecheX86.F2.Gen.OpenIf
@@ -25,12 +26,12 @@ namespace ConLecheX86.F2.Compose.Bridge.RappK
 variable [XHost]
 
 /-- The native's contract at an index, with the stack area. -/
-abbrev natC (dm : Nat) (i : Ix) : Contract (ConLecheX86.F2.Prove.F11.Rapp.PTA (rfvV i.1 i.2.1) × BitVec 64) :=
-  withArea (ConLecheX86.F2.Prove.F11.Rapp.rappTopC (rfvV i.1 i.2.1) dm i.2.2) (i.2.2 + 48)
+abbrev natC (dm : Nat) (i : Ix) : Contract (ConLecheX86.F2.Prove.F11.Rapp.PTB (rfvV i.1 i.2.1) × BitVec 64) :=
+  withArea (ConLecheX86.F2.Prove.F11.Rapp.rappBothC (rfvV i.1 i.2.1) dm i.2.2) (i.2.2 + 96)
 
 theorem natU_meets {dm : Nat}
     (h : ∀ (vi0 : StoreTImg) (st0 : Store) (dd : Nat),
-      (ConLecheX86.F2.Prove.F11.Rapp.rappTopC (rfvV vi0 st0) dm dd).Meets (dd + 48)
+      (ConLecheX86.F2.Prove.F11.Rapp.rappBothC (rfvV vi0 st0) dm dd).Meets (dd + 96)
         (Kraken.Labels.label! "ib_replace_apps")) :
     (uC (natC dm)).Meets 0 (Kraken.Labels.label! "ib_replace_apps") :=
   uC_meets fun i => meets_area (h i.1 i.2.1 i.2.2)

@@ -283,7 +283,7 @@ theorem r_comp {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : H
   have hA := slot_addr15 x.x.wb (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec))
   have hrA : WrOK (x.x.wb + ((11400714819323198485#64 * BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)) >>> 44 &&&
       18446744073709551600#64) + 15728640#64) 16 := by
-    rw [hA]; refine hwa.sub _ _ ?_; rw [kslot15]; show _ ≤ 8 * 2097152; lia
+    rw [hA]; refine hwa.1.sub _ _ ?_; rw [kslot15]; show _ ≤ 8 * 2097152; lia
   have hrA' := RdOK.of_wr hrA
   generalize hAg : (x.x.wb + ((11400714819323198485#64 * BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdx.toBitVec)) >>> 44 &&&
       18446744073709551600#64) + 15728640#64) = Ag at hrA hrA' hA ⊢

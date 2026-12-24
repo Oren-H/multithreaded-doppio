@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Views
@@ -40,12 +40,12 @@ open ConLecheX86.Prove.F7 (cStackSlack)
 
 variable [XHost]
 
-theorem ib_iota_parts_of_c3M {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ib_iota_parts_of_c3M {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (ib_iota_parts_of_meets : ∀ (T : TierI) {k : Nat},
-      XInfixAt ConLecheX86.Text.F2.fn.ib_iota_parts_of k → ∀ (nd : Nat), nd + 64 ≤ cStackSlack →
+      XInfixAt ConLecheX86.Text.Version37.fn.ib_iota_parts_of k → ∀ (nd : Nat), nd + 64 ≤ cStackSlack →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") →
       (@ConLecheX86.F2.Prove.F11.G0.stripPisC _ RState T.I).Meets 0 (Kraken.Labels.label! "ib_strip_pis") →
-      (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose") →
+      (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_ln") →
       (ConLecheX86.F2.Prove.F11.Iota.piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele") →
       (ConLecheX86.F2.Prove.F11.spineLenK T nd).Meets 0 (Kraken.Labels.label! "spine_len") →
       ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill") →
@@ -56,10 +56,10 @@ theorem ib_iota_parts_of_c3M {ro : Program} [HostOf ConLecheX86.Text.Version30.c
       (ConLecheX86.F2.Prove.F11.Iota.piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (T : TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-    (hll : ∀ nd : Nat, 16 ≤ nd →
-      (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose"))
+    (hll : ∀ nd : Nat, 80 ≤ nd →
+      (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_ln"))
     (hi1 : (ConLecheX86.F2.Prove.F11.Dread.inst1C T 32).Meets 0 (Kraken.Labels.label! "inst1_m"))
-    (nd : Nat) (h64 : 64 ≤ nd) (hnd : nd + 64 ≤ cStackSlack) :
+    (nd : Nat) (h80 : 80 ≤ nd) (hnd : nd + 64 ≤ cStackSlack) :
     (ConLecheX86.F2.Prove.F11.Iota.iotaPartsOfC T nd).Meets 0 (Kraken.Labels.label! "ib_iota_parts_of") := by
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro)
     ConLecheX86.F2.Compose.Placed3.inf3t_F11IotaRead1_ib_iota_parts_of
@@ -86,12 +86,12 @@ theorem ib_iota_parts_of_c3M {ro : Program} [HostOf ConLecheX86.Text.Version30.c
       (ConLecheX86.F2.Prove.F10.Mk0.st_mk_lzero_meets hklz hgfC0)
       (ConLecheX86.F2.Prove.Store.GenMk.st_mk_sort_meets_f2 hkso hgfC0) hi1)
 
-theorem ib_iota_parts_of_tierM {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ib_iota_parts_of_tierM {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (ib_iota_parts_of_meets : ∀ (T : TierI) {k : Nat},
-      XInfixAt ConLecheX86.Text.F2.fn.ib_iota_parts_of k → ∀ (nd : Nat), nd + 64 ≤ cStackSlack →
+      XInfixAt ConLecheX86.Text.Version37.fn.ib_iota_parts_of k → ∀ (nd : Nat), nd + 64 ≤ cStackSlack →
       ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc") →
       (@ConLecheX86.F2.Prove.F11.G0.stripPisC _ RState T.I).Meets 0 (Kraken.Labels.label! "ib_strip_pis") →
-      (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose") →
+      (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_ln") →
       (ConLecheX86.F2.Prove.F11.Iota.piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele") →
       (ConLecheX86.F2.Prove.F11.spineLenK T nd).Meets 0 (Kraken.Labels.label! "spine_len") →
       ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill") →
@@ -101,9 +101,9 @@ theorem ib_iota_parts_of_tierM {ro : Program} [HostOf ConLecheX86.Text.Version30
       XInfixAt ConLecheX86.Text.F2.fn.ib_iota_rec_of k →
       (ConLecheX86.F2.Prove.F11.Iota.piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
-    (hll : ∀ nd : Nat, 16 ≤ nd →
+    (hll : ∀ nd : Nat, 80 ≤ nd →
       (ConLecheX86.F2.Prove.F11.Iota.PartsOf.liftLooseCK (ConLecheX86.F2.Compose.TierM.tierOfMR M V) nd).Meets 0
-        (Kraken.Labels.label! "lift_loose"))
+        (Kraken.Labels.label! "lift_ln"))
     (hi1 : (ConLecheX86.F2.Prove.F11.Dread.inst1C (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 32).Meets 0
       (Kraken.Labels.label! "inst1_m"))
     (Mr : Nat) (hMs : Mr + 176 ≤ cStackSlack) :

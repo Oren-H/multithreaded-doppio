@@ -1,5 +1,5 @@
 import ConLecheX86.Hand.Prove.Lpu2.Code
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -9,6 +9,6 @@ namespace ConLecheX86.Hand.Prove.Lpu2.Code
 
 set_option maxRecDepth 8192
 
-theorem code_eq_text : ConLecheX86.Text.Version30.fn.lpu2 = codeGo ++ codeSub := by rfl
+theorem code_eq_text : ConLecheX86.Text.Version37.fn.lpu2 = codeGo ++ codeSub := by rfl
 
 end ConLecheX86.Hand.Prove.Lpu2.Code

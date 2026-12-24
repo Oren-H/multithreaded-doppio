@@ -42,6 +42,8 @@ open_if_ns ConLecheX86.F2.Prove.Store
   ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit
 
 namespace ConLecheX86.F2.Prove.F11.Rfv.GoM
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt Place IsPlace)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Says)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rfv ConLecheX86.Prove.F11.Rfv.GoM
 
 open_if_ns ConLecheX86.Prove.F11.Replace
@@ -117,20 +119,66 @@ theorem hdr_kept {st : Store} {img img' : StoreImg2} (hok : StoreImgOK2 st img) 
 
 /-- **The ghost state after a recursive visit** from the ghost state `g` (the post of `goC` at `RA.sub x g`). -/
 theorem GS.OK.after_go {V : Tables2} {x : RA V} {S : BitVec 64} {g : GS V} (hg : ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.OK x S g) {f : FvMap}
-    (hfok : FvMapOK g.st f) {a r : Nat} {st' : Store} {img' : StoreImg2} {vi' : V.Img} {ws' : List (BitVec 64)}
+    (hfok : FvMapOK g.st f) {a r : Nat} {st' : Store} {img' : StoreImg2} {vi' : V.Img} {ws' : NumSt}
     (ha : (g.st.decodeE a).isSome) (hrun : ConLecheX86.F2.Prove.F11.Replace.rfv f a g.st = some (r, st'))
     (haft : RAfter S (ConLecheX86.F2.Prove.F11.Rfv.GoM.RA.sub x g) st' img' vi' ws') :
     ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.OK x S ⟨st', img', vi', ws'⟩ ∧ Ext g.st st' ∧ (st'.decodeE r).isSome := by
-  obtain ⟨hok, hvok, hvacc, hgr, hlen, hmemo, hst, hlive⟩ := haft
+  obtain ⟨hok, hvok, hvacc, hgr, hmemo, hmark⟩ := haft
+  have en : g.nst.num = x.nst.num := hg.memo.num
+  have hmemo' : RfvM x.F st' x.nst.num ws' := en ▸ hmemo
   have hg2 := ConLecheX86.F2.Prove.F11.Replace.rfv_grows hg.img.wf2 hfok ha hrun
-  exact ⟨⟨hok, hvok, hvacc, grow_tr hg.grow hgr, Ext.trans hg.ext hg2.2.1, hlen, hmemo, hst,
-    fun k hk hne => LiveFrom.trans (hg.live k hk hne) (hlive k hk hne)⟩, hg2.2.1, hg2.2.2⟩
+  exact ⟨⟨hok, hvok, hvacc, grow_tr hg.grow hgr, Ext.trans hg.ext hg2.2.1, hmemo', hmark.trans hg.mark⟩, hg2.2.1, hg2.2.2⟩
 
-/-- **The ghost state after a maker**: the store and its image grown, the area unchanged. -/
 theorem GS.OK.after_mk {V : Tables2} {x : RA V} {S : BitVec 64} {g : GS V} (hg : ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.OK x S g) {st' : Store}
     {img' : StoreImg2} {vi' : V.Img} (hx : Ext g.st st') (hok : StoreImgOK2 st' img') (hvok : V.ok st' img' vi')
-    (hvacc : V.acc S vi') (hgr : Grow2 g.img img') : ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.OK x S ⟨st', img', vi', g.ws⟩ :=
-  ⟨hok, hvok, hvacc, grow_tr hg.grow hgr, Ext.trans hg.ext hx, hg.len,
-    hg.memo.mono (ConLecheX86.F2.Prove.F11.Rfv.HoleM.rfvP_mono hg.img.wf2 hx hok.wf2), hg.stamps, hg.live⟩
+    (hvacc : V.acc S vi') (hgr : Grow2 g.img img') : ConLecheX86.F2.Prove.F11.Rfv.GoM.GS.OK x S ⟨st', img', vi', g.nst⟩ :=
+  ⟨hok, hvok, hvacc, grow_tr hg.grow hgr, Ext.trans hg.ext hx,
+    hg.memo.mono (Says.mono (ConLecheX86.F2.Prove.F11.Rfv.HoleM.rfvP_mono hg.img.wf2 hx hok.wf2)), hg.mark⟩
+
+theorem back5 {r p a b c d e f : BitVec 64} {dd : Nat} {R : SepProp} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 64) (hp : p = r - 40#64) :
+    memRegion (p - 8) 8 ∗ (memRegion (p - 8 - BitVec.ofNat 64 (dd - 48)) (dd - 48) ∗
+      (((r - 8#64) ↦₆₄ a) ∗ ((r - 16#64) ↦₆₄ b) ∗ ((r - 24#64) ↦₆₄ c) ∗ ((r - 32#64) ↦₆₄ d) ∗ ((r - 40#64) ↦₆₄ e) ∗ (r ↦₆₄ f) ∗ R)) ⊢
+      (r ↦₆₄ f) ∗ (memRegion (r - BitVec.ofNat 64 dd) dd ∗ R) := by
+  subst hp
+  rw [split40 r (by lia) hd, split48 r h48 hd, show r - 40#64 - 8 = r - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
+    (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (pointsTo64_memRegion _ _)))))))) ?_
+  exact Entails.of_eq (by ac_rfl)
+
+theorem back5' {r p a b c d e f : BitVec 64} {dd : Nat} {R : SepProp} (h48 : 48 ≤ dd) (hd : dd < 2 ^ 64) (hp : r = p + 40#64) :
+    memRegion (p - 8) 8 ∗ (memRegion (p - 8 - BitVec.ofNat 64 (dd - 48)) (dd - 48) ∗
+      (((p + 40#64) ↦₆₄ f) ∗ ((p + 32#64) ↦₆₄ a) ∗ ((p + 24#64) ↦₆₄ b) ∗ ((p + 16#64) ↦₆₄ c) ∗ ((p + 8#64) ↦₆₄ d) ∗ (p ↦₆₄ e) ∗ R)) ⊢
+      (r ↦₆₄ f) ∗ (memRegion (r - BitVec.ofNat 64 dd) dd ∗ R) := by
+  subst hp
+  have h := back5 (r := p + 40#64) (p := p) (a := a) (b := b) (c := c) (d := d) (e := e) (f := f) (R := R) h48 hd (by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
+  rw [show p + 40#64 - 8#64 = p + 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show p + 40#64 - 16#64 = p + 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show p + 40#64 - 24#64 = p + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia), show p + 40#64 - 32#64 = p + 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show p + 40#64 - 40#64 = p by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
+  refine entails_trans ?_ h
+  exact Entails.of_eq (by ac_rfl)
+
+variable [XHost]
+
+theorem back1 {r p a f : BitVec 64} {dd : Nat} {R : SepProp} (h16 : 16 ≤ dd) (hd : dd < 2 ^ 64) (hp : p = r - 8#64) :
+    memRegion (p - 8) 8 ∗ (memRegion (p - 8 - BitVec.ofNat 64 (dd - 16)) (dd - 16) ∗ (((r - 8#64) ↦₆₄ a) ∗ (r ↦₆₄ f) ∗ R)) ⊢
+      (r ↦₆₄ f) ∗ (memRegion (r - BitVec.ofNat 64 dd) dd ∗ R) := by
+  subst hp
+  rw [split16 r h16 hd, show r - 8#64 - 8 = r - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _)))) ?_
+  exact Entails.of_eq (by ac_rfl)
+
+theorem kid_way {V : Tables2} {dm dd d : Nat} {x : RA V} {R F : SepProp} {ra ra' : Int64} {t s : MachineData} {m : Mem 64} {st : MachineState} {g : GS V} {a : Handle}
+    (h : RBack goRun d (RA.sub x g) F ra' (callEntry { s with dmem := m } ra') st) (hg : GS.OK x t.regs.r14.toBitVec g)
+    (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15) (hbx : s.regs.rbx = t.regs.rbx) (h12 : s.regs.r12 = t.regs.r12) (hk : Kept t s) (ha : s.regs.rdi.toBitVec.toNat = a)
+    (hl : ∀ st', Replace.Left (Replace.rfv (fOf x t) a) g.st st' → Replace.Left (Replace.rfv (fOf x t) (hOf t)) x.st st')
+    (hup : memRegion (s.regs.get64 .rsp - 8) 8 ∗ (memRegion (s.regs.get64 .rsp - 8 - BitVec.ofNat 64 d) d ∗ F) ⊢
+      (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ R)) : GoOut V dm dd x R ra t st := by
+  refine Or.inr (h.up rfl rfl hg.memo.num hg.mark hg.grow h14 h15 hbx hk (fun st' hl' => hl st' ?_) hup)
+  have e : goRun (RA.sub x g) (callEntry { s with dmem := m } ra') = Replace.rfv (fOf x t) a := by
+    funext st0
+    show Replace.rfv (FvMap.atLevel x.F s.regs.r12.toBitVec.toNat) s.regs.rdi.toBitVec.toNat st0 = _
+    rw [h12, ha]
+  rw [e] at hl'
+  exact hl'
 
 end ConLecheX86.F2.Prove.F11.Rfv.GoM

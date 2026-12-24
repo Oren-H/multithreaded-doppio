@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Closed.PartC3
 import ConLecheX86.F2.Compose.Supply.PartIlp
 import ConLecheX86.F2.Prove.F5c.ILPGoMeets
@@ -13,7 +13,7 @@ open X86WP (XHost XInfixAt)
 namespace ConLecheX86.F2.Compose.Closed.C3Closed
 
 structure Callees : Prop where
-  lvlSubstC_dw_wTg : ∀ [XHost] {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst k →
+  lvlSubstC_dw_wTg : ∀ [XHost] {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.lvl_subst k →
       ConLecheX86.F2.Prove.Store.MkLSucc.mkLSuccC.Meets 0 (Kraken.Labels.label! "st_mk_lsucc") →
       ConLecheX86.F2.Prove.Store.MkLMax.mkLMaxC.Meets 0 (Kraken.Labels.label! "st_mk_lmax") →
       ConLecheX86.F2.Prove.Store.MkLIMax.mkLIMaxC.Meets 0 (Kraken.Labels.label! "st_mk_limax") →

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsRows
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTstrArm2
 import ConLecheX86.F2.Gen.OpenIf
@@ -34,14 +34,11 @@ open X86WP ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.F2.Prove.Cap16 ConLecheX86.F2.Prove.Cap16.Top ConLecheX86.F2.Prove.Cap16.Top.Meets110
 open ConLecheX86.F2.Prove.Cap16.Top (FromGen)
 
-theorem capPromote_whole_648_c16_tstr (V : Tables2) {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
-    (hP : PayloadLaw V) (hmk : Makers V)
-    (hint : ∀ y : ByteArray, (ConLecheX86.F2.Prove.Store.internBytesVC V y).Meets 0
-      (Kraken.Labels.label! "st_intern_str"))
-    (hVA : ConLecheX86.F2.Prove.Cap16.Top.Units.AboveLaw V) :
-    Callees V ∧ FromGen V := by
+theorem goKid_c16 (W : Tables2) {ro : Program} [XHost]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ro] (hmk : Makers W)
+    (hint : ∀ y : ByteArray, (ConLecheX86.F2.Prove.Store.internBytesVC W y).Meets 0
+      (Kraken.Labels.label! "st_intern_str")) : GoM W ∧ KidM W := by
   obtain ⟨-, ⟨_, hkg⟩, -⟩ := Code648PlacedC16.placed8 (ro := ro)
-  exact capPromote_whole_648_c16_rows V (ro := ro) hP hmk (tstr_built V (Code648Tie.go_table ▸ hkg) hint) hVA
+  exact goKid_c16_rows W (ro := ro) hmk (tstr_built W (Code648Tie.go_table ▸ hkg) hint)
 
 end ConLecheX86.F2.Prove.Cap16.Whole648C16

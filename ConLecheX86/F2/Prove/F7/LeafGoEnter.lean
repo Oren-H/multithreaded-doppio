@@ -14,6 +14,9 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc Place IsPlace oWn wnWords wnSlots keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Same SeenLE KeepA ParS putK Has)
+open ConLecheX86.F2.Prove.F11 (KWalkCells)
 
 set_option linter.unusedVariables false
 
@@ -127,27 +130,25 @@ theorem fvar_facts {x : GoArgs} (himg : StoreImgOK2 x.st x.img) {i ty : Nat}
   exact ⟨hv, h1, d1, hf.1, by simpa [Node.fits] using hf.2⟩
 
 set_option hygiene false in
-/-- The memory at an arm after the enter (local names of `r_enter`): the slot folded back into `wsP x`. -/
 macro "enter_mem" : tactic => `(tactic| (
-  simp only [ArmMem, GoMem, WalkCells, wsP]
-  rw [← slot_join_at x.wbase (s.regs.r10.toBitVec + s.regs.rcx.toBitVec) x.mws (slotJ x.e) hA (by omega)]
+  simp only [ArmMem, GoMem, KWalkCells]
   rw [← h14, ← h15, ← hsp, ← hbx, ← hbp]
-  rw [hrdiB, hr11'] at hm
   xsep hm))
 
 set_option hygiene false in
-macro "enter_regs" : tactic => `(tactic| exact hregs _ rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩)
+macro "enter_regs" : tactic => `(tactic| exact hregs _ rfl rfl rfl rfl rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩)
 
 theorem r_enter {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : SepProp) (ra : Int64)
-    (t : MachineData) :
-    (cuts2 N x R ra t).Region ((leafGoC N).Outcome 0 x R ra t) .enter := by
+    (t : MachineData) (c1 : NumSt) (i : Place) :
+    (cuts2 N x R ra t).Region (GoFin N x R ra t) (.enter c1 i) := by
   xenter hk
-  obtain ⟨hsp, hsaved, hsit, hdf, hkept, hstatic0, hdi, hrax, hrcx, h10, h11⟩ := hpre
+  obtain ⟨⟨hsp, hsaved, hdf, hkept, hstatic0, hdi, hrcx, hrdx, htm⟩, hrax⟩ := hpre
   obtain ⟨hargs, hacc, hal, hfvT⟩ := id hstatic0
-  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11, hmd⟩ := id hargs
-  obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
+  obtain ⟨hdit, heN, hgp, hQd, hlo32, hmd⟩ := id hargs
+  obtain ⟨himg, hdec, hbok, hok, hN1, hseen, hlim⟩ := id hgp
+  obtain ⟨hB, hT4, hna, hWs, hWq, hSA⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
-  dsimp only [MachineData.noMem] at hdit hB h56 h532 h928 hWs hSA hr10 hr11
+  dsimp only [MachineData.noMem] at hdit hlo32 hB hT4 hna hWs hSA
   have hwf := himg.wf2
   have har := himg.arena
   have hlen := har.len
@@ -158,92 +159,76 @@ theorem r_enter {k : Nat} (hk : XInfixAt code k) (N : Nat) (x : GoArgs) (R : Sep
   have hwu := ConLecheX86.Model.Node.words_le_units (.e v)
   have htag := F2.Prove.F11.viewE_tag har hv
   have hcap := hwf.cap_le
-  have he32 : x.e < 2 ^ 32 := by simp only [Handle]; omega
-  have hrdiB : s.regs.rdi.toBitVec = BitVec.ofNat 64 x.e := by
-    apply BitVec.eq_of_toNat_eq; rw [hdi, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by omega)]
-  have hj := slotJ_lt x.e
-  have hJ16 := slotJ16 x.e
-  have hA : s.regs.r10.toBitVec + s.regs.rcx.toBitVec + 12582912#64 = x.wbase + BitVec.ofNat 64 (16 * slotJ x.e) := by
-    rw [h10, hr10, hrcx]; exact slotA_off x
-  have hAw16 : WrOK (s.regs.r10.toBitVec + s.regs.rcx.toBitVec + 12582912#64) 16 := by
-    rw [hA]
-    exact hW.within (by rw [off_eq' _ (by simp only [aWords, kWords] at hJ16; omega)]; omega)
-  have hAw : WrOK (s.regs.r10.toBitVec + s.regs.rcx.toBitVec + 12582912#64) 8 :=
-    WrOK.within hAw16 (by rw [BitVec.sub_self]; decide)
-  have hAw8 : WrOK (s.regs.r10.toBitVec + s.regs.rcx.toBitVec + 12582920#64) 4 :=
-    WrOK.within hAw16 (by
-      rw [show s.regs.r10.toBitVec + s.regs.rcx.toBitVec + 12582920#64 -
-        (s.regs.r10.toBitVec + s.regs.rcx.toBitVec + 12582912#64) = 8#64 by bv_omega]; decide)
-  clear hAw16
+  have he32 : x.e < 2 ^ 32 := by simp only [Handle]; lia
   have htag' : s.regs.rax.toBitVec.toNat % 256 = tagOf (.e v) := by
     rw [hrax, ConLecheX86.Prove.Store.toNat_hdrAtU]; exact htag
-  have hr11' : BitVec.setWidth 32 s.regs.r11.toBitVec = x.gen := by rw [h11]; exact hr11
   have hregs : ∀ s' : MachineData, s'.regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 →
       s'.regs.rbx = s.regs.rdi → s'.regs.rbp = s.regs.rbp → s'.regs.r12 = s.regs.r12 → s'.regs.r13 = s.regs.r13 →
-      s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.regs.r10 = s.regs.r10 →
-      s'.regs.r11 = s.regs.r11 → s'.df = s.df → Kept s s' → ArmRegs x t s' := by
-    intro s' a1 a2 a3 a4 a5 a6 a7 b1 b2 a8 a9
+      s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = s.df → Kept s s' → ArmRegs x t s' := by
+    intro s' a1 a2 a3 a4 a5 a6 a7 a8 a9
     exact ⟨by rw [a1, hsp], by rw [a2]; exact hdi, by rw [a3, hbp], by rw [a4, h12], by rw [a5, h13],
-      by rw [a6, h14], by rw [a7, h15], by rw [b1, h10], by rw [b2, h11], by rw [a8, hdf], kept_trans hkept a9⟩
-  simp only [GoMem, WalkCells]
+      by rw [a6, h14], by rw [a7, h15], by rw [a8, hdf], kept_trans hkept a9⟩
+  have hna' : NumAcc s.regs.r14.toBitVec := by rw [h14]; exact hna
+  have hpi : PSt x x.b (putK c1 i (keyP x.e 0 x.c.num) 1#32) := htm.put hN1 he32 1#32
+  simp only [GoMem, KWalkCells]
   rw [← h14, ← h15, ← hsp, ← hbp]
-  rw [slot_cells_at x.wbase (s.regs.r10.toBitVec + s.regs.rcx.toBitVec) x.mws (slotJ x.e) hA (by omega)]
-  have h56s : RdOK (s.regs.r14.toBitVec + 56#64) 8 := by rw [h14]; exact h56
+  have h56s : RdOK (s.regs.r14.toBitVec + 56#64) 8 := by rw [h14]; exact RdOK.of_wr (hT4.sub 56 8 (by lia))
   xstep 3
   all_goals first
     | (xend
        exact go_end GiveUp.exhausted (by xn h14) (by xn h15) (by xn hdf)
-         ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩ (any_absorb (any_frame hm)))
+         ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩ (frq_end (Leaf.any_absorb (Leaf.any_frame hm))))
     | skip
   have hg : s.regs.rsp.toBitVec.ult x.lim = false := by assumption
   have hg' : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
     simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hg; rw [← hsp]; exact hg
   have hstatic : Static N x t := ⟨hargs, hacc, hal, hg', hfvT⟩
-  have hlo16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; omega
-  have hWst : WrOK (t.regs.rsp.toBitVec - BitVec.ofNat 64 16) (16 + 8) := (hSA.guard (slack := 16) (by omega)).2
+  have hlo16 : x.lo.toNat + 16 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; lia
+  have hWst : WrOK (t.regs.rsp.toBitVec - BitVec.ofNat 64 16) (16 + 8) := (hSA.guard (slack := 16) (by lia)).2
   rw [← hsp] at hWst
   rw [ConLecheX86.Prove.Kept.Fresh.area_split16 hlo16]
+  refine wpS_mark (c := c1) (i := i) (F := ?F) (S := s.regs.r14.toBitVec) rfl htm.ok htm.place hrcx hna'.1 hna'.2.2 ?hF ?_
+  case hF => xent
+  rw [hrdx]
+  generalize hc2 : putK c1 i (keyP x.e 0 x.c.num) 1#32 = c2 at hpi ⊢
   xrun hk
   · rename_i he
     obtain ⟨f, a, hb⟩ := bin_shape htag' (Or.inl rfl) he
-    xcut (Cut2.two f a)
-    · exact ⟨by enter_regs, hstatic, two_facts himg hv hb hdec⟩
+    xcut (Cut2.two c2 f a)
+    · exact ⟨by enter_regs, hstatic, hpi, two_facts himg hv hb hdec⟩
     · enter_mem
   · rename_i he
     obtain ⟨i, ty, hvv⟩ := fvar_shape htag' he
     subst hvv
-    xcut (Cut2.fvar i ty)
-    · exact ⟨by enter_regs, hstatic, fvar_facts himg hv hdec⟩
+    xcut (Cut2.fvar c2 i ty)
+    · exact ⟨by enter_regs, hstatic, hpi, fvar_facts himg hv hdec⟩
     · enter_mem
   · rename_i he
     obtain ⟨f, a, hb⟩ := bin_shape htag' (Or.inr (Or.inl rfl)) he
-    xcut (Cut2.two f a)
-    · exact ⟨by enter_regs, hstatic, two_facts himg hv hb hdec⟩
+    xcut (Cut2.two c2 f a)
+    · exact ⟨by enter_regs, hstatic, hpi, two_facts himg hv hb hdec⟩
     · enter_mem
   · rename_i he
     obtain ⟨f, a, hb⟩ := bin_shape htag' (Or.inr (Or.inr rfl)) he
-    xcut (Cut2.two f a)
-    · exact ⟨by enter_regs, hstatic, two_facts himg hv hb hdec⟩
+    xcut (Cut2.two c2 f a)
+    · exact ⟨by enter_regs, hstatic, hpi, two_facts himg hv hb hdec⟩
     · enter_mem
   · rename_i he
     obtain ⟨ty, w, b, hvv⟩ := let_shape htag' he
     subst hvv
-    xcut (Cut2.lt ty w b)
-    · exact ⟨by enter_regs, hstatic, let_facts himg hv hdec⟩
+    xcut (Cut2.lt c2 ty w b)
+    · exact ⟨by enter_regs, hstatic, hpi, let_facts himg hv hdec⟩
     · enter_mem
   · rename_i he
     obtain ⟨sn, i, e', hvv⟩ := proj_shape htag' he
     subst hvv
-    xcut (Cut2.proj e')
-    · exact ⟨by enter_regs, hstatic, proj_facts himg hv hdec he32⟩
+    xcut (Cut2.proj c2 e')
+    · exact ⟨by enter_regs, hstatic, hpi, proj_facts himg hv hdec he32⟩
     · enter_mem
   · rename_i h5 h2 h6 h7 h8 ht11
     have hLf : Lf x.st x.e = [] := other_lf hv htag' h5 h6 h7 h2 h8 ht11
-    obtain ⟨hl', hs', hd'⟩ := wsP_ok hml hst hdead
-    obtain ⟨hmm, hka⟩ := (parInv0 hmemo hml (Nat.lt_trans he32 (by omega))).post (by rw [hLf]; exact Done.nil _ _)
-    xcut (Cut2.out x.b (wsP x))
-    · exact ⟨by enter_regs, hstatic, hbok, by rw [hLf]; exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _, by rw [hLf]; exact Done.nil _ _,
-        hl', hs', hd', hmm, hka⟩
+    xcut (Cut2.out x.b c2)
+    · exact ⟨by enter_regs, hstatic, hpi.post hbok (by rw [hLf]; exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.refl _ _ _) (by rw [hLf]; exact Done.nil _ _)⟩
     · enter_mem
   all_goals done
 

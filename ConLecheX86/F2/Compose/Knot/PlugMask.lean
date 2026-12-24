@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Knot.PlugDBC
 import ConLecheX86.F2.Compose.Bridge.MkProjKM
 import ConLecheX86.F2.Compose.Placed3.New
@@ -27,11 +27,11 @@ namespace ConLecheX86.F2.Compose.Knot.PlugMask
 def maskNeed (np : Nat) : Nat := 304 + np
 
 /-- **`proj_mask` at every map.** -/
-theorem maskAt [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] :
+theorem maskAt [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata] :
     ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views, MaskMeets (KV M V.WL) (maskNeed 288) := by
   intro M _ hM V
-  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_proj_mask
-  obtain ⟨_, hkp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version30.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
+  obtain ⟨_, hk⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_proj_mask
+  obtain ⟨_, hkp⟩ := HostOf.placed (ro := ConLecheX86.Text.Version37.rodata) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
   have hpw := ConLecheX86.F2.Compose.Knot.PlugDBC.propPwAt M hM V
   have hmp := ConLecheX86.F2.Compose.Bridge.L10M.mkProjK_wholeM M V.WL (ConLecheX86.F2.Prove.Store.MkProj.st_mk_proj_meets_f2 hkp) 288
   exact ConLecheX86.F2.Prove.F7.MaskTop.proj_mask_of (wholeStk M V.WL) hk 288

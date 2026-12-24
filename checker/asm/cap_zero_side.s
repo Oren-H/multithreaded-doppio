@@ -96,7 +96,7 @@ cap_zero_side:
     movl $16777216, %esi
     callq cap_zero_seen
     leaq 2490368(%r14), %rdi
-    movl $147456, %esi
+    movl $151552, %esi
     callq cap_zero_seen
     leaq 2850816(%r14), %rdi
     movl $262144, %esi

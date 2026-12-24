@@ -352,7 +352,7 @@ file, under `proof/ConRon/`.
 | `ConLecheX86/Prove/F11/Blk/ReadBlockLps.lean` | `Bridge/Pers` | one general lemma, 11 lines |
 | `ConLecheX86/Prove/F11/Blk/ReadBlockModel.lean` | `Bridge/Pers` | one general lemma, 11 lines |
 | `ConLecheX86/Prove/F11/Blk/StepFreshNames.lean` | `Bridge/Inductives/Install` | the steps of one proof, for another statement |
-| `ConLecheX86/Prove/F11/DabsSpec.lean` | `Arena/Inductives/RecCheck` | the constant's case of putting holes for the block's types |
+| `ConLecheX86/Prove/F11/DabsSpec.lean` | `Arena/Inductives/RecCheck` | definitions, theorems or proofs |
 | `ConLecheX86/Prove/F11/DreadRead.lean` | `Refine2/Inductives/ClassRead`, `Arena/Inductives/ClassRead` | one definition, followed step by step |
 | `ConLecheX86/Prove/F11/Drv/BlockConstNames.lean` | `Bridge/Pers` | two general lemmas on runs |
 | `ConLecheX86/Prove/F11/Drv/CheckBlockModel.lean` | `Bridge/Pers` | one general lemma, 11 lines |
@@ -412,7 +412,7 @@ con-agua's file, under `ConAgua/`.
 | `ConLecheX86/M6/PinsLink.lean` | `Arena/IndT/TailRef`, `Arena/IndKindEnvProof`, `Arena/IndInstallSpec/ConsBlockCtors`, `Arena/DefEqLeaves` | four general lemmas on lists |
 | `ConLecheX86/Prove/F1/PvFlatLemmas.lean` | `Arena/FreezeSpec`, `Front/IndApplyRefine5` | a running sum and two lemmas on it |
 | `ConLecheX86/Prove/F1/ValLinkLemmas.lean` | `Arena/FreezeSpec` | one general lemma on sums |
-| `ConLecheX86/Prove/F11/DabsSpec.lean` | `Arena/RecCheckSpec/TaCW` | one definition: what stands in the place of a constant |
+| `ConLecheX86/Prove/F11/DabsSpec.lean` | `Arena/RecCheckSpec/TaCW` | definitions, theorems or proofs |
 | `ConLecheX86/Prove/F11/G0/StripModel.lean` | `Arena/StripTeleSpec` | one step of a walk over binders, as a definition, and its equation |
 | `ConLecheX86/Prove/F9/PinView.lean` | `Arena/DefEqLeaves` | one general lemma on lists |
 

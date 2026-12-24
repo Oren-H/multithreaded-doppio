@@ -81,7 +81,8 @@ theorem qcells_noRO {T : Tables2} (hT : ∀ S vi, SepProp.NoRO (T.cells S vi)) (
   unfold QCells
   refine (storeCells_noRO _ _ _).sepConj ((hT _ _).sepConj ((envCells_noRO _ _).sepConj
     ((SepProp.NoRO.pointsTo64 _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
-    ((heapWords32_noRO _ _).sepConj ((walkArea_noRO _ _ _ _).sepConj (SepProp.NoRO.pointsTo64 _ _)))))))
+    ((heapWords32_noRO _ _).sepConj ((walkArea_noRO _ _ _ _).sepConj ((SepProp.NoRO.pointsTo64 _ _).sepConj
+    (by rw [ConLecheX86.F2.Prove.F9.PinsC.memoCells_eq]; exact (ConLecheX86.F2.Prove.Walk.Wn.numCells_noro _ _).sepConj (SepProp.NoRO.memRegion _ _)))))))))
 
 variable [XHost]
 

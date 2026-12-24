@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F1.Gap.ResetMeets
 import ConLecheX86.F2.Prove.F10.PartTwinC
 import ConLecheX86.F2.Compose.Supply.FrontMakers
@@ -17,7 +17,7 @@ variable [XHost]
 
 /-- **`fr_reset_ids` at `frV T`**, from bi_init's makers at `T`. -/
 theorem hrs_frV {T : BiTabs} (hmk : BiMakers0 T) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.fr_reset_ids k) {dg : Nat} (hdg : dg + 16 < 2 ^ 64) :
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.fr_reset_ids k) {dg : Nat} (hdg : dg + 16 < 2 ^ 64) :
     (ConLecheX86.F2.Prove.F1.Gap.frResetG (frV T)).Meets (dg + 16)
       (Kraken.Labels.label! "fr_reset_ids") :=
   ConLecheX86.F2.Prove.F1.Gap.Reset.fr_reset_ids_meetsG hk hdg

@@ -38,7 +38,7 @@ def vAfterR {V : Tables2} (gh : Ghost V) (k0 : Nat) (c : CInfoH) (hs hs' : List 
 def afterR {V : Tables2} (gh : Ghost V) (k0 : Nat) (c : CInfoH) (st' : Store) (img' : StoreImg2) (vi' : V.Img)
     (hs hs' : List Handle) (ws' : List (BitVec 64)) : Ghost V :=
   { st := st', img := img', vi := vi', e := { gh.e with ews := ws' }, V := vAfterR gh k0 c hs hs',
-    rho := rhoR gh hs hs', i := gh.i }
+    rho := rhoR gh hs hs', i := gh.i, sc := gh.sc }
 
 /-- Two records at one offset are one record (as `TopValue.off_inj`). -/
 theorem kk_of_off {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtArm x gh) {k k0 o : Nat}
@@ -58,7 +58,7 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
     (hcov : ∀ u ∈ c.hs, u ∈ c.cv.hs ∨ u ∈ hs)
     (hok' : StoreImgOK2 st' img')
     (hvok' : V.ok st' img' vi') (hgr' : Grow2 gh.img img') (hlr' : LitResOK st' x.lr)
-    (hsc' : ScratchOK x.st img'.us (scrW x)) (hsa' : SrcAgree x.st st' x.sb)
+    (hsc' : ScratchOK x.st img'.us gh.sc.old) (hsa' : SrcAgree x.st st' x.sb)
     (hdecl' : st'.decl = gh.st.decl)
     (hnw' : ∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → gh.st.node? hh = none →
       ConLecheX86.F2.Prove.Env.nw img'.us hh = 0)
@@ -155,7 +155,7 @@ theorem rec_inv_core {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi 
       keeps_low := ?_, entries := hok'.wf.span, index := hok'.wf.index, wf := hok'.wf,
       children := fun h v _ _ hn => kids_live hok'.wf hn,
       grow := grow_trans hinv.grow hgr', imgok := hok', litres := hlr', thm_low := ?_,
-      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc',
+      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', src_is := hinv.src_is, sc_old := hinv.sc_old,
       img_top := hok'.top, img_limit := ?_, in_zone := ?_, rep := hrep,
       geom := ⟨g1, hlen'.trans g2, g3, g4, g5, g6, g7, g8⟩, et := hinv.et, off := hinv.off,
       word0 := ?_, tails := ?_,

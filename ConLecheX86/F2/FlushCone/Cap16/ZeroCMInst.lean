@@ -46,6 +46,27 @@ variable [XHost] (M : LMap) {L2 : Lim2} (F11 Front : Outer L2) (Lw : Nat) {rd : 
   {room : ConLecheX86.Model.Parse.Room} {cap : Nat} {preB : ByteArray} (L : IfaceWholeLawsR L2 rd room cap preB)
   (W : BvarView (ICM M F11 Front Lw L)) (DF : DeclFacts2 L2)
 
+theorem wrOK_append [XHost] {a : BitVec 64} {n m : Nat} (h1 : WrOK a n) (h2 : WrOK (a + BitVec.ofNat 64 n) m) : WrOK a (n + m) := by
+  intro j hj
+  by_cases hjn : j < n
+  · exact h1 j hjn
+  · have h := h2 (j - n) (by lia)
+    rw [BitVec.toNat_add, BitVec.toNat_ofNat, show ((a.toNat + n % 2 ^ 64) % 2 ^ 64 + (j - n)) % 2 ^ 64 = (a.toNat + j) % 2 ^ 64 by rw [Nat.add_mod_mod, Nat.mod_add_mod]; congr 1; lia] at h
+    exact h
+
+theorem longFront_len {l : List (BitVec 64)} {fv : List (BitVec 32)} (h : l.length = 18432) (hf : fv.length = 1024) :
+    (l ++ ConLecheX86.F2.Prove.Ctx.pairs fv).length = 18944 := by rw [List.length_append, ConLecheX86.F2.Prove.Ctx.pairs_length, h, hf]
+
+theorem longFront_at (S : BitVec 64) {l : List (BitVec 64)} (fv : List (BitVec 32)) (h : l.length = 18432) :
+    ((S + 2490368#64) ↦₆₄* (l ++ ConLecheX86.F2.Prove.Ctx.pairs fv)) = (((S + 2490368#64) ↦₆₄* l) ∗ ((S + 2637824#64) ↦₆₄* ConLecheX86.F2.Prove.Ctx.pairs fv)) := by
+  rw [ConLecheX86.WordArrays.pointsToWords64_append, h, show S + 2490368#64 + BitVec.ofNat 64 (8 * 18432) = S + 2637824#64 by rw [BitVec.add_assoc]; rfl]
+
+theorem longFront_zero (S : BitVec 64) {l : List (BitVec 64)} {fv : List (BitVec 32)} (h : l.length = 18432) (hf : fv.length = 1024) :
+    ((S + 2490368#64) ↦₆₄* List.replicate (l ++ ConLecheX86.F2.Prove.Ctx.pairs fv).length 0#64) =
+      (((S + 2490368#64) ↦₆₄* List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0#64) ∗ ((S + 2637824#64) ↦₆₄* List.replicate 512 0#64)) := by
+  rw [longFront_len h hf, ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS_eq, show 18944 = 18432 + 512 from rfl, ← List.replicate_append_replicate, ConLecheX86.WordArrays.pointsToWords64_append,
+    List.length_replicate, show S + 2490368#64 + BitVec.ofNat 64 (8 * 18432) = S + 2637824#64 by rw [BitVec.add_assoc]; rfl]
+
 omit [XHost] in
 /-- The kept answers about recursors and the heads that come back behind them are 135,168 words. -/
 theorem rkHot_len {fe : ConLecheX86.Model.EnvV} {σ : ConLecheX86.Model.RState} {f : ConLecheX86.Hand.Kept.FrAsk.Img} (h : ConLecheX86.Hand.Kept.FrAsk.OK fe σ f) : (f.rk ++ f.hot).length = 135168 := by
@@ -126,7 +147,7 @@ def zsOf (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterCM F11 F
     pwmP := k.mem.fr.pwm.base
     pwmWs := k.mem.fr.pwm.slots
     pwmCount := BitVec.ofNat 64 k.mem.fr.pwm.count
-    longWs := k.mem.ws3
+    longWs := k.mem.ws3 ++ ConLecheX86.F2.Prove.Ctx.pairs k.mem.fr.ctx.fv
     maskWs := k.mem.fr.xs.mask
     ctxTop := k.mem.fr.ctx.top
     askP := k.mem.fr.ask.base
@@ -177,7 +198,7 @@ theorem accOf (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterCM 
     (hlen2 : w.g.w.kept.t2m.slots.length = w.g.w.kept.t2m.n)
     (hgeo : ConLecheX86.F2.Prove.Kept.MemoTable.TblGeom w.g.w.kept.mem)
     (hlxn : w.g.w.kept.mem.fr.lx.lxws.length = ConLecheX86.Hand.Lx.lxWordsN)
-    (hl3 : w.g.w.kept.mem.ws3.length = 18432) (hrkh : (w.g.w.kept.mem.fr.ask.rk ++ w.g.w.kept.mem.fr.ask.hot).length = 135168) :
+    (hl3 : w.g.w.kept.mem.ws3.length = 18432) (hlf : w.g.w.kept.mem.fr.ctx.fv.length = 1024) (hrkh : (w.g.w.kept.mem.fr.ask.rk ++ w.g.w.kept.mem.fr.ask.hot).length = 135168) :
     ZsArgsAccX2 (zsOf M F11 Front Lw L W S B d s' g' w) S := by
   obtain ⟨hx, hr2, hp, hru, hle, hwb, hwf, -, -, hl, hlb, hs1, hs2, hmem⟩ := hK
   have hr := hr2.1
@@ -196,8 +217,9 @@ theorem accOf (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterCM 
     wrWordOf M Lw hM hA 3672 (by decide), hAs.1, rdWordOf M Lw hM hA 3688 (by decide), hrkA,
     fun j hj => hA.1.2.2.2.2.1 j (by lia), (by have h := WrOK.sub hA.1.2.2.2.2.1 8 8 (by decide); rwa [BitVec.add_assoc] at h)⟩
   rotate_left
-  · show WrOK (S + 2490368#64) (8 * w.g.w.kept.mem.ws3.length)
-    rw [hl3]; exact hmem.1.2.2.1.1
+  · show WrOK (S + 2490368#64) (8 * (w.g.w.kept.mem.ws3 ++ ConLecheX86.F2.Prove.Ctx.pairs w.g.w.kept.mem.fr.ctx.fv).length)
+    rw [longFront_len hl3 hlf]
+    exact wrOK_append (n := 147456) (m := 4096) hmem.1.2.2.1.1 (by rw [BitVec.add_assoc]; exact hmem.2.2.2.2.2.2.2.1.2.2.2)
   refine ⟨?_, hWs.tbl, hLq.tbl, wrWordOf M Lw hM hA 88 (by decide), hF.tbl2, hF.cnt2⟩
   refine ⟨?_, ?_, hX.1.2.1⟩
   rotate_left
@@ -241,7 +263,7 @@ theorem accOfP (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 
     (hS : t.regs.r14.toBitVec = S) :
     ZsArgsAccX2 (zsOf M F11 Front Lw L W S B d s' g' w) t.regs.r14.toBitVec := by
   have hA : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B := hacc.1
-  have hvq := hp.2.2.2.2.2.2
+  have hvq := hp.2.2.2.2.2.2.1
   have hrep := hvq.1.1
   rw [hS]
   exact accOf M F11 Front Lw L W S B d s' g' w hM hA ((hvq.1.2.1 hA).2.2.2)
@@ -251,6 +273,7 @@ theorem accOfP (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 
     hrep.2.2.2.2.2.mem.2.2.1.1
     (ConLecheX86.F2.Prove.Kept.MemoTable.LongOK.len
       (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.long hrep.2.2.2.2.2.mem.1.1))
+    hrep.2.2.2.2.2.mem.2.2.2.2.2.2.2.1.2.2.2.len
     (rkHot_len hrep.2.2.2.2.2.mem.2.2.2.2.2.2.2.2.1)
 
 end
@@ -297,7 +320,7 @@ def gzOf (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterCM F11 F
     o := (g'.o.1, { g'.o.2 with flushN := g'.o.2.flushN + 1#64 })
     w := { g'.w with
       img := ConLecheX86.F2.Prove.Cap16.ZeroJoin.afterImg w.img2
-        (w.img'.us.drop g'.o.2.promoLimit.toNat)
+        w.sus
         g'.o.2.scrBase.toNat g'.o.2.arenaEnd.toNat
       kept := zeroKeptOf g'.w.kept gw aw } }
 
@@ -310,7 +333,7 @@ theorem gzOf_lo (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterC
 theorem gzOf_img_ws (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuterCM F11 Front M Lw))
     (w : M3W (ICM M F11 Front Lw L)) (gw : BitVec 32) (aw : List (BitVec 64)) :
     (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.img.us =
-      w.img2.us ++ w.img'.us.drop g'.o.2.promoLimit.toNat := rfl
+      w.img2.us ++ w.sus := rfl
 
 section
 variable {RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Front Lw L DF) W}
@@ -322,7 +345,7 @@ theorem stepOf (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 
     (hp : M3Pure (theFlushCM M F11 Front Lw L DF) W RV (dataCM M F11 Front Lw L scan) promote S B s' g' w) :
     ConLecheX86.F2.Prove.Cap16.PartZero.ZeroStepCM s' g'
       (szOf M F11 Front Lw L S B d s' g' w) (gzOf M F11 Front Lw L S B d s' g' w gw aw) := by
-  obtain ⟨-, hafter, hT, -, -, hpost, hvq⟩ := hp
+  obtain ⟨-, hafter, hT, -, -, hpost, hvq, -⟩ := hp
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, htop, -, -, -, hok, -⟩ := hpost
   have hs : s' = ConLecheX86.F2.Prove.Cap16.PartStep.afterSt w.s w.g.o.2.promoTop.toNat w.st2 w.rho :=
     congrArg Prod.fst hafter
@@ -341,7 +364,7 @@ theorem stepOf (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 
     exact Nat.le_trans hvq.2.1.2 (by decide)
   ·
     intro u hu
-    show (w.img2.us ++ w.img'.us.drop _).getD u 0 = w.img2.us.getD u 0
+    show (w.img2.us ++ w.sus).getD u 0 = w.img2.us.getD u 0
     change u < (BitVec.ofNat 64 w.st2.top).toNat at hu
     have h2 := hok.wf2.top_two
     have hle := hok.wf2.top_le
@@ -390,6 +413,7 @@ def restOf (ro : SepProp) (S B : BitVec 64) (d : DeclImg) (s' : St L2)
     ConLecheX86.Hand.Kept.FrLpu.dictCells S w.g.w.kept.mem.fr.lpu ∗
     ConLecheX86.Hand.Kept.FrLpu.dict2Cells S w.g.w.kept.mem.fr.lpu ∗
     ConLecheX86.F2.Prove.Walk.Wn.NumCells S w.g.w.kept.mem.num.1 ∗
+    ConLecheX86.Hand.Kept.WkTab.doorCells S ∗
     ConLecheX86.Hand.Kept.FrXs.cntCells S w.g.w.kept.mem.fr.xs ∗ ConLecheX86.Hand.Kept.HmW.cells S w.g.w.kept.mem.fr.xs.w ∗ ConLecheX86.Hand.Kept.FrXs.stkCells S w.g.w.kept.mem.fr.xs ∗
     ConLecheX86.Hand.Kept.FrCtx.tabCells S w.g.w.kept.mem.fr.ctx ∗ ConLecheX86.Hand.Kept.FrHome.cells S w.g.w.kept.mem.fr.home ∗ ((S + 58265680#64) ↦₆₄ w.g.w.kept.mem.fr.later.cnt) ∗ X86WP.Heap.pointsToWords32 (S + 58720320#64) w.g.w.kept.mem.fr.later.ws ∗ ((S + 3888#64) ↦₃₂ w.g.w.kept.mem.fr.len) ∗
     ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) w.g.w.kept.lsp ∗
@@ -434,14 +458,16 @@ theorem frXs_cells_at (S : BitVec 64) (f : ConLecheX86.Hand.Kept.FrXs.Img) :
 omit [XHost] in
 /-- The seventh tenant's cells are the open context's count word `S_CTX_TOP`, which the zero side sets to 0, and what it
 leaves: the word `S_CTX_LOW` and the entries. -/
-theorem frCtx_cells_at (S : BitVec 64) (f : ConLecheX86.Hand.Kept.FrCtx.Img) :
-    ConLecheX86.Hand.Kept.FrCtx.cells S f = (((S + 3672#64) ↦₆₄ f.top) ∗ ConLecheX86.Hand.Kept.FrCtx.tabCells S f)   := rfl
+theorem frCtx_cells_at (S : BitVec 64) {f : ConLecheX86.Hand.Kept.FrCtx.Img} (h : f.fv.length = 1024) :
+    ConLecheX86.Hand.Kept.FrCtx.cells S f = (((S + 3672#64) ↦₆₄ f.top) ∗ ConLecheX86.Hand.Kept.FrCtx.tabCells S f ∗ ((S + 2637824#64) ↦₆₄* ConLecheX86.F2.Prove.Ctx.pairs f.fv)) := by
+  rw [← ConLecheX86.F2.Prove.Ctx.FvCells_pairs h]; rfl
 
 omit [XHost] in
 /-- The seventh tenant's cells after the zero side. -/
 theorem frCtx_cells_zero (S : BitVec 64) (f : ConLecheX86.Hand.Kept.FrCtx.Img) :
     ConLecheX86.Hand.Kept.FrCtx.cells S (ConLecheX86.Hand.Kept.FrCtx.zero f) =
-      (((S + 3672#64) ↦₆₄ 0#64) ∗ ConLecheX86.Hand.Kept.FrCtx.tabCells S f) := rfl
+      (((S + 3672#64) ↦₆₄ 0#64) ∗ ConLecheX86.Hand.Kept.FrCtx.tabCells S f ∗ ((S + 2637824#64) ↦₆₄* List.replicate 512 0#64)) := by
+  rw [← ConLecheX86.F2.Prove.Ctx.FvCells_zero]; rfl
 
 omit [XHost] in
 /-- The eighth tenant's cells are the base word `S_ASK_BASE`, the table of the states met before at its value, and at `S + W_RK` the kept answers about recursors with the
@@ -492,6 +518,8 @@ theorem vpOf_eq (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11
       sepConj_pure_false]
   have hgeo := ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.geom hq.1.2.2.2.2.2.mem.1.1
   have hrk : w.g.w.kept.mem.fr.ask.rk.length = 131072 := hq.1.2.2.2.2.2.mem.2.2.2.2.2.2.2.2.1.rkTab.len.trans ConLecheX86.Hand.Kept.FrRk.RK_WORDS_eq
+  have hl3 := ConLecheX86.F2.Prove.Kept.MemoTable.LongOK.len (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.long hq.1.2.2.2.2.2.mem.1.1)
+  have hlf : w.g.w.kept.mem.fr.ctx.fv.length = 1024 := hq.1.2.2.2.2.2.mem.2.2.2.2.2.2.2.1.2.2.2.len
   simp only [ConLecheX86.F2.Prove.Cap16.DataCM.VPCM]
   rw [ConLecheX86.F2.Compose.PinSplitC16.split_eq F11 Front S B w.s w.g.o.1]
   simp only [← ConLecheX86.Hand.KeptTblArea.tblArea_join hgeo,
@@ -504,7 +532,7 @@ theorem vpOf_eq (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11
     ConLecheX86.Hand.Kept.FrLpu.dict2Cells, ← cnt2_at, ← ConLecheX86.Hand.Kept.FrLpu.tbl2_addr,
     ConLecheX86.Hand.Flush.ZeroSideLX8.oLpu2Tbl, ConLecheX86.Hand.Flush.ZeroSideLX8.oLpud2N,
     ← ConLecheX86.Hand.Kept.FrLpu.cnt_addr, ← ConLecheX86.Hand.Kept.FrLpu.tbl_addr, sepConj_emp,
-    ZsRestPW, frXs_cells_at, frCtx_cells_at, ConLecheX86.Hand.Flush.ZeroSidePW.oCtxTop, frAsk_cells_at S hrk, ConLecheX86.Hand.Flush.ZeroSidePW.oAskBase, ConLecheX86.Hand.Flush.ZeroSidePW.oRk, ConLecheX86.Hand.Flush.ZeroSidePW.oNq, ConLecheX86.Hand.Flush.ZeroSidePW.oNqA, ConLecheX86.Hand.Kept.FrLater.cells, ConLecheX86.Hand.Kept.FrPwm.cells_def, ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase,
+    ZsRestPW, frXs_cells_at, frCtx_cells_at S hlf, longFront_at S _ hl3, ConLecheX86.Hand.Flush.ZeroSidePW.oCtxTop, frAsk_cells_at S hrk, ConLecheX86.Hand.Flush.ZeroSidePW.oAskBase, ConLecheX86.Hand.Flush.ZeroSidePW.oRk, ConLecheX86.Hand.Flush.ZeroSidePW.oNq, ConLecheX86.Hand.Flush.ZeroSidePW.oNqA, ConLecheX86.Hand.Kept.FrLater.cells, ConLecheX86.Hand.Kept.FrPwm.cells_def, ConLecheX86.Hand.Flush.ZeroSidePW.oPwmBase,
     ConLecheX86.Hand.Flush.ZeroSidePW.oPwmCount, ConLecheX86.Hand.Flush.ZeroSidePW.oLongv, ConLecheX86.Hand.Flush.ZeroSidePW.oFmask,
     ZsRestLX8, frWsc_cells_at, frLlq_cells_at, ConLecheX86.Hand.Flush.ZeroSideE8.oWsc,
     ConLecheX86.Hand.Flush.ZeroSideE8.oLlq,
@@ -631,7 +659,7 @@ cannot infer the frame of a `sepConj_mono_left` from the two sides. The two mask
 `vpOf_split`. -/
 def afterFrame (S B : BitVec 64) (d : DeclImg) (w : M3W (ICM M F11 Front Lw L)) (gw : BitVec 32)
     (aw : List (BitVec 64)) (lim lr : BitVec 64) (pl : Nat) : SepProp :=
-  X86WP.Heap.pointsToWords32 B (w.img2.us ++ w.img'.us.drop pl) ∗
+  X86WP.Heap.pointsToWords32 B (w.img2.us ++ w.sus) ∗
     ConLecheX86.Prove.Store.HotCellsApp2 S w.img2.tapp ∗
     ConLecheX86.Prove.Store.HotCellsLam2 S w.img2.tlam ∗
     ConLecheX86.Prove.Store.HotCellsPi2 S w.img2.tpi ∗
@@ -658,7 +686,7 @@ def afterFrame (S B : BitVec 64) (d : DeclImg) (w : M3W (ICM M F11 Front Lw L)) 
     ((S + 1528#64) ↦₆₄ BitVec.ofNat 64 w.g.w.kept.t2m.limit) ∗
     (w.g.w.kept.mem.base ↦₆₄* List.replicate w.g.w.kept.mem.ws.length 0#64) ∗
     (w.g.w.kept.mem.base2 ↦₆₄* List.replicate w.g.w.kept.mem.ws2.length 0#64) ∗
-    ((S + 2490368#64) ↦₆₄* List.replicate w.g.w.kept.mem.ws3.length 0#64) ∗
+    ((S + 2490368#64) ↦₆₄* List.replicate (w.g.w.kept.mem.ws3 ++ ConLecheX86.F2.Prove.Ctx.pairs w.g.w.kept.mem.fr.ctx.fv).length 0#64) ∗
     ConLecheX86.F2.Prove.Kept.MemoTable.tagCells S w.g.w.kept.mem ∗
     ((S + 281018368#64) ↦₆₄* List.replicate w.g.w.kept.mem.fr.lpu.ws.length 0#64) ∗
     ((S + 276824320#64) ↦₆₄ 0#64) ∗ ConLecheX86.Hand.Kept.FrLpu.dictCells S w.g.w.kept.mem.fr.lpu ∗
@@ -672,6 +700,7 @@ def afterFrame (S B : BitVec 64) (d : DeclImg) (w : M3W (ICM M F11 Front Lw L)) 
     (w.g.w.kept.mem.fr.pwm.base ↦₆₄* List.replicate w.g.w.kept.mem.fr.pwm.slots.length 0#64) ∗
     ((S + 2850816#64) ↦₆₄* List.replicate w.g.w.kept.mem.fr.xs.mask.length 0#64) ∗
     ConLecheX86.F2.Prove.Walk.Wn.NumCells S w.g.w.kept.mem.num.1 ∗
+    ConLecheX86.Hand.Kept.WkTab.doorCells S ∗
     ConLecheX86.Hand.Kept.FrXs.cntCells S w.g.w.kept.mem.fr.xs ∗ ConLecheX86.Hand.Kept.HmW.cells S w.g.w.kept.mem.fr.xs.w ∗ ConLecheX86.Hand.Kept.FrXs.stkCells S w.g.w.kept.mem.fr.xs ∗
     ((S + 3672#64) ↦₆₄ 0#64) ∗ ConLecheX86.Hand.Kept.FrCtx.tabCells S w.g.w.kept.mem.fr.ctx ∗
     ((S + 3688#64) ↦₆₄ w.g.w.kept.mem.fr.ask.base) ∗
@@ -742,7 +771,7 @@ theorem vAfterOf (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Fron
     (h3 : 3 ≤ M.arenaWords) (hw : M.arenaWords ≤ ConLecheX86.F2.Model.Layout.C_ARENA_WORDS) :
     ConLecheX86.F2.Prove.Cap16.StepZero.AfterCellsX2 S B d
         (ghost W RV (dataCM M F11 Front Lw L scan) S B w.s w.g w.img' w.gg w.lo)
-        w.img2 w.vi2 w.e2 w.st2 (zsOf M F11 Front Lw L W S B d s' g' w) gw aw
+        w.img2 w.vi2 w.e2 w.st2 w.sus (zsOf M F11 Front Lw L W S B d s' g' w) gw aw
         (restOf M F11 Front Lw L
           (ConLecheX86.F2.Compose.PinSplitC16.rest F11 Front S B w.s w.g.o.1) S B d s' g' w) ⊢
       ConLecheX86.Prove.F9.Decl.Cells (ICM M F11 Front Lw L) S B d
@@ -838,6 +867,7 @@ theorem vAfterOf (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Fron
   have hrk : w.g.w.kept.mem.fr.ask.rk.length = 131072 := _hp0.1.2.2.2.2.2.mem.2.2.2.2.2.2.2.2.1.rkTab.len.trans ConLecheX86.Hand.Kept.FrRk.RK_WORDS_eq
   have hl3 : w.g.w.kept.mem.ws3.length = ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS :=
     (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.long _hp0.1.2.2.2.2.2.mem.1.1).1
+  have hlz := longFront_zero S (hl3.trans ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS_eq) (_hp0.1.2.2.2.2.2.mem.2.2.2.2.2.2.2.1.2.2.2.len : w.g.w.kept.mem.fr.ctx.fv.length = 1024)
   refine Entails.trans (SepProp.sepConj_mono_left
       (ConLecheX86.F2.Compose.PinSplitC16.unsplit F11 Front hpst hpins hI hF hP)) ?_
   rw [cellsCM_split, show (gzOf M F11 Front Lw L S B d s' g' w gw aw).o.1 = w.g.o.1 from by subst hg; rfl]
@@ -908,7 +938,7 @@ theorem vAfterOf (RV : RehashView2 (ICM M F11 Front Lw L) (theFlushCM M F11 Fron
       ConLecheX86.F2.Prove.Cap16.ZeroJoin.afterImg_ws, ConLecheX86.F2.Prove.Cap16.ZeroJoin.afterImg_top,
       ConLecheX86.F2.Prove.Cap16.ZeroJoin.afterImg_limit, ConLecheX86.F2.Prove.Cap16.ZeroJoin.afterImg_tapp,
       ConLecheX86.F2.Prove.Cap16.ZeroJoin.afterImg_tlam, ConLecheX86.F2.Prove.Cap16.ZeroJoin.afterImg_tpi,
-      List.length_replicate, hscr, ofNat_toNat, h88, hl3, hspare,
+      List.length_replicate, hscr, ofNat_toNat, h88, hlz, hspare,
       ConLecheX86.Prove.Kept.XImg.n, ConLecheX86.Prove.Kept.PairImg.n,
       ← ConLecheX86.Hand.KeptTblArea.tblArea_join_zero hgeo, ConLecheX86.F2.Compose.OuterCap.capWords,
       ConLecheX86.F2.Prove.View.irTailW, ConLecheX86.F2.Prove.Kept.MemoTable.tblAll,
@@ -1235,15 +1265,13 @@ theorem longAccOf {S B : BitVec 64} {k : ConLecheX86.F2.Prove.View.KeptW}
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, hmem⟩ := hK
   exact hmem.1.2.2.1
 
-/-- What `cap_zero_words` needs of LONGV (`Area.OK`), from an 8-aligned state block whose table does not wrap, and the
-table's 18,432 words. -/
-theorem longArea_OK {S : BitVec 64} {ws : List (BitVec 64)} (hw : ws.length = 18432)
+theorem longArea_OK {S : BitVec 64} {ws : List (BitVec 64)} (hw : ws.length = 18944)
     (ha : ConLecheX86.F2.Prove.Kept.MemoTable.LongAcc S) : (⟨S + 2490368#64, ws⟩ : Area).OK := by
   obtain ⟨-, hb, hS⟩ := ha
   have hp : (S + 2490368#64).toNat = S.toNat + 2490368 := by
     rw [BitVec.toNat_add, BitVec.toNat_ofNat]
     omega
-  refine area_ok ?_ ⟨2304, by decide, by rw [hw]⟩ ?_
+  refine area_ok ?_ ⟨2368, by decide, by rw [hw]⟩ ?_
   · rw [hp]; lia
   · rw [hp, hw]; omega
 
@@ -1293,16 +1321,16 @@ theorem argsOfPW (S B : BitVec 64) (d : DeclImg) (s' : St L2) (g' : DG (theOuter
     (hmacc : ConLecheX86.Hand.Kept.FrPwm.Acc S w.g.w.kept.mem.fr.pwm)
     (hmok : ConLecheX86.Hand.Kept.FrPwm.OK fe σ w.g.w.kept.mem.fr.pwm)
     (hlacc : ConLecheX86.F2.Prove.Kept.MemoTable.LongAcc S)
-    (hl3 : w.g.w.kept.mem.ws3.length = 18432) (hpacc : ConLecheX86.Hand.Kept.FrLpu.Acc S w.g.w.kept.mem.fr.lpu)
+    (hl3 : w.g.w.kept.mem.ws3.length = 18432) (hlf : w.g.w.kept.mem.fr.ctx.fv.length = 1024) (hpacc : ConLecheX86.Hand.Kept.FrLpu.Acc S w.g.w.kept.mem.fr.lpu)
     (hlm : w.g.w.kept.mem.fr.xs.mask.length = 32768) (haacc : ConLecheX86.Hand.Kept.FrAsk.Acc S w.g.w.kept.mem.fr.ask)
     {slot : Nat → Option ConLecheX86.Model.AskSlot} (haok : ConLecheX86.Hand.Kept.FrAsk.TabOK slot w.g.w.kept.mem.fr.ask)
     (hrk : (w.g.w.kept.mem.fr.ask.rk ++ w.g.w.kept.mem.fr.ask.hot).length = 135168) (hxacc : ConLecheX86.Hand.Kept.FrLx.Acc S w.g.w.kept.mem.fr.lx) :
     ZsArgsOKPW (zsOf M F11 Front Lw L W S B d s' g' w).toZsArgsPW S := by
   refine ⟨hlx8, hmacc.tblOK hmok, ConLecheX86.Hand.Kept.FrPwm.tblArea_n S (ConLecheX86.Hand.Kept.FrPwm.len_of_ok hmok.1),
-    ⟨longArea_OK hl3 hlacc, ?_⟩, maskArea_OK hlm hpacc.al (Nat.le_trans (Nat.le_add_right _ _) hpacc.fit), ?_, (askArea_OK haacc.2.1 haok).1, (askArea_OK haacc.2.1 haok).2,
+    ⟨longArea_OK (longFront_len hl3 hlf) hlacc, ?_⟩, maskArea_OK hlm hpacc.al (Nat.le_trans (Nat.le_add_right _ _) hpacc.fit), ?_, (askArea_OK haacc.2.1 haok).1, (askArea_OK haacc.2.1 haok).2,
     rkArea_OK hrk hpacc.al hxacc.2, ?_⟩
-  · show 8 * w.g.w.kept.mem.ws3.length = 147456
-    rw [hl3]
+  · show 8 * (w.g.w.kept.mem.ws3 ++ ConLecheX86.F2.Prove.Ctx.pairs w.g.w.kept.mem.fr.ctx.fv).length = 151552
+    rw [longFront_len hl3 hlf]
   · show 8 * w.g.w.kept.mem.fr.xs.mask.length = 262144
     rw [hlm]
   · show 8 * (w.g.w.kept.mem.fr.ask.rk ++ w.g.w.kept.mem.fr.ask.hot).length = 1081344
@@ -1333,7 +1361,7 @@ theorem keptOKOf (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F1
       (dataCM M F11 Front Lw L scan) promote S B s' g' w) :
     ConLecheX86.F2.Prove.View.WholeM.keptOKW M L2 (ConLecheX86.F2.Prove.F9.IfaceWhole.fvW w.s) w.g.w.img
       w.g.w.kept (ConLecheX86.F2.Prove.F9.IfaceWhole.St.rs w.s) :=
-  hp.2.2.2.2.2.2.1.1.2.2.2.2
+  hp.2.2.2.2.2.2.1.1.1.2.2.2.2
 
 /-- **The kept tables' write grants**, from the same pure part at an entry that holds `AccW`. -/
 theorem keptAccOf (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)
@@ -1345,7 +1373,7 @@ theorem keptAccOf (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F
       (dataCM M F11 Front Lw L scan) promote S B s' g' w)
     (hA : ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B) :
     ConLecheX86.F2.Prove.View.WholeM.keptAccW M S B w.g.w.kept :=
-  (hp.2.2.2.2.2.2.1.2.1 hA).2.2.2
+  (hp.2.2.2.2.2.2.1.1.2.1 hA).2.2.2
 
 /-- **The kept memo tables' place**, out of the same pure part (`KeptMore.mem`). -/
 theorem tblGeomOf (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOuterCM F11 Front M Lw) → Nat)

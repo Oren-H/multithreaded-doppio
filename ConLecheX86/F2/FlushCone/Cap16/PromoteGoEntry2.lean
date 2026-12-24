@@ -1,4 +1,4 @@
-import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTable2
+import ConLecheX86.F2.FlushCone.Cap16.MovedArm
 import ConLecheX86.Prove.F0.GiveUp
 import ConLecheX86.Prove.Store.GenLemmas
 import ConLecheX86.F2.Store.Core2
@@ -50,12 +50,8 @@ theorem joinAcc {B S : BitVec 64} {st : Store} {img : StoreImg2} {sus : List (Bi
   rw [List.length_append]
   refine rdOK_join hsa.2.1 ?_
   unfold ScratchAcc at hsc
-  rwa [len_limit hok]
-
-omit [XHost] in
-theorem joined_len {src : Store} {us sus : List (BitVec 32)} (hs : ScratchOK src us sus) :
-    (us ++ sus).length = src.cap :=
-  hs.2.1.len
+  rw [len_limit hok]
+  exact RdOK.of_wr hsc
 
 /-- `StoreCells2` but its arena units. -/
 def StoreRest (S : BitVec 64) (img : StoreImg2) : SepProp :=
@@ -91,13 +87,6 @@ theorem any_of {P Q R : SepProp} {m : DataMem} (h : P ⊢ R ∗ Q) (hm : m ⊨ P
   have h1 := SepProp.Satisfies.mono h hm
   rw [SepProp.sepConj_comm] at h1
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono_left (SepProp.entails_anyHeap _)) h1
-
-omit [XHost] in
-/-- The tag byte of a live node, from its header unit. -/
-theorem tag_of_live2 {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {h : Handle} {v : Node}
-    (hv : st.node? h = some v) : (us.getD h 0).toNat % 256 = tagOf v := by
-  obtain ⟨ent, hent, rfl⟩ := node?_eq_some hv
-  exact har.tag_byte hent
 
 omit [XHost] in
 theorem tag_eq32 {u : BitVec 32} {c d : Nat} (ht : u.toNat % 256 = c) (hd : d < 2 ^ 32)
@@ -159,14 +148,14 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     (cuts V n nw L x R ra t).Region ((goBelow V n).Outcome 0 x R ra t) .miss := by
   xenter hk
-  obtain ⟨hpre, hlimT⟩ := hpre
+  obtain ⟨hpre, hlimT, hnmv⟩ := hpre
   obtain ⟨hsp, hrdi, hsaved, hdf, hkept, hal, hargs, hacc, hrR⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   obtain ⟨hsa, hva, harea, hsca⟩ := id hacc
-  obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hsok, hsag, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads⟩, hdin⟩ :=
+  obtain ⟨⟨hio, hvok, hwf, hsb, hlit, hsok, hsag, hlimsb, hdi32, hsbdi, hditop, hnode, hfit, hpads, hma0⟩, hdin⟩ :=
     id hargs
   have hslack : x.lo.toNat + 331776 ≤ x.lim.toNat := hfit.1
-  rw [← hrdi] at hdi32 hsbdi hditop hnode hdin
+  rw [← hrdi] at hdi32 hsbdi hditop hnode hdin hnmv
   rw [← hsp] at harea
   rw [← h14, ← h15] at hsa
   rw [← h15] at hsca
@@ -174,13 +163,14 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
   have hRS : RdOK s.regs.r14.toBitVec 4096 := RdOK.of_wr hsa.1
   have hll : x.img.us.length = x.img.limit := len_limit hio
   have hRB : RdOK s.regs.r15.toBitVec (4 * (x.img.us ++ x.sus).length) := joinAcc hio hsa hsca
-  have hcap : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
+  have hcap : (x.img.us ++ x.sus).length = x.src.cap := Moved.joined_len hsok hma0
   have hix : s.regs.rdi.toBitVec.toNat < (x.img.us ++ x.sus).length := by
     rw [hcap]; exact Nat.lt_of_lt_of_le hditop hsok.1.top_le
   obtain ⟨v, hv⟩ : ∃ v, x.src.node? s.regs.rdi.toBitVec.toNat = some v :=
     Option.isSome_iff_exists.mp hnode
+  have hwh : Moved.Whole x.img.limit x.old x.sus s.regs.rdi.toBitVec.toNat v := hma0.whole hv hsbdi hnmv
   have htag : ((x.img.us ++ x.sus).getD s.regs.rdi.toBitVec.toNat 0).toNat % 256 = tagOf v :=
-    tag_of_live2 hsok.2.1 hv
+    (hwh.fields hll hsok hv (Nat.le_trans hlimsb hsbdi)).1
   simp only [EntMem, goBelow, goC]
   rw [cells_join x _ _ _ _ _ hll]
   simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -200,7 +190,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 5)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -214,7 +204,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 6)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -228,7 +218,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 7)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -242,7 +232,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 4)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -256,7 +246,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 3)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -270,7 +260,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 1)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -284,7 +274,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 2)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -298,7 +288,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 8)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -312,7 +302,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 11)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -326,7 +316,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 9)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -340,7 +330,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 10)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -354,7 +344,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 16)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -368,7 +358,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 17)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -382,7 +372,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 18)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -396,7 +386,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 19)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -410,7 +400,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 20)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -424,7 +414,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 21)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -438,7 +428,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 24)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -452,7 +442,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 25)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -466,7 +456,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 26)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]
@@ -480,7 +470,7 @@ theorem r_miss (V : Tables2) (n nw : Nat) (L : LoopCuts V) {k : Nat} (hk : XInfi
       xcut (GoCut.arm 28)
       · exact ⟨bodyRegs_of hsp hbp h12 h13 h14 h15 hdf hkept hal hargs hacc hrR hg rfl rfl rfl rfl rfl
           rfl rfl ⟨rfl, rfl, rfl, rfl⟩, by rw [hrdi], v, by rw [← hrdi]; exact hv,
-          tag_eq32 htag (by decide) hT⟩
+          tag_eq32 htag (by decide) hT, by rw [← hrdi]; exact hwh⟩
       · simp only [BodyMem]
         rw [cells_join x _ _ _ _ _ hll]
         simp only [StoreRest, ConLecheX86.Prove.F7.LimitCell, LitCell, O_SCR_BASE]

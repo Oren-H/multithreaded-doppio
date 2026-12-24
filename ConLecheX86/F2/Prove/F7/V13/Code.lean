@@ -322,13 +322,18 @@ defeq_body__second:
   cmpl %ebp, %ebx
   je defeq_body__one⸩
 
-/-- `defeq_body__lazy:` (4 instructions). -/
+/-- `defeq_body__lazy:` (9 instructions). -/
 def b_lazy : Program := ⸨prog|
 defeq_body__lazy:
   movl %ebx, %edi
   movl %ebp, %esi
   movq %r12, %rdx
-  callq defeq_lazy⸩
+  addq $8, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp defeq_lazy⸩
 
 /-- `defeq_body__ret:` (6 instructions). -/
 def b_ret : Program := ⸨prog|
@@ -402,15 +407,19 @@ defeq_body__e_second:
   cmpl %ebp, %ebx
   je defeq_body__e_one⸩
 
-/-- `defeq_body__e_lazy:` (4 instructions). -/
+/-- `defeq_body__e_lazy:` (9 instructions). -/
 def b_e_lazy : Program := ⸨prog|
 defeq_body__e_lazy:
   movl %ebx, %edi
   movl %ebp, %esi
   movq %r12, %rdx
-  callq defeq_lazy⸩
+  addq $8, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp defeq_lazy⸩
 
-/-- `defeq_body__e_ret:` (6 instructions). -/
 def b_e_ret : Program := ⸨prog|
 defeq_body__e_ret:
   addq $8, %rsp
@@ -418,6 +427,17 @@ defeq_body__e_ret:
   popq %r12
   popq %rbp
   popq %rbx
+  retq
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq
+  retq
+  retq
+  retq
+  retq
+  retq
   retq⸩
 
 def code : Program := b_entry ++ b_full ++ b_one ++ b_second ++ b_lazy ++ b_ret ++ b_e_full ++ b_e_one ++ b_e_second ++ b_e_lazy ++ b_e_ret

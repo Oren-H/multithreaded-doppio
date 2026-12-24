@@ -62,14 +62,14 @@ theorem x_mk {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
     xcut (.on (j + 1) p' q' g c0 t0)
     · exact hon.same
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hrsp]) hm
-    · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 20 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
+    · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 22 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
       lia
   · rename_i hu
     obtain ⟨⟨a1, a2⟩, b1⟩ := hwr hu
     xcut (.wrap (j + 1) p' q' g c0 t0)
     · exact ⟨⟨a1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, a2⟩, b1⟩
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hrsp]) hm
-    · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 22 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
+    · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 24 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
       lia
 
 set_option maxHeartbeats 4000000 in
@@ -93,7 +93,7 @@ theorem x_any {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     rw [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hmx
     have := E.isLt; lia
   have htop := hL.top
-  xrun hk stops ["ps_lines__x_mk", "ps_lines__x_nold"]
+  xrun hk stops ["ps_lines__x_mk", "ps_lines_more__x_look"]
   · rename_i hz
     xcut (.mk j p q g c0 t0 a f)
     · refine ⟨⟨hL.core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hL.step, hL.len, hL.next, hL.a_lt, hL.f_lt, hL.cov, hL.rsi, hL.rdi, hL.rbx, hL.r8, hL.r9, hL.r10, hL.r11, hL.top,
@@ -104,17 +104,18 @@ theorem x_any {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   · rename_i hz
-    xcut (.nold j p q g c0 t0 a f)
+    xcut (.look j p q g c0 t0 a f)
     · refine ⟨⟨hL.core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hL.step, hL.len, hL.next, hL.a_lt, hL.f_lt, hL.cov, hL.rsi, hL.rdi, hL.rbx, hL.r8, hL.r9, hL.r10, hL.r11, hL.top,
         hL.due, hL.low, hL.cnt⟩, ?_, ?_⟩
-      · rw [hF32, hA32, hE]; exact hmx
+      · rw [hF32, hA32, hE, hmx']; exact BitVec.toNat_setWidth_of_le (by decide)
       · rw [hF32, hA32, hE] at hz ⊢
         intro h
         rw [beq_eq_false_iff_ne] at hz
         apply hz
         apply BitVec.eq_of_toNat_eq
         rw [hR32, ← hmx']
-        have h' : (BitVec.setWidth 64 E + 3#64).toNat = q.img.top := h
+        have h' : (BitVec.setWidth 64 E).toNat + 3 = q.img.top := h
+        rw [BitVec.toNat_setWidth_of_le (by decide)] at h'
         lia
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
@@ -153,14 +154,14 @@ theorem z_mk {k : Nat} (hk : XInfixAt lcode k) (LG : LGT) (hLG : LGKeep LG)
     xcut (.on (j + 1) p' q' g c0 t0)
     · exact hon.same
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hrsp]) hm
-    · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 20 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
+    · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 22 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
       lia
   · rename_i hu
     obtain ⟨⟨a1, a2⟩, b1⟩ := hwr hu
     xcut (.wrap (j + 1) p' q' g c0 t0)
     · exact ⟨⟨a1.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, a2⟩, b1⟩
     · exact hmem' _ _ (by show s'.regs.rsp.toBitVec = _; rw [hrsp]) hm
-    · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 22 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
+    · show (2 ^ 33 + 40) * (x.ls.length - (j + 1)) + 24 < (2 ^ 33 + 40) * (x.ls.length - j) + 10
       lia
 
 set_option maxHeartbeats 4000000 in
@@ -184,7 +185,7 @@ theorem z_any {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     rw [BitVec.toNat_add, BitVec.toNat_setWidth, BitVec.toNat_ofNat] at hmx
     have := E.isLt; lia
   have htop := hL.top
-  xrun hk stops ["ps_lines__z_mk", "ps_lines__z_nold"]
+  xrun hk stops ["ps_lines__z_mk", "ps_lines_more__z_look"]
   · rename_i hz
     xcut (.mk j p q g c0 t0 a f)
     · refine ⟨⟨hL.core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hL.step, hL.len, hL.next, hL.a_lt, hL.f_lt, hL.cov, hL.rsi, hL.rdi, hL.rbx, hL.r8, hL.r9, hL.r10, hL.r11, hL.top,
@@ -195,17 +196,18 @@ theorem z_any {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _
   · rename_i hz
-    xcut (.nold j p q g c0 t0 a f)
+    xcut (.look j p q g c0 t0 a f)
     · refine ⟨⟨hL.core.same rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl⟩ rfl, hL.step, hL.len, hL.next, hL.a_lt, hL.f_lt, hL.cov, hL.rsi, hL.rdi, hL.rbx, hL.r8, hL.r9, hL.r10, hL.r11, hL.top,
         hL.due, hL.low, hL.cnt⟩, ?_, ?_⟩
-      · rw [hF32, hA32, hE]; exact hmx
+      · rw [hF32, hA32, hE, hmx']; exact BitVec.toNat_setWidth_of_le (by decide)
       · rw [hF32, hA32, hE] at hz ⊢
         intro h
         rw [beq_eq_false_iff_ne] at hz
         apply hz
         apply BitVec.eq_of_toNat_eq
         rw [hR32, ← hmx']
-        have h' : (BitVec.setWidth 64 E + 3#64).toNat = q.img.top := h
+        have h' : (BitVec.setWidth 64 E).toNat + 3 = q.img.top := h
+        rw [BitVec.toNat_setWidth_of_le (by decide)] at h'
         lia
     · exact hm
     · exact Nat.add_lt_add_left (by decide) _

@@ -89,12 +89,13 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     {dm dd : Nat} (cal : CalleesM V dm) (ih : GoBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64)
     (t : MachineData)
     (hargs : (goMC V dm true dd).args x t.noMem) (hacc : (goMC V dm true dd).acc x t.noMem) (hstk : StackOK dd t)
-    (hdd : dd < 2 ^ 64) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (sn i e : Nat) :
+    (hdd : dd < 2 ^ 64) (hd : ∀ s, (cuts V dd x R ra t).pre .miss s → (cuts V dd x R ra t).mem .miss s s.dmem → Runs (Kraken.Labels.label! "inst_rev_go_d") s (Post V dm dd x R ra t))
+    (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (sn i e : Nat) :
     (cuts V dd x R ra t).Region (Post V dm dd x R ra t) (.proj sn i e) := by
   xenter hk
   obtain ⟨hh, hv⟩ := hpre
   xstep 1
-  refine wpS_look hargs hacc hstk hdd hh (fun s' h1 h2 h3 h4 ⟨_, h5⟩ => Runs.done (Or.inl (go_exh h1 h2 h3 h4 h5))) (fun s hpre => ?_)
+  refine wpS_look hargs hacc hstk hdd hh (fun s' h1 h2 => Runs.mono (hd s' h1 h2) (fun _ h => Or.inl h)) (fun s hpre => ?_)
   clear hh
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hg⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
@@ -149,7 +150,7 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       show dm ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat
       rw [hsp, proj_n48 hr48]
       lia⟩
-    ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+    ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_ ?_
   · simp only [cellsAt, St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
     rw [show dd - 16 - 8 - 8 - 8 = dd - 40 by lia]
     xent
@@ -175,6 +176,16 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     subst h1
     exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4 (Kept.trans' hkept h5)
       (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))))
+  ·
+    intro s' c' hpc h1 h2 h3 hc' hl hm'
+    refine Runs.done (Or.inl (go_back5 (c := c') (key := keyOf x t) (sa := slotAddr x t) (bx := t.regs.rbx.toBitVec) (bp := t.regs.rbp.toBitVec) (r12 := t.regs.r12.toBitVec) (by lia) hdd hpc
+      (h1.trans h14) (h2.trans h15) h3 (hc0.of_kid (by rw [← h14]; exact hc')) ?_ ?_))
+    · show Left _ _ _ _ _ _ _
+      rw [← hdi, ← hsi]
+      exact left_proj hv (by rw [hdi]; exact heh) hcute hde (hev ▸ hl)
+    · simp only [frame5]
+      rw [et8, et16, et24, et32, et40, ← hbx, ← hbp, ← h12, ← h14, ← h15]
+      xsep hm'
   · intro s2 st' img' vi' gen' ws' hrun hok' hvok' hva' hgr hwl' hm' hsl'
     rw [hev] at hrun
     obtain ⟨hc1, hen, ⟨E', hE'⟩, hx1⟩ := hc0.kid hkn hsi1 hcute hde hrun hok' hvok' (by rw [← h14]; exact hva') hgr

@@ -73,7 +73,7 @@ theorem r_kww {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
     simp only [BitVec.toNat_setWidth]; lia
   have hrsi : (BitVec.setWidth 64 (BitVec.setWidth 32 (κ.w0 >>> 32))).toNat = v' := by
     rw [hv'e]; simp only [BitVec.toNat_setWidth]; lia
-  have h13' : s.regs.r13.toBitVec - 4294967296#64 = keyN 0 (dOf t) x.gen.toNat := by rw [h13, hκd]; exact Wn.keyN_back _ _
+  have h13' : s.regs.r13.toBitVec - ConLecheX86.Hand.Kept.wnStep = keyN 0 (dOf t) x.gen.toNat := by rw [h13, hκd]; exact Wn.keyN_back hd1 hc.memo.2.2.1 (hc.memo.2.1 ▸ hc.memo.1.num)
   generalize s.regs.rbp.toBitVec - 1#64 = B at hbp1 ⊢
   xstep 1
   xcallRe cal.letE with (⟨c.st, c.img, c.vi⟩ : MkArgs2 V)

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Bridge.MakerStrM
 import ConLecheX86.F2.Compose.Bridge.PartB21M
 import ConLecheX86.F2.Compose.TierF11M
@@ -29,19 +29,19 @@ theorem ib_ann_ident_closed_fullM
       (ConLecheX86.F2.Prove.F11.mkNStrK T nd).Meets 0 (Kraken.Labels.label! "st_mk_nstr") →
       (@ConLecheX86.F2.Prove.F11.Iota.annIdentC _ T.V T.I (32 + nd) n).Meets 0
         (Kraken.Labels.label! "ib_ann_ident"))
-    (f_st_mk_bvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k →
+    (f_st_mk_bvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar k →
       ConLecheX86.F2.Prove.Store.MkBVar.mkBVarC.Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (f_st_intern_str : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_intern_str k →
+    (f_st_intern_str : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_intern_str k →
       ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str"))
-    (f_st_mk_nstr : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_nstr k →
+    (f_st_mk_nstr : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_nstr k →
       ConLecheX86.F2.Prove.Store.MkNStr.mkNStrC.Meets 0 (Kraken.Labels.label! "st_mk_nstr"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (T : ConLecheX86.F2.Prove.F11.TierI) (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
     (nd n : Nat) {k kb ks kn kf : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_ann_ident k)
-    (hkb : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb)
-    (hks : XInfixAt ConLecheX86.Text.Version30.fn.st_intern_str ks)
-    (hkn : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_nstr kn)
+    (hkb : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar kb)
+    (hks : XInfixAt ConLecheX86.Text.Version37.fn.st_intern_str ks)
+    (hkn : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_nstr kn)
     (hkf : XInfixAt ConLecheX86.Text.F2.fn.env_find kf) :
     (@ConLecheX86.F2.Prove.F11.Iota.annIdentC _ T.V T.I (32 + nd) n).Meets 0
       (Kraken.Labels.label! "ib_ann_ident") := by
@@ -65,18 +65,18 @@ theorem ib_ann_ident_closed_tierM
       (ConLecheX86.F2.Prove.F11.mkNStrK T nd).Meets 0 (Kraken.Labels.label! "st_mk_nstr") →
       (@ConLecheX86.F2.Prove.F11.Iota.annIdentC _ T.V T.I (32 + nd) n).Meets 0
         (Kraken.Labels.label! "ib_ann_ident"))
-    (f_st_mk_bvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar k →
+    (f_st_mk_bvar : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar k →
       ConLecheX86.F2.Prove.Store.MkBVar.mkBVarC.Meets 0 (Kraken.Labels.label! "st_mk_bvar"))
-    (f_st_intern_str : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_intern_str k →
+    (f_st_intern_str : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_intern_str k →
       ConLecheX86.F2.Prove.Store.InternStr.internStrC.Meets 0 (Kraken.Labels.label! "st_intern_str"))
-    (f_st_mk_nstr : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.st_mk_nstr k →
+    (f_st_mk_nstr : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.st_mk_nstr k →
       ConLecheX86.F2.Prove.Store.MkNStr.mkNStrC.Meets 0 (Kraken.Labels.label! "st_mk_nstr"))
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views) (nd n : Nat)
     {k kb ks kn kf : Nat}
     (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_ann_ident k)
-    (hkb : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb)
-    (hks : XInfixAt ConLecheX86.Text.Version30.fn.st_intern_str ks)
-    (hkn : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_nstr kn)
+    (hkb : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar kb)
+    (hks : XInfixAt ConLecheX86.Text.Version37.fn.st_intern_str ks)
+    (hkn : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_nstr kn)
     (hkf : XInfixAt ConLecheX86.Text.F2.fn.env_find kf) :
     (@ConLecheX86.F2.Prove.F11.Iota.annIdentC _ (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V
         (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I (32 + nd) n).Meets 0

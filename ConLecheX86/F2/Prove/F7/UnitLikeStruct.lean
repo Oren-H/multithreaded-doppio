@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Hand.Lx.UlsCode
 import ConLecheX86.F2.Prove.F7.UnitLikeStructE
 import ConLecheX86.F2.Prove.F7.UnitLikeStructOpen
@@ -65,7 +65,7 @@ theorem unit_like_struct_meets_code {k : Nat} (hk : XInfixAt UnitLikeStruct.code
       | .opn j dc cur dom body σc xc φc => r_open W K hk n f nd hnd hV hfv hin x R ra t j dc cur dom body σc xc φc)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
-theorem unit_like_struct_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.unit_like_loop k) (n f nd : Nat)
+theorem unit_like_struct_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.unit_like_loop k) (n f nd : Nat)
     (hnd : nd ≤ 65536) (ndX : Nat) (hndX : ndX ≤ 65536)
     (hK : KnotMeets (ConLecheX86.F2.Prove.F7.KView.withEnv W) K n)
     (hef : ConLecheX86.Hand.Lx.EnvFindP.envFindPC.Meets 0 (Kraken.Labels.label! "env_find"))

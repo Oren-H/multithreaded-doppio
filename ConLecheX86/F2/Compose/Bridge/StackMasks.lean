@@ -47,7 +47,7 @@ theorem loR_nums (hb : BootOK a) (hok : ElOK a) (hs : SliceOk a.work a.wlen) (hs
   obtain ⟨hsl, h8, -, -⟩ := stack_facts hok
   obtain ⟨-, er, -, el⟩ := stk_numsM (Wof a) (mapOf a).endB (mapOf a).stackHi hW (by lia) (by lia) (by lia)
   have e1 : (lo a).toNat = (Wof a).toNat + W_STACK_LO := el
-  have c1 : W_STACK_LO = 1073741824 := rfl
+  have c1 : W_STACK_LO = 1056964608 := rfl
   have c2 : RD_LOW = 0 := rfl
   refine ⟨e1, ?_, by rw [hsp]; exact er, hr⟩
   show (lo a + BitVec.ofNat 64 RD_LOW).toNat = _

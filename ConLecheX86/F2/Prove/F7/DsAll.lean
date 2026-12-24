@@ -45,6 +45,7 @@ variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 /-- **The nine regions of `defeq_stuck`**: `meets_of_regions`' `hreg`, from one theorem per region. -/
 theorem regions_all {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) (n : Nat)
     (hK : KnotMeets V K n)
+    (hlast : (DqLast.lastC V K n).Meets 0 (Kraken.Labels.label! "dq_last"))
     (hsi : (armC V K M3c.stuckIrrelHF2 n).Meets 0 (Kraken.Labels.label! "stuck_irrel"))
     (hec : (etaCertC V K n).Meets 0 (Kraken.Labels.label! "eta_cert"))
     (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
@@ -55,7 +56,7 @@ theorem regions_all {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.
   intro x R ra t i
   cases i with
   | entry => exact r_entry V K hk n x R ra t
-  | appApp va vb => exact r_app_app V K hk n hK hrefl hsl x R ra t va vb
+  | appApp va vb => exact r_app_app V K hk n hK hlast hrefl hsl x R ra t va vb
   | fvar va vb => exact r_fvar V K hk n x R ra t va vb
   | lamA va vb => exact r_lam_a V K hk n hec x R ra t va vb
   | lamB va vb => exact r_lam_b V K hk n hec x R ra t va vb
@@ -67,6 +68,7 @@ theorem regions_all {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.
 /-- **`defeq_stuck` meets `armC V K M3c.defeqStuckHF2 n` from its nine regions**. -/
 theorem meets_of_all {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) (n : Nat)
     (hK : KnotMeets V K n)
+    (hlast : (DqLast.lastC V K n).Meets 0 (Kraken.Labels.label! "dq_last"))
     (hsi : (armC V K M3c.stuckIrrelHF2 n).Meets 0 (Kraken.Labels.label! "stuck_irrel"))
     (hec : (etaCertC V K n).Meets 0 (Kraken.Labels.label! "eta_cert"))
     (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
@@ -74,6 +76,6 @@ theorem meets_of_all {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck
     (hsl : F2.Prove.F5.Spine.spineLenC2.Meets 0 (Kraken.Labels.label! "spine_len")) :
     (armC V K M3c.defeqStuckHF2 n).Meets 0 (Kraken.Labels.label! "defeq_stuck") :=
   meets_of_regions V K hk n
-    (regions_all V K hk n hK hsi hec hrefl hle hsl)
+    (regions_all V K hk n hK hlast hsi hec hrefl hle hsl)
 
 end ConLecheX86.F2.Prove.F7.DefeqStuck

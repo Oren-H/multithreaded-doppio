@@ -110,7 +110,7 @@ theorem read_proj {sn i e : Nat} (hv : x.st.node? a = some (.e (.proj sn i e))) 
 
 theorem read_bvar {i : Nat} (hv : x.st.node? a = some (.e (.bvar i))) : u64At (z45 us a) (a + 2) = BitVec.ofNat 64 i ∧ i < 65536 := by
   have hu : (Node.e (.bvar i)).units = 6 := rfl
-  have hF : u64At x.us0 (a + 2) = BitVec.ofNat 64 i := hi.fields hx hv
+  have hF : u64At x.us0 (a + 2) = BitVec.ofNat 64 i := (hi.fields hx hv).1
   obtain ⟨e, he, hev⟩ := node?_eq_some hv
   have hfit := hx.wf.fits a e he
   rw [hev] at hfit

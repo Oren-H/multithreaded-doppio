@@ -58,6 +58,8 @@ theorem induct_kind {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} {c : CInfoH}
     rw [valW_eq]; exact hk.2.1.symm
   | recInfo cv mI rP isK rs => exfalso; simp only [mapCv, KindAt] at hk; have := hk.1; lia
 
+variable [X86WP.XHost]
+
 /-- **The constructor's inductive is live in the read store** when it is at or above the scratch base
 (`EnvAtBoundary.live`). -/
 theorem induct_live {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hb : EnvAtBoundary2 x)
@@ -82,7 +84,7 @@ theorem induct_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : 
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} {h' : BitVec 32}
     (hpw : PromotedW x.st gh.st st' x.sb (valW gh).toNat h'.toNat) (hok' : StoreImgOK2 st' img')
     (hvok' : V.ok st' img' vi') (hgr' : Grow2 gh.img img') (hlr' : LitResOK st' x.lr)
-    (hsc' : ScratchOK x.st img'.us (scrW x)) (hsa' : SrcAgree x.st st' x.sb)
+    (hsc' : ScratchOK x.st img'.us gh.sc.old) (hsa' : SrcAgree x.st st' x.sb)
     (hdecl' : st'.decl = gh.st.decl)
     (hnw' : ∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → gh.st.node? hh = none →
       F2.Prove.Env.nw img'.us hh = 0)
@@ -205,7 +207,7 @@ theorem induct_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : 
       keeps_low := ?_, entries := hok'.wf.span, index := hok'.wf.index, wf := hok'.wf,
       children := fun h v _ _ hn => kids_live hok'.wf hn,
       grow := grow_trans hinv.grow hgr', imgok := hok', litres := hlr', thm_low := ?_,
-      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc',
+      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', src_is := hinv.src_is, sc_old := hinv.sc_old,
       img_top := hok'.top, img_limit := ?_, in_zone := ?_, rep := hrep,
       geom := ⟨g1, (w_len hj).trans g2, g3, g4, g5, g6, g7, g8⟩, et := hinv.et, off := hinv.off,
       word0 := ?_, tails := ?_,

@@ -124,13 +124,12 @@ def ZavKeptAcc : Prop :=
     ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B →
     ConLecheX86.F2.Prove.View.WholeM.keptAccW M S B (gzOf M F11 Front Lw L S B d s' g' w gw aw).w.kept
 
-/-- The before state's `PureW`, out of `M3Pure`'s last conjunct. -/
 theorem pureW_before {S B : BitVec 64} {s' : St L2} {g' : DG (theOuterCM F11 Front M Lw)}
     {w : M3W (ICM M F11 Front Lw L)}
     (hp : M3Pure (theFlushCM M F11 Front Lw L DF) W RV (dataCM M F11 Front Lw L scan) promote S B s' g' w) :
     ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front M Lw) M S B w.s w.g :=
   (show ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW (theOuterCM F11 Front M Lw) M S B w.s w.g ∧
-      ConLecheX86.F2.Compose.OuterCap.CapPureM M Lw w.s w.g.o.2 from hp.2.2.2.2.2.2).1
+      ConLecheX86.F2.Compose.OuterCap.CapPureM M Lw w.s w.g.o.2 from hp.2.2.2.2.2.2.1).1
 
 /-- The walk words' two cases at this instance: `WalkCond` of the zero side's ghost, whose `gen` and `warea`
 are the before state's kept image's. -/

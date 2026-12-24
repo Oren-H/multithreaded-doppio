@@ -8,7 +8,7 @@ open Kraken.X64.Parser
 namespace ConLecheX86.F2.Prove.Cap16.Code
 open_if_ns ConLecheX86.Prove.Cap16.Code ConLecheX86.Prove.Cap16 ConLecheX86.Prove
 
-/-- `cap_promote:` (7 instructions). -/
+/-- `cap_promote:` (12 instructions). -/
 def b_cap_promote : Program := ⸨prog|
 cap_promote:
   pushq %rbx
@@ -16,12 +16,6 @@ cap_promote:
   pushq %r12
   pushq %r13
   subq $8, %rsp
-  addl $1, 532(%r14)
-  jb cap_promote__wrap⸩
-
-/-- `cap_promote__gen:` (7 instructions). -/
-def b_cap_promote__gen : Program := ⸨prog|
-cap_promote__gen:
   movq 2104(%r14), %rax
   movq %rax, 72(%r14)
   movq 2112(%r14), %rax
@@ -115,7 +109,7 @@ cap_promote__done:
   jae cap_promote__full
   movl $0, (%r15,%rax,4)⸩
 
-/-- `cap_promote__full:` (6 instructions). -/
+/-- `cap_promote__full:` (12 instructions). -/
 def b_cap_promote__full : Program := ⸨prog|
 cap_promote__full:
   addq $8, %rsp
@@ -123,13 +117,13 @@ cap_promote__full:
   popq %r12
   popq %rbp
   popq %rbx
+  retq
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq
+  retq
+  retq
   retq⸩
-
-/-- `cap_promote__wrap:` (2 instructions). -/
-def b_cap_promote__wrap : Program := ⸨prog|
-cap_promote__wrap:
-  callq walk_wrap
-  jmp cap_promote__gen⸩
 
 /-- `cap_promote_field:` (8 instructions). -/
 def b_cap_promote_field : Program := ⸨prog|
@@ -388,23 +382,13 @@ def b_cap_promote_proj__ret : Program := ⸨prog|
 cap_promote_proj__ret:
   retq⸩
 
-/-- `cap_promote_go:` (49 instructions). -/
+/-- `cap_promote_go:` (4 instructions). -/
 def b_cap_promote_go : Program := ⸨prog|
 cap_promote_go:
   cmpq 56(%r14), %rsp
   jb cl_exhausted
-  movabsq $11400714819323198485, %rcx
-  imulq %rdi, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq 928(%r14), %rcx
-  cmpq %rdi, 14680064(%rcx)
-  jne cap_promote_go__miss
-  movl 532(%r14), %eax
-  cmpl %eax, 14680072(%rcx)
-  jne cap_promote_go__miss
-  movl 14680076(%rcx), %eax
-  retq⸩
+  cmpb $30, 0(%r15,%rdi,4)
+  je cap_promote_go__moved⸩
 
 /-- `cap_promote_go__miss:` (47 instructions). -/
 def b_cap_promote_go__miss : Program := ⸨prog|
@@ -834,15 +818,8 @@ cap_promote_go__llist_mk:
 /-- `cap_promote_go__out:` (2 instructions). -/
 def b_cap_promote_go__out : Program := ⸨prog|
 cap_promote_go__out:
-  movabsq $11400714819323198485, %rcx
-  imulq %rbx, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq 928(%r14), %rcx
-  movq %rbx, 14680064(%rcx)
-  movl 532(%r14), %edx
-  movl %edx, 14680072(%rcx)
-  movl %eax, 14680076(%rcx)⸩
+  movl $30, 0(%r15,%rbx,4)
+  movl %eax, 4(%r15,%rbx,4)⸩
 
 /-- `cap_promote_go__ret:` (2 instructions). -/
 def b_cap_promote_go__ret : Program := ⸨prog|
@@ -850,10 +827,17 @@ cap_promote_go__ret:
   popq %rbx
   retq⸩
 
+def b_cap_promote_go__moved : Program := ⸨prog|
+cap_promote_go__moved:
+  movl 4(%r15,%rdi,4), %eax
+  retq
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq⸩
+
 def code_cap_promote : Program :=
-  b_cap_promote ++ b_cap_promote__gen ++ b_cap_promote__crec ++ b_cap_promote__value ++ b_cap_promote__induct ++ b_cap_promote__ind ++
-    b_cap_promote__rec ++ b_cap_promote__next ++ b_cap_promote__done ++ b_cap_promote__full ++
-    b_cap_promote__wrap
+  b_cap_promote ++ b_cap_promote__crec ++ b_cap_promote__value ++ b_cap_promote__induct ++ b_cap_promote__ind ++
+    b_cap_promote__rec ++ b_cap_promote__next ++ b_cap_promote__done ++ b_cap_promote__full
 
 def code_cap_promote_field : Program :=
   b_cap_promote_field ++ b_cap_promote_field__ret
@@ -885,7 +869,7 @@ def code_cap_promote_go : Program :=
     b_cap_promote_go__bignat ++ b_cap_promote_go__bignat_copy ++ b_cap_promote_go__bignat_mk ++
     b_cap_promote_go__tstr ++ b_cap_promote_go__tstr_copy ++ b_cap_promote_go__tstr_mk ++
     b_cap_promote_go__llist ++ b_cap_promote_go__llist_loop ++ b_cap_promote_go__llist_mk ++ b_cap_promote_go__out ++
-    b_cap_promote_go__ret
+    b_cap_promote_go__ret ++ b_cap_promote_go__moved
 
 /-- The whole file, in its own order. -/
 def code : Program :=

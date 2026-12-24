@@ -48,7 +48,7 @@ theorem head_slot_run (dq : EnvV → Bool → KnotH → Nat → Handle → Handl
   (head_whnf_slot L C dq fe f e d i).trans rfl
 
 theorem whnf_meets_head (dq : EnvV → Bool → KnotH → Nat → Handle → Handle → RM Bool) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.whnf k) (hRn : ReduceNat.RnView (KView.withEnv W))
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.whnf k) (hRn : ReduceNat.RnView (KView.withEnv W))
     {ng nw np nr nua : Nat} (hng : ng + 48 ≤ ConLecheX86.Prove.F7.cStackSlack) (hnw : nw + 48 ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hnp : np + 48 ≤ ConLecheX86.Prove.F7.cStackSlack) (hnr : nr + 48 ≤ ConLecheX86.Prove.F7.cStackSlack)
     (hnua : nua + 48 ≤ ConLecheX86.Prove.F7.cStackSlack)

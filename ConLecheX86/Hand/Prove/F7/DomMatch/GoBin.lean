@@ -157,7 +157,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         obtain ⟨-, hfl, -, -, -⟩ := live_facts2 hok hvty
         have hid : s.regs.rdx.toBitVec.toNat ≤ i := ConLecheX86.Link.not_cut_bvar hok.wf hvty hcty hd
         have hi16 : i < 2 ^ 16 := bvar_fits hok hvty
-        have hW : u64At x.img.us (ty + 2) = BitVec.ofNat 64 i := hfl
+        have hW : u64At x.img.us (ty + 2) = BitVec.ofNat 64 i := hfl.1
         have hWn : (u64At x.img.us (ty + 2)).toNat = i := by
           rw [hW, BitVec.toNat_ofNat]; lia
         have hjN : (u64At x.img.us (ty + 2) - s.regs.rdx.toBitVec).toNat = i - s.regs.rdx.toBitVec.toNat := by
@@ -181,7 +181,7 @@ theorem r_bin {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
         obtain ⟨-, hfl, -, h2v, -⟩ := live_facts2 hok hvty
         have hid : s.regs.rdx.toBitVec.toNat ≤ i := ConLecheX86.Link.not_cut_bvar hok.wf hvty hcty hd
         have hi16 : i < 2 ^ 16 := bvar_fits hok hvty
-        have hW : u64At x.img.us (ty + 2) = BitVec.ofNat 64 i := hfl
+        have hW : u64At x.img.us (ty + 2) = BitVec.ofNat 64 i := hfl.1
         have hWn : (u64At x.img.us (ty + 2)).toNat = i := by
           rw [hW, BitVec.toNat_ofNat]; lia
         have hjN : (u64At x.img.us (ty + 2) - s.regs.rdx.toBitVec).toNat = i - s.regs.rdx.toBitVec.toNat := by

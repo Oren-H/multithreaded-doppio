@@ -263,7 +263,7 @@ section Inst
 variable {L2 : Lim2} (M : LMap) (F11 Front : Outer L2)
 
 def frRM (S B : BitVec 64) (σ : St L2) (g : DG (theOuter F11 Front)) : SepProp :=
-  ConLecheX86.F2.Compose.Bridge.KeptLit.keptRestLM M S g.w.kept ∗ ConLecheX86.Prove.F7.TowerCell S false ∗
+  ConLecheX86.F2.Compose.Values.PinsCIGeoM.keptFr M S g.w.kept ∗ ConLecheX86.Prove.F7.TowerCell S false ∗
     ((⌜PinsPure σ g.o.1⌝ ∗
       (ConLecheX86.Prove.Pins.PinWords S g.o.1.p σ.pst ∗
         (g.o.1.p ↦ᵣ ConLecheX86.Prove.Pins.bitsOf σ.pst.buf) ∗
@@ -276,13 +276,13 @@ def frRM (S B : BitVec 64) (σ : St L2) (g : DG (theOuter F11 Front)) : SepProp 
 theorem frWM_recs (S B : BitVec 64) (σ : St L2) (g : DG (theOuter F11 Front)) :
     ConLecheX86.F2.Compose.Values.PinsCIGeoM.frW (theOuter F11 Front) M S B σ g =
       ((g.o.1.W ↦₆₄* g.o.1.recs) ∗ frRM M F11 Front S B σ g) := by
-  show ConLecheX86.F2.Compose.Bridge.KeptLit.keptRestLM M S g.w.kept ∗ ConLecheX86.Prove.F7.TowerCell S false ∗
+  show ConLecheX86.F2.Compose.Values.PinsCIGeoM.keptFr M S g.w.kept ∗ ConLecheX86.Prove.F7.TowerCell S false ∗
       ((⌜PinsPure σ g.o.1⌝ ∗ (ConLecheX86.Prove.Pins.PinWords S g.o.1.p σ.pst ∗
         (g.o.1.p ↦ᵣ ConLecheX86.Prove.Pins.bitsOf σ.pst.buf) ∗ (g.o.1.W ↦₆₄* g.o.1.recs) ∗
         ((g.o.1.W + 2097152#64) ↦ₛ g.o.1.pb) ∗
         ConLecheX86.Compose.OuterPins.C16.DumpCellsR S g.o.1.W g.o.1.g)) ∗
         (F11.cells S B σ g.o.2.1 ∗ Front.cells S B σ g.o.2.2)) =
-    ((g.o.1.W ↦₆₄* g.o.1.recs) ∗ (ConLecheX86.F2.Compose.Bridge.KeptLit.keptRestLM M S g.w.kept ∗
+    ((g.o.1.W ↦₆₄* g.o.1.recs) ∗ (ConLecheX86.F2.Compose.Values.PinsCIGeoM.keptFr M S g.w.kept ∗
       ConLecheX86.Prove.F7.TowerCell S false ∗
       ((⌜PinsPure σ g.o.1⌝ ∗ (ConLecheX86.Prove.Pins.PinWords S g.o.1.p σ.pst ∗
         (g.o.1.p ↦ᵣ ConLecheX86.Prove.Pins.bitsOf σ.pst.buf) ∗ ((g.o.1.W + 2097152#64) ↦ₛ g.o.1.pb) ∗

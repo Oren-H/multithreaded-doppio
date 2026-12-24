@@ -73,7 +73,7 @@ def FrL {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machine
 /-- The cells of `listC`'s `pre` (at `hs`) or `post` (at `hs'`, `img'`, `vi'`), at the arm's ghost. -/
 abbrev LCells {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) (off : Nat) (B S r : BitVec 64) (img : StoreImg2)
     (vi : V.Img) (hs : List (BitVec 32)) : SepProp :=
-  (listArgs x gh off).toRunArgs.toGoArgs.cells B S img vi r ∗
+  (listArgs x gh off).toRunArgs.toCallArgs.cells B S img vi r ∗
     ((S + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ (listArgs x gh off).eb) ∗
     (((listArgs x gh off).eb + BitVec.ofNat 64 (8 * (listArgs x gh off).off)) ↦₃₂
       BitVec.ofNat 32 (listArgs x gh off).hs.length) ∗
@@ -92,7 +92,7 @@ theorem call_mem_list {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64
           FrL x R ra t gh off) := by
   have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, FrL, LCells, listArgs, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
+  simp only [Spat, FrL, LCells, listArgs, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
     ConLecheX86.Prove.F5c.StackCells, hlim, O_ENV_BASE]
   rw [env_carve _ gh.e (2 * off + 1) (u32At gh.e.ews off 0) (by lia),
     ConLecheX86.Prove.Cap16.TopInd.hole_list _ gh.e off _ hb, ConLecheX86.Prove.Cap16.TopInd.cnt_eq gh.e.ews off hb, ConLecheX86.Prove.Cap16.TopInd.addr_hs,
@@ -117,7 +117,7 @@ theorem ret_mem_list {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64)
   have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   have hb' : 2 * off + 1 + hs'.length ≤ 2 * gh.e.ews.length := by rw [hlen]; exact hb
-  simp only [Spat, FrL, LCells, afterList, listArgs, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
+  simp only [Spat, FrL, LCells, afterList, listArgs, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
     ConLecheX86.Prove.F5c.StackCells, hlim, O_ENV_BASE]
   rw [← env_fill _ gh.e (2 * off + 1) hs' hb', hlen, ConLecheX86.Prove.Cap16.TopInd.hole_list _ gh.e off _ hb, ConLecheX86.Prove.Cap16.TopInd.cnt_eq gh.e.ews off hb,
     ConLecheX86.Prove.Cap16.TopInd.addr_hs,

@@ -197,7 +197,7 @@ theorem qacc_make {T : Tables2} {x x' : QX T} (h : MakeStep x x') (hq : QAcc x) 
   · rw [a1, b1]; exact q1.of_grow g1
   · rw [i1]; exact q3
   · rw [a1, h1]; exact q4
-  · rw [w1]; exact q5
+  · rw [w1, a1]; exact q5
 
 set_option maxHeartbeats 4000000 in
 /-- **The subst loop** (cut `subst` of round `r`, `i` proofs done): to cut `subst (i + 1)`, to cut `guards` at

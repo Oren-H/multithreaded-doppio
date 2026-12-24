@@ -23,9 +23,8 @@ theorem post_of {V : Tables2} {dm dd : Nat} {x : RA V} {t st : MachineData} {ctx
     (hrax : st.regs.rax.toBitVec.toNat = optH o) (hok : LS.OK x t.regs.r14.toBitVec ls) :
     RC x t ls ⊢ (holeC V dm dd).post x t.noMem st.noMem := by
   refine Entails.sepExists_right o (Entails.sepExists_right ls.st (Entails.sepExists_right ls.img
-    (Entails.sepExists_right ls.vi (Entails.sepExists_right ls.ws (pure_intro ?_)))))
-  refine ⟨fun ctx' prog' N' hF' => ?_, hrax, hok.img, hok.vok, hok.vacc, hok.grow, hok.len, hok.memo, hok.stamps,
-    hok.live⟩
+    (Entails.sepExists_right ls.vi (Entails.sepExists_right ls.nst (pure_intro ?_)))))
+  refine ⟨fun ctx' prog' N' hF' => ?_, hrax, hok.img, hok.vok, hok.vacc, hok.grow, hok.memo, hok.mark⟩
   rw [hF] at hF'
   cases hF'
   exact hmod
@@ -39,8 +38,8 @@ theorem out_ret {V : Tables2} {dm dd : Nat} {x : RA V} {R : SepProp} {ra : Int64
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (h24 : 24 ≤ dd) (hdd : dd < 2 ^ 64)
     (hm : st.dmem ⊨ MemO dd x R ra t ls) :
-    (holeC V dm dd).Outcome dd x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
+    HoleOut V dm dd x R ra t ⟨st, ra⟩ := by
+  refine Or.inl (Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩)
   apply sysv_ret_mem (by lia)
   simp only [MemO] at hm
   rw [← sepConj_assoc (P3 t)] at hm
@@ -52,13 +51,13 @@ theorem r_out {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) 
     (ra : Int64) (t : MachineData) (ctx : NestCtx) (prog : List NestHole) (N : Nat) (mw cw : List (BitVec 64))
     (nvs pvs : List (BitVec 32)) (hF : x.F = .holeImg ctx prog N) (he : EF V dm dd x t) (o : Option Handle)
     (ls : LS V) :
-    (cuts V dd x R ra t ctx prog mw cw nvs pvs).Region ((holeC V dm dd).Outcome dd x R ra t) (.out o ls) := by
+    (cuts V dd x R ra t ctx prog mw cw nvs pvs).Region (HoleOut V dm dd x R ra t) (.out o ls) := by
   xenter hk
   obtain ⟨hsp, ⟨hbx, h14, h15, hdf, hkept, hge⟩, hrax, hmod, hok⟩ := hpre
   have hdd := he.dd64
   have hstk := he.stk
   have h24 : 24 ≤ dd := by
-    obtain ⟨⟨-, -, -, -, -, -, -, -, -, hlim48, hroom⟩, -, -⟩ := he.args
+    obtain ⟨⟨-, -, -, -, -, -, hlim48, hroom⟩, -, -⟩ := he.args
     dsimp only [MachineData.noMem] at hroom
     have := hroom hge
     lia

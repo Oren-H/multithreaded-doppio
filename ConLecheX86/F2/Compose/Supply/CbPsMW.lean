@@ -104,7 +104,7 @@ theorem cb_psM_w [XHost] {code ro : Program} [HostOf code ro] {M : ConLecheX86.F
       ∀ nd : Nat, 192 ≤ nd →
       (ConLecheX86.F2.Prove.F11.NestN.Nctx.posC T nd).Meets 0 (Kraken.Labels.label! "ib_check_positivity"))
     (f_ib_class_seeds : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
-      {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_class_seeds k → ∀ (nd : Nat), 48 ≤ nd →
+      {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_class_seeds k → ∀ (nd : Nat), 96 ≤ nd →
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL →
       (∀ S B x, X86WP.Heap.SepProp.NoRO (ConLecheX86.F2.Prove.F7.KCells T.V S B x)) →
       (ConLecheX86.F2.Prove.F11.G4.P3.ClassSeeds.seedsC T L nd).Meets 0 (Kraken.Labels.label! "ib_class_seeds"))
@@ -189,10 +189,10 @@ theorem cb_psM_w [XHost] {code ro : Program} [HostOf code ro] {M : ConLecheX86.F
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN) hrT hk_po 192 (Nat.le_refl _)
   have hcs : (ConLecheX86.F2.Prove.F11.G4.P3.ClassSeeds.seedsC (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN)
-      (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) 48).Meets 0
+      (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) 96).Meets 0
       (Kraken.Labels.label! "ib_class_seeds") :=
     f_ib_class_seeds (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
-      (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN) (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) hk_cs 48 (Nat.le_refl _) hV hN
+      (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN) (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) hk_cs 96 (Nat.le_refl _) hV hN
   have htb : (ConLecheX86.F2.Prove.F11.NestSt.tblKC (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN)).Meets 0 (Kraken.Labels.label! "ib_nest_tbl") :=
     f_ib_nest_tbl (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
@@ -202,12 +202,12 @@ theorem cb_psM_w [XHost] {code ro : Program} [HostOf code ro] {M : ConLecheX86.F
     ConLecheX86.F2.Compose.Bridge.allocIC_of_ibAllocC (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN) 0 (f_ib_alloc hk_al)
   have hle : 48 + ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ np ∧ 64 + (96 + ConLecheX86.F2.Prove.F9.Arms.ccvNeed) ≤ np ∧
-      48 + 128 ≤ np ∧ (432 + 96) + 144 ≤ np ∧ 48 + 192 ≤ np ∧ 48 + 112 ≤ np ∧ 0 ≤ np := by
+      48 + 128 ≤ np ∧ (432 + 96) + 144 ≤ np ∧ 48 + 192 ≤ np ∧ 96 + 112 ≤ np ∧ 0 ≤ np := by
     have hcv : ConLecheX86.F2.Prove.F9.Arms.ccvNeed = 2096 := rfl
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> lia
   exact ib_check_block_pass_meets_TailPL (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
       (ConLecheX86.F2.Compose.TierM.tierOfMR M V).K (ConLecheX86.F2.Compose.TierM.tierOfMR M V).I hI hN) hk np ConLecheX86.F2.Prove.F9.Arms.ccvNeed
-    ConLecheX86.F2.Prove.F9.Arms.ccvNeed 128 (432 + 96) 192 48 0 hle
+    ConLecheX86.F2.Prove.F9.Arms.ccvNeed 128 (432 + 96) 192 96 0 hle
     ConLecheX86.Prove.F11.Iota.FlagsAt.Forms.faView faCopy_faView (ConLecheX86.F2.Prove.F11.Drv.envLinkE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL))
     hci hct hnx hcl hpo hcs hns htb hal
     (fun a t => ConLecheX86.F2.Prove.F11.Drv.Pass.passSizeQ' (ConLecheX86.F2.Prove.F11.Drv.tierE (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)
@@ -273,7 +273,7 @@ theorem cb_psM_w_closed [XHost] {code ro : Program} [HostOf code ro] {M : ConLec
       ∀ nd : Nat, 192 ≤ nd →
       (ConLecheX86.F2.Prove.F11.NestN.Nctx.posC T nd).Meets 0 (Kraken.Labels.label! "ib_check_positivity"))
     (f_ib_class_seeds : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink T.V)
-      {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_class_seeds k → ∀ (nd : Nat), 48 ≤ nd →
+      {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_class_seeds k → ∀ (nd : Nat), 96 ≤ nd →
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL →
       (∀ S B x, X86WP.Heap.SepProp.NoRO (ConLecheX86.F2.Prove.F7.KCells T.V S B x)) →
       (ConLecheX86.F2.Prove.F11.G4.P3.ClassSeeds.seedsC T L nd).Meets 0 (Kraken.Labels.label! "ib_class_seeds"))

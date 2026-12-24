@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.FlushCone.Cap16.PartBvarSweep
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Flush.Placed
@@ -24,7 +24,7 @@ theorem capBvarSweep_meets_f2_at {k : Nat}
     CapBvarSweepClaim F W :=
   capBvarSweep_meets_code (code_eq_text_f2 ▸ hk) F W hwr
 
-theorem capBvarSweep_meets_f2 {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
+theorem capBvarSweep_meets_f2 {ro : Program} [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ro]
     (F : FlushI I) (W : BvarView I)
     (hwr : ∀ (x : LArgs I) (m : Mem 64) (Fr : SepProp),
       m ⊨ I.V x.S x.B x.s x.g ∗ Fr → I.Acc x.S x.B →

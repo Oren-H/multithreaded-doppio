@@ -272,11 +272,13 @@ defeq_stuck__dl_next:
   movl 4(%rsp), %ebp
   jmp defeq_stuck__true⸩
 
-/-- `defeq_stuck__dl_call:` (13 instructions). -/
+/-- `defeq_stuck__dl_call:` (15 instructions). -/
 def b7j : Program := ⸨prog|
 defeq_stuck__dl_call:
   movl (%rbp,%r13,4), %esi
   movq %r12, %rdx
+  cmpq $-1, %r13
+  je defeq_stuck__open
   callq defeq
   testl %eax, %eax
   jne defeq_stuck__dl_next
@@ -326,12 +328,26 @@ defeq_stuck__irrel:
   popq %rbx
   retq⸩
 
+def b10o : Program := ⸨prog|
+defeq_stuck__open:
+  movq %rbp, %rcx
+  subq %rbx, %rcx
+  leaq 15(,%rcx,2), %rcx
+  andq $-16, %rcx
+  addq %rcx, %rsp
+  movq (%rsp), %r8
+  addq $8, %rsp
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp dq_last⸩
+
 /-- `defeq_stuck__true:` (1 instruction). -/
 def b11 : Program := ⸨prog|
 defeq_stuck__true:
   movl $1, %eax⸩
 
-/-- `defeq_stuck__ret:` (6 instructions). -/
 def b12 : Program := ⸨prog|
 defeq_stuck__ret:
   addq $8, %rsp
@@ -339,9 +355,15 @@ defeq_stuck__ret:
   popq %r12
   popq %rbp
   popq %rbx
+  retq
+  movabsq $0, %rax
+  retq
+  retq
+  retq
+  retq
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ (b6o ++ b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m) ++ (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j) ++ b8 ++ b9 ++ b10 ++ b11 ++ b12
+def code : Program := b0 ++ b1 ++ b4 ++ b4a ++ b5 ++ (b6o ++ b6p ++ b6 ++ b6a ++ b6k ++ b6b ++ b6m) ++ (b7 ++ b7f ++ b7g ++ b7h ++ b7i ++ b7j) ++ b8 ++ b9 ++ (b10 ++ b10o) ++ b11 ++ b12
 
 end ConLecheX86.F2.Prove.F7.DefeqStuck
 

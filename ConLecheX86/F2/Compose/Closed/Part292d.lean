@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.Supply.ZeroWords
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Bridge.WalkWk
 import ConLecheX86.F2.Compose.Bridge.FreshT
 import ConLecheX86.F2.Compose.Bridge.DeclT
@@ -47,12 +47,12 @@ variable (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : ConLecheX86.Model.Store
 variable {ka kl kp kb kle kpr kw : Nat}
 
 theorem callees_of_places [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
-    (hka : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app ka)
-    (hkl : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam kl)
-    (hkp : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi kp)
-    (hkb : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb)
-    (hkle : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let kle)
-    (hkpr : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj kpr)
+    (hka : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_app ka)
+    (hkl : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lam kl)
+    (hkp : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi kp)
+    (hkb : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar kb)
+    (hkle : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_let kle)
+    (hkpr : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_proj kpr)
     (hkw : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kw)
     (hdm : dm < 2 ^ 32) :
     ConLecheX86.F2.Prove.Walk.Callees
@@ -68,12 +68,12 @@ theorem callees_of_places [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
     (ConLecheX86.F2.Prove.Walk.Wrap.walk_wrap_meets_fn hkw) hdm
 
 theorem calleesM_of_places [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] [ConLecheX86.F2.Prove.Store.MkApp.FarOK]
-    (hka : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app ka)
-    (hkl : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam kl)
-    (hkp : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi kp)
-    (hkb : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb)
-    (hkle : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let kle)
-    (hkpr : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj kpr)
+    (hka : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_app ka)
+    (hkl : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lam kl)
+    (hkp : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi kp)
+    (hkb : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar kb)
+    (hkle : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_let kle)
+    (hkpr : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_proj kpr)
     (hkw : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kw)
     (hdm : 16 ≤ dm ∧ dm < 2 ^ 32) :
     ConLecheX86.F2.Prove.Walk.CalleesM
@@ -91,6 +91,11 @@ theorem calleesM_of_places [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] [Con
     proj := cal.proj
     wrap := cal.wrap
     zero := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.out
+    wk := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.keep
+    deep := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.deep
+    spine := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.spine
+    was := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.was
+    back := ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK.back
     decl := cal.decl
     dm_lt := cal.dm_lt
     dm_ge := hdm.1 }
@@ -108,13 +113,13 @@ abbrev TT (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : ConLecheX86.Model.Stor
 /-- **`inst1_m`** with NO callee bundle: the memo walks' record comes from `calleesM_of_places`. -/
 theorem inst1_m_closed_wk [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] [ConLecheX86.F2.Prove.Store.MkApp.FarOK] (i0 : ConLecheX86.Prove.Store.StoreTImg) (st0 : ConLecheX86.Model.Store)
     {dm ka kl kp kb kle kpr kw k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.inst_rev_m k)
-    (hka : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app ka)
-    (hkl : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam kl)
-    (hkp : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi kp)
-    (hkb : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kb)
-    (hkle : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let kle)
-    (hkpr : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj kpr)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.inst_rev_m k)
+    (hka : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_app ka)
+    (hkl : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lam kl)
+    (hkp : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi kp)
+    (hkb : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bvar kb)
+    (hkle : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_let kle)
+    (hkpr : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_proj kpr)
     (hkw : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kw)
     (hdm : 16 ≤ dm ∧ dm < 2 ^ 32) (g : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) (dd : Nat) :
     (ConLecheX86.F2.Prove.Walk.Inst1M.inst1C (ConLecheX86.F2.Prove.Kept.MemoTable.imT (TT i0 st0) g) dm dd).Meets dd (Kraken.Labels.label! "inst1_m") :=

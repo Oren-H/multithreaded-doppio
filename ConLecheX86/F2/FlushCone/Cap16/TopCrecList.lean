@@ -102,7 +102,7 @@ def gList {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) (k0 : Nat) (c : CInfoH
   { st := st', img := img', vi := vi', e := gh.e.setHalves (lpsJ gh) vs,
     V := ⟨vList gh k0 c vs, ((List.range (vList gh k0 c vs).size).filterMap
       (tableOfK ⟨⟨vList gh k0 c vs, gh.V.tables⟩, [], x.fe.wk⟩ (setHalves gh.e.ews (lpsJ gh) vs) gh.e.off)).toArray⟩,
-    rho := rhoL gh c vs, i := gh.i }
+    rho := rhoL gh c vs, i := gh.i, sc := gh.sc }
 
 set_option maxHeartbeats 8000000 in
 /-- **The invariant after the level list**, for the ghost `gList`: from the invariant after the type, the
@@ -115,7 +115,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} {vs : List (BitVec 32)}
     (hpl : PromotedList x.sb x.st gh.st st' c.cv.lps (vs.map (·.toNat))) (hok' : StoreImgOK2 st' img')
     (hvok' : V.ok st' img' vi') (hgr' : Grow2 gh.img img') (hlr' : LitResOK st' x.lr)
-    (hsc' : ScratchOK x.st img'.us (scrW x)) (hsa' : SrcAgree x.st st' x.sb)
+    (hsc' : ScratchOK x.st img'.us gh.sc.old) (hsa' : SrcAgree x.st st' x.sb)
     (hdecl' : st'.decl = gh.st.decl)
     (hnw' : ∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → gh.st.node? hh = none →
       F2.Prove.Env.nw img'.us hh = 0)
@@ -325,7 +325,7 @@ theorem list_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
       keeps_low := ?_, entries := hok'.wf.span, index := hok'.wf.index, wf := hok'.wf,
       children := fun h v _ _ hn => kids_live hok'.wf hn,
       grow := ConLecheX86.F2.Prove.Cap16.TopValue.grow_trans hinv.grow hgr', imgok := hok', litres := hlr', thm_low := ?_,
-      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc',
+      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', src_is := hinv.src_is, sc_old := hinv.sc_old,
       img_top := hok'.top, img_limit := ?_, in_zone := ?_, rep := hrep,
       geom := ⟨g1, (length_setHalves _ _ _ hj).trans g2, g3, g4, g5, g6, g7, g8⟩, et := hinv.et,
       off := hinv.off, word0 := ?_, tails := ?_,

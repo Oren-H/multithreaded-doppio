@@ -63,8 +63,8 @@ theorem post_go_to_kid {V : Tables2} {x : GoArgs V} {t s : MachineData}
     (hge : x.sb ≤ t.regs.rdi.toBitVec.toNat) :
     (goC V).post x t s ⊢ (kidC V).post x t s := by
   intro h hp
-  obtain ⟨st', img', vi', h₁, h₂, hd, hu, ⟨he, hpr, hrest⟩, hc⟩ := hp
-  exact ⟨st', img', vi', h₁, h₂, hd, hu, ⟨he, promotedW_of_promoted hge hpr, hrest⟩, hc⟩
+  obtain ⟨st', img', vi', sus', h₁, h₂, hd, hu, ⟨he, hpr, hrest⟩, hc⟩ := hp
+  exact ⟨st', img', vi', sus', h₁, h₂, hd, hu, ⟨he, promotedW_of_promoted hge hpr, hrest⟩, hc⟩
 
 theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.code k)
     (hgo : (goBelow V n).Meets 0 (Kraken.Labels.label! "cap_promote_go")) :
@@ -74,7 +74,7 @@ theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.cod
   obtain ⟨hal, hdf, -⟩ := hcall
   have hal8 : t.regs.rsp.toBitVec.toNat % 16 = 8 := hal
   obtain ⟨hargsK, hlt⟩ := hargs
-  obtain ⟨himg, hvok, hwf, hsb32, hlr, hscr, hsag, hlim, hrdi32, hnode, hfit, hpads⟩ := hargsK
+  obtain ⟨himg, hvok, hwf, hsb32, hlr, hscr, hsag, hlim, hrdi32, hnode, hfit, hpads, hma0⟩ := hargsK
   obtain ⟨hsacc, hvacc, harea, hscacc⟩ := hacc
   have hmem' : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗
@@ -121,22 +121,23 @@ theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.cod
       ⟨rfl, rfl, rfl, rfl⟩, hrdi32⟩)
     have hphi : PromotedW x.src x.st x.st x.sb t.regs.rdi.toBitVec.toNat t.regs.rdi.toBitVec.toNat ∧
         StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧ V.acc t.regs.r14.toBitVec x.vi ∧
-        Grow2 x.img x.img ∧ LitResOK x.st x.lr ∧ ScratchOK x.src x.img.us x.sus ∧
+        Grow2 x.img x.img ∧ LitResOK x.st x.lr ∧ ScratchOK x.src x.img.us x.old ∧
         SrcAgree x.src x.st x.sb ∧ x.st.decl = x.st.decl ∧
         (∀ (h : Handle) (v : NodeN), x.st.node? h = some (.n v) → x.st.node? h = none →
           ConLecheX86.F2.Prove.Env.nw x.img.us h = 0) ∧
         ConLecheX86.F2.Flush.Promote.CacheZero2 x.st x.img.us x.st.top ∧
-        ConLecheX86.Model.Store.PadsOK2 x.st x.img.us :=
+        ConLecheX86.Model.Store.PadsOK2 x.st x.img.us ∧ Moved.Marks x.src x.st x.img.limit x.sb x.old x.sus ∧
+        Moved.KeepFrom x.img.limit (t.regs.rdi.toBitVec.toNat + 2) x.sus x.sus :=
       ⟨PromotedW.of_low hlow', himg, hvok, hvacc, Grow2.refl _, hlr, hscr, hsag, rfl,
         fun _ _ h1 h2 => (by rw [h1] at h2; cases h2),
-        fun _ h1 h2 => absurd h2 (by lia), hpads⟩
+        fun _ h1 h2 => absurd h2 (by lia), hpads, hma0, Moved.KeepFrom.refl _ _ _⟩
     refine sysv_ret_mem (d := 0) (by lia) (SepProp.Satisfies.mono ?_ hm')
     refine SepProp.entails_trans (ret_ent (V := V) x (r := t.regs.rsp.toBitVec)) ?_
     refine SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
       (SepProp.sepConj_mono_left ?_))
     refine SepProp.entails_trans (SepProp.pure_intro hphi) ?_
     intro h hp
-    exact ⟨x.st, x.img, x.vi, hp⟩
+    exact ⟨x.st, x.img, x.vi, x.sus, hp⟩
   case hf =>
     rename_i hge0
     have hge : x.sb ≤ t.regs.rdi.toBitVec.toNat := by
@@ -151,7 +152,7 @@ theorem kid_meets_of_go (V : Tables2) (n : Nat) {k : Nat} (hk : XInfixAt Kid.cod
     case hdf => exact hdf
     case hargs =>
       exact ⟨⟨himg, hvok, hwf, hsb32, hlr, hscr, hsag, hlim, hrdi32, hge, (hnode hge).1, (hnode hge).2,
-        hfit, hpads⟩, hlt⟩
+        hfit, hpads, hma0⟩, hlt⟩
     case hacc => exact ⟨hsacc, hvacc, harea, hscacc⟩
     case hstk => exact hstk
     case hout =>

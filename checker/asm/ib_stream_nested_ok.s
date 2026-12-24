@@ -80,7 +80,7 @@ ib_stream_nested_ok__pin:
     movl (%r12), %edi
     movq %rbx, %rsi
     xorl %edx, %edx
-    callq lift_loose
+    callq lift_ln
     movl %eax, (%r13)
     addq $4, %r13
     addq $4, %r12

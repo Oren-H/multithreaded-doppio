@@ -1,4 +1,7 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Bridge.RfvDoor
+import ConLecheX86.F2.Compose.Bridge.RappDoor
+import ConLecheX86.F2.Compose.Supply.ZeroWordsText
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Closed.NestCrestK
 import ConLecheX86.F2.Compose.Closed.NestKeepM
@@ -26,7 +29,7 @@ namespace ConLecheX86.F2.Compose.Closed.NestCrestKM
 open ConLecheX86.F2.Compose.Closed.NestCrestK (StmtRappCycleCallees StmtRfvClosedPlaced)
 
 def StmtInst1TierM (ro : Program) : Prop :=
-  ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+  ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     {M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap} {Lb : Nat} (_hM : M.Is Lb)
     {L2 : ConLecheX86.Model.Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (_hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw)
@@ -36,12 +39,13 @@ def StmtInst1TierM (ro : Program) : Prop :=
 
 theorem ib_nest_canon_crest_keep_c3M {ro : Program}
     (h_inst1M : StmtInst1TierM ro) (h_rapp : StmtRappCycleCallees) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] {M : LMap} {Lb : Nat} (_hM : M.Is Lb)
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] {M : LMap} {Lb : Nat} (_hM : M.Is Lb)
       {L2 : ConLecheX86.Model.Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
       (_hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw) (nd : Nat), 72 ≤ nd →
       (ConLecheX86.F2.Prove.F11.Nest.nccKC T nd).Meets 0
         (Kraken.Labels.label! "ib_nest_canon_crest") := by
   intro _ _ M Lb hM L2 Lw T hV nd h72
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
   haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_nest_crest
   obtain ⟨_, p_ipw⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_inst_pis_with
@@ -71,12 +75,12 @@ theorem ib_nest_canon_crest_keep_c3M {ro : Program}
     exact h_inst1M hM Lw T hV (Nat.le_refl 32)
   have hip : (ConLecheX86.F2.Prove.F11.Crest.ipwOKC T 32).Meets 0 (Kraken.Labels.label! "ib_inst_pis_with") :=
     ConLecheX86.F2.Prove.F11.Crest.ib_inst_pis_with_meets_own_keep T 32 p_ipw hi1
-  have hra : (ConLecheX86.F2.Prove.F11.ReplaceK.replaceAppsK T 48).Meets 0 (Kraken.Labels.label! "ib_replace_apps") :=
-    ConLecheX86.F2.Compose.Bridge.RappKM.replaceAppsK_of_rappTopCM M Lw T hV (dm := 0) (Nat.le_refl 48)
+  have hra : (ConLecheX86.F2.Prove.F11.ReplaceK.replaceAppsK T 96).Meets 0 (Kraken.Labels.label! "ib_replace_apps") :=
+    ConLecheX86.F2.Compose.Bridge.RappTwoWays.replaceAppsK_of_door M Lw T hV (dm := 0) (Nat.le_refl 96)
       (by unfold ConLecheX86.Prove.F7.cStackSlack; lia)
       (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M Lw)
       (ConLecheX86.F2.Compose.Bridge.DeclHDM.declWordOK_wholeM M Lw)
-      (fun vi0 st0 dd => ConLecheX86.F2.Prove.F11.Rapp.Row.ib_replace_apps_meets p_ra
+      (fun vi0 st0 dd => ConLecheX86.F2.Compose.Bridge.RappTwoWays.rappDoor_of p_ra
         (ConLecheX86.F2.Compose.Bridge.RfvK.rfvV vi0 st0) 0
         (h_rapp p_app p_lam p_pi p_let p_proj p_sort p_fvar p_lzero p_wrap p_fix vi0 st0 (by decide)) dd)
   exact ConLecheX86.F2.Prove.F11.Crest.ib_nest_canon_crest_meets_keep T nd hk hlz hso hfv hip hra
@@ -85,12 +89,13 @@ theorem ib_nest_canon_crest_keep_c3M {ro : Program}
 
 theorem ib_nest_crest_keep_c3M {ro : Program}
     (h_inst1M : StmtInst1TierM ro) (h_rapp : StmtRappCycleCallees) (h_rfv : StmtRfvClosedPlaced) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] {M : LMap} {Lb : Nat} (_hM : M.Is Lb)
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] {M : LMap} {Lb : Nat} (_hM : M.Is Lb)
       {L2 : ConLecheX86.Model.Lim2} (Lw : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
-      (_hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw) (nd : Nat), 88 ≤ nd →
+      (_hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw) (nd : Nat), 96 ≤ nd →
       (ConLecheX86.F2.Prove.F11.Nest.ncrKC T nd).Meets 0
         (Kraken.Labels.label! "ib_nest_crest") := by
-  intro _ _ M Lb hM L2 Lw T hV nd h88
+  intro _ _ M Lb hM L2 Lw T hV nd h96
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
   haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   obtain ⟨_, hk⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_nest_crest
   obtain ⟨_, p_rf⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_ib_replace_fvars
@@ -112,16 +117,16 @@ theorem ib_nest_crest_keep_c3M {ro : Program}
     unfold ConLecheX86.Prove.F7.cStackSlack; lia
   have hcc : (ConLecheX86.F2.Prove.F11.Nest.nccKC T 72).Meets 0 (Kraken.Labels.label! "ib_nest_canon_crest") :=
     ib_nest_canon_crest_keep_c3M (ro := ro) h_inst1M h_rapp hM Lw T hV 72 (Nat.le_refl 72)
-  have hrf : (ConLecheX86.F2.Prove.F11.ReplaceK.replaceFVarsK T 32).Meets 0
+  have hrf : (ConLecheX86.F2.Prove.F11.ReplaceK.replaceFVarsK T 80).Meets 0
       (Kraken.Labels.label! "ib_replace_fvars") :=
-    ConLecheX86.F2.Compose.Bridge.RfvTopKM.replaceFVarsK_of_rfvTopCM M Lw T hV (dm := 0 + 32) (Nat.le_refl 32) hsF
+    ConLecheX86.F2.Compose.Bridge.RfvTwo.replaceFVarsK_of_door M Lw T hV (dm := 0 + 32) (Nat.le_refl 80) hsF
       (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M Lw)
       (ConLecheX86.F2.Compose.Bridge.DeclHDM.declWordOK_wholeM M Lw)
       (fun vi0 st0 dd => h_rfv p_rf p_app p_lam p_pi p_let p_proj p_sort p_const p_fvar p_lzero p_gf p_appn p_wrap
         vi0 st0 0 h64 h32 dd)
   exact ConLecheX86.F2.Prove.F11.Crest.ib_nest_crest_meets_keep T nd hk hcc hrf ⟨by lia, by lia⟩
 
-theorem hcr_c3M {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem hcr_c3M {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (h_inst1M : StmtInst1TierM ro) (h_rapp : StmtRappCycleCallees) (h_rfv : StmtRfvClosedPlaced)
     (M : LMap) {Lb : Nat} (hM : M.Is Lb) (V : ConLecheX86.F2.Compose.Views) :
     (ConLecheX86.F2.Prove.F11.Nest.ncrKC (ConLecheX86.F2.Compose.TierM.tierOfMR M V) 1024).Meets 0

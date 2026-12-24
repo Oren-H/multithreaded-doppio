@@ -41,7 +41,7 @@ def Read0 {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machi
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
       ConLecheX86.Prove.F5c.StackCells x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) ∗
-      ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)) ∗ R)
+      ScratchCells2 t.regs.r15.toBitVec x.pl (gh.sc.cur gh.vi)) ∗ R)
 
 theorem read_out {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) (gh : Ghost V)
     (B : BitVec 64) (hB : B = gh.e.eb + BitVec.ofNat 64 (8 * gh.i)) (h6 : gh.i + 5 ≤ gh.e.ews.length) :
@@ -71,7 +71,7 @@ theorem read_in {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t :
 /-! ## The call's ghost, its cells and its frame -/
 
 def rA {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) : RulesArgs V :=
-  { src := x.st, sus := scrW x, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
+  { src := x.st, sus := gh.sc, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
     lo := x.lo, lr := x.lr, eb := gh.e.eb, off := pOf gh.e.ews gh.i,
     rs := rulesAt gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i),
     fire := (fireOf gh.e.ews (pOf gh.e.ews gh.i) (nOf gh.e.ews gh.i)).1,
@@ -93,12 +93,12 @@ theorem call_memR {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t
     (hlim : gh.img.limit = x.pl) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     Spat x R ra t gh ⊢
       memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗
-        (((rA x gh).toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec gh.img gh.vi
+        (((rA x gh).toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec gh.img gh.vi
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ gh.e.eb) ∗ C) ∗ FrR x R ra t H) := by
   have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, FrR, rA, GoArgs.cells, Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim,
+  simp only [Spat, FrR, rA, CallArgs.cells, Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim,
     show BitVec.ofNat 64 O_ENV_BASE = 1248#64 from rfl]
   rw [hE, memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
       (by rw [h40]; lia), h48]
@@ -110,16 +110,17 @@ theorem ret_memR {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
     (C' H : SepProp) (img' : StoreImg2) (vi' : V.Img)
     (hE' : (((t.regs.r14.toBitVec + 1248#64) ↦₆₄ gh.e.eb) ∗ (C' ∗ H)) = EnvCells t.regs.r14.toBitVec gh'.e)
     (himg : gh'.img = img') (hvi : gh'.vi = vi')
-    (hlim : gh.img.limit = x.pl) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
+    (hlim : gh.img.limit = x.pl) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat)
+    (hsc : gh'.sc = gh.sc := by rfl) :
     memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗
-        (((rA x gh).toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi'
+        (((rA x gh).toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi'
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ gh.e.eb) ∗ C') ∗ FrR x R ra t H) ⊢
       Spat x R ra t gh' := by
   have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, FrR, rA, GoArgs.cells, Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim,
-    himg, hvi, show BitVec.ofNat 64 O_ENV_BASE = 1248#64 from rfl]
+  simp only [Spat, FrR, rA, CallArgs.cells, Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim,
+    himg, hvi, hsc, show BitVec.ofNat 64 O_ENV_BASE = 1248#64 from rfl]
   rw [← hE', memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
       (by rw [h40]; lia), h48]
   xent
@@ -134,7 +135,7 @@ def FrZ {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machine
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
       memRegion x.lo ((t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64).toNat - x.lo.toNat) ∗
-      ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)) ∗ R)
+      ScratchCells2 t.regs.r15.toBitVec x.pl (gh.sc.cur gh.vi)) ∗ R)
 
 theorem call_memZ {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) (gh : Ghost V)
     (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
@@ -149,12 +150,13 @@ theorem call_memZ {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t
 
 theorem ret_memZ {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) (gh gh' : Ghost V)
     (himg : gh'.img = gh.img) (hvi : gh'.vi = gh.vi) (he : gh'.e = gh.e)
-    (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
+    (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat)
+    (hsc : gh'.sc = gh.sc := by rfl) :
     memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗ (SepProp.emp ∗ FrZ x R ra t gh) ⊢
       Spat x R ra t gh' := by
   have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, FrZ, Top.Mem, ConLecheX86.Prove.F5c.StackCells, himg, hvi, he]
+  simp only [Spat, FrZ, Top.Mem, ConLecheX86.Prove.F5c.StackCells, himg, hvi, hsc, he]
   rw [memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
       (by rw [h40]; lia), h48]
   xent

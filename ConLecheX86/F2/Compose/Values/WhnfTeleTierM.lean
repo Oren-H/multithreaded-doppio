@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Head.KnotB
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Bridge.KnotArmsM
@@ -22,7 +22,7 @@ theorem whnfTele_tierM_atKV (code ro : Program) (M : ConLecheX86.F2.Prove.F0.Lay
     (V : ConLecheX86.F2.Compose.Views) :
     ∀ [XHost] [ConLecheX86.Compose.HostOf code ro]
       (_P_ib_alloc : ConLecheX86.Text.F2.fn.ib_alloc <:+: code)
-      {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.ib_whnf_tele k →
+      {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.ib_whnf_tele k →
       ∀ c nd : Nat, 48 + c ≤ nd →
       (ConLecheX86.F2.Prove.F7.whnfC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
         V.Knot ConLecheX86.Model.knotFuel).Meets 0 (Kraken.Labels.label! "whnf") →

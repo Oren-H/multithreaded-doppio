@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.CcvBridge
 import ConLecheX86.F2.Prove.F9.CheckConstantVal
 import ConLecheX86.F2.Gen.OpenIf
@@ -20,7 +20,7 @@ open_if_ns ConLecheX86.Prove.F11
 variable (T : TierI) [XHost]
 
 theorem ccvIC_meets (K : ColdI T.core) (hlb : Store → Handle → Bool) (hf : CcvFactsR T K hlb) {nc : Nat}
-    (hnc : ccvNeed ≤ nc) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.check_constant_val k)
+    (hnc : ccvNeed ≤ nc) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.check_constant_val k)
     (hF : ∀ cap, (CcvI.envFindW (T.toCcvR K hlb hf cap)).Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : ∀ cap, (CcvI.litShapeW (T.toCcvR K hlb hf cap)).Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
     (hND : ∀ cap, (CcvI.lpsNodupW (T.toCcvR K hlb hf cap)).Meets 0 (Kraken.Labels.label! "lps_nodup"))

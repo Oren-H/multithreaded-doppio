@@ -16,7 +16,7 @@ open ConLecheX86.Prove.F1.Canon
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
-variable {V : Tables2} {W : RestView} [XHost]
+variable {V : Tables2} {W : RestView} [XHost] [LinesMore]
 
 /-- **THE LOOPS STAND**: from every way in every run reaches what the ways out reach. -/
 theorem loop_stands {k : Nat} (hk : XInfixAt lcode k) : LoopStatement V W :=

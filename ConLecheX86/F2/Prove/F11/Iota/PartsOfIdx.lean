@@ -89,7 +89,7 @@ theorem DoneAll_step {a : IArgs T PO} {fds : List Handle} {tt : Nat × Handle} {
 set_option maxHeartbeats 1000000 in
 theorem r_idx {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat)
     (hdv : (dropVarsK T nd).Meets 0 (Kraken.Labels.label! "ib_drop_vars"))
-    (hll : (liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose"))
+    (hll : (liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_ln"))
     (a : IArgs T PO) (R : SepProp) (ra : Int64) (t : MachineData)
     (tys : List Handle) (inner : Handle) (fds : List Handle) (tt : Nat × Handle) (args : List Handle)
     (j : Nat) (outI : List Handle) (σk : RState) (xk : KImg T.V) (φk : Nat) :

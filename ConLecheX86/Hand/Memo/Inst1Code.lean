@@ -68,7 +68,7 @@ inst1_m__imrun:
   addl $65536, 3640(%r14)
   jb inst1_m__mmwrap⸩
 
-/-- `inst1_m__mmrun:` (20 instructions). -/
+/-- `inst1_m__mmrun:` (22 instructions). -/
 def m4 : Program := ⸨prog|
 inst1_m__mmrun:
   movl %esi, 464(%r14)
@@ -81,8 +81,10 @@ inst1_m__mmrun:
   subq $8, %rsp
   movq %rdx, %rbp
   movl 3640(%r14), %r13d
-  orq %rbp, %r13
+  subq %rbp, %r13
   shlq $32, %r13
+  imulq $40503, %rbp, %rcx
+  subq %rcx, %r13
   movzwl 2(%r15,%rdi,4), %r8d
   subq %rbp, %r8
   cmpq $1, %r8
@@ -90,7 +92,7 @@ inst1_m__mmrun:
   movl %esi, %r8d
   cmpw $0, 2(%r15,%r8,4)
   jne inst1_m__gen
-  callq inst_rev_go_n⸩
+  callq wk_walk_n⸩
 
 /-- `inst1_m__mmb:` (3 instructions). -/
 def m4b : Program := ⸨prog|
@@ -119,7 +121,7 @@ inst1_m__gen:
 def m6 : Program := ⸨prog|
 inst1_m__mmwrap:
   subq $8, %rsp
-  callq inst_rev_n_clear
+  callq wk_clear
   addq $8, %rsp
   jmp inst1_m__mmrun⸩
 

@@ -233,9 +233,9 @@ theorem z_arg {k : Nat} (hk : XInfixAt lcode k) (LG : LGT)
   rename_i hc3
   obtain ⟨⟨P', hF, hwF, hlF⟩, hl1, hl2⟩ := h0.fn_last9 hArg hwP (in_bytes hLA h0.lt (win_prefix hLA h0.lt hArg.nlf hwP) (show 64 ≤ 64 by lia)) (by rw [hPl]; exact hc3) (by
     rw [hPl, show off x.ls j + (14 + 9) + 6 + 9 - 8 = off x.ls j + (14 + 9 + 6 + 9 - 8) by lia]; exact hc2)
-  xrun hk
-  xcut (.ie1 j p q g c0 t0 P' u (p.exprs.size - 1))
-  · refine ⟨h0.same, ⟨hF, hwF, hvs, hl1, rfl, hl2, ?_⟩, Or.inr ⟨rfl, _, rfl, h0.cov_at hvs⟩⟩
+  xstep 1
+  xcut (.prev j p q g c0 t0 P' u)
+  · refine ⟨h0.same, ⟨hF, hwF, hvs, rfl, ?_⟩, _, rfl, h0.cov_at hvs⟩
     rw [hlF, hPl]
     exact (lpAt_add hB).trans (lpAt_eq (by lia))
   · exact hm

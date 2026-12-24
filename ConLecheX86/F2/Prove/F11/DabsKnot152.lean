@@ -216,11 +216,6 @@ variable [XHost]
 
 abbrev taV (vi0 : StoreTImg) (st0 : Store) : Tables2 := freshT (dwT (wTg vi0)) st0
 
-/-- The kept image after the call: the walk memo area's generation and words replaced (`ib_target_abs` bumps the
-generation, or wraps). -/
-def keptNew (k : KeptW) (gen' : BitVec 32) (ws' : List (BitVec 64)) : KeptW :=
-  { k with gen := gen', walk := ws' }
-
 omit [XHost] in
 /-- A live expression handle decodes (under `WF`). -/
 theorem liveE_decodes {st : Store} {u : Handle} (hwf : st.WF) (hl : LiveE st u) :

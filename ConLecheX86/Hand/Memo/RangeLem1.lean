@@ -154,8 +154,7 @@ theorem key_ok4 {V : Tables2} (x : Args V) (t : MachineData) {r10 r11 rax : BitV
 
 variable [XHost]
 
-/-- The cells of the call's image at the view `imT0 V G`. -/
-theorem cells_vi {V : Tables2} {G : TblImg} (S : BitVec 64) (x : Args (imT0 V G)) :
-    (imT0 V G).cells S x.vi = (V.cells S x.vi.1 ∗ tblCells0 S x.vi.2) := rfl
+theorem cells_vi {V : Tables2} {G : TblImg} {en : BitVec 32} (S : BitVec 64) (x : Args (imT0E V G en)) :
+    (imT0E V G en).cells S x.vi = (V.cells S x.vi.1 ∗ tblCellsE S x.vi.2 en) := rfl
 
 end ConLecheX86.F2.Prove.Kept.RangeMF3

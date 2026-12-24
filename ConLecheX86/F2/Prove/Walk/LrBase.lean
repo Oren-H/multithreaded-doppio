@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Walk.LrCuts
+import ConLecheX86.F2.Prove.Walk.LrLeft
 import ConLecheX86.F2.Prove.Walk.WnGBase
 import ConLecheX86.Prove.F5c.ILPTop
 
@@ -10,6 +11,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.Prove.F5c.ILPTop (wpS_open1 wpS_pure1)
 open ConLecheX86.F2.Prove.Walk.GoM (stack_kid any_absorb args_size)
 open ConLecheX86.F2.Prove.Walk.Wn (Bnd keyN)
+open ConLecheX86.F2.Prove.Walk.Whole (MeetsW wpS_callW)
 
 namespace ConLecheX86.F2.Prove.Walk.Lr
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
@@ -94,7 +96,7 @@ def revArgs (x : LrArgs V Λ) (c : LSt V Λ) (κ : Kd) : GoN.GoMArgs V :=
   { x.toGoMArgs with st := c.st, img := c.img, vi := c.vi, ws := c.ws, E := κ.E, mi := true, b := x.vs.length, r := lrRest Λ.ks Λ.us x.args x.vs.length }
 
 /-- **A call of `inst_rev_go_n`** on an open child without level names, from a frame of `j` bytes. -/
-theorem rev_call {dm dd j : Nat} (hrev : (GoN.goRC V dm (dd - j - 8)).Meets (dd - j - 8) (Kraken.Labels.label! "inst_rev_go_n"))
+theorem rev_call {dm dd j : Nat} (hrev : MeetsW (GoN.goRC V dm (dd - j - 8)) (GoN.Back (dd - j - 8)) (dd - j - 8) (Kraken.Labels.label! "inst_rev_go_n"))
     {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {Ex : Int64 → MachineData → Prop}
     {s t : MachineData} {P : SepProp} {x : LrArgs V Λ} {c : LSt V Λ} {κ : Kd} {F : SepProp}
     (htgt : ∀ m, Satisfies P m → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := m } pr
@@ -114,14 +116,17 @@ theorem rev_call {dm dd j : Nat} (hrev : (GoN.goRC V dm (dd - j - 8)).Meets (dd 
     (hstk : StackAt (dd - j - 8) (s.regs.rsp.toBitVec - 8))
     (hend : ∀ (ra a' : Int64) (s' : MachineData), a' = Kraken.Labels.label! "cl_exhausted" →
       s'.regs.r14 = s.regs.r14 → s'.regs.r15 = s.regs.r15 → s'.df = false → (s'.dmem ⊨ anyHeap ∗ F) → Ex a' s')
+    (hback : ∀ (st : MachineState) (c' : LSt V Λ), st.pc = Kraken.Labels.label! "wk_back" → st.data.regs.r14 = s.regs.r14 → st.data.regs.r15 = s.regs.r15 → st.data.df = false →
+      LOK x s.regs.r15.toBitVec s.regs.r14.toBitVec c' → Ext c.st c'.st → kidF x κ.c κ.d c'.st = kidF x κ.c κ.d c.st →
+      (st.data.dmem ⊨ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - j)) (dd - j) ∗ (lrCells x s.regs.r15.toBitVec s.regs.r14.toBitVec c' ∗ F)) → Ex st.pc st.data)
     (hret : ∀ (s' : MachineData) (c' : LSt V Λ), Ans x s.regs.r15.toBitVec s.regs.r14.toBitVec κ c.st c' s'.regs.rax.toBitVec.toNat →
       wpS rest Q Ex (afterCall s s') (Satisfies (memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 (dd - j)) (dd - j) ∗
         (lrCells x s.regs.r15.toBitVec s.regs.r14.toBitVec c' ∗ F)))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q Ex s (Satisfies P) := by
   have hE : κ.E.hasLevelParam = false := by rw [← hasLP_spec hc.ok.wf hdec]; exact hlp
   have hkn : x.k ≤ x.vs.length := Nat.le_of_eq hpre.kn
-  refine wpS_callR' (x := revArgs x c κ) (D := dd - j) (F := Λ.cells s.regs.r15.toBitVec s.regs.r14.toBitVec c.li ∗ F)
-    htgt hrev (by lia) (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ hstk
+  refine wpS_callW (x := revArgs x c κ) (D := dd - j) (F := Λ.cells s.regs.r15.toBitVec s.regs.r14.toBitVec c.li ∗ F)
+    htgt hrev (by lia) (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ ?_ hstk
   · refine entails_trans hmem (sepConj_mono_right ?_)
     show (StoreCells2 _ _ c.img ∗ V.cells _ c.vi ∗ GoN.WalkCellsM _ x.toGoMArgs x.gen c.ws ∗ _) ∗ F ⊢
       (StoreCells2 _ _ c.img ∗ V.cells _ c.vi ∗ GoN.WalkCellsM _ x.toGoMArgs x.gen c.ws) ∗ _
@@ -162,8 +167,21 @@ theorem rev_call {dm dd j : Nat} (hrev : (GoN.goRC V dm (dd - j - 8)).Meets (dd 
     obtain ⟨h1, h2, h3, h4, -⟩ := hends
     refine hend ra a' s' h1 h2 h3 h4 ?_
     exact any_absorb hm'
-  · obtain ⟨hsa, -, hw, hr, hwt, -⟩ := hacc
-    exact ⟨hsa.of_grow hc.grow, hc.vacc, hw, hr, hwt⟩
+  · rintro m ra st ⟨hpc, h14, h15, hdf', c1, hc1, hl, hmm⟩
+    have hl' : Left x.args x.vs.length x.k κ.c κ.d c.st c1.st := by rw [← hdi, ← hbp]; exact hl
+    have hc2 : LOK x s.regs.r15.toBitVec s.regs.r14.toBitVec ⟨c1.st, c1.img, c1.vi, c1.ws, c.li⟩ :=
+      ⟨hc1.ok, hc1.vok, hc1.vacc, ConLecheX86.F2.Prove.Walk.GoM.grow_trans hc.grow hc1.grow, hc1.wlen, hc1.memo, hc1.stamps, Ext.trans hc.ext hc1.ext, hc1.args,
+        Λ.grow hc.lok hc.ok hc1.ok hc1.ext hc1.grow, hc.lacc⟩
+    refine hback st ⟨c1.st, c1.img, c1.vi, c1.ws, c.li⟩ hpc h14 h15 hdf' hc2 hc1.ext (kid_same_free hdec hlp hc1.ext (by unfold revEnter; rw [hl'.enter hcut hdec])) ?_
+    have hr : (callEntry { s with dmem := m } ra).regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 := callEntry_rsp _ _
+    rw [hr] at hmm
+    refine Satisfies.mono (entails_trans (GoN.room_back (by lia) (by lia)) (sepConj_mono_right ?_)) hmm
+    show (StoreCells2 _ _ c1.img ∗ V.cells _ c1.vi ∗ GoN.WalkCellsM _ x.toGoMArgs x.gen c1.ws) ∗ (Λ.cells _ _ c.li ∗ F) ⊢
+      (StoreCells2 _ _ c1.img ∗ V.cells _ c1.vi ∗ GoN.WalkCellsM _ x.toGoMArgs x.gen c1.ws ∗ Λ.cells _ _ c.li) ∗ F
+    rw [sepConj_assoc, sepConj_assoc, sepConj_assoc, sepConj_assoc, sepConj_assoc]
+    exact entails_refl _
+  · obtain ⟨hsa, -, hw, hr, ⟨hwt, hwk⟩, -⟩ := hacc
+    exact ⟨hsa.of_grow hc.grow, hc.vacc, hw, hr, hwt, hwk⟩
 
 /-- The arguments of a call of the walk's own routines on a child. -/
 def ownArgs (x : LrArgs V Λ) (c : LSt V Λ) (κ : Kd) : LrArgs V Λ :=

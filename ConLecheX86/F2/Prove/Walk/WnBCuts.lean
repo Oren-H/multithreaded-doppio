@@ -28,7 +28,7 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
     | .letB .. => "inst_rev_go_b__let_b" | .proj .. => "inst_rev_go_b__proj" | .out .. => "inst_rev_go_b__out"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rdi = t.regs.rdi ∧ s.regs.rbp = t.regs.rbp
+        s.regs.rdi = t.regs.rdi ∧ s.regs.rbp = t.regs.rbp ∧ x.pl = .own (ConLecheX86.F2.Prove.Walk.Wn.slotN (keyOf x t))
     | .bvar => fun s => Head x t s ∧
         (BitVec.setWidth 64 (x.img.us.getD t.regs.rdi.toBitVec.toNat 0#32)).setWidth 8 = 1#8
     | .miss => fun s => Head x t s
@@ -88,7 +88,8 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
         (∃ ty v, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.letE ty v b)) ∧
         (∀ b' st3 r st4, Enter x b (t.regs.rbp.toBitVec.toNat + 1) c.st b' st3 →
           st3.mkLetE2 ty' v' b' = some (r, st4) → Run x t r st4) ∧
-        (c.st.decodeE ty').isSome ∧ (c.st.decodeE v').isSome ∧ StOK x t.regs.r14.toBitVec c
+        (c.st.decodeE ty').isSome ∧ (c.st.decodeE v').isSome ∧
+        (∀ stp, lbrCut c.st b (t.regs.rbp.toBitVec.toNat + 1) = false → Left x.args x.vs.length x.k b (t.regs.rbp.toBitVec.toNat + 1) c.st stp → LeftAt x t stp) ∧ StOK x t.regs.r14.toBitVec c
     | .letB c ty' v' b' => fun s => In5 t s ∧ 48 ≤ t.regs.rsp.toBitVec.toNat ∧
         s.regs.r12.toBitVec = pack ty' v' ∧ s.regs.rdi.toBitVec.toNat = b' ∧
         (∀ r st4, c.st.mkLetE2 ty' v' b' = some (r, st4) → Run x t r st4) ∧

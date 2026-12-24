@@ -40,8 +40,8 @@ theorem defeqBody_meets_code {k : Nat} (hk : XInfixAt DefeqBody.code k) (n : Nat
       | .full true => Eager.r_full V K PI LDS LR hk n hK hnf hna hcf hca x R ra t
       | .second false x' σ' φ' => Plain.r_second V K PI LDS LR hk n hK hnt hna hct hca x R ra t x' σ' φ'
       | .second true x' σ' φ' => Eager.r_second V K PI LDS LR hk n hK hnf hna hcf hca x R ra t x' σ' φ'
-      | .lazy false x' σ' φ' a' b' => Plain.r_lazy V K PI LDS LR hk n hlz x R ra t x' σ' φ' a' b'
-      | .lazy true x' σ' φ' a' b' => Eager.r_lazy V K PI LDS LR hk n hlz x R ra t x' σ' φ' a' b')
+      | .lazy false x' σ' φ' a' b' => Plain.r_lazy V K PI LDS LR hk n hlz x R ra t x' σ' φ' a' b' hacc.2.2 hal
+      | .lazy true x' σ' φ' a' b' => Eager.r_lazy V K PI LDS LR hk n hlz x R ra t x' σ' φ' a' b' hacc.2.2 hal)
     .entry rfl ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, hal, hargs, hacc⟩ hmem
 
 /-- **`defeq_body` meets the arm of the knot's comparison body for two different handles**: `defeqBody_meets_code` at the knot's

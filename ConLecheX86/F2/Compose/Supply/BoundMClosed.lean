@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.BoundM
 import ConLecheX86.F2.Compose.Closed.ib_flags_at
@@ -16,7 +16,7 @@ namespace ConLecheX86.F2.Compose.Supply.BoundMClosed
 
 variable [XHost]
 
-theorem h_bound_atM {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem h_bound_atM {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (f_ib_check_ctors : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
       ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →

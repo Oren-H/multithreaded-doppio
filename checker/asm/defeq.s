@@ -244,7 +244,12 @@ defeq_body__lazy:
     movl %ebx, %edi
     movl %ebp, %esi
     movq %r12, %rdx
-    callq defeq_lazy
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp defeq_lazy
 defeq_body__ret:
     addq $8, %rsp
     popq %r13
@@ -309,13 +314,29 @@ defeq_body__e_lazy:
     movl %ebx, %edi
     movl %ebp, %esi
     movq %r12, %rdx
-    callq defeq_lazy
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp defeq_lazy
 defeq_body__e_ret:
     addq $8, %rsp
     popq %r13
     popq %r12
     popq %rbp
     popq %rbx
+    retq
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
     retq
 .size defeq_body, .-defeq_body
 

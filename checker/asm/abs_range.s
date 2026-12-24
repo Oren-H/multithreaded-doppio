@@ -21,6 +21,68 @@ abs_range:
     addl $1, 532(%r14)
     jb abs_range__wrap
 abs_range__run:
+    cmpq $65533, %rcx
+    ja abs_range__old
+    testb $1, 96(%r14)
+    jne abs_range__old
+    addl $65536, 3640(%r14)
+    jb abs_range__turn
+abs_range__num:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
+    pushq %r13
+    pushq %rdi
+    pushq %rsi
+    pushq %rdx
+    pushq %rcx
+    subq $8, %rsp
+    movl 3908(%r14), %eax
+    movl %eax, 3912(%r14)
+    movl $0, 3908(%r14)
+    leaq -8(%rsp), %rax
+    movq %rax, 3920(%r14)
+    shlq $32, %rdx
+    orq %rdx, %rsi
+    movq %rsi, %r13
+    movq %rcx, %rsi
+    cmpl $8, %r13d
+    jae abs_range__numh
+    callq abs_gn
+abs_range__came:
+    cmpq $0, 3920(%r14)
+    je abs_range__full
+    movl 3912(%r14), %ecx
+    movl %ecx, 3908(%r14)
+    addq $40, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    retq
+abs_range__numh:
+    callq abs_gnh
+    jmp abs_range__came
+abs_range__full:
+    movl 3912(%r14), %ecx
+    movl %ecx, 3908(%r14)
+    subq $1, 96(%r14)
+    addq $8, %rsp
+    popq %rcx
+    popq %rdx
+    popq %rsi
+    popq %rdi
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp abs_range__old
+abs_range__turn:
+    subq $8, %rsp
+    callq bw_clear
+    addq $8, %rsp
+    jmp abs_range__num
+abs_range__old:
     pushq %r13
     shlq $32, %rdx
     orq %rdx, %rsi
@@ -41,6 +103,11 @@ abs_range__wrap:
     callq walk_wrap
     addq $8, %rsp
     jmp abs_range__run
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
+    retq
 .size abs_range, .-abs_range
 .globl abs1
 .type abs1, @function

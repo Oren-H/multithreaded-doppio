@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F9.ArmsCode2
 
 open Kraken.X64
@@ -30,6 +30,6 @@ def armsGap : Program := ⸨prog|
 
 set_option maxRecDepth 100000 in
 /-- The blocks, with what stands behind their end, are the reader's reading of the text. -/
-theorem declArms_eq_text : declArms ++ armsGap = ConLecheX86.Text.Version30.fn.decl_arms := by rfl
+theorem declArms_eq_text : declArms ++ armsGap = ConLecheX86.Text.Version37.fn.decl_arms := by rfl
 
 end ConLecheX86.F2.Prove.F9.Arms.Code

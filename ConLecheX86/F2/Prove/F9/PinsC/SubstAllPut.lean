@@ -66,7 +66,7 @@ theorem r_put {k : Nat} (hk : XInfixAt code k) (T : Tables2) {dm : Nat} (hH : Hy
   have hj : 2 * kslot kSall (slotOf s.regs.r12.toBitVec) + 1 < x'.ws.length := by
     rw [hwlen, kslot15]; show _ < 2097152; lia
   have hA := slot_addr15 x'.wb s.regs.r12.toBitVec
-  have hwa' : WrOK x'.wb (8 * aWords) := by rw [hwb']; exact hwa
+  have hwa' : WrOK x'.wb (8 * aWords) := by rw [hwb']; exact hwa.1
   have hwA : WrOK (x'.wb + ((11400714819323198485#64 * s.regs.r12.toBitVec) >>> 44 &&& 18446744073709551600#64) +
       15728640#64) 16 := by
     rw [hA]; refine hwa'.sub _ _ ?_; rw [kslot15]; show _ ≤ 8 * 2097152; lia

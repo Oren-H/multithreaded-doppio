@@ -732,7 +732,7 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
           rw [← hbt]; exact tag8_eq (by decide) (by assumption)
         obtain ⟨j, rfl⟩ := bvar_of_tag htl
         have hj16 : j < 2 ^ 16 := by simpa [Node.fits] using hbfit
-        have hfj : u64At x.x.img.us (b + 2) = BitVec.ofNat 64 j := hbf
+        have hfj : u64At x.x.img.us (b + 2) = BitVec.ofNat 64 j := hbf.1
         clear hbf
         obtain ⟨-, hab8q⟩ := arena_oks4 hok hBw hbn (units_bvar j) h15 hib
         refine wpS_rd (arena_rds4 hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)
@@ -806,7 +806,7 @@ theorem r_entry (hI : ILaw I) (hset : ∀ s st, I.setStore s st = { s with store
         rw [← hct]; exact tag8_eq (by decide) (by assumption)
       obtain ⟨j, rfl⟩ := bvar_of_tag htlc
       have hj16 : j < 2 ^ 16 := by simpa [Node.fits] using hcfit
-      have hfj : u64At x.x.img.us (c + 2) = BitVec.ofNat 64 j := hcf
+      have hfj : u64At x.x.img.us (c + 2) = BitVec.ofNat 64 j := hcf.1
       clear hcf
       obtain ⟨-, hac8q⟩ := arena_oks4 hok hBw hcn (units_bvar j) h15 hic
       refine wpS_rd (arena_rds4 hok (F2.Prove.F7.M2c.CtorView.kcells_arena _ (x := x.x) (S := x.S)

@@ -50,10 +50,8 @@ theorem rdOK_wof_offQ {Q : Nat → Prop} {X : XHost} (hX : FoldHostQ X Q code ro
 
 end Off
 
-/-- **The blocks of the work region that an access fact names by the layout alone** (offset from `W'`, length): the state block; the kept tables' long table, their tags, the lookups' window, the counts' two areas; the later questions' three words; the ranks and hot words; the block's room; the arena's room above the reading's limit;
-the limb space; the pin area. -/
 noncomputable def freeRanges (a : CallArgs) : List (Nat × Nat) :=
-  [(0, 4096), (2490368, 147456), (276828160, 524288), (277352448, 262144), (278921216, 2097152),
+  [(0, 4096), (2490368, 151552), (276828160, 524288), (277352448, 262144), (278921216, 2097152), (7113543680, 269479936), (58265728, 262144),
     (ConLecheX86.Hand.Kept.FrLx.WIN_BASE, 8 * ConLecheX86.Hand.Lx.lxWordsN), (54525952, 8 * 65536), (55050240, 8 * 131072), (58265664, 24),
     (56623104, 8 * 135168), ((mapAtOf a).M.ib, (mapAtOf a).M.cIb),
     ((mapAtOf a).M.arena + 4 * (mapAtOf a).M.arenaLimit, 4 * ((mapAtOf a).M.arenaWords - (mapAtOf a).M.arenaLimit)),
@@ -61,6 +59,10 @@ noncomputable def freeRanges (a : CallArgs) : List (Nat × Nat) :=
 
 /-- The part `Q` holds these blocks. -/
 def FreeQ (a : CallArgs) (Q : Nat → Prop) : Prop := ∀ r ∈ freeRanges a, ∀ j, j < r.2 → Q (((Wof a).toNat + (r.1 + j)) % 2 ^ 64)
+
+theorem hfr_sub {a : CallArgs} {Q : Nat → Prop} (h : FreeQ a Q) {r : Nat × Nat} (hr : r ∈ freeRanges a) {d n : Nat} (hn : d + n ≤ r.2) :
+    ∀ j, j < n → Q (((Wof a).toNat + (r.1 + d + j)) % 2 ^ 64) := fun j hj => by
+  rw [Nat.add_assoc r.1]; exact h r hr (d + j) (by lia)
 
 theorem freeQ_true (a : CallArgs) : FreeQ a fun _ => True := fun _ _ _ _ => trivial
 
@@ -399,10 +401,14 @@ theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a)
       @ConLecheX86.F2.Prove.Kept.MemoTable.TagAcc X2 (Wof a) k.mem) ∧
       @ConLecheX86.F2.Prove.Kept.MemoTable.FrAcc X2 (Wof a) k.mem.fr
     refine ⟨⟨wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw),
-      ⟨wrOK_wof_offQ hX2 (off := 2490368) (n := 147456) (Nat.le_trans (by decide) hL) (hfr (2490368, 147456) (by simp [freeRanges])), hM1.1.2.2.1.2⟩,
+      ⟨wrOK_wof_offQ hX2 (off := 2490368) (n := 147456) (Nat.le_trans (by decide) hL) (hfr_sub hfr (r := (2490368, 151552)) (by simp [freeRanges]) (d := 0) (by decide)), hM1.1.2.2.1.2⟩,
       ⟨wrOK_wof_offQ hX2 (off := 276828160) (n := 524288) (Nat.le_trans (by decide) hL) (hfr (276828160, 524288) (by simp [freeRanges])),
         wrOK_wof_offQ hX2 (off := 277352448) (n := 262144) (Nat.le_trans (by decide) hL) (hfr (277352448, 262144) (by simp [freeRanges])), hM1.1.2.2.2.2.2.1,
-        wrOK_wof_offQ hX2 (off := 278921216) (n := 2097152) (Nat.le_trans (by decide) hL) (hfr (278921216, 2097152) (by simp [freeRanges])), hM1.1.2.2.2.2.2.2.2⟩⟩, ?_⟩
+        wrOK_wof_offQ hX2 (off := 278921216) (n := 2097152) (Nat.le_trans (by decide) hL) (hfr (278921216, 2097152) (by simp [freeRanges])), hM1.1.2.2.2.2.2.2.2.1,
+        @ConLecheX86.Hand.Kept.TblHead.wkAcc_nums X2 _
+          (wrOK_wof_offQ hX2 (off := 58265728) (n := 262144) (Nat.le_trans (by decide) hL) (hfr (58265728, 262144) (by simp [freeRanges])))
+          (wrOK_wof_offQ hX2 (off := 7248805888) (n := 134217728) (Nat.le_trans (by decide) hL) (hfr_sub hfr (r := (7113543680, 269479936)) (by simp [freeRanges]) (d := 135262208) (by decide)))
+          (wrOK_wof_offQ hX2 (off := 7114061824) (n := 134742016) (Nat.le_trans (by decide) hL) (hfr_sub hfr (r := (7113543680, 269479936)) (by simp [freeRanges]) (d := 518144) (by decide)))⟩⟩, ?_⟩
     show @ConLecheX86.Hand.Kept.FrLpu.Acc X2 (Wof a) k.mem.fr.lpu ∧ ConLecheX86.Hand.Kept.FrLx.Acc (Wof a) k.mem.fr.lx ∧
       @ConLecheX86.Hand.Kept.FrWsc.Acc X2 (Wof a) k.mem.fr.wsc ∧ @ConLecheX86.Hand.Kept.FrLlq.Acc X2 (Wof a) k.mem.fr.llq ∧
       @ConLecheX86.Hand.Kept.FrPwm.Acc X2 (Wof a) k.mem.fr.pwm ∧ @ConLecheX86.Hand.Kept.FrXs.Acc X2 (Wof a) k.mem.fr.xs ∧
@@ -425,8 +431,9 @@ theorem keptAccW_transfer (X1 X2 : XHost) (hX2 : FoldHostQ X2 Q code ro k0 k1 a)
             | with_reducible refine coversAt_sep_right ?_)), hM1.2.2.2.2.2.2.1.1.2.2⟩,
         wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw)⟩,
       ⟨wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), hM1.2.2.2.2.2.2.2.1.2.1,
-        wrOK_wof_offQ hX2 (off := 54525952) (n := 8 * 65536) (Nat.le_trans (by decide) hL) (hfr (54525952, 8 * 65536) (by simp [freeRanges])),
+        ⟨wrOK_wof_offQ hX2 (off := 54525952) (n := 8 * 65536) (Nat.le_trans (by decide) hL) (hfr (54525952, 8 * 65536) (by simp [freeRanges])),
         wrOK_wof_offQ hX2 (off := 55050240) (n := 8 * 131072) (Nat.le_trans (by decide) hL) (hfr (55050240, 8 * 131072) (by simp [freeRanges]))⟩,
+        wrOK_wof_offQ hX2 (off := 2637824) (n := 4096) (Nat.le_trans (by decide) hL) (hfr_sub hfr (r := (2490368, 151552)) (by simp [freeRanges]) (d := 147456) (by decide))⟩,
       ⟨wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), hM1.2.2.2.2.2.2.2.2.1.2.1, wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw)⟩,
       wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw),
       ⟨wrOK_wof_offQ hX2 (off := 58265664) (n := 24) (Nat.le_trans (by decide) hL) (hfr (58265664, 24) (by simp [freeRanges])), wrOK_of_coversAtQ hX2 hC hs hq (by covers_rw), hM1.2.2.2.2.2.2.2.2.2.2.2.2⟩⟩

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.Store.MkPiBehind
 import ConLecheX86.F2.Prove.Store.MkPiTags
 import ConLecheX86.F2.Prove.Store.MkPiNew
@@ -40,7 +40,7 @@ theorem mkForallE_meets_code {k : Nat} (hk : XInfixAt code k) : mkPiC.Meets 0 (K
   binRC.weaken (mkForallE_meets_room hk)
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.st_mk_pi := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.st_mk_pi := by rfl
 
 /-- **`st_mk_pi` meets its contract at the text.** The code the reader reads from the text's `st_mk_pi`, placed
 anywhere in any host program, meets `mkPiC`: for every store image that stands for an M1 store (`StoreImgOK2`)
@@ -48,12 +48,12 @@ and every two decodable children `t`, `b`, the call returns with the System V re
 handle `h` with `Store.mkForallE2 t b = some (h, st')`, the image of `st'` in memory (`StoreImgOK2 st' img'`, old units
 kept: `Grow2`), nothing outside the arena, T_PI and the state words changed; or it ends at `cl_exhausted` (T_PI
 at its load limit, or no room in the arena) with the caller's frame unchanged. -/
-theorem st_mk_pi_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k) :
+theorem st_mk_pi_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi k) :
     mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi") :=
   mkForallE_meets_code (code_eq_text ▸ hk)
 
 /-- **The same with T_APP's room kept** (`mkPiRC`'s post: `AppKeep`), at the text. -/
-theorem st_mk_pi_meets_room {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi k) :
+theorem st_mk_pi_meets_room {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_pi k) :
     mkPiRC.Meets 0 (Kraken.Labels.label! "st_mk_pi") :=
   mkForallE_meets_room (code_eq_text ▸ hk)
 

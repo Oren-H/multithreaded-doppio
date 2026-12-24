@@ -16,7 +16,7 @@ variable [XHost]
 set_option maxHeartbeats 4000000 in
 /-- The region `kb`. -/
 theorem r_kb : r_kb_stmt := by
-  intro V G dm dd k lows hk x R ra t
+  intro V G en dm dd k lows hk x R ra t
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcxs⟩, hk4, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, hvok, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16, hlimr⟩,

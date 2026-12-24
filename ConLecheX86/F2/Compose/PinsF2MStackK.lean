@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.PinsF2MSuppStack
 import ConLecheX86.F2.Compose.PinsF2MFrPost2
 
@@ -13,11 +13,11 @@ open ConLecheX86.F2.Compose.PinsM.SuppStack (stack_in_block stack_off)
 
 namespace ConLecheX86.F2.Compose.PinsM.StackK
 
-theorem stack_rgK [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+theorem stack_rgK [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (k0 k1 : Nat) (a : CallArgs) (e : MachineData) :
-    ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata k0 k1 a →
+    ConLecheX86.F2.Compose.FrPost.PostJ.FrCallJ ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata k0 k1 a →
     e.regs.rsp.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top a - 8#64 →
-    Supp (ConLecheX86.F2.Compose.PinsM.Keep.RgK ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata k0 k1 a)
+    Supp (ConLecheX86.F2.Compose.PinsM.Keep.RgK ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata k0 k1 a)
       (ConLecheX86.Prove.F9.Decl.StackCells (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) e) := by
   intro hc hsp
   obtain ⟨hok, hB, -, -, hS, -⟩ := hc

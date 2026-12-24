@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.G4T.ClassesCtorsOpenEnv
 import ConLecheX86.F2.Prove.F11.G4T.NSpec
 import ConLecheX86.F2.Prove.F11.Nest.EForm
@@ -42,7 +42,7 @@ theorem fieldsOfEC_of_infix {code ro : Program} [XHost] [ConLecheX86.Compose.Hos
   exact H_rok_ec T hk nd ndN hnd hal hno hpb
 
 theorem fieldsOfEC_placed3 {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ro]
     (H_rok_ec : RokEC) (T : ConLecheX86.F2.Prove.F11.TierI)
     (nd ndN : Nat) (hnd : 96 + ndN ≤ nd)
     (hal : ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))

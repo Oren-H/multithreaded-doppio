@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Tables.FrAccImage
 import ConLecheX86.F2.Compose.ValuePrelude
@@ -17,45 +17,45 @@ open ConLecheX86.Engine (xhostOf)
 namespace ConLecheX86.F2.Compose.Supply.PayRo
 
 theorem pay_hdata :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
-      ∀ d ∈ ConLecheX86.Text.Version30.rodata, ConLecheX86.Check.isInstrDir d = false := by
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
+      ∀ d ∈ ConLecheX86.Text.Version37.rodata, ConLecheX86.Check.isInstrDir d = false := by
   intro _ _
   exact ConLecheX86.F2.Roots.TieRodata.rodata_data_f2
 
 theorem pay_htab :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
       ConLecheX86.Prove.F1.PgTables.TabAcc := by
   intro inst hh
   obtain ⟨h, j0, j1, a₀, t₀, _hc, hr, Q, e⟩ := hh.out
   subst e
-  have H := @ConLecheX86.F2.Tables.FrAccImage.image_facts_of_hX h ConLecheX86.Text.Version30.code j0 j1 a₀ t₀ hr
-    (@ConLecheX86.Engine.xhostOf h ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata j0 j1 a₀ t₀) rfl
+  have H := @ConLecheX86.F2.Tables.FrAccImage.image_facts_of_hX h ConLecheX86.Text.Version37.code j0 j1 a₀ t₀ hr
+    (@ConLecheX86.Engine.xhostOf h ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata j0 j1 a₀ t₀) rfl
   exact H.1
 
 theorem pay_hdesc :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
       ConLecheX86.Prove.F1.Desc.DescAcc := by
   intro inst hh
   obtain ⟨h, j0, j1, a₀, t₀, _hc, hr, Q, e⟩ := hh.out
   subst e
-  have H := @ConLecheX86.F2.Tables.FrAccImage.image_facts_of_hX h ConLecheX86.Text.Version30.code j0 j1 a₀ t₀ hr
-    (@ConLecheX86.Engine.xhostOf h ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata j0 j1 a₀ t₀) rfl
+  have H := @ConLecheX86.F2.Tables.FrAccImage.image_facts_of_hX h ConLecheX86.Text.Version37.code j0 j1 a₀ t₀ hr
+    (@ConLecheX86.Engine.xhostOf h ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata j0 j1 a₀ t₀) rfl
   exact H.2.1
 
 theorem pay_hcls :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
       RdOK ConLecheX86.Prove.F1.PsStr.clsAddr 512 := by
   intro inst hh
   obtain ⟨h, j0, j1, a₀, t₀, _hc, hr, Q, e⟩ := hh.out
   subst e
-  have H := @ConLecheX86.F2.Tables.FrAccImage.image_facts_of_hX h ConLecheX86.Text.Version30.code j0 j1 a₀ t₀ hr
-    (@ConLecheX86.Engine.xhostOf h ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata j0 j1 a₀ t₀) rfl
+  have H := @ConLecheX86.F2.Tables.FrAccImage.image_facts_of_hX h ConLecheX86.Text.Version37.code j0 j1 a₀ t₀ hr
+    (@ConLecheX86.Engine.xhostOf h ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata j0 j1 a₀ t₀) rfl
   exact H.2.2.1
 
 theorem pay_hk :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
-      ∃ k, X86WP.XInfixAt ConLecheX86.Text.Version30.fn.fr_main k := by
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
+      ∃ k, X86WP.XInfixAt ConLecheX86.Text.Version37.fn.fr_main k := by
   intro _ hh
-  exact @HostOf.placed _ ConLecheX86.Text.Version30.rodata _ _ hh ConLecheX86.F2.Compose.Placed3.inf3_fr_main
+  exact @HostOf.placed _ ConLecheX86.Text.Version37.rodata _ _ hh ConLecheX86.F2.Compose.Placed3.inf3_fr_main
 
 end ConLecheX86.F2.Compose.Supply.PayRo

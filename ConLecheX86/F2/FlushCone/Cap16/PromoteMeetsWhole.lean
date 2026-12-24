@@ -3,7 +3,7 @@ import ConLecheX86.F2.FlushCone.Cap16.PromoteByteArm
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoProj
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTwo
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoEntry2
-import ConLecheX86.F2.FlushCone.Cap16.PromoteMemoEntry
+import ConLecheX86.F2.FlushCone.Cap16.MovedEntry
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoOut2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteKid2
 import ConLecheX86.FlushCone.Cap16.PromoteTopTable
@@ -70,7 +70,7 @@ theorem arm_none {V : Tables2} {n nw : Nat} {L : LoopCuts V} {x : GoArgs V} {R :
     unfold GoTable.ArmNode at hA
     split at hA
     · first | exact absurd rfl h12 | exact absurd ‹tg = 12› h12 | simp_all
-    · exact hA
+    · exact hA.imp fun _ h => ⟨h.1, h.2.1⟩
   obtain ⟨nd, -, ht⟩ := hex
   exact hnt nd ht
 
@@ -124,42 +124,14 @@ theorem armRegions_built (V : Tables2) (Ls : Nat → LoopCuts V) {k : Nat} (hk :
   | .copyB j, _, _, _, _ => exact hrows.copyB n hkid x R ra t j
   | .llist i, _, _, _, _ => exact hrows.llist n hkid x R ra t i
 
-/-! ## The seven callees -/
-
-/-- **The five walkers' rows** (named premise; see the header): each walker's Meets from the go / kid Meets. -/
-structure Walkers (V : Tables2) : Prop where
-  field : GoM V → (fieldC V).Meets 0 (Kraken.Labels.label! "cap_promote_field")
-  list : GoM V → (listC V).Meets 0 (Kraken.Labels.label! "cap_promote_list")
-  fire : KidM V → FireM V
-  rules : KidM V → FireM V → (rulesC V).Meets 0 (Kraken.Labels.label! "cap_promote_rules")
-  proj : KidM V → (projC V).Meets 0 (Kraken.Labels.label! "cap_promote_proj")
-
-/-- **(2) with every green callee row put in.** -/
-theorem callees_built (V : Tables2) (Ls : Nat → LoopCuts V) {kg kk : Nat}
-    (hkg : XInfixAt GoTable.code kg) (hkk : XInfixAt Kid.code kk) (hmk : Makers V)
-    (hleaf2 : Leaf2 V Ls) (htwo : Two V Ls) (hrows : Rows V Ls) (hwalk : Walkers V) : Callees V :=
-  callees_meets V (2 ^ 32) Ls
-    (fun n x R ra t => ⟨GoEntry.r_entry V n (2 ^ 32) (Ls n) hkg x R ra t,
-      GoEntry.r_miss V n (2 ^ 32) (Ls n) hkg x R ra t⟩)
-    (fun n x R ra t => ⟨GoOut.r_out V n (2 ^ 32) (Ls n) hkg x R ra t, GoOut.r_ret V n (2 ^ 32) (Ls n) hkg x R ra t⟩)
-    (armRegions_built V Ls hkg hmk hleaf2 htwo hrows)
-    (PartKid.kidStep V hkk)
-    hwalk.field hwalk.list hwalk.fire hwalk.rules hwalk.proj
-
-/-! ## The whole -/
-
-theorem capPromote_whole_callees (V : Tables2) (Ls : Nat → LoopCuts V) {k kg kk k1 k2 k3 : Nat}
-    (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k)
-    (hkg : XInfixAt GoTable.code kg) (hkk : XInfixAt Kid.code kk)
-    (h1 : XInfixAt Code.code_cap_promote_list k1) (h2 : XInfixAt Code.code_cap_promote_proj k2)
-    (h3 : XInfixAt Code.code_cap_promote_rules k3)
-    (hP : PayloadLaw V) (hmk : Makers V) (hleaf2 : Leaf2 V Ls) (htwo : Two V Ls) (hrows : Rows V Ls)
-    (hwalk : Walkers V)
-    (hentry : EntryRegion V) (hcrec : RegionC V .crec) (hind : RegionC V .ind) (hrec : RegionC V .recr)
-    (hnext : RegionC V .next) (hdone : DoneRegion V) :
-    Callees V ∧ FromGen V := by
-  have hC := callees_built V Ls hkg hkk hmk hleaf2 htwo hrows hwalk
-  exact ⟨hC, capPromote_meets_top V hk hP hC (Zero74.callees0 V h1 h2 h3) hentry hcrec
-    (value_regionC V) (induct_regionC V) hind hrec hnext hdone⟩
+theorem goKid_built (W : Tables2) (Ls : Nat → LoopCuts W) {kg kk : Nat}
+    (hkg : XInfixAt GoTable.code kg) (hkk : XInfixAt Kid.code kk) (hmk : Makers W)
+    (hleaf2 : Leaf2 W Ls) (htwo : Two W Ls) (hrows : Rows W Ls) : GoM W ∧ KidM W :=
+  goKid_meets W (2 ^ 32) Ls
+    (fun n x R ra t => ⟨GoEntry.r_entry W n (2 ^ 32) (Ls n) hkg x R ra t,
+      GoEntry.r_miss W n (2 ^ 32) (Ls n) hkg x R ra t⟩)
+    (fun n x R ra t => ⟨GoOut.r_out W n (2 ^ 32) (Ls n) hkg x R ra t, GoOut.r_ret W n (2 ^ 32) (Ls n) hkg x R ra t⟩)
+    (armRegions_built W Ls hkg hmk hleaf2 htwo hrows)
+    (PartKid.kidStep W hkk)
 
 end ConLecheX86.F2.Prove.Cap16.Top.Meets110

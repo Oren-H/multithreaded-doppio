@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.F11.HoleMFrame
+import ConLecheX86.Prove.F11.HoleMOut
 import ConLecheX86.Prove.Store.AccGrow
 import ConLecheX86.F2.Store.Facts2
 
@@ -12,7 +13,7 @@ open ConLecheX86.Prove.F9 (pointsToWords32RO)
 
 namespace ConLecheX86.F2.Prove.F11.Rfv.HoleM
 
-open ConLecheX86.Prove.F11 (WalkCells HsRO)
+open ConLecheX86.Prove.F11 (HsRO)
 open ConLecheX86.Prove.F11.Rfv (HoleRO HolesRO FvRO rfvKind optH)
 open ConLecheX86.Prove.F11.Rfv.HoleM (bufSz Recs Mine Junk holeAt HoleOK P3 szAt sat_drop sw64 getD_map_toNat
   getD_mem' stk_sub stack_top wpS_openE3 wpS_pure3)
@@ -44,6 +45,23 @@ theorem rfvList_snoc {f : FvMap} : ∀ (xs : List Handle) (y : Handle) (st : Sto
         rw [rfvList_snoc xs y sa q sq r s2 e2 h2]
         rfl
 
+theorem ds_back {t : MachineData} {p f : BitVec 64} {cs : List (BitVec 32)} {dd sz n : Nat} {J R : SepProp} (hsz : 32 + sz ≤ dd) (h24 : 24 ≤ dd) (hd : dd < 2 ^ 64) (hcs : 4 * cs.length ≤ sz) (hn : cs.length = n)
+    (hp : p = t.regs.rsp.toBitVec - 24#64 - BitVec.ofNat 64 sz) :
+    memRegion (p - 8) 8 ∗ (memRegion (p - 8 - BitVec.ofNat 64 (dd - 32 - sz)) (dd - 32 - sz) ∗
+      ((t.regs.rsp.toBitVec ↦₆₄ f) ∗ P3 t ∗ (X86WP.Heap.pointsToWords32 p cs ∗ memRegion (p + BitVec.ofNat 64 (4 * n)) (sz - 4 * n)) ∗ (J ∗ R))) ⊢
+      (t.regs.rsp.toBitVec ↦₆₄ f) ∗ (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ (J ∗ R)) := by
+  subst hn
+  have e1 : memRegion p sz = memRegion p (4 * cs.length) ∗ memRegion (p + BitVec.ofNat 64 (4 * cs.length)) (sz - 4 * cs.length) := by
+    have := memRegion_split p (4 * cs.length) (sz - 4 * cs.length) (by lia)
+    rwa [show 4 * cs.length + (sz - 4 * cs.length) = sz by lia] at this
+  have e2 : memRegion (t.regs.rsp.toBitVec - 24#64 - BitVec.ofNat 64 (dd - 24)) (dd - 24) = memRegion p sz ∗ (memRegion (p - 8) 8 ∗ memRegion (p - 8 - BitVec.ofNat 64 (dd - 32 - sz)) (dd - 32 - sz)) := by
+    rw [region_top_split (r := t.regs.rsp.toBitVec - 24#64) (n := sz) (by lia) (by lia), ← hp, region_top_split (r := p) (n := 8) (by lia) (by lia), show dd - 24 - sz - 8 = dd - 32 - sz by lia]
+    rfl
+  refine entails_trans ?_ (sepConj_mono_right (sepConj_mono_left (ConLecheX86.Prove.F11.Rfv.HoleM.P3_region t h24 hd)))
+  rw [e2, e1]
+  refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (sepConj_mono_left (ConLecheX86.Prove.F11.Rfv.HoleM.words32_region p cs (by lia)))))))) ?_
+  exact Entails.of_eq (by ac_rfl)
+
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
@@ -51,15 +69,16 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
     (x : RA V) (R : SepProp) (ra : Int64) (t : MachineData) (ctx : NestCtx) (prog : List NestHole) (N : Nat)
     (mw cw : List (BitVec 64)) (nvs pvs : List (BitVec 32)) (he : EF V dm dd x t) (hF : x.F = .holeImg ctx prog N)
     (m' : Nat) (hw : List (BitVec 64)) (dvs : List (BitVec 32)) (j : Nat) (ys : List Handle) (ls : LS V) :
-    (cuts V dd x R ra t ctx prog mw cw nvs pvs).Region ((holeC V dm dd).Outcome dd x R ra t)
+    (cuts V dd x R ra t ctx prog mw cw nvs pvs).Region (HoleOut V dm dd x R ra t)
       (.ds m' hw dvs j ys ls) := by
   xenter hk
   obtain ⟨hsp, ⟨hbx, h14, h15, hdf, hkept, hge⟩, hbp, h12, h13, hds⟩ := hpre
   obtain ⟨⟨hl4, hcn, hlvw, hnds, hrd, hdv, hdrd, hsmall⟩, hlt, hhi, hinv, hroom', hjle, hylen, hrun, hok, hys32⟩ :=
     hds
-  obtain ⟨⟨hok0, hvok0, hfok, hlev, h12lt, hlen0, hwb, hmemo0, hst0, hlim48, hroom⟩, hdi32, -⟩ := he.args
-  obtain ⟨hsa, hva, hrlim, hwgen, hrwb, hwA⟩ := he.acc
-  dsimp only [MachineData.noMem] at hlev h12lt hroom hdi32 hsa hva hrlim hwgen hrwb
+  obtain ⟨⟨hok0, hvok0, hfok, hlev, h12lt, hmemo0, hlim48, hroom⟩, hdi32, -⟩ := he.args
+  obtain ⟨hsa, hva, hwA⟩ := he.acc
+  have hrlim : RdOK (t.noMem.regs.r14.toBitVec + 56#64) 8 := RdOK.of_wr (hsa.state.sub 56 8 (by lia))
+  dsimp only [MachineData.noMem] at hlev h12lt hroom hdi32 hsa hva hrlim
   have hdd := hroom hge
   have hd64 := he.dd64
   have hfok' : FvMapOK x.st (.holeImg ctx prog N) := hF ▸ hfok
@@ -68,8 +87,8 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
   have hdvl : dvs.length = (prog.getD m' default).key.ds.length := by rw [← hdv, List.length_map]
   have hrd0 := hrd
   rw [← hbp] at hrd
-  rw [← h14] at hrlim hwgen hrwb
-  simp only [MemD, P3, RC, RCells, WalkCells]
+  rw [← h14] at hrlim
+  simp only [MemD, P3, RC, RCells, NWalk]
   rw [← hsp, ← hbp, ← hbx, ← h14, ← h15]
   have hszd : szAt prog m' = (4 * (prog.getD m' default).key.ds.length + 15) / 16 * 16 := rfl
   have hroom2 : szAt prog m' + 24 + x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := hroom'
@@ -83,7 +102,7 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
     xcut (.dsdone m' hw dvs ys ls)
     · exact ⟨hsp, ⟨hbx, h14, h15, hdf, hkept, hge⟩, hbp,
         ⟨⟨hl4, hcn, hlvw, hnds, hbp ▸ hrd, hdv, hdrd, hsmall⟩, hlt, hhi, hinv, hroom', hjle, hylen, hrun, hok, hys32⟩⟩
-    · simp only [MemD, P3, RC, RCells, WalkCells]
+    · simp only [MemD, P3, RC, RCells, NWalk]
       rw [← hsp, ← hbp, ← hbx, ← h14, ← h15]
       exact hm
     · show 1 < 2 + ((prog.getD m' default).key.ds.length - (prog.getD m' default).key.ds.length)
@@ -108,10 +127,14 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
     have hdd' : dd - 32 - szAt prog m' < dd := by lia
     have hgo := (hb (dd - 32 - szAt prog m') hdd').1
     xrun hk
-    xcallHe hgo with (RA.sub x ls) (frame := F)
+    refine ConLecheX86.F2.Prove.Walk.Whole.wpS_callHeW (by xtgt) hgo (x := RA.sub x ls) (F := ?F) ?hd ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
+    case F =>
+      exact (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ P3 t ∗ (X86WP.Heap.pointsToWords32 s.regs.rsp.toBitVec (ys.map (BitVec.ofNat 32)) ∗
+        memRegion (s.regs.rsp.toBitVec + BitVec.ofNat 64 (4 * j)) (szAt prog m' - 4 * j)) ∗
+        (((s.regs.rbp.toBitVec ↦₆₄ᵣ* hw) ∗ ((hw.getD 1 0#64) ↦₃₂ᵣ* dvs) ∗ Junk s.regs.rbx.toBitVec prog mw cw nvs pvs m') ∗ R)
     case hd => lia
     case hmem =>
-      simp only [goC, RCells, WalkCells, RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [goC, RCells, NWalk, RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, P3]
       xent
     case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
     case hdf => exact hdf
@@ -119,8 +142,7 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
       simp only [goC, REntry, RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       have e3 : (s.regs.rsp.toBitVec - (8 : BitVec 64)).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
         ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-      refine ⟨⟨hok.img, hok.vok, ConLecheX86.Prove.F11.Replace.FvMapOK.mono hok.ext hfok, ?_, by lia, hok.len, hwb, hok.memo, hok.stamps,
-        hlim48, ?_⟩, ?_, ?_⟩
+      refine ⟨⟨hok.img, hok.vok, ConLecheX86.Prove.F11.Replace.FvMapOK.mono hok.ext hfok, ?_, by lia, by rw [show ls.nst.num = x.nst.num from hok.memo.num]; exact hok.memo, hlim48, ?_⟩, ?_, ?_⟩
       · rw [hF]; show s.regs.r12.toBitVec.toNat ≤ N; lia
       · intro _; rw [e3]; lia
       · rw [sw64]; exact (dvs.getD _ 0#32).isLt
@@ -133,7 +155,7 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
       have hva' := hok.vacc
       rw [← h14, ← h15] at hsa'
       rw [← h14] at hva'
-      exact ⟨hsa', hva', hrlim, hwgen, hrwb, hwA⟩
+      exact ⟨hsa', hva', by rw [h14]; exact hwA⟩
     case hstk =>
       have hst := stk_sub he.stk (n := 32 + szAt prog m') (D := dd - 32 - szAt prog m') (by lia) (by lia)
       show StackAt _ (s.regs.rsp.toBitVec - 8#64)
@@ -142,7 +164,27 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
       exact hst
     case hend =>
       intro ra' a' s2 hends hm'
-      exact Runs.done (Or.inl (Or.inr ⟨GiveUpAt.trans hends h14 h15 hkept, Satisfies.mono (by xaf) hm'⟩))
+      exact Runs.done (Or.inl (Or.inl (Or.inr ⟨GiveUpAt.trans hends h14 h15 hkept, Satisfies.mono (by xaf) hm'⟩)))
+    case hway =>
+      intro m1 ra' st' h
+      refine Runs.done (Or.inl (Or.inr (RBack.drop (RBack.up h rfl rfl hok.memo.num hok.mark hok.grow h14 h15 hbx hkept (fun st1 hl => ?_)
+        (ds_back (by lia) (by lia) hd64 (by rw [List.length_map, hylen]; lia) (by rw [List.length_map, hylen]) hsp)))))
+      have hdj : (dvs.getD s.regs.r13.toBitVec.toNat 0#32).toNat = (prog.getD m' default).key.ds.getD j default := by
+        rw [h13, ← getD_map_toNat dvs j (by lia), hdv]
+      have hds : (prog.getD m' default).key.ds = (prog.getD m' default).key.ds.take j ++ (prog.getD m' default).key.ds.getD j default :: (prog.getD m' default).key.ds.drop (j + 1) := by
+        have hgj : (prog.getD m' default).key.ds.getD j default = (prog.getD m' default).key.ds[j] := by
+          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1, Option.getD_some]
+        rw [hgj, List.getElem_cons_drop, List.take_append_drop]
+      have hl2 : Left (rfv (.holeImg ctx prog m') ((prog.getD m' default).key.ds.getD j default)) ls.st st1 := by
+        refine hl.congr fun st0 _ => ?_
+        show rfv (.holeImg ctx prog m') _ st0 = rfv (ConLecheX86.Prove.F11.Replace.FvMap.atLevel x.F s.regs.r12.toBitVec.toNat) (BitVec.setWidth 64 (dvs.getD s.regs.r13.toBitVec.toNat 0#32)).toNat st0
+        rw [hF, h12, sw64, hdj]; rfl
+      have hl3 := left_list (post := (prog.getD m' default).key.ds.drop (j + 1)) hok0.wf2 (ConLecheX86.Prove.F11.Replace.FvMapOK.atLevel hfok' (by lia)) hrun hl2
+      rw [← hds] at hl3
+      refine (left_hole hhi hl3).congr fun st0 _ => ?_
+      show fvAt (ConLecheX86.Prove.F11.Replace.FvMap.atLevel x.F t.regs.r12.toBitVec.toNat) t.regs.rdi.toBitVec.toNat st0 = _
+      rw [hF]
+      exact fvAt_hole.trans (holeS_down hhi _ hlt st0)
     case hret =>
       intro s2 _
       simp only [goC]
@@ -166,7 +208,7 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
         rw [WordList.ix4_addr0, h13]
       have h4 : 0 + 4 ≤ szAt prog m' - 4 * j := by lia
       have hn64 : szAt prog m' - 4 * j < 2 ^ 64 := by lia
-      simp only [RCells, WalkCells, RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [RCells, NWalk, RA.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, P3]
       rw [ea, show szAt prog m' - 4 * j = 4 + (szAt prog m' - 4 * j - 4) by lia,
         memRegion_split _ 4 _ (by lia)]
       have hwr : WrOK (s.regs.rsp.toBitVec + s.regs.r13.toBitVec * 4#64) 4 := by
@@ -191,7 +233,7 @@ theorem r_ds {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (
           rcases List.mem_append.mp hy with hy | hy
           · exact hys32 y hy
           · rw [List.mem_singleton] at hy; rw [hy]; exact hr32
-      · simp only [MemD, P3, RC, RCells, WalkCells, List.map_append, List.map_cons, List.map_nil]
+      · simp only [MemD, P3, RC, RCells, NWalk, List.map_append, List.map_cons, List.map_nil]
         rw [WordList.words32_append, X86WP.Heap.pointsToWords32_cons, X86WP.Heap.pointsToWords32_nil,
           sepConj_emp, List.length_map, hylen]
         rw [← hsp, ← hbp, ← hbx, ← h14, ← h15, ea,

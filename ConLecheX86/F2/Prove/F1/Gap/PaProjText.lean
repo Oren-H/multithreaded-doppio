@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaProj
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -16,12 +16,12 @@ namespace ConLecheX86.F2.Prove.F1.Gap.PaProj
 open ConLecheX86.F2.Prove.F1.Gap ConLecheX86.F2.Prove.F1.Gap.Lit ConLecheX86.F2.Prove.F1.IdTail
 
 /-- The code is the text's. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.pa_proj := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.pa_proj := by rfl
 
 variable [XHost]
 
 /-- **`pa_proj` meets the appliers' contract** over the id maps of any order. -/
-theorem pa_proj_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.pa_proj k) (V : Tables2) (hD : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
+theorem pa_proj_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.pa_proj k) (V : Tables2) (hD : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hgap : gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) (hmk : (ConLecheX86.F2.Prove.Store.mkProjVC V).Meets dg (Kraken.Labels.label! "st_mk_proj")) :
     (applyG V LineRec.expr exprEntryF2 regs).Meets (dg + 16) (Kraken.Labels.label! "pa_proj") := by
   refine applyG_of_gb (fun x R ra t hcall hargs hacc hstk => ?_)

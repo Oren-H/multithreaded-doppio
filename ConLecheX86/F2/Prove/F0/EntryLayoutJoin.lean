@@ -320,7 +320,7 @@ theorem entryLayoutJoinC_post (x : Args2) (t s : MachineData) :
     entryLayoutBaseC.post x t s = (readCells t.regs.r14.toBitVec x.toArgs ∗
       cellsAt t.regs.r14.toBitVec (writesBaseB (ofL x.L) x.W x.inl x.L) ∗
       u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
-      satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗
+      satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) ConLecheX86.Hand.Kept.wnStep ∗
       b1Cell x 0#32) := by
   show (_ ∗ cellsAt _ (writesBaseB _ _ _ _ ++ stepWords) ∗ _ ∗ _ ∗ _) = _
   rw [cellsAt_append]
@@ -380,7 +380,7 @@ theorem mk_ret {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hres : W_SMALL_MIN ≤ x.L)
     (hm : st.dmem ⊨ cellsAt t.regs.r14.toBitVec (writesBaseB (ofL x.L) x.W x.inl x.L) ∗
       (u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
-        (satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗ (b1Cell x 0#32 ∗
+        (satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) ConLecheX86.Hand.Kept.wnStep ∗ (b1Cell x 0#32 ∗
           ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (readCells t.regs.r14.toBitVec x.toArgs ∗ R)))))) :
     entryLayoutBaseC.Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, hres⟩
@@ -389,7 +389,7 @@ theorem mk_ret {x : Args2} {R : SepProp} {ra : Int64} {t st : MachineData}
   show st.dmem ⊨ memRegion t.regs.rsp.toBitVec 8 ∗
     (readCells t.regs.r14.toBitVec x.toArgs ∗ (cellsAt t.regs.r14.toBitVec (writesBaseB (ofL x.L) x.W x.inl x.L) ∗
       (u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
-        (satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗ b1Cell x 0#32)))) ∗ R
+        (satC t.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) ConLecheX86.Hand.Kept.wnStep ∗ b1Cell x 0#32)))) ∗ R
   exact SepProp.Satisfies.mono (Entails.trans (Entails.of_eq (by ac_rfl))
     (SepProp.sepConj_mono (pointsTo64_memRegion t.regs.rsp.toBitVec ra.toBitVec) (SepProp.entails_refl _))) hm
 
@@ -458,7 +458,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
     rw [SepProp.sepConj_assoc (satC _ _ _)]
     refine jstepL (a := 0) (n := 7) (fun F s h1 h2 h3 h => run_c0 x.toArgs F h1 h2 h3 h) hi0 (fun s1 hi1 => ?_)
     refine jstepC (a := 7) (n := 9) (C0 := fun S => satC S ((x.old S_HSAT).setWidth 32) 0#64)
-      (C1 := fun S => satC S (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64)
+      (C1 := fun S => satC S (BitVec.ofNat 32 HEIGHT_FIELD) ConLecheX86.Hand.Kept.wnStep)
       (fun F s h1 h2 h3 h => run_cA x.toArgs F _ h1 h2 h3 h) hi1 (fun s2 hi2 => ?_)
     refine jstepL (a := 16) (n := 8) (fun F s h1 h2 h3 h => run_cL x.toArgs F h1 h2 h3 h) hi2 (fun s3 hi3 => ?_)
     refine jstepL (a := 24) (n := 8) (fun F s h1 h2 h3 h => run_cI x.toArgs F h1 h2 h3 h) hi3 (fun s4 hi4 => ?_)
@@ -516,9 +516,9 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
   have hlS : Kraken.Labels.label! "entry_layout__im1" = Host.addrOf (k + bF.length + preS.length) :=
     label_head hbS rfl
   change wpS ((⸨prog| entry_layout__small:⸩) ++ (sP ++ (sB ++ (s0 ++ (sA ++ (sL ++ (sI ++ (sG ++ (sX ++ (sT2 ++
-    (sT1 ++ (sR ++ (sM ++ (sSJ ++ (sZ1 ++ (sZ2 ++ (sZ3 ++ (sW ++ cRet)))))))))))))))))) _ _ _ _
+    (sT1 ++ (sR ++ (sM ++ (sSJ ++ (sZ1 ++ (sZ2 ++ (sZ3 ++ (sW ++ sRet)))))))))))))))))) _ _ _ _
   generalize hT : sB ++ (s0 ++ (sA ++ (sL ++ (sI ++ (sG ++ (sX ++ (sT2 ++ (sT1 ++ (sR ++ (sM ++ (sSJ ++ (sZ1 ++
-    (sZ2 ++ (sZ3 ++ (sW ++ cRet))))))))))))))) = T
+    (sZ2 ++ (sZ3 ++ (sW ++ sRet))))))))))))))) = T
   simp only [sP, List.cons_append, List.nil_append]
   xstep
   ·
@@ -546,7 +546,7 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
     rw [SepProp.sepConj_assoc (u32At _ S_OVL_GEN _), SepProp.sepConj_left_comm (u32At _ S_OVL_GEN _),
       SepProp.sepConj_left_comm (u32At (at' _ _) OFF_B1 _)]
     refine jstepC (a := 16) (n := 9) (C0 := fun S => satC S ((x.old S_HSAT).setWidth 32) 0#64)
-      (C1 := fun S => satC S (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64)
+      (C1 := fun S => satC S (BitVec.ofNat 32 HEIGHT_FIELD) ConLecheX86.Hand.Kept.wnStep)
       (fun F s h1 h2 h3 h => run_sA x.toArgs F _ h1 h2 h3 h) hi2 (fun s3 hi3 => ?_)
     refine jstepL (a := 25) (n := 8) (fun F s h1 h2 h3 h => run_sL x.toArgs F h1 h2 h3 h) hi3 (fun s4 hi4 => ?_)
     refine jstepL (a := 33) (n := 8) (fun F s h1 h2 h3 h => run_sI x.toArgs F h1 h2 h3 h) hi4 (fun s5 hi5 => ?_)
@@ -579,7 +579,7 @@ theorem r_small {k : Nat} (hk : XInfixAt code k) (x : Args2) (R : SepProp) (ra :
     obtain ⟨-, -, -, -, hk'⟩ := hi'
     obtain ⟨ebx, ebp, e12, e13, e14, e15, esp, edf, ek⟩ := hb0.trans (Base.of_keeps hk')
     rw [← esp]
-    simp only [cRet]
+    simp only [sRet]
     xstep
     · xend
       refine mk_ret (by show s'.regs.rsp.toBitVec + 8#64 = _; rw [esp, hsp]) (edf.trans hdf)

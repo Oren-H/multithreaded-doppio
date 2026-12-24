@@ -22,7 +22,7 @@ open ConLecheX86.F2.Prove.Walk.GoM (rd_two_next acc_two_next rd_tag_back acc_tag
 
 set_option maxHeartbeats 16000000 in
 theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm dd : Nat} (cal : CalleesM V dm)
-    (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    (x : GoPArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (hargs : (goPC V dm dd).args x t.noMem) (hacc : (goPC V dm dd).acc x t.noMem)
     (hstk : StackOK dd t) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hdd : dd < 2 ^ 64) (f a f' : Nat)
     (y : Mid V) :
@@ -33,7 +33,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
   obtain ⟨w, hax⟩ : ∃ w, s.regs.rax.toBitVec.toNat = w := ⟨_, rfl⟩
   rw [hax] at hrun2 hax32
   dsimp only [goPC, goMC] at hargs hacc
-  obtain ⟨⟨hok, hvok, hAD, hkn, -, -, htop, -, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩, hfit, hcl⟩ := hargs
+  obtain ⟨⟨hok, hvok, hAD, hkn, -, -, htop, -, hdec, hbpL, hcut, hwl, hwb, -, hmi2, hsl, hlim, hrsp, -⟩, hfit, hcl, hr12⟩ := hargs
   obtain ⟨hsa, hva, hwT, hrA⟩ := hacc
   obtain ⟨hfd, hfs⟩ := hcl.floor hok hdec
   obtain ⟨hf, ha, ef, ea, hdf', hda', -⟩ := app_kids hok.wf hv hdec
@@ -59,7 +59,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
     rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 8 = s.regs.rsp.toBitVec by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at this
   obtain ⟨ef'', hef''⟩ := Option.isSome_iff_exists.1 hdf''
   have h8 : 8 ≤ dd := by lia
-  simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+  simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, PlainCells]
   have hdw : (y.st.decodeE w).isSome := by rw [hea']; rfl
   obtain ⟨-, hww, -⟩ := ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hy.ok hdw
   xstep 5
@@ -126,7 +126,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       rw [hkey, pack_loU, pack_hiU hf32', hbx, hAs, htopN, ConLecheX86.F2.Prove.Store.MkApp.hdr3_fold,
         ConLecheX86.Prove.Store.ofNat_add_ofNat] at hm
       rw [show y.img.tapp.n = 2 ^ y.img.tapp.lg from rfl] at hm
-      simp only [MidCells, newImg2, HotImg.n, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+      simp only [MidCells, newImg2, HotImg.n, StoreCells2, HotCellsApp2, HotCells, PlainCells]
       rw [← h14, ← h15]
       xsep hm
   · have hne : max f' w + 3 ≠ y.img.top := by
@@ -176,7 +176,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
               have h7 : 5 ≤ (y.img.us.getD (max f' w) 0#32).toNat % 256 ∧ (y.img.us.getD (max f' w) 0#32).toNat % 256 ≤ 7 := h.1
               lia), hv, hy0,
               ⟨st1, hrun1, hrun2⟩, hf32', hax32, hdf''⟩
-          · simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+          · simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, PlainCells]
             xsep hm
         ·
           have hr6 : (1#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (y.img.us.getD (max f' w) 0#32)) - 6#32) = false := by assumption
@@ -196,7 +196,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
             xcut (.app_t f a f' w y)
             · exact ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hkey, Behind.behind_miss hy.ok hdf'' hdw (fun h => hr (Behind.tag_five.mpr h.2.1)), hv, hy0,
                 ⟨st1, hrun1, hrun2⟩, hf32', hax32, hdf''⟩
-            · simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+            · simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, PlainCells]
               xsep hm
           ·
             have hr5 : BitVec.setWidth 8 (y.img.us.getD (BitVec.toNat (M + 3#64)) 0#32) = 5#8 := by assumption
@@ -210,7 +210,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
               (by show s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf
               ⟨rfl, hbp, h12, h13, h14, h15⟩ (Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩) hrr hy0 ?_
             show m ⊨ _
-            simp only [MidCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+            simp only [MidCells, StoreCells2, HotCellsApp2, HotCells, PlainCells]
             rw [← h14, ← h15]
             xsep hm
       ·
@@ -230,7 +230,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
           xcut (.app_t f a f' w y)
           · exact ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hkey, Behind.behind_miss hy.ok hdf'' hdw (fun h => hr (Behind.tag_five.mpr h.2.1)), hv, hy0,
               ⟨st1, hrun1, hrun2⟩, hf32', hax32, hdf''⟩
-          · simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+          · simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, PlainCells]
             xsep hm
         ·
           have hr5 : BitVec.setWidth 8 (y.img.us.getD (BitVec.toNat (M + 3#64)) 0#32) = 5#8 := by assumption
@@ -244,7 +244,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
             (by show s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec + 8#64; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) hdf
             ⟨rfl, hbp, h12, h13, h14, h15⟩ (Kept.trans' hkept ⟨rfl, rfl, rfl, rfl⟩) hrr hy0 ?_
           show m ⊨ _
-          simp only [MidCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+          simp only [MidCells, StoreCells2, HotCellsApp2, HotCells, PlainCells]
           rw [← h14, ← h15]
           xsep hm
     ·
@@ -255,7 +255,7 @@ theorem r_app_a {k : Nat} (hk : XInfixAt code_inst_rev_go_p k) {V : Tables2} {dm
       · refine ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept⟩, hkey, Behind.behind_miss hy.ok hdf'' hdw (fun h => hna ?_), hv, hy0, ⟨st1, hrun1, hrun2⟩,
             hf32', hax32, hdf''⟩
         rw [hM3]; exact h.2.2
-      · simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+      · simp only [AppMem, MidCells, StoreCells2, HotCellsApp2, HotCells, PlainCells]
         xsep hm
 
 end ConLecheX86.F2.Prove.Walk.GoP

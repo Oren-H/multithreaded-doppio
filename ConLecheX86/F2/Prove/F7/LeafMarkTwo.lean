@@ -14,99 +14,73 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.IotaB
 
 open ConLecheX86.Prove.F7.IotaB.Leaf
 open ConLecheX86.F2.Prove.F7.IotaB.Leaf
+open ConLecheX86.F2.Prove.F11 (KWalkCells)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc)
 
 variable [XHost]
 
-theorem r_two {k : Nat} (hk : XInfixAt code k) (N : Nat)
-    (ih : (leafMarkC N).Meets 0 (Kraken.Labels.label! "leaf_mark"))
-    (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) (f a : Nat) :
-    (cuts3 (N + 1) x R ra t).Region ((leafMarkC (N + 1)).Outcome 0 x R ra t) (.two f a) := by
+set_option maxHeartbeats 4000000 in
+set_option maxHeartbeats 4000000 in
+theorem r_two {k : Nat} (hk : XInfixAt code k) (N : Nat) (ih : MarkMet N)
+    (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) (f a : Nat) (c2 : NumSt) :
+    (cuts3 (N + 1) x R ra t).Region (MarkFin (N + 1) x R ra t) (.two f a c2) := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, h8, ⟨v, hv, hb⟩, hf, ha, hdff, hdfa, hfld⟩ := hpre
+  obtain ⟨hreg, hstatic, h8, hpst, ⟨v, hv, hb⟩, hf, ha, hdff, hdfa, hfld⟩ := hpre
   try simp only [Handle] at hf ha
-  obtain ⟨hargs, hacc, hal, hg, hfvT⟩ := id hstatic
-  obtain ⟨hdit, heN, himg, hdec, hbok, hml, hwb, hst, hdead, hmemo, hlim, hr10, hr11, hmT, hr8, hc0⟩ := id hargs
-  obtain ⟨hB, h56, h532, h928, hW, hWs, hSA⟩ := id hacc
-  dsimp only [leafMarkC, leafGoC, MachineData.noMem] at hdit hB h56 h532 h928 hWs hSA hr10 hr11
-  obtain ⟨he32, hix⟩ := e_bounds himg hdec
-  try simp only [Handle] at hbx hdit heN he32 hix
-  have hrt := t.regs.rsp.toBitVec.isLt
-  have hst24 : (t.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - 8 := by
-    rw [BitVec.toNat_sub]; simp only [BitVec.toNat_ofNat]; lia
-  have hal' : s.regs.rsp.toBitVec.toNat % 16 = 0 := by rw [hsp, hst24]; lia
-  have hlo' : x.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp, hst24]; lia
-  have hSA' : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsp]; exact hSA.below (n := 8) (by lia)
-  have hpi0 := parInv0 hmemo hml (Nat.lt_trans he32 (by lia))
-  obtain ⟨hl0, hs0, hd0⟩ := wsP_ok hml hst hdead
-  have h10x : s.regs.r10.toBitVec = x.wbase := by rw [h10]; exact hr10
-  have hG11 : BitVec.setWidth 32 s.regs.r11.toBitVec = x.gen := by rw [h11]; exact hr11
-  have hlo16 : x.lo.toNat + 16 ≤ t.regs.rsp.toBitVec.toNat := by lia
-  have hRst : RdOK (s.regs.rsp.toBitVec - 8#64) (16 + 8) := by
-    have h := (hSA.guard (slack := 16) (by lia)).1
-    rwa [show t.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 8#64 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
-  rw [← h15] at hB
-  rw [← h14] at h56 h532 h928
-  rw [← hbp] at hWs
+  have F := arm_facts hreg hstatic
+  obtain ⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩ := id hreg
+  obtain ⟨himg, hdec, hbok, -⟩ := id F.gp
+  have he32 := F.e32
+  have hix := F.ix
+  have heN := F.eN
+  have hB := F.B
+  have hRst := F.rst
+  try simp only [Handle] at he32 hix heN hbx
+  have hLf : Lf x.st x.e = Lf x.st f ++ Lf x.st a := Lf_bin_eq F.fv hv hb hf ha
   rw [armMem_eq hsp, ← h14, ← h15, ← hbp]
-  simp only [AMem, GoMem, WalkCells]
+  simp only [AMem, GoMem, KWalkCells]
   xrun hk
-  refine call_go ih (c := f) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption)
-    (by xnormt <;> first | rfl | assumption) ?_ (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal' hlo' hSA' (by lia) himg hdff hbok hl0 hwb hs0
-    hd0 (hpi0.pre hf) hlim (by xn h10x) (by xn hG11) hmT (by xn h8) hc0 hB h56 h532 h928 hW hWs ?_
+  refine call_go ih (q := f) (x := x) (R := R) (ra := ra) (S := s.regs.rsp.toBitVec) (B := s.regs.r15.toBitVec) (T := s.regs.r14.toBitVec) (sb := s.regs.rbp.toBitVec) (v1 := t.regs.rbx.toBitVec)
+    (b := x.b) (c := c2) (by unfold AMem GoMem KWalkCells; xent) (by xtgt) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption) (by xnormt <;> first | rfl | assumption)
+    (by xnormt <;> first | rfl | assumption) (by rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm) (by rw [hbp]) ?_ (by first | (xnormt; rfl) | xn hdf) (by xn h14) (by xn h15) Kept.intro F.al' F.lo' F.sa' (Nat.lt_of_lt_of_le hf (Nat.le_of_lt_succ F.eN)) (hpst.pre F.gp hbok hf hdff) hpst.same F.mT (by xn h8) F.c0
+    F.B F.S F.N F.W ?_
   · xnormt
     first
       | exact ConLecheX86.Prove.Store.unit_val hfld.1 (by lia)
       | (rw [hbx]; exact ConLecheX86.Prove.Store.unit_val hfld.1 (by lia))
       | (rw [idx_add4 hbx he32 (d := 4) (q := 1) (by lia) rfl]; exact ConLecheX86.Prove.Store.unit_val hfld.1 (by lia))
       | (simp only [hbx]; exact ConLecheX86.Prove.Store.unit_val hfld.1 (by lia))
-  intro σ1 b1 ws1 hq10 hq11 hp1 hq8
+  intro σ1 b1 c1 hp1 hq8
   have hq8 : σ1.regs.r8.toBitVec.toNat = b1.c := hq8
-  have hq10 : σ1.regs.r10 = s.regs.r10 := hq10
-  have hq11 : σ1.regs.r11 = s.regs.r11 := hq11
-  obtain ⟨hb1, hg1, hd1, hl1, hs1, hde1, hm1, hk1⟩ := hp1
-  have hpi1 := hpi0.step hf hg1 hm1 hk1
-  have hpost : ∀ b2 ws2, GoPost { x with e := a, mws := ws1, b := b1 } b2 ws2 → GoPost x b2 ws2 := by
-    intro b2 ws2 hp2
-    obtain ⟨hb2, hg2, hd2, hl2, hs2, hde2, hm2, hk2⟩ := hp2
-    have hpi2 := hpi1.step ha hg2 hm2 hk2
-    have hLf : Lf x.st x.e = Lf x.st f ++ Lf x.st a := Lf_bin_eq hfvT hv hb hf ha
-    refine post_of_par hpi2 hb2 ?_ ?_ hl2 hs2 hde2
+  have hpst1 := hpst.step hf hp1
+  obtain ⟨hb1, hg1, hd1, -⟩ := hp1
+  have hpost : ∀ b' c', GoPost { x with e := a, c := c1, b := b1 } b' c' → GoPost x b' c' := by
+    intro b2 c' hp2
+    have hpst2 := hpst1.step ha hp2
+    obtain ⟨hb2, hg2, hd2, -⟩ := hp2
+    refine hpst2.post hb2 ?_ ?_
     · rw [hLf]
-      exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.trans (hg1.monoL fun l h => List.mem_append_left _ h)
-        (hg2.monoL fun l h => List.mem_append_right _ h)
+      exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.trans (hg1.monoL fun l h => List.mem_append_left _ h) (hg2.monoL fun l h => List.mem_append_right _ h)
     · rw [hLf]; exact Done.append (Done.mono hg2 hd1) hd2
-  simp only [AMem, GoMem, WalkCells]
+  simp only [AMem, GoMem, KWalkCells]
   xrun hk stops ["leaf_mark__out"]
   ·
     rename_i hz
     have h0 : b1.c = 0 := by rw [← hq8, hz]; rfl
-    xcut (Cut3.out b1 ws1)
-    · exact ⟨⟨by xn hsp, by xn hbx, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15, by xn (hq10.trans h10), by xn (hq11.trans h11), rfl, ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩⟩, hstatic, by xn hq8,
-        post_all hmT h0 hpi1.2 hb1 hg1 (fun l h => by rw [Lf_bin_eq hfvT hv hb hf ha]; exact List.mem_append_left _ h) hl1 hs1 hde1⟩
+    xcut (Cut3.out b1 c1)
+    · exact ⟨⟨by xn hsp, by xn hbx, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15, rfl, Kept.intro⟩, hstatic, by xn hq8,
+        post_all hpst1 F.mT h0 hb1 hg1 (fun l h => by rw [hLf]; exact List.mem_append_left _ h)⟩
     · rw [armMem_eq hsp, ← h14, ← h15, ← hbp]
-      unfold AMem GoMem WalkCells
+      unfold AMem GoMem KWalkCells
       xsep hm
   rename_i hz
-  have hb10 : 0 < b1.c := by
-    rcases Nat.eq_zero_or_pos b1.c with h | h
-    · rw [h] at hq8
-      rw [BitVec.eq_of_toNat_eq (x := σ1.regs.r8.toBitVec) (y := 0#64) hq8] at hz; simp at hz
-    · exact h
-  refine tail_go ih (c := a) ?_ ?_ ?_ ?_ ?_ (by exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩) hal hSA hlo16 (by lia) himg hdfa hb1 hl1 hwb hs1
-    hde1 (hpi1.pre ha) hlim (by xn (hq10.trans h10)) (by xn (hq11.trans h11)) hr10 hr11 hmT (by xn hq8) hb10 (by rw [← h15]; exact hB)
-    (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
-    (by rw [← hbp]; exact hWs) hpost
+  have b10 : 0 < b1.c := count_pos hq8 (by simpa using hz)
+  refine tail_go ih (q := a) ?_ ?_ ?_ ?_ ?_ Kept.intro F.al F.sa F.lo (Nat.lt_of_lt_of_le ha (Nat.le_of_lt_succ F.eN)) (hpst1.pre F.gp hb1 ha hdfa) hpst1.same F.mT (by xn hq8) b10 (by rw [← h15]; exact F.B)
+    (by rw [← h14]; exact F.S) (by rw [← h14]; exact F.N) (by rw [← hbp]; exact F.W) hpost
   · rw [armMem_eq hsp, ← h14, ← h15, ← hbp]
-    unfold AMem GoMem WalkCells
+    unfold AMem GoMem KWalkCells
     xent
-  · xnormt; rw [hsp]
-    first
-      | ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-      | (simp only [Kraken.X64.Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
-      | (simp only [Width.bits]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
-      | (apply BitVec.eq_of_toNat_eq
-         simp only [Width.bits, BitVec.toNat_add, BitVec.toNat_sub, BitVec.toNat_ofNat]
-         lia)
+  · xnormt; exact popped hsp
   · exact ⟨by xnormt; rfl, by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15⟩
   · xnormt
     first

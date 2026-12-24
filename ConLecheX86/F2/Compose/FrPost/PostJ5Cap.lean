@@ -67,7 +67,7 @@ theorem frAreasJ5_split (M : LMap) (W : BitVec 64) :
     zeroAreas W (ConLecheX86.F2.Compose.FrPost.FrameJ5.frAreasJ5 M) =
       ((pointsToBytes (at' W M.lmemo) (List.replicate (32 * 2 ^ C_LOCAL_MAXLOG) 0) ∗
           pointsToBytes (at' W M.lbv) (List.replicate C_LBV_BYTES 0)) ∗
-        zeroAreas W [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)]) ∗
+        zeroAreas W [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 151552)]) ∗
         zeroAreas W ((ConLecheX86.F2.Compose.FrPostM.frAreas5K M).map Prod.snd) := by
   simp only [ConLecheX86.F2.Compose.FrPost.FrameJ5.frAreasJ5, ConLecheX86.F2.Compose.FrPostM.frAreas5K,
     List.map_cons, List.map_nil, zeroAreas, sepConj_emp]
@@ -111,7 +111,7 @@ theorem frLayoutJ5_eq_kee (M : LMap) (a : CallArgs) (L : Nat) :
         ConLecheX86.F2.Compose.FrPost.SideLay M (Wof a) a.b.size =
       ((ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (Wof a) (lZ M a) (liZ M a) ∗
           ConLecheX86.F2.Compose.FrPostM.FrLayout5K M (Wof a) a.b.size) ∗
-        frJ5Surplus M (Wof a) a.b.size) ∗ zeroAreas (Wof a) [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)] := by
+        frJ5Surplus M (Wof a) a.b.size) ∗ zeroAreas (Wof a) [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 151552)] := by
   rw [ConLecheX86.F2.Compose.FrPost.FrameJ5.FrLayoutJ5, cellsAt_frWordsJ5_split, frAreasJ5_split,
     lmemo_area_split M (Wof a) a.b.size, lbv_area_split, zeros_eq, gen4_eq]
   simp only [ConLecheX86.Compose.FrPostM.keptEntryExtraM, ConLecheX86.F2.Compose.FrPostM.FrLayout5K,
@@ -140,11 +140,29 @@ theorem perm_drop_frx (Cw Th Ex Cn Fc K F Sur Z R : SepProp) (hz : Cn ∗ (Z ∗
     (sepConj_mono_right (entails_anyHeap _)))))
 
 omit [XHost] in
+theorem part_on {C Z X V V' Q T T' Fr : SepProp} (h : C ∗ (Z ∗ (X ∗ Q)) ⊢ (T ∗ Fr) ∗ anyHeap) (hv : V ⊢ V' ∗ anyHeap) (ht : T ∗ V' ⊢ T') :
+    C ∗ (Z ∗ ((X ∗ V) ∗ Q)) ⊢ (T' ∗ Fr) ∗ anyHeap := by
+  refine entails_trans (Entails.of_eq (by ac_rfl : _ = (C ∗ (Z ∗ (X ∗ Q))) ∗ V)) ?_
+  refine entails_trans (sepConj_mono h hv) ?_
+  refine entails_trans (Entails.of_eq (by ac_rfl : _ = ((T ∗ V') ∗ Fr) ∗ (anyHeap ∗ anyHeap))) ?_
+  exact sepConj_mono (sepConj_mono_left ht) (entails_anyHeap _)
+
+omit [XHost] in
+theorem wk_words (S : BitVec 64) : ConLecheX86.Hand.Kept.WkZero.WkZ S ⊢
+    (((S + ConLecheX86.Hand.Kept.WkTab.oWk1) ↦₆₄* List.replicate (2 * ConLecheX86.Hand.Kept.WkTab.wkFront) 0#64) ∗
+      ((S + ConLecheX86.Hand.Kept.WkTab.oWk) ↦₆₄* List.replicate (2 * ConLecheX86.Hand.Kept.WkTab.wkArea) 0#64) ∗
+      ((S + ConLecheX86.Hand.Kept.WkTab.oNd) ↦₆₄* List.replicate ConLecheX86.Hand.Kept.WkTab.wkNodes 0#64)) ∗ anyHeap := by
+  unfold ConLecheX86.Hand.Kept.WkZero.WkZ
+  rw [ConLecheX86.Hand.Kept.WkZero.wkRow_split, ConLecheX86.Hand.Kept.WkZero.WK_WORDS_eq, ConLecheX86.Hand.Kept.WkZero.WKN_WORDS_eq]
+  refine entails_trans (Entails.of_eq ((fun a b c d e => by ac_rfl : ∀ a b c d e : SepProp, (a ∗ b ∗ c ∗ d) ∗ e = (e ∗ d ∗ b) ∗ (a ∗ c)) _ _ _ _ _)) ?_
+  exact sepConj_mono_right (entails_anyHeap _)
+
+omit [XHost] in
 theorem fr_zero_entry (S pb xb xl ab hb : BitVec 64) (m : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg)
     (hz3 : m.ws3 = List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0)
-    (hzn : m.num = ConLecheX86.F2.Prove.Walk.Wn.numEntry) :
-    ConLecheX86.F2.Compose.FrPost.FrameJ5.CntLay S ∗ (zeroAreas S [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)] ∗
-        (ConLecheX86.Hand.Kept.FrLx.entryExtra S ∗
+    {mk : BitVec 64} (hzn : m.num = ConLecheX86.F2.Prove.Walk.Wn.numEntry mk) :
+    ConLecheX86.F2.Compose.FrPost.FrameJ5.CntLay S ∗ (zeroAreas S [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 151552)] ∗
+        ((ConLecheX86.Hand.Kept.FrLx.entryExtra S ∗ ConLecheX86.Hand.Kept.WkZero.WkZ S) ∗
           ((pb ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS 0#64) ∗
             ConLecheX86.Hand.Kept.FrPwm.entryExtra S pb) ∗
           (ConLecheX86.Hand.Kept.FrCtx.entryExtra S ∗ ConLecheX86.Hand.Kept.FrXs.entryExtra S) ∗
@@ -152,14 +170,11 @@ theorem fr_zero_entry (S pb xb xl ab hb : BitVec 64) (m : ConLecheX86.F2.Prove.K
             ((hb ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrHome.HOME_WORDS 0#64) ∗ ConLecheX86.Hand.Kept.FrHome.entryExtra S hb) ∗ ConLecheX86.Hand.Kept.FrLater.entryZ S ∗ ((S + 3888#64) ↦₃₂ 0#32)))) ⊢
       (ConLecheX86.Hand.Kept.TblHead.tblLow S m ∗
         ConLecheX86.F2.Prove.Kept.MemoTable.frCellsNS S (ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl ab hb)) ∗ anyHeap := by
+  refine part_on ?_ (wk_words S) (ConLecheX86.Hand.Kept.TblHead.tblLow_entry S m hz3 hzn)
   refine entails_trans (sepConj_mono_right (Entails.of_eq ((fun Z X P C D => by ac_rfl : ∀ Z X P C D : SepProp, Z ∗ (X ∗ P ∗ C ∗ D) = ((Z ∗ X) ∗ P) ∗ C ∗ D) _ _ _ _ _))) ?_
   refine entails_trans (ConLecheX86.F2.Prove.Kept.MemoTable.fr_entry_cells S pb xb xl ab hb) ?_
   unfold ConLecheX86.F2.Prove.Kept.MemoTable.longWords
-  refine entails_trans (Entails.of_eq (by ac_rfl : _ =
-    ((((S + 2490368#64) ↦₆₄* List.replicate 18432 0#64) ∗ ConLecheX86.Hand.Kept.FrLpu.tagWords S) ∗
-      ConLecheX86.F2.Prove.Kept.MemoTable.frCellsNS S (ConLecheX86.F2.Prove.Kept.MemoTable.frEntry pb xb xl ab hb)) ∗
-      anyHeap)) ?_
-  exact sepConj_mono_left (sepConj_mono_left (ConLecheX86.Hand.Kept.TblHead.tblLow_entry S m hz3 hzn))
+  exact Entails.of_eq (by ac_rfl)
 
 omit [XHost] in
 theorem pull_last (a b c d e f x R : SepProp) : (a ∗ b ∗ c ∗ d ∗ e ∗ f ∗ x) ∗ R = ((a ∗ b ∗ c ∗ d ∗ e ∗ f) ∗ R) ∗ x := by ac_rfl
@@ -193,7 +208,7 @@ theorem frFJ5_entails_keeM {M : LMap} (a : CallArgs)
           ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap =
       (((ConLecheX86.Compose.FrPostM.keptEntryExtraM M.toLMap (Wof a) (lZ M a) (liZ M a) ∗
           ConLecheX86.F2.Compose.FrPostM.FrLayout5K M (Wof a) a.b.size) ∗
-        frJ5Surplus M (Wof a) a.b.size) ∗ zeroAreas (Wof a) [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 147456)]) ∗
+        frJ5Surplus M (Wof a) a.b.size) ∗ zeroAreas (Wof a) [(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (2490368, 151552)]) ∗
         ConLecheX86.Compose.FrPost.FrRO a ∗ anyHeap := by
     rw [← frLayoutJ5_eq_kee M a (Lof a)]
     ac_rfl

@@ -21,7 +21,7 @@ section Meets
 variable [XHost] (W : KView) (K : EnvV → Nat → Bool → KnotH)
 
 /-- **`wm_iota` meets `wmIotaC` at the text's placement.** -/
-theorem wm_iota_meets (hs : W.Stk) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.wm_iota k) (n nd : Nat) (hnd : nd ≤ 65536)
+theorem wm_iota_meets (hs : W.Stk) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.wm_iota k) (n nd : Nat) (hnd : nd ≤ 65536)
     (hns : SuccSlot W)
     (hpm : (prepareMajorC W K n).Meets 0 (Kraken.Labels.label! "prepare_major"))
     (hmtc : (majorToCtorC W K n).Meets 0 (Kraken.Labels.label! "major_to_ctor"))

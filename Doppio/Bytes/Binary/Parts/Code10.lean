@@ -4,12 +4,12 @@ public import Doppio.Bytes.Fast
 public import Doppio.Bytes.Binary.Data
 public import Doppio.Bytes.Binary.Symbols
 public import Doppio.Bytes.Binary.Texts
-import all ConLecheX86Text.Version30
+import all ConLecheX86Text.Version37
 
 /-!
 # A text over the bytes of its section: Code10
 
-The parts from 195 on, before 205, of the 545 parts of `Doppio.Bytes.Binary.checkerCode`, laid over the section
+The parts from 204 on, before 213, of the 580 parts of `Doppio.Bytes.Binary.checkerCode`, laid over the section
 `text`. Lean's kernel checks each theorem by evaluation.
 
 Written by `bytes_parts.lean`; not to be edited.
@@ -19,34 +19,31 @@ public section
 
 namespace Doppio.Bytes.Binary
 
-theorem code195 : Laid false labels text 66943 ConLecheX86.Text.Version30.fn.infer.seg5 67994 :=
+theorem code204 : Laid false labels text 74577 ConLecheX86.Text.Version37.fn.inst_rev_m.seg1 75597 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code196 : Laid false labels text 67994 ConLecheX86.Text.Version30.fn.infer.seg6 68423 :=
+theorem code205 : Laid false labels text 75597 ConLecheX86.Text.Version37.fn.inst_rev_m.seg2 76502 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code197 : Laid false labels text 68423 ConLecheX86.Text.Version30.fn.inst_lift.seg0 69307 :=
+theorem code206 : Laid false labels text 76502 ConLecheX86.Text.Version37.fn.inst_rev_m.seg3 77433 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code198 : Laid false labels text 69307 ConLecheX86.Text.Version30.fn.inst_lift.seg1 69653 :=
+theorem code207 : Laid false labels text 77433 ConLecheX86.Text.Version37.fn.inst_rev_m.seg4 78366 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code199 : Laid false labels text 69653 ConLecheX86.Text.Version30.fn.inst_list 69658 :=
+theorem code208 : Laid false labels text 78366 ConLecheX86.Text.Version37.fn.inst_rev_m.seg5 79286 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code200 : Laid false labels text 69658 ConLecheX86.Text.Version30.fn.inst_lparams.seg0 70571 :=
+theorem code209 : Laid false labels text 79286 ConLecheX86.Text.Version37.fn.inst_rev_m.seg6 80152 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code201 : Laid false labels text 70571 ConLecheX86.Text.Version30.fn.inst_lparams.seg1 70624 :=
+theorem code210 : Laid false labels text 80152 ConLecheX86.Text.Version37.fn.inst_rev_m.seg7 80489 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code202 : Laid false labels text 70624 ConLecheX86.Text.Version30.fn.inst_rev 71241 :=
+theorem code211 : Laid false labels text 80489 ConLecheX86.Text.Version37.fn.inst_lr.seg0 81552 :=
   .of_fast binary_wf (by decide +kernel)
 
-theorem code203 : Laid false labels text 71241 ConLecheX86.Text.Version30.fn.inst_rev_m.seg0 72142 :=
-  .of_fast binary_wf (by decide +kernel)
-
-theorem code204 : Laid false labels text 72142 ConLecheX86.Text.Version30.fn.inst_rev_m.seg1 73109 :=
+theorem code212 : Laid false labels text 81552 ConLecheX86.Text.Version37.fn.inst_lr.seg1 82520 :=
   .of_fast binary_wf (by decide +kernel)
 
 end Doppio.Bytes.Binary

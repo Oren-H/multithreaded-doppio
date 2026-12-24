@@ -54,7 +54,7 @@ def SpatH {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machi
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
       ConLecheX86.Prove.F5c.StackCells x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) ∗
-      ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)) ∗ R)
+      ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.pl (gh.sc.cur gh.vi)) ∗ R)
 
 theorem spat_hdr {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) (gh : Ghost V)
     (j d : Nat) (a : BitVec 64) (ha : gh.e.eb + BitVec.ofNat 64 (8 * gh.i) = a) (hj : j < 2 * gh.e.ews.length)
@@ -77,7 +77,7 @@ def FrZ {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machine
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
       memRegion x.lo ((t.regs.rsp.toBitVec - BitVec.ofNat 64 frame).toNat - 8 - x.lo.toNat) ∗
-      ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)) ∗ R)
+      ConLecheX86.F2.Flush.Promote.ScratchCells2 t.regs.r15.toBitVec x.pl (gh.sc.cur gh.vi)) ∗ R)
 
 theorem call_mem_zero {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData)
     (gh : Ghost V) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
@@ -140,7 +140,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
     (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us)
     (hA : AllStep V) (hCt : CtorsStep V) (hPj : ProjStep V)
     {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) : IndRegion V := by
-  intro x hsrc R ra t
+  intro x _ R ra t
   xenter hk
   have hpre' : Regs x t s := hpre
   obtain ⟨h14, h15, hsp, hdf, hal, hkept, hargs, hacc⟩ := hpre'
@@ -168,16 +168,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
       ⟨a1, a2.within (by simp only [zoneImg, BitVec.sub_self, BitVec.toNat_zero, List.length_take]; lia),
         a3, a4, a5, ConLecheX86.Prove.Store.wr_less a6.1 (by simp only [zoneImg, List.length_take]; lia), a6.2⟩
     exact hz.of_geom hinv.grow.len hinv.grow.tabs hinv.grow.keep
-  have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit (scrW x) := by
-    unfold ScratchAcc; rw [hlim]
-    by_cases hpl : x.pl ≤ x.img.us.length
-    · refine hsa.2.1.within ?_
-      rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
-      have := Nat.mod_le (8 * x.pl) (2 ^ 64)
-      simp only [scrW, List.length_drop]; lia
-    · have e : (scrW x).length = 0 := by simp only [scrW, List.length_drop]; lia
-      rw [e]; exact RdOK.zero _
-  have hscrP : ScratchAcc t.regs.r15.toBitVec x.pl (scrW x) := by rw [← hlim]; exact hscr
+  have hscr : ScratchAcc t.regs.r15.toBitVec gh.img.limit gh.sc.old := hinv.scr_acc hsa
   have hEW : WrOK gh.e.eb (8 * gh.e.ews.length) := (hea.of_geom hinv.geom).1
   have hcr0 := crec_at hinv (row_arm hinv hc ho) ho
   have hi6 : gh.i + 6 ≤ gh.e.ews.length := by have := hcr0.1; have := hinv.rep.et_le; lia
@@ -207,7 +198,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
   case hargs =>
     simp only [IndZ.listZ, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
-    refine ⟨?_, hzA, h32A, hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv.litres, hinv.scratch,
+    refine ⟨?_, hzA, h32A, hinv.imgok, hinv.vok, hinv.imgok.wf2, ⟨hBR.sb_lt, hinv.src_is⟩, hinv.litres, hinv.scratch,
       hinv.src_agree, ?_, hlvA, hlnA, ⟨hfit.1, ?_⟩, hinv.pads⟩
     · rw [setw_toNat]
       show ((halves gh.e.ews).getD (2 * (gh.i + 4)) 0).toNat = offAll gh
@@ -302,7 +293,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
     case hargs =>
       simp only [IndZ.listZ, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xnormt
-      refine ⟨?_, hzB, h32B, hinv1.imgok, hinv1.vok, hinv1.imgok.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv1.litres, hinv1.scratch,
+      refine ⟨?_, hzB, h32B, hinv1.imgok, hinv1.vok, hinv1.imgok.wf2, ⟨hBR.sb_lt, hinv1.src_is⟩, hinv1.litres, hinv1.scratch,
         hinv1.src_agree, ?_, hlvB, hlnB, ⟨hfit.1, ?_⟩, hinv1.pads⟩
       · rw [setw_toNat]
         show ((halves gh1.e.ews).getD (2 * (gh1.i + 4) + 1) 0).toNat = offCtors gh1
@@ -317,7 +308,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
       xnormt
       rw [hsp, h14, h15]
       exact ⟨hsaZ1, hva1'', hwlB, hSA48,
-        by show ScratchAcc t.regs.r15.toBitVec gh1.img.limit (scrW x); rw [hlim1]; exact hscrP⟩
+        hinv1.scr_acc hsa⟩
     case hstk =>
       xnormt
       rw [hsp]
@@ -472,7 +463,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
           simp only [projC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
           xnormt
           refine ⟨?_, hz, ConLecheX86.Prove.Cap16.TopInd.u32At_lt _ _ _, hinv2.imgok, hinv2.vok,
-            hinv2.imgok.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv2.litres, hinv2.scratch, hinv2.src_agree, ?_, hlvT, hbl,
+            hinv2.imgok.wf2, ⟨hBR.sb_lt, hinv2.src_is⟩, hinv2.litres, hinv2.scratch, hinv2.src_agree, ?_, hlvT, hbl,
             ⟨hfit.1, ?_⟩, hinv2.pads⟩
           · rw [setw_toNat]
             show ((halves gh2.e.ews).getD (2 * (gh2.i + 5)) 0).toNat = offTab gh2
@@ -487,7 +478,7 @@ theorem ind_region {V : Tables2} (hC : Callees V) (hC0 : Zero74.Callees0 V)
           xnormt
           rw [hsp, h14, h15]
           exact ⟨hsaZ2, hva2'', hwlT, hSA48,
-            by show ScratchAcc t.regs.r15.toBitVec gh2.img.limit (scrW x); rw [hlim2]; exact hscrP⟩
+            hinv2.scr_acc hsa⟩
         case hstk =>
           xnormt
           rw [hsp]

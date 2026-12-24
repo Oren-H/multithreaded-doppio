@@ -3,6 +3,7 @@ import ConLecheX86.F2.Prove.F9.IfaceWhole
 import ConLecheX86.F2.Compose.Bridge.DeclT
 import ConLecheX86.F2.Compose.Bridge.WTg
 import ConLecheX86.Compose.Values.PinsCIGeo
+import ConLecheX86.F2.Compose.Bridge.KeptNum
 
 open Kraken.X64
 
@@ -21,9 +22,9 @@ namespace ConLecheX86.F2.Compose.Values.PinsCIGeo
 theorem qcells_congr {T : Tables2} {x y : QX T} (hS : x.S = y.S) (hB : x.B = y.B) (himg : x.img = y.img)
     (htv : x.tv = y.tv) (he : x.e = y.e) (hf : x.f = y.f) (hlim : x.lim = y.lim) (hhs : x.hs = y.hs)
     (hgen : x.gen = y.gen) (hwb : x.wb = y.wb) (hws : x.ws = y.ws)
-    (hlr : x.lr = y.lr) : QCells x = QCells y := by
+    (hlr : x.lr = y.lr) (hnum : x.num = y.num) : QCells x = QCells y := by
   unfold QCells
-  rw [hS, hB, himg, htv, he, hf, hlim, hhs, hgen, hwb, hws, hlr]
+  rw [hS, hB, himg, htv, he, hf, hlim, hhs, hgen, hwb, hws, hlr, hnum]
 
 theorem cacheWordsQ_eq (n : Node) : cacheWordsQ2 n = ConLecheX86.F2.Prove.F7.cacheWords2 n := by
   unfold cacheWordsQ2 ConLecheX86.F2.Prove.F7.cacheWords2
@@ -33,11 +34,11 @@ theorem cacheWordsQ_eq (n : Node) : cacheWordsQ2 n = ConLecheX86.F2.Prove.F7.cac
 theorem wTGeom_two {i0 a b : StoreTImg} (h1 : wTGeom i0 a) (h2 : wTGeom i0 b) : wTGeom a b :=
   ⟨h2.1.trans h1.1.symm, h2.2.1.trans h1.2.1.symm, h2.2.2.trans h1.2.2.symm⟩
 
-/-- The kept tables with a new walk generation and memo words. -/
-def keptW' (k : KeptW) (gen : BitVec 32) (ws : List (BitVec 64)) : KeptW := { k with gen := gen, walk := ws }
+def keptW' (k : KeptW) (gen : BitVec 32) (ws : List (BitVec 64)) (num : ConLecheX86.F2.Prove.Walk.Wn.NumK) : KeptW :=
+  ConLecheX86.F2.Compose.Bridge.KeptNum.setNum { k with gen := gen, walk := ws } num.1 num.2
 
-theorem keptGeom_walk {k : KeptW} {gen : BitVec 32} {ws : List (BitVec 64)} (hl : ws.length = k.walk.length) :
-    keptGeomW k (keptW' k gen ws) :=
+theorem keptGeom_walk {k : KeptW} {gen : BitVec 32} {ws : List (BitVec 64)} {num : ConLecheX86.F2.Prove.Walk.Wn.NumK} (hl : ws.length = k.walk.length) :
+    keptGeomW k (keptW' k gen ws num) :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, hl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩
 
 variable [XHost]
@@ -69,12 +70,13 @@ def qxOf (i0 : StoreTImg) (S B : BitVec 64) (σ : St L2) (g : DG O) (env : Env) 
   ws := g.w.kept.walk
   lo := lo
   lr := g.w.kept.lr
+  num := g.w.kept.mem.num
 
 /-- A layout after a step: the store image, the tables image, the walk memo, the fuel word and the outer areas'
 ghost given; the environment image, the other kept tables, the H area and the limit word kept. -/
 def gNext (g : DG O) (img : StoreImg2) (tv : StoreTImg) (gen : BitVec 32) (ws : List (BitVec 64)) (f : Nat)
-    (o : O.O) : DG O :=
-  ⟨⟨img, tv, g.w.env, keptW' g.w.kept gen ws, g.w.hs⟩, g.lim, f, o⟩
+    (o : O.O) (num : ConLecheX86.F2.Prove.Walk.Wn.NumK) : DG O :=
+  ⟨⟨img, tv, g.w.env, keptW' g.w.kept gen ws num, g.w.hs⟩, g.lim, f, o⟩
 
 end View
 

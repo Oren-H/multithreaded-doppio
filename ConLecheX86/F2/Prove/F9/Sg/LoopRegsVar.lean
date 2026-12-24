@@ -185,7 +185,7 @@ theorem r_variant {T : Tables2} {W : BitVec 64} {k : Nat} (hk : XInfixAt code k)
           case hdf => rfl
           case hargs => exact ⟨hrep.wlen, hrep.wfit⟩
           case hacc =>
-            exact ⟨hq.2.2.2.2, hwS.sub 532 4 (by lia), RdOK.of_wr (hwS.sub 928 8 (by lia))⟩
+            exact ⟨hq.2.2.2.2.1, hwS.sub 532 4 (by lia), RdOK.of_wr (hwS.sub 928 8 (by lia))⟩
           case hstk =>
             exact hsa8.guard (slack := 0) (by have := hsa8.1; lia)
           case hend => intro _ _ _ h; exact h.elim

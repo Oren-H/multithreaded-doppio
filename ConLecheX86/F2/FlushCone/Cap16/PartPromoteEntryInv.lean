@@ -36,7 +36,7 @@ variable [XHost]
 are stated at it). -/
 def zoneSt {V : Tables2} (x : PromoArgs2 V) : Store := { x.stc with cap := x.pl }
 
-def entryGhostZ {V : Tables2} (x : PromoArgs2 V) : Ghost V where
+def entryGhostZ {V : Tables2} (x : PromoArgs2 V) (sc : Scr V) : Ghost V where
   st := zoneSt x
   img := zoneImg x
   vi := x.vi
@@ -44,6 +44,7 @@ def entryGhostZ {V : Tables2} (x : PromoArgs2 V) : Ghost V where
   V := x.fe.base
   rho := id
   i := x.ss
+  sc := sc
 
 structure EntryArgs {V : Tables2} (x : PromoArgs2 V) : Prop where
   below_scan : ∀ (k : Nat) (c : CInfoH) (o : Nat), x.fe.base.consts[k]? = some c →
@@ -118,9 +119,9 @@ theorem tableOfK_at {V : Tables2} {x : PromoArgs2 V} {k o : Nat} {c : CInfoH}
 
 theorem entry_inv {V : Tables2}
     (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us)
-    (x : PromoArgs2 V) (hZ : ZoneOK2 x) (hEB : EnvAtBoundary2 x) (harena : ArenaOK2 x.st x.img.us)
+    (x : PromoArgs2 V) (sc : Scr V) (hsc : SrcIs V x.st x.sb sc) (hold : sc.old = scrW x) (hZ : ZoneOK2 x) (hEB : EnvAtBoundary2 x) (harena : ArenaOK2 x.st x.img.us)
     (hpay : PayloadOK2 x.st x.img.us) (hwf2 : x.st.WF2) (hA : EntryArgs x) :
-    Inv x (entryGhostZ x) (fun _ c => c) (fun _ => []) := by
+    Inv x (entryGhostZ x sc) (fun _ c => c) (fun _ => []) := by
   have hwfZ : (zoneSt x).WF := hA.imgok.wf
   have hcut : (zoneImg x).us ++ scrW x = x.img.us := List.take_append_drop x.pl x.img.us
   have hsrc : ConLecheX86.Prove.Cap16.SrcAgree x.st (zoneSt x) x.sb := by
@@ -166,7 +167,7 @@ theorem entry_inv {V : Tables2}
       scan_hi := hZ.scan
       boundary := hEB.scan_at
       renamed_below := fun k c o hc ho hi h hh =>
-        renOK_low (gh := entryGhostZ x) rfl (hA.below_scan k c o hc ho hi h hh)
+        renOK_low (gh := entryGhostZ x sc) rfl (hA.below_scan k c o hc ho hi h hh)
       renamed_cur := by
         intro k c o _ _ _ h hh
         simp at hh
@@ -187,7 +188,9 @@ theorem entry_inv {V : Tables2}
       pads := ⟨hpadsZ.toN, hedgeZ⟩
       vok := hA.vok
       src_agree := hsrc
-      scratch := hscr
+      scratch := by rw [show (entryGhostZ x sc).sc.old = scrW x from hold]; exact hscr
+      src_is := hsc
+      sc_old := hold
       img_top := hA.imgok.top
       img_limit := rfl
       in_zone := hwfZ.top_le
@@ -218,7 +221,7 @@ theorem entry_inv {V : Tables2}
       tab_ren := by
         intro k c o hc ho hlt h4 h5 u hu
         rcases hlt with hlt | ⟨_, hm⟩
-        · exact renOK_low (gh := entryGhostZ x) rfl
+        · exact renOK_low (gh := entryGhostZ x sc) rfl
             (hA.below_scan_tab k c o _ hc ho hlt (tableOfK_at hc ho h4 h5) u hu)
         · exact absurd hm not_isMapH_id
       packed := tiles_cap hA.packed x.pl

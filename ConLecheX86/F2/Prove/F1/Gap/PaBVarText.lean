@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaBVar
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -17,13 +17,13 @@ def unreached : Program := ⸨prog|
   retq⸩
 
 /-- The code, and behind it the line that nothing reaches, are the text's. -/
-theorem code_eq_text : code ++ unreached = ConLecheX86.Text.Version30.fn.pa_bvar := by rfl
+theorem code_eq_text : code ++ unreached = ConLecheX86.Text.Version37.fn.pa_bvar := by rfl
 
 variable [XHost]
 
 /-- **`pa_bvar` meets its contract**: the text placed anywhere in any host program, when the code at `st_mk_bvar` meets `mkBVarVC V` with a reservation `dg` and `pa_gap` meets `gapC`; for every
 view `V` of the store's other tables. -/
-theorem pa_bvar_meetsG {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.pa_bvar k) (V : Tables2) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
+theorem pa_bvar_meetsG {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.pa_bvar k) (V : Tables2) {dg : Nat} (hdg : dg + 16 < 2 ^ 64)
     (hmk : (ConLecheX86.F2.Prove.Store.mkBVarVC V).Meets dg (Kraken.Labels.label! "st_mk_bvar")) (hgap : ConLecheX86.F2.Prove.F1.IdTail.gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) :
     (paBVarG V).Meets (dg + 16) (Kraken.Labels.label! "pa_bvar") :=
   meets_entry hdg fun x R ra t => r_entry (X86WP.XInfixAt.append_left (b := unreached) (code_eq_text ▸ hk)) V dg hdg hmk hgap x R ra t

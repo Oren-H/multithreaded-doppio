@@ -29,7 +29,7 @@ def FieldsOK2 (us : List (BitVec 32)) (h : Nat) : Node → Prop
   | .e (.sort u) => u64At us (h + 2) = pack u 0
   | .e (.const n us') => u64At us (h + 2) = pack n us'
   | .e (.fvar i ty) => u64At us (h + 2) = pack i ty
-  | .e (.bvar i) => u64At us (h + 2) = BitVec.ofNat 64 i
+  | .e (.bvar i) => u64At us (h + 2) = BitVec.ofNat 64 i ∧ us.getD (h + 1) 0 = -BitVec.ofNat 32 i
   | .e (.proj sn i e) => u64At us (h + 2) = pack sn e ∧ u64At us (h + 6) = BitVec.ofNat 64 i
   | .e (.strLit s) => u64At us (h + 2) = pack s 0
   | .e (.natLit v) => v < 2 ^ 64 → u64At us (h + 2) = BitVec.ofNat 64 v
@@ -309,18 +309,17 @@ structure SideOK (t : SideImg) : Prop where
   key_pos : ∀ i, i < t.n → t.slot i ≠ 0 → t.key i ≠ 0
   wrap : t.base.toNat + 8 * t.slots.length < 2 ^ 64
 
-/-- The dwords of T1M's bits: one bit for two units of an arena of `2 ^ 32` units (`2 ^ 28` bytes). -/
 def bitWords : Nat := 2 ^ 26
 
-/-- The bit of a handle: dword `h / 64`, bit `h / 2 % 32`. -/
-def bitAt (bs : List (BitVec 32)) (h : Nat) : Bool := (bs.getD (h / 64) 0#32).getLsbD (h / 2 % 32)
+def byteOf (w : BitVec 32) (j : Nat) : BitVec 8 := w.extractLsb' (8 * j) 8
 
-/-- The bits with a handle's set. -/
+def putByte (w : BitVec 32) (j : Nat) (b : BitVec 8) : BitVec 32 := (w &&& ~~~(255#32 <<< (8 * j))) ||| (b.setWidth 32 <<< (8 * j))
+
+def bitAt (bs : List (BitVec 32)) (h : Nat) : Bool := byteOf (bs.getD (h / 64) 0#32) (h / 16 % 4) != 0#8
+
 def setBit (bs : List (BitVec 32)) (h : Nat) : List (BitVec 32) :=
-  bs.set (h / 64) (bs.getD (h / 64) 0#32 ||| 1#32 <<< (h / 2 % 32))
+  bs.set (h / 64) (putByte (bs.getD (h / 64) 0#32) (h / 16 % 4) 1#8)
 
-/-- **What every function of T1M keeps**: a side table's facts, a node's path, and the bits: as many as the text reads, and
-**a key in the table has its bit**. A clear bit is a miss; nothing ever clears one. -/
 structure T1OK (t : SideImg) : Prop extends SideOK t where
   ord : t.ord = some ConLecheX86.Prove.Kept.Path.turn1
   bitLen : t.bits.length = bitWords

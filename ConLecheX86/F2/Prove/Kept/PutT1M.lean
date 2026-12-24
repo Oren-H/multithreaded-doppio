@@ -47,16 +47,12 @@ infer__pnew:
   addq $1, %rcx
   movq %rcx, 1560(%r14)⸩
 
-/-- `infer__pstore:` (11 instructions). -/
+/-- `infer__pstore:` (7 instructions). -/
 def p3 : Program := ⸨prog|
 infer__pstore:
   movl %ebx, %r10d
-  shrl $6, %r10d
-  movl %ebx, %ecx
-  shrl %ecx
-  movl $1, %r9d
-  shll %cl, %r9d
-  orl %r9d, -268435456(%r15,%r10,4)
+  shrl $4, %r10d
+  movb $1, -268435456(%r15,%r10)
   movl %eax, %ecx
   shlq $32, %rcx
   orq %rbx, %rcx
@@ -254,7 +250,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg
     rw [heq]
     refine done_of hsp hsaved hdf hra0 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
     all_goals first | rfl | (show _ = _ + 16#64; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | skip
-    rw [SP.word_val hbx hh hax2, hr8, hi, ← hstop', BitVec.ofNat_add_ofNat, bit_no hbx hh] at hm
+    rw [SP.word_val hbx hh hax2, hr8, hi, ← hstop', BitVec.ofNat_add_ofNat] at hm
     simp only [T1MCells, SideCells, SideImg.n, hbb, setBit] at hm ⊢
     rw [← hH2]
     xsep hm
@@ -272,7 +268,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (s0 : MachineData) {T : SideImg
     rw [heq]
     refine done_of hsp hsaved hdf hra0 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
     all_goals first | rfl | (show _ = _ + 16#64; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)) | skip
-    rw [SP.word_val hbx hh hax2, hr8, hi, ← hstop', bit_no hbx hh] at hm
+    rw [SP.word_val hbx hh hax2, hr8, hi, ← hstop'] at hm
     simp only [T1MCells, SideCells, SideImg.n, hbb, setBit] at hm ⊢
     rw [← hH2]
     xsep hm

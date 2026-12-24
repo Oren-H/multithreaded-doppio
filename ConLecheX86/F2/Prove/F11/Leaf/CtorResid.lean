@@ -112,7 +112,7 @@ theorem chk_tag {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {a i
 /-- A bvar node's index field (units `a + 2`, `a + 3`). -/
 theorem chk_word {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) {a i : Nat}
     (hv : st.viewE? a = some (.bvar i)) : u64At us (a + 2) = BitVec.ofNat 64 i :=
-  ConLecheX86.F2.Prove.F11.viewE_fields har hv
+  (ConLecheX86.F2.Prove.F11.viewE_fields har hv).1
 
 theorem chk_ok {st : Store} {us : List (BitVec 32)} (har : ArenaOK2 st us) (hwf : st.WF) {a : Nat}
     (hl : (st.viewE? a).isSome) {r : BitVec 64} {i : Nat} (hr : r.toNat = i)

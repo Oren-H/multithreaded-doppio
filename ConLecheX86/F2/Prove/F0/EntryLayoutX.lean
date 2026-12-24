@@ -224,9 +224,9 @@ theorem half_lo (a : BitVec 64) : (a ↦₆₄ 0#64) = (a ↦₃₂ 0#32) ∗ ((
 theorem half_one (a : BitVec 64) : (a ↦₆₄ 4294967296#64) = (a ↦₃₂ 0#32) ∗ ((a + 4#64) ↦₃₂ 1#32) := by
   rw [pointsTo64_halves]; rfl
 
-theorem cells_join (S W : BitVec 64) (M : LayoutMap.LMap) (inl L : Nat) : cellsAt S (writesJoinM M W inl L) =
+theorem cells_join (S W : BitVec 64) (M : LayoutMap.LMap) (inl L : Nat) : cellsAt S (writesXM M W inl L) =
     cellsAt S (writesBaseM M W inl L) ∗ ((S + 3880#64) ↦₆₄ (W + BitVec.ofNat 64 M.x2)) ∗ ((S + 3872#64) ↦₆₄ 4294967296#64) := by
-  unfold writesJoinM writesJoinB writesBaseM
+  unfold writesXM writesJoinB writesBaseM
   rw [ConLecheX86.Prove.F0.Layout.cellsAt_append, ConLecheX86.Prove.F0.Layout.cellsAt_append, ConLecheX86.Prove.F0.Layout.cellsAt_append]
   generalize cellsAt S (writesBaseB M W inl L) = A
   generalize cellsAt S stepWords = B
@@ -234,30 +234,30 @@ theorem cells_join (S W : BitVec 64) (M : LayoutMap.LMap) (inl L : Nat) : cellsA
   rw [sepConj_emp]
   exact (sepConj_assoc _ _ _).trans ((congrArg (A ∗ ·) (sepConj_comm _ _)).trans (sepConj_assoc _ _ _).symm)
 
-theorem offs_join : offsJoinM.Perm (offsBaseM ++ [3880, 3872]) := by decide +kernel
+theorem offs_join : offsXM.Perm (offsBaseM ++ [3880, 3872]) := by decide +kernel
 
-theorem olds_join (S : BitVec 64) (f : Nat → BitVec 64) : cellsAt S (offsJoinM.map fun o => (o, f o)) =
+theorem olds_join (S : BitVec 64) (f : Nat → BitVec 64) : cellsAt S (offsXM.map fun o => (o, f o)) =
     cellsAt S (offsBaseM.map fun o => (o, f o)) ∗ ((S + 3880#64) ↦₆₄ f 3880) ∗ ((S + 3872#64) ↦₆₄ f 3872) := by
   rw [ConLecheX86.Prove.F0.Layout.cellsAt_perm S (offs_join.map _), List.map_append, ConLecheX86.Prove.F0.Layout.cellsAt_append]
   show _ ∗ (((S + 3880#64) ↦₆₄ _) ∗ (((S + 3872#64) ↦₆₄ _) ∗ emp)) = _
   rw [sepConj_emp]
 
-theorem join_of_x {d : Nat} {e : Int64} (h : entryLayoutXC.Meets d e) : (entryLayoutJoinC).Meets d e := by
+theorem join_of_x {d : Nat} {e : Int64} (h : entryLayoutXC.Meets d e) : (entryLayoutXJoinC).Meets d e := by
   refine ConLecheX86.Prove.Env.InstallV.meets_refine_res h ?_
   intro x t m R hargs hacc hm
   obtain ⟨h1, h2, h3, h4, h5⟩ := hargs
   have e4 : t.noMem.regs.r14.toBitVec + 3872#64 + 4#64 = t.noMem.regs.r14.toBitVec + 3876#64 := by rw [BitVec.add_assoc]; rfl
   refine ⟨⟨x, 0#32, x.old 3880⟩, (t.noMem.regs.r14.toBitVec + 3872#64) ↦₃₂ 0#32, ent_eq ?_, ⟨h1, h2, h3⟩, hacc, ?_, fun s hr => hr, fun a s he => he⟩
-  · simp only [entryLayoutJoinC, entryLayoutXC, entryLayoutBaseC, x2Cells]
+  · simp only [entryLayoutXJoinC, entryLayoutXC, entryLayoutBaseC, x2Cells]
     rw [olds_join, show x.old 3872 = 0#64 from h4, half_lo, e4]
     exact swapA _ _ _ _ _ _
   · intro s hr
     refine ent_eq ?_
-    simp only [entryLayoutJoinC, entryLayoutXC, entryLayoutBaseC, x2Cells]
+    simp only [entryLayoutXJoinC, entryLayoutXC, entryLayoutBaseC, x2Cells]
     rw [cells_join, half_one, e4, h5]
     exact (swapA _ _ _ _ _ _).symm
 
 theorem entry_layout_x_meets {k : Nat} (hk : XInfixAt code k) (hel : entryLayoutBaseC.Meets 0 (Kraken.Labels.label! "entry_layout")) :
-    entryLayoutJoinC.Meets 16 (Kraken.Labels.label! "entry_layout_x") := join_of_x (entry_layout_x_meets_code hk hel)
+    entryLayoutXJoinC.Meets 16 (Kraken.Labels.label! "entry_layout_x") := join_of_x (entry_layout_x_meets_code hk hel)
 
 end ConLecheX86.F2.Prove.F0.EntryLayoutX

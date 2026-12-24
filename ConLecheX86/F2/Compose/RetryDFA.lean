@@ -57,7 +57,6 @@ theorem go_of [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {k0 k1 : Nat} {x : 
 noncomputable abbrev tiT [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] (b : CallArgs) := armTIAt ConLecheX86.F2.Compose.Supply.S5LawsAt.tiCMAt ConLecheX86.F2.Compose.Supply.S5LawsAt.tiAtF b
 
 set_option maxHeartbeats 1000000 in
-/-- **The memory between the two folds, at the supplier's parts.** -/
 theorem retry_DFA
     (DF : ∀ [XHost] (a : CallArgs), DeclFacts2 ((mapAtOf a).M.lim2 a.b.size))
     (DFA : ∀ [XHost] (a : CallArgs), DeclFacts2At (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size))
@@ -74,10 +73,10 @@ theorem retry_DFA
   have hs : SliceOk x.work x.wlen := hargs.1.2.2.2.2.2.2.2.2.1
   have htbl := ConLecheX86.F2.Compose.B.htrd_f2 (X := X) (hH := hX)
   refine retry_of X (fun hc hr => (partsInOfDFA (fun a => DF a) (fun a => DFA a) hEL (fun a => fold a) (F k0 k1 hc hr) (hfr2 k0 k1 hc hr)).parts) hc hr
-    (fun s => @reads_of X s k0 k1 x _ rfl rfl rfl rfl rfl rfl) (fun Q hY => @reads_of (X.narrow Q) (sign false) k0 k1 x _ rfl rfl rfl rfl rfl rfl) (fun q h => h.2.2.2) (fun q hq hEQ hI hb hel => ?_) hFH hs hacc.2.2.1 htbl hacc.2.2.2.1 hM hf hk hm h0
-  obtain ⟨n1, n2, n3, n4, n5, n6, n7⟩ := narrow_facts (X1 := X) hFH hb hel hs htbl hq hI hEQ.2.1 (sign false) (fun b => @ConLecheX86.F2.Compose.PinsM.ERec2 (X.narrow (part x q)) b)
-    (@tiT (X.narrow (part x q)) (sign false)) (@ConLecheX86.F2.Compose.Supply.S5LawsAt.roomZAt (X.narrow (part x q))) (@ConLecheX86.F2.Compose.Supply.ArenaAt.armArenaAt (X.narrow (part x q)) (sign false))
-    (@arm_top (X.narrow (part x q)) (sign false) x) (@arm_n (X.narrow (part x q)) (sign false) x hel)
-  exact @go_of (X.narrow (part x q)) (sign false) k0 k1 x _ rfl rfl rfl rfl hb hel hs n1 n2 n3 n4 n5 n6 n7
+    (@reads_of X (sign false) k0 k1 x _ rfl rfl rfl rfl rfl rfl) (fun Q hY b => @reads_of (X.narrow Q) (sign b) k0 k1 x _ rfl rfl rfl rfl rfl rfl) (fun q h => h.2.2.2) (fun b q hq hEQ hI hb hel => ?_) hFH hs hacc.2.2.1 htbl hacc.2.2.2.1 hM hf hk hm h0
+  obtain ⟨n1, n2, n3, n4, n5, n6, n7⟩ := narrow_facts (X1 := X) hFH hb hel hs htbl hq hI hEQ.2.1 (sign b) (fun b => @ConLecheX86.F2.Compose.PinsM.ERec2 (X.narrow (part x q)) b)
+    (@tiT (X.narrow (part x q)) (sign b)) (@ConLecheX86.F2.Compose.Supply.S5LawsAt.roomZAt (X.narrow (part x q))) (@ConLecheX86.F2.Compose.Supply.ArenaAt.armArenaAt (X.narrow (part x q)) (sign b))
+    (@arm_top (X.narrow (part x q)) (sign b) x) (@arm_n (X.narrow (part x q)) (sign b) x hel)
+  exact @go_of (X.narrow (part x q)) (sign b) k0 k1 x _ rfl rfl rfl rfl hb hel hs n1 n2 n3 n4 n5 n6 n7
 
 end ConLecheX86.F2.Compose.TopB

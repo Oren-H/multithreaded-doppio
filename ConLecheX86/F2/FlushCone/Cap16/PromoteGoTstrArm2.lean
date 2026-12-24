@@ -1,4 +1,5 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTstr2
+import ConLecheX86.F2.FlushCone.Cap16.MovedArm
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoEntry2
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLeafHelpCZ
 import ConLecheX86.F2.FlushCone.Cap16.ScratchCarry
@@ -76,13 +77,10 @@ theorem sat_open3o {α β γ : Type} {A B O F : SepProp} {φ : α → β → γ 
   exact ⟨a, b, c, hφ, Satisfies.mono (Entails.of_eq (by ac_rfl)) hm2⟩
 
 /-- A `∃∗`-factor with its pure part, closed from witnesses. -/
-theorem sat_close3 {α β γ : Type} {A B F : SepProp} {φ : α → β → γ → Prop} {C : α → β → γ → SepProp}
-    {m : Mem 64} (a : α) (b : β) (c : γ) (hφ : φ a b c) (hm : m ⊨ A ∗ B ∗ (C a b c ∗ F)) :
-    m ⊨ A ∗ B ∗ ((∃∗ a, ∃∗ b, ∃∗ c, ⌜φ a b c⌝ ∗ C a b c) ∗ F) :=
-  Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left
-    (Entails.trans (pure_intro hφ) (Entails.trans (sepExists_intro (P := fun c => ⌜φ a b c⌝ ∗ C a b c) c)
-      (Entails.trans (sepExists_intro (P := fun b => ∃∗ c, ⌜φ a b c⌝ ∗ C a b c) b)
-        (sepExists_intro (P := fun a => ∃∗ b, ∃∗ c, ⌜φ a b c⌝ ∗ C a b c) a))))))) hm
+theorem sat_close4 {α β γ δ : Type} {A B F : SepProp} {φ : α → β → γ → δ → Prop} {C : α → β → γ → δ → SepProp}
+    {m : Mem 64} (a : α) (b : β) (c : γ) (d : δ) (hφ : φ a b c d) (hm : m ⊨ A ∗ B ∗ (C a b c d ∗ F)) :
+    m ⊨ A ∗ B ∗ ((∃∗ a, ∃∗ b, ∃∗ c, ∃∗ d, ⌜φ a b c d⌝ ∗ C a b c d) ∗ F) :=
+  Satisfies.mono (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (fun h hh => ⟨a, b, c, d, (pure_intro hφ) h hh⟩)))) hm
 
 theorem any_frame {A R : SepProp} {m : Mem 64} (hm : m ⊨ A ∗ R) : m ⊨ anyHeap ∗ R :=
   Satisfies.mono (sepConj_mono_left (entails_anyHeap _)) hm
@@ -224,22 +222,24 @@ theorem lt_top_of_node {st : Store} (hwf : st.WF2) {h : Handle} {w : Node} (hn :
 theorem done4S {V : Tables2} {x : GoArgs V} {st1 st2 : Store} {img1 img2 : StoreImg2} {y : ByteArray} {h' : Handle}
     (hi : st1.internBC2 y = some (h', st2)) (hwf1 : st1.WF2) (hok1 : StoreImgOK2 st1 img1)
     (hgr : Grow2 img1 img2)
-    (hsok1 : ScratchOK x.src img1.us x.sus) (hsag1 : SrcAgree x.src st1 x.sb) (hlim1 : img1.limit ≤ x.sb)
+    (hsok1 : ScratchOK x.src img1.us x.old) (hsag1 : SrcAgree x.src st1 x.sb) (hlim1 : img1.limit ≤ x.sb)
     (hdecl1 : st1.decl = x.st.decl)
     (hnw1 : ∀ (h : Handle) (v : NodeN), st1.node? h = some (.n v) → x.st.node? h = none →
       ConLecheX86.F2.Prove.Env.nw img1.us h = 0)
     (hcz1 : CacheZero2 st1 img1.us x.st.top)
     (hpz1 : ConLecheX86.Model.Store.PadsOK2 st1 img1.us)
-    (hpk : ConLecheX86.Model.Store.PadsOK2 st1 img1.us → ConLecheX86.Model.Store.PadsOK2 st2 img2.us) :
-    ScratchOK x.src img2.us x.sus ∧ SrcAgree x.src st2 x.sb ∧ st2.decl = x.st.decl ∧
+    (hpk : ConLecheX86.Model.Store.PadsOK2 st1 img1.us → ConLecheX86.Model.Store.PadsOK2 st2 img2.us)
+    {sus1 : List (BitVec 32)} {h0 : Nat} (hma1 : Moved.Marks x.src st1 x.img.limit x.sb x.old sus1) (hke1 : Moved.KeepFrom x.img.limit h0 x.sus sus1) :
+    ScratchOK x.src img2.us x.old ∧ SrcAgree x.src st2 x.sb ∧ st2.decl = x.st.decl ∧
       (∀ (h : Handle) (v : NodeN), st2.node? h = some (.n v) → x.st.node? h = none →
         ConLecheX86.F2.Prove.Env.nw img2.us h = 0) ∧
-      CacheZero2 st2 img2.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st2 img2.us := by
+      CacheZero2 st2 img2.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st2 img2.us ∧
+      Moved.Marks x.src st2 x.img.limit x.sb x.old sus1 ∧ Moved.KeepFrom x.img.limit (h0 + 2) x.sus sus1 := by
   have hX : Ext st1 st2 := (Store.internC2_spec_WF2 (v := bytesNode y) hwf1 (ConLecheX86.Link.kidsOK_bytes st1 y) hi).2.1
   have hcz' := ConLecheX86.F2.Prove.Cap16.GoLeafArms.cz_old hwf1.toWF hok1 hgr hcz1
   refine ⟨ConLecheX86.F2.Prove.Cap16.Scratch.scratch_carry hsok1 hok1 hsag1 hlim1 hgr,
     ConLecheX86.Prove.Cap16.Scratch.srcAgree_ext hsag1 hX,
-    (ConLecheX86.F2.Prove.Cap16.GoLeafArms.decl_internC2 hi).trans hdecl1, ?_, ?_, hpk hpz1⟩
+    (ConLecheX86.F2.Prove.Cap16.GoLeafArms.decl_internC2 hi).trans hdecl1, ?_, ?_, hpk hpz1, Moved.Marks.internC2 (v := bytesNode y) hwf1.toWF hi hma1, hke1.mono (Nat.le_add_right _ _)⟩
   · intro h v hn2 hn0
     rcases nodeS_cases hi h with he | he
     · rw [he] at hn2
@@ -272,13 +272,13 @@ theorem copy_at {k : Nat} (hk : XInfixAt code k) :
     ∃ kc, XInfixAt ConLecheX86.F2.Prove.Cap16.Code.b_cap_promote_go__tstr_copy kc := by
   unfold code at hk
   exact ⟨_, infix_append_right (infix_append_left (infix_append_left (infix_append_left
-    (infix_append_left (infix_append_left (infix_append_left hk))))))⟩
+    (infix_append_left (infix_append_left (infix_append_left (infix_append_left hk)))))))⟩
 
 theorem mk_at {k : Nat} (hk : XInfixAt code k) :
     ∃ km, XInfixAt ConLecheX86.F2.Prove.Cap16.Code.b_cap_promote_go__tstr_mk km := by
   unfold code at hk
   exact ⟨_, infix_append_right (infix_append_left (infix_append_left (infix_append_left
-    (infix_append_left (infix_append_left hk)))))⟩
+    (infix_append_left (infix_append_left (infix_append_left hk))))))⟩
 
 /-! ## `st_intern_str` on bytes the caller owns: the lending -/
 
@@ -375,15 +375,24 @@ theorem r_tstr {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   obtain ⟨km, hkm⟩ := mk_at hk
   xenter hk
   obtain ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hra, hlim⟩, hbx, harm⟩ := hpre
-  have harm' : ∃ nd, x.src.node? t.regs.rdi.toBitVec.toNat = some nd ∧ tagOf nd = 28 := harm
-  obtain ⟨nd, hnd, htag⟩ := harm'
-  obtain ⟨⟨hok, hvok, hwf, hsb32, hlr, hsok, hsag, hlimsb, hdi32, hsbdi, hditop, hsome, hfit, hpz⟩, hdin⟩ :=
+  have harm' : ∃ nd, x.src.node? t.regs.rdi.toBitVec.toNat = some nd ∧ tagOf nd = 28 ∧
+      Moved.Whole x.img.limit x.old x.sus t.regs.rdi.toBitVec.toNat nd := harm
+  obtain ⟨nd, hnd, htag, hwh⟩ := harm'
+  obtain ⟨⟨hok, hvok, hwf, hsb32, hlr, hsok, hsag, hlimsb, hdi32, hsbdi, hditop, hsome, hfit, hpz, hma0⟩, hdin⟩ :=
     id hargs
   obtain ⟨hsa, hva, hSA, hsca⟩ := id hacc
   have hwfS : x.src.WF2 := hsok.1
   have hll : x.img.us.length = x.img.limit := ConLecheX86.F2.Prove.Cap16.GoEntry.len_limit hok
   obtain ⟨str, rfl⟩ := str_of_tag hwfS.toWF hnd htag
   obtain ⟨hw1, hwlen, hws32, hh1, hhtop, hws⟩ := str_words hwfS hsok.2.1 hnd
+  have hsz : str.data.toList.length = str.size := Array.length_toList
+  have hJ := hwh.join hll (Nat.le_trans hlimsb hsbdi)
+  rw [units_bytes, ← hsz] at hJ
+  rw [show (x.img.us ++ x.old).length = (x.img.us ++ x.sus).length by rw [List.length_append, List.length_append, hma0.len]] at hwlen hws32
+  replace hw1 : u64At (x.img.us ++ x.sus) (t.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 str.data.toList.length := by
+    unfold u64At at hw1 ⊢
+    rw [hJ _ (by lia) (by lia), hJ _ (by lia) (by lia)]
+    exact hw1
   have hT := t.regs.rsp.toBitVec.isLt
   have hslk : x.lo.toNat + 331776 ≤ x.lim.toNat := by
     have := hfit.1; simp only [ConLecheX86.Prove.F7.cStackSlack] at this; lia
@@ -443,7 +452,9 @@ theorem r_tstr {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
       have hj : (4 * t.regs.rdi.toBitVec.toNat + 16 + i) / 4 < (x.img.us ++ x.sus).length := by lia
       have e1 : (4 * t.regs.rdi.toBitVec.toNat + 16 + i) / 4 = t.regs.rdi.toBitVec.toNat + 4 + i / 4 := by lia
       have e2 : (4 * t.regs.rdi.toBitVec.toNat + 16 + i) % 4 = i % 4 := by lia
-      rw [← str_byte hwfS hsok.2.1 hnd i hi, ← e1, ← e2]
+      rw [← str_byte hwfS hsok.2.1 hnd i hi, ← e1, ← e2,
+        ← show (x.img.us ++ x.sus).getD ((4 * t.regs.rdi.toBitVec.toNat + 16 + i) / 4) 0#32 = (x.img.us ++ x.old).getD ((4 * t.regs.rdi.toBitVec.toNat + 16 + i) / 4) 0#32 from
+          hJ _ (by lia) (by lia)]
       refine rd_byteU (4 * t.regs.rdi.toBitVec.toNat + 16 + i) rd_swap hj ?_
       apply BitVec.eq_of_toNat_eq
       simp only [BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]
@@ -508,12 +519,13 @@ theorem r_tstr {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
             by xn hbp, by xn h12, by xn h13, by xn h14, by xn h15, rfl, hKt, hal,
             hargs, hacc, hra, hlim⟩, internB_lt32 hwf hi⟩
         · simp only [OutMem, GoDone]
-          obtain ⟨d1, d2, d3, d4, d5, d6⟩ := done4S (x := x) hi hwf hok hgr' hsok hsag hlimsb rfl
+          obtain ⟨d1, d2, d3, d4, d5, d6, d7, d8⟩ := done4S (x := x) hi hwf hok hgr' hsok hsag hlimsb rfl
             (fun _ _ h1 h0 => by rw [h1] at h0; cases h0)
-            (ConLecheX86.F2.Prove.Cap16.GoLeafArms.cacheZero_refl x.st x.img.us) hpz hpk'
-          refine sat_close3 st' img' vi' ⟨promoted_internB hwf hnd hi, hok', hvok',
+            (ConLecheX86.F2.Prove.Cap16.GoLeafArms.cacheZero_refl x.st x.img.us) hpz hpk' hma0
+            (Moved.KeepFrom.refl x.img.limit t.regs.rdi.toBitVec.toNat x.sus)
+          refine sat_close4 st' img' vi' x.sus ⟨promoted_internB hwf hnd hi, hok', hvok',
             by rw [← h14]; exact hva', hgr', ConLecheX86.F2.Prove.Cap16.GoLeafArms.litRes_internC2 hi hlr,
-            d1, d2, d3, d4, d5, d6⟩ ?_
+            d1, d2, d3, d4, d5, d6, d7, d8⟩ ?_
           simp only [GoArgs.cells, StoreCells2, ConLecheX86.Prove.F7.LimitCell]
           rw [← h14, ← h15]
           refine Satisfies.mono (cells_last2 (area_merge x.lo

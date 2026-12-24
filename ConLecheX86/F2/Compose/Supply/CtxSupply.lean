@@ -1,17 +1,16 @@
 import ConLecheX86.F2.Compose.Bridge.CtxKnotM
+import ConLecheX86.F2.Compose.Supply.CtxCloseSupply
+import ConLecheX86.F2.Compose.Supply.CtxGnSupply
 import ConLecheX86.Compose.Supply.PartFields
 import ConLecheX86.F2.Compose.Bridge.B11Makers
 import ConLecheX86.F2.Compose.Bridge.DeclTKeep
 import ConLecheX86.F2.Compose.Bridge.WalkWk
 import ConLecheX86.F2.Compose.Supply.CallsMakers
 import ConLecheX86.F2.Prove.Ctx.CtxOpenMeets
-import ConLecheX86.F2.Prove.Ctx.PlaceMeets
 import ConLecheX86.F2.Prove.Store.GenMkFull2
 import ConLecheX86.F2.Prove.View.CtxFreeM
 import ConLecheX86.F2.Compose.Supply.Abs
 import ConLecheX86.F2.Compose.Placed3.New
-import ConLecheX86.F2.Prove.Walk.CtxClose
-import ConLecheX86.F2.Prove.Walk.CtxGoMeets
 import ConLecheX86.F2.Prove.F7.CtxK
 import ConLecheX86.F2.Prove.Walk.CtxCodeText
 
@@ -25,8 +24,8 @@ open ConLecheX86.Compose.Supply (cNeed cNeed_slack)
 
 namespace ConLecheX86.F2.Compose.Supply.CtxSupply
 
-abbrev C3 : Program := ConLecheX86.Text.Version30.code
-abbrev RO : Program := ConLecheX86.Text.Version30.rodata
+abbrev C3 : Program := ConLecheX86.Text.Version37.code
+abbrev RO : Program := ConLecheX86.Text.Version37.rodata
 
 /-- The knot's view over the map. -/
 abbrev KVm [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) : ConLecheX86.F2.Prove.F7.KView :=
@@ -34,45 +33,20 @@ abbrev KVm [XHost] (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2} (L :
 
 variable {V : ConLecheX86.F2.Compose.Views}
 
-/-- **`ctx_close`'s native contract at the bridge's view**, from the placements. -/
-theorem ctxClose_native [XHost] [ConLecheX86.F2.Prove.Store.MkApp.FarOK] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.ctx k)
-    {kap kla kpi kbv kle kpr kwr : Nat}
-    (hap : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_app kap)
-    (hla : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lam kla)
-    (hpi : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_pi kpi)
-    (hbv : XInfixAt ConLecheX86.Text.F2.fn.st_mk_bvar kbv)
-    (hle : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_let kle)
-    (hpr : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_proj kpr)
-    (hwr : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap kwr) (st0 : Store) (vi0 : StoreTImg) (dd : Nat) :
-    (ConLecheX86.F2.Prove.Walk.ctxCloseC (ConLecheX86.F2.Compose.Bridge.AbsKnot.viewA vi0 st0) 0 dd).Meets
-      (dd + 16) (Kraken.Labels.label! "ctx_close") :=
-  have hk2 : XInfixAt (ConLecheX86.F2.Prove.Walk.CtxCode.code ++ ConLecheX86.F2.Prove.Ctx.PlaceCode.code) k := by
-    rw [ConLecheX86.F2.Prove.Walk.CtxCode.code_eq_text]; exact hk
-  have hk' : XInfixAt ConLecheX86.F2.Prove.Walk.CtxCode.code k := hk2.append_left
-  have cal := ConLecheX86.F2.Compose.Supply.Abs.callees vi0 st0 hap hla hpi hbv hle hpr hwr
-  ConLecheX86.F2.Prove.Walk.CtxClose.ctxClose_meets hk'
-    (ConLecheX86.F2.Prove.Walk.CtxGo.ctxGo_meets hk' _ 0 cal.keep cal.decl cal.app cal.lam cal.pi cal.bvar cal.letE cal.proj
-      (ConLecheX86.F2.Prove.Ctx.ctx_place_meets hk2.append_right) dd) cal.wrap
-
-/-- **`ctx_close` at the map's knot view**, with any stack need from 16 bytes on. -/
-theorem ctxClose_c3N {nd : Nat} (hnd : 16 ≤ nd) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ∀ [XHost], ConLecheX86.F2.Prove.View.WholeLaws V.L2) :
+/-- **`ctx_close` at the map's knot view**, with any stack need from 48 bytes on. -/
+theorem ctxClose_c3N {nd : Nat} (hnd : 48 ≤ nd) (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ∀ [XHost], ConLecheX86.F2.Prove.View.WholeLaws V.L2) :
     ∀ [XHost] [HostOf C3 RO], (ConLecheX86.F2.Prove.F7.ctxCloseC (KVm M L) nd).Meets 0 (Kraken.Labels.label! "ctx_close") := by
   intro _ _
-  obtain ⟨_, hk⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_ctx
-  obtain ⟨_, hap⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
-  obtain ⟨_, hla⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
-  obtain ⟨_, hpi⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
-  obtain ⟨_, hbv⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
-  obtain ⟨_, hle⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_let
-  obtain ⟨_, hpr⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
-  obtain ⟨_, hwr⟩ := HostOf.placed (ro := RO) ConLecheX86.F2.Compose.Placed3.inf3_walk_wrap
-  exact ConLecheX86.F2.Compose.Bridge.CtxKnotM.ctxCloseK_of_native M L (dm := 0) hnd
-    ConLecheX86.F2.Compose.Supply.Abs.dm0_slack48
-    (fun st0 vi0 dd => ctxClose_native hk hap hla hpi hbv hle hpr hwr st0 vi0 dd)
+  exact ConLecheX86.F2.Compose.Supply.CtxCloseSupply.ctxClose_c3G ConLecheX86.F2.Compose.Supply.CtxGnSupply.gnCal_c3 hnd M L
+
+def closeNeed : Nat := 64
+
+theorem closeNeed_slack : closeNeed + 512 ≤ ConLecheX86.Prove.F7.cStackSlack := by
+  simp only [closeNeed, ConLecheX86.Prove.F7.cStackSlack]; lia
 
 /-- **`ctx_close` at the map's knot view.** -/
 theorem ctxClose_c3M (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (L : ∀ [XHost], ConLecheX86.F2.Prove.View.WholeLaws V.L2) :
-    ∀ [XHost] [HostOf C3 RO], (ConLecheX86.F2.Prove.F7.ctxCloseC (KVm M L) cNeed).Meets 0 (Kraken.Labels.label! "ctx_close") := by
+    ∀ [XHost] [HostOf C3 RO], (ConLecheX86.F2.Prove.F7.ctxCloseC (KVm M L) closeNeed).Meets 0 (Kraken.Labels.label! "ctx_close") := by
   intro _ _
   exact ctxClose_c3N (by decide) M L
 

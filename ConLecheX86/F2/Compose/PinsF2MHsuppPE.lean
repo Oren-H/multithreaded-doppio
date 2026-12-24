@@ -263,7 +263,7 @@ theorem lgLocal_le (inl : Nat) : ConLecheX86.F2.Prove.F0.LayoutJoinM.lgLocal inl
 
 /-- **The kept memo field's cells at their entry image** lie in the call's region: the eight words of the
 state block, both tables' words inside the map's INST area `(inst, 16 * 2 ^ sideMaxLog)`, the second right
-after the first, the third table's inside its area `(2490368, 147456)`, the tags' bytes, the numbered walk's table and the free range's tenants' cells
+after the first, the third table's inside its area `(2490368, 151552)`, the tags' bytes, the numbered walk's table and the free range's tenants' cells
 inside the free range `(276824064, 58720256)` and the two tables' areas `(W_WSC, C_WSC_BYTES)`, `(W_LLQ, C_LLQ_BYTES)`, areas of the map. -/
 theorem tbl_supp [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : ElOK a) (hB : BootOK a)
     (hS : SliceOk a.work a.wlen) (inl : Nat) :
@@ -285,8 +285,11 @@ theorem tbl_supp [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : 
   have hFR := ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw (code := code) (ro := ro) (k0 := k0) (k1 := k1)
     hok hB hS 276824064 58720256 (by decide)
     (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])
+  have hWKA := ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw (code := code) (ro := ro) (k0 := k0) (k1 := k1)
+    hok hB hS ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA ConLecheX86.Hand.Prove.F0.WkLayout.C_WKA_BYTES (by decide)
+    (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])
   have hLOW := ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw (code := code) (ro := ro) (k0 := k0) (k1 := k1)
-    hok hB hS 2490368 147456 (by decide)
+    hok hB hS 2490368 151552 (by decide)
     (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])
   have hWSC := ConLecheX86.F2.Compose.PinsM.Areas.area_rgKw (code := code) (ro := ro) (k0 := k0) (k1 := k1)
     hok hB hS ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES (by decide)
@@ -344,6 +347,10 @@ theorem tbl_supp [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : 
     hok hB hS ConLecheX86.Hand.Prove.F0.CellsLayout.W_HOT ConLecheX86.Hand.Prove.F0.CellsLayout.C_HOT_BYTES (by decide)
     (Nat.le_trans (by decide) ((mapOf_is hok).ok.inside (276824064, 58720256)
       (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])))
+  have hWK1 := ConLecheX86.F2.Compose.PinsM.Areas.range_rgKw (code := code) (ro := ro) (k0 := k0) (k1 := k1)
+    hok hB hS 58265728 262144 (by decide)
+    (Nat.le_trans (by decide) ((mapOf_is hok).ok.inside (276824064, 58720256)
+      (by simp only [areas, fixedAreas, List.mem_append, List.mem_cons, true_or, or_true])))
   have hLAT := ConLecheX86.F2.Compose.PinsM.Areas.range_rgKw (code := code) (ro := ro) (k0 := k0) (k1 := k1)
     hok hB hS ConLecheX86.Hand.Prove.F0.CellsLayout.W_LATER ConLecheX86.Hand.Prove.F0.CellsLayout.C_LATER_BYTES (by decide)
     (Nat.le_trans (by decide) ((mapOf_is hok).ok.inside (276824064, 58720256)
@@ -355,51 +362,57 @@ theorem tbl_supp [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : 
     pow_mono hlg
   have hsplit : ∀ x b d : BitVec 64, x - b = (x - (b + d)) + d := by
     intro x b d
-    ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
+    bv_omega
   unfold ConLecheX86.F2.Prove.Kept.MemoTable.tblAll ConLecheX86.F2.Prove.Kept.MemoTable.tblCells
-    ConLecheX86.F2.Prove.Kept.MemoTable.tbl1Cells ConLecheX86.F2.Prove.Kept.MemoTable.tbl2Cells ConLecheX86.F2.Prove.Kept.MemoTable.tbl3Cells ConLecheX86.F2.Prove.Kept.MemoTable.tagCells ConLecheX86.F2.Prove.Kept.MemoTable.tblRest
+    ConLecheX86.F2.Prove.Kept.MemoTable.tbl1Cells ConLecheX86.F2.Prove.Kept.MemoTable.tbl2Cells ConLecheX86.F2.Prove.Kept.MemoTable.tbl3Cells ConLecheX86.F2.Prove.Kept.MemoTable.tagCells ConLecheX86.Hand.Kept.WkTab.doorCells ConLecheX86.Hand.Kept.WkTab.doorReg ConLecheX86.F2.Prove.Kept.MemoTable.tblRest
     ConLecheX86.F2.Prove.Walk.Wn.NumCells
   dsimp only [ConLecheX86.Hand.KeptTblEntry.tblEntry]
   refine supp_sepConj (supp_sepConj
-      (supp_sepConj (sw64 hB hS 920 (by lia) (by lia) (by lia) _) <|
-        supp_sepConj (sw64 hB hS 3584 (by lia) (by lia) (by lia) _) <|
-        supp_sepConj (sw64 hB hS 3592 (by lia) (by lia) (by lia) _) ?_)
-      (supp_sepConj (supp_sepConj (sw64 hB hS 3600 (by lia) (by lia) (by lia) _) <|
-        supp_sepConj (sw64 hB hS 3608 (by lia) (by lia) (by lia) _) ?_) <|
+      (supp_sepConj (sw64 hB hS 920 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw64 hB hS 3584 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw64 hB hS 3592 (by omega) (by omega) (by omega) _) ?_)
+      (supp_sepConj (supp_sepConj (sw64 hB hS 3600 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw64 hB hS 3608 (by omega) (by omega) (by omega) _) ?_) <|
         supp_sepConj ?_ <|
-        supp_sepConj (supp_sepConj (sw64 hB hS 3616 (by lia) (by lia) (by lia) _) <|
-          supp_sepConj (sw64 hB hS 3624 (by lia) (by lia) (by lia) _) <|
+        supp_sepConj (supp_sepConj (sw64 hB hS 3616 (by omega) (by omega) (by omega) _) <|
+          supp_sepConj (sw64 hB hS 3624 (by omega) (by omega) (by omega) _) <|
           supp_sepConj (supp_memRegion _ _ fun x b hx => hFR x b ?_) (supp_memRegion _ _ fun x b hx => hFR x b ?_)) <|
-        supp_sepConj (sw32 hB hS 3640 (by lia) (by lia) (by lia) _) <|
-        supp_sepConj (sw32 hB hS 3644 (by lia) (by lia) (by lia) _) <|
-        supp_sepConj (sw64 hB hS 3648 (by lia) (by lia) (by lia) _) ?_))
-    (supp_sepConj (sw64 hB hS 640 (by lia) (by lia) (by lia) _)
+        supp_sepConj (supp_sepConj (supp_sepConj (supp_memRegion _ _ (sw_rgKw hB hS 3920 12 (by omega) (by omega) (by omega))) <| supp_sepConj (supp_memRegion _ _ (sw_rgKw hB hS 3992 8 (by omega) (by omega) (by omega))) <| supp_sepConj (supp_memRegion _ _ (sw_rgKw hB hS 4008 12 (by omega) (by omega) (by omega))) (supp_memRegion _ _ (sw_rgKw hB hS 4024 8 (by omega) (by omega) (by omega)))) (supp_memRegion _ _ (sw_rgKw hB hS 4020 4 (by omega) (by omega) (by omega)))) <|
+        supp_sepConj (sw32 hB hS 3640 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw32 hB hS 3644 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw64 hB hS 3648 (by omega) (by omega) (by omega) _) ?_))
+    (supp_sepConj (sw64 hB hS 640 (by omega) (by omega) (by omega) _)
       (ConLecheX86.Hand.Kept.FrSupp.frCells_supp_entry (Wof a) _ _ _ _ _ hFR
-        (sw_rgKw hB hS 3632 8 (by lia) (by lia) (by lia)) hWSC hLLQ
-        (sw_rgKw hB hS 1576 8 (by lia) (by lia) (by lia))
-        (sw_rgKw hB hS 1584 8 (by lia) (by lia) (by lia)) hPWM
-        (sw_rgKw hB hS 680 8 (by lia) (by lia) (by lia))
-        (sw_rgKw hB hS 688 8 (by lia) (by lia) (by lia))
+        (sw_rgKw hB hS 3632 8 (by omega) (by omega) (by omega)) hWSC hLLQ
+        (sw_rgKw hB hS 1576 8 (by omega) (by omega) (by omega))
+        (sw_rgKw hB hS 1584 8 (by omega) (by omega) (by omega)) hPWM
+        (sw_rgKw hB hS 680 8 (by omega) (by omega) (by omega))
+        (sw_rgKw hB hS 688 8 (by omega) (by omega) (by omega))
         (fun x b hx => hXSA x b (by rw [hxsz] at hx; exact hx)) hXC hXM
         (fun o ho => by
-          have ho' : 3744 ≤ o ∧ o ≤ 3848 := by simp only [ConLecheX86.Hand.Kept.HmW.offs, List.mem_cons, List.not_mem_nil, or_false] at ho; lia
-          exact sw_rgKw hB hS o 8 (by lia) (by lia) (by lia))
-        (sw_rgKw hB hS 3672 8 (by lia) (by lia) (by lia))
-        (sw_rgKw hB hS 3680 8 (by lia) (by lia) (by lia))
-        (sw_rgKw hB hS 3656 8 (by lia) (by lia) (by lia))
-        (sw_rgKw hB hS 3664 8 (by lia) (by lia) (by lia))
-        (sw_rgKw hB hS 3712 8 (by lia) (by lia) (by lia)) hPLC
-        (sw_rgKw hB hS 3688 8 (by lia) (by lia) (by lia)) hASK hRKT hHOT
-        (sw_rgKw hB hS 3856 8 (by lia) (by lia) (by lia)) (sw_rgKw hB hS 3864 8 (by lia) (by lia) (by lia)) hHOM hLAT
-        (sw_rgKw hB hS 3888 4 (by lia) (by lia) (by lia))))
+          have ho' : 3744 ≤ o ∧ o ≤ 3848 := by simp only [ConLecheX86.Hand.Kept.HmW.offs, List.mem_cons, List.not_mem_nil, or_false] at ho; omega
+          exact sw_rgKw hB hS o 8 (by omega) (by omega) (by omega))
+        (sw_rgKw hB hS 3672 8 (by omega) (by omega) (by omega))
+        (sw_rgKw hB hS 3680 8 (by omega) (by omega) (by omega))
+        (sw_rgKw hB hS 3656 8 (by omega) (by omega) (by omega))
+        (sw_rgKw hB hS 3664 8 (by omega) (by omega) (by omega))
+        (sw_rgKw hB hS 3712 8 (by omega) (by omega) (by omega)) (sw_rgKw hB hS 4000 8 (by omega) (by omega) (by omega)) (sw_rgKw hB hS 3976 8 (by omega) (by omega) (by omega)) hPLC
+        (fun x b hx => hLOW x b (by
+          rw [hsplit x (Wof a + BitVec.ofNat 64 2490368) 147456#64, BitVec.toNat_add,
+            show Wof a + BitVec.ofNat 64 2490368 + 147456#64 = Wof a + 2637824#64 by rw [BitVec.add_assoc]; rfl]
+          simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
+          omega))
+        (sw_rgKw hB hS 3688 8 (by omega) (by omega) (by omega)) hASK hRKT hHOT
+        (sw_rgKw hB hS 3856 8 (by omega) (by omega) (by omega)) (sw_rgKw hB hS 3864 8 (by omega) (by omega) (by omega)) hHOM hLAT
+        (sw_rgKw hB hS 3888 4 (by omega) (by omega) (by omega))))
   ·
-    refine supp_words64 _ _ (by rw [List.length_replicate]; lia) fun x b hx => hIN x b ?_
+    refine supp_words64 _ _ (by rw [List.length_replicate]; omega) fun x b hx => hIN x b ?_
     rw [List.length_replicate] at hx
     change (x - (Wof a + BitVec.ofNat 64 (mapOf a).inst)).toNat <
       8 * 2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl at hx
-    lia
+    omega
   ·
-    refine supp_words64 _ _ (by rw [List.length_replicate]; lia) fun x b hx => hIN x b ?_
+    refine supp_words64 _ _ (by rw [List.length_replicate]; omega) fun x b hx => hIN x b ?_
     rw [List.length_replicate] at hx
     change (x - (Wof a + BitVec.ofNat 64 (mapOf a).inst +
         BitVec.ofNat 64 (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl * 8))).toNat <
@@ -407,35 +420,61 @@ theorem tbl_supp [Host] {code ro : Program} {k0 k1 : Nat} {a : CallArgs} (hok : 
     have hd : (BitVec.ofNat 64 (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl * 8)).toNat =
         2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl * 8 := by
       rw [BitVec.toNat_ofNat]
-      exact Nat.mod_eq_of_lt (by lia)
+      exact Nat.mod_eq_of_lt (by omega)
     rw [hsplit x (Wof a + BitVec.ofNat 64 (mapOf a).inst)
       (BitVec.ofNat 64 (2 ^ ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM (mapOf a) inl * 8)),
-      BitVec.toNat_add, hd, Nat.mod_eq_of_lt (by lia)]
-    lia
+      BitVec.toNat_add, hd, Nat.mod_eq_of_lt (by omega)]
+    omega
   ·
-    refine supp_words64 _ _ (by rw [List.length_replicate, ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS_eq]; lia)
+    refine supp_words64 _ _ (by rw [List.length_replicate, ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS_eq]; omega)
       fun x b hx => hLOW x b ?_
     rw [List.length_replicate, ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS_eq] at hx
     change (x - (Wof a + BitVec.ofNat 64 2490368)).toNat < 8 * 18432 at hx
-    lia
+    omega
   ·
     rw [hsplit x (Wof a + BitVec.ofNat 64 276824064) 4096#64, BitVec.toNat_add,
       show Wof a + BitVec.ofNat 64 276824064 + 4096#64 = Wof a + 276828160#64 by rw [BitVec.add_assoc]; rfl]
     simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-    lia
+    omega
   ·
     rw [hsplit x (Wof a + BitVec.ofNat 64 276824064) 528384#64, BitVec.toNat_add,
       show Wof a + BitVec.ofNat 64 276824064 + 528384#64 = Wof a + 277352448#64 by rw [BitVec.add_assoc]; rfl]
     simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-    lia
+    omega
   ·
-    have hl : (ConLecheX86.F2.Prove.Walk.Wn.numEntry).1.wn.length = 262144 := List.length_replicate
-    refine supp_words64 _ _ (by rw [hl]; lia) fun x b hx => hFR x b ?_
-    rw [hl] at hx
-    rw [hsplit x (Wof a + BitVec.ofNat 64 276824064) 2097152#64, BitVec.toNat_add,
-      show Wof a + BitVec.ofNat 64 276824064 + 2097152#64 = Wof a + ConLecheX86.F2.Prove.Walk.Wn.oWn by rw [BitVec.add_assoc]; rfl]
-    simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
-    lia
+    have hl : (ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (mapOf a) (Wof a))).1.wn.length = 262144 := List.length_replicate
+    refine supp_sepConj (supp_words64 _ _ (by rw [hl]; omega) fun x b hx => hFR x b ?_) ?_
+    · rw [hl] at hx
+      rw [hsplit x (Wof a + BitVec.ofNat 64 276824064) 2097152#64, BitVec.toNat_add,
+        show Wof a + BitVec.ofNat 64 276824064 + 2097152#64 = Wof a + ConLecheX86.F2.Prove.Walk.Wn.oWn by rw [BitVec.add_assoc]; rfl]
+      simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
+      omega
+    ·
+      have ht : (ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (mapOf a) (Wof a))).1.wk.tab.length = ConLecheX86.Hand.Kept.WkTab.wkWords := List.length_replicate
+      have h1 : 8 * ((ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (mapOf a) (Wof a))).1.wk.tab.take (2 * ConLecheX86.Hand.Kept.WkTab.wkFront)).length = 262144 := by rw [List.length_take, ht]; decide
+      have hw : 8 * ((ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (mapOf a) (Wof a))).1.wk.tab.drop (2 * ConLecheX86.Hand.Kept.WkTab.wkFront)).length = 134217728 := by rw [List.length_drop, ht]; decide
+      have hn : 8 * (ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (mapOf a) (Wof a))).1.wk.nodes.length = 134742016 := by rw [show (ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (mapOf a) (Wof a))).1.wk.nodes.length = ConLecheX86.Hand.Kept.WkTab.wkNodes from List.length_replicate]; decide
+      rw [ConLecheX86.Hand.Prove.F0.WkLayout.wka_num] at hWKA
+      unfold ConLecheX86.Hand.Kept.WkTab.WkCells ConLecheX86.Hand.Kept.WkTab.wkHints
+      refine supp_sepConj (supp_sepConj (sw32 hB hS 3896 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw32 hB hS 3900 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw64 hB hS 96 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw64 hB hS 3936 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw64 hB hS 3944 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw32 hB hS 3912 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw32 hB hS 3904 (by omega) (by omega) (by omega) _) <|
+        supp_sepConj (sw32 hB hS 3908 (by omega) (by omega) (by omega) _) (supp_words64 _ _ (by rw [hn]; decide) fun x b hx => hWKA x b ?_)) <|
+        supp_sepConj (supp_words64 _ _ (by rw [h1]; decide) fun x b hx => hWK1 x b (by rw [h1] at hx; exact hx)) (supp_words64 _ _ (by rw [hw]; decide) fun x b hx => hWKA x b ?_)
+      · rw [hn] at hx
+        rw [hsplit x (Wof a + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA) 518144#64, BitVec.toNat_add,
+          show Wof a + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA + 518144#64 = Wof a + ConLecheX86.Hand.Kept.WkTab.oNd by rw [BitVec.add_assoc]; rfl]
+        simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
+        omega
+      · rw [hw] at hx
+        rw [hsplit x (Wof a + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA) 135262208#64, BitVec.toNat_add,
+          show Wof a + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.WkLayout.W_WKA + 135262208#64 = Wof a + ConLecheX86.Hand.Kept.WkTab.oWk by rw [BitVec.add_assoc]; rfl]
+        simp only [BitVec.toNat_ofNat, Nat.reducePow, Nat.reduceMod]
+        omega
 
 /-- **The kept tables' cells at the entry image, at the call's map**, for logs within the map's largest ones
 and limb words of the map's count. -/

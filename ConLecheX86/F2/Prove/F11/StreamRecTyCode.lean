@@ -42,7 +42,7 @@ ib_stream_pre__unres:
   popq %r12
   popq %rbp
   popq %rbx
-  jmp unres_class⸩
+  jmp unres_walk⸩
 
 /-- `ib_rec_ty_check:` (38 instructions). -/
 def b2 : Program := ⸨prog|

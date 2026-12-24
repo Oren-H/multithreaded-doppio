@@ -29,7 +29,7 @@ theorem pool_rd {lxb : BitVec 64} (h : WrOK lxb (8 * ConLecheX86.Hand.Lx.lxWords
 section
 
 variable {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) (K : KeepSide V fe) (N : NumSide V V0) {dm dd : Nat} (cal : TopCal V dm)
-  (hcl : ConLecheX86.F2.Prove.Walk.Wn.clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear")) (go_ : GoCal V0 dm)
+  (hcl : ConLecheX86.F2.Prove.Walk.Wn.clearC.Meets 16 (Kraken.Labels.label! "wk_clear")) (go_ : GoCal V0 dm)
   (x : TopArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (G : TopG V dm dd x t) (hf : x.e.n = 0 → fe.base.findH x.st x.cn = some x.c)
   (hn32 : x.ks.length < 2 ^ 32)
 
@@ -493,8 +493,8 @@ end
 `inst_lr_go`, this one at the view without the cells of the numbered walk's table. -/
 theorem inst_lr_meets {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) (V : Tables2) (g : ConLecheX86.F2.Prove.Kept.MemoTable.TblImg) (fe : EnvV) {dm : Nat}
     (hsl : ConLecheX86.Prove.F7.cStackSlack ≤ 48 + dm) (cal : TopCal (imL V g fe) dm)
-    (hcl : ConLecheX86.F2.Prove.Walk.Wn.clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear"))
-    (go_ : ∀ (p : PinP) (d : Nat), (Lr.lrGoC (imN V g fe) (Lr.lvSide p) dm d).Meets d (Kraken.Labels.label! "inst_lr_go")) (dd : Nat) :
+    (hcl : ConLecheX86.F2.Prove.Walk.Wn.clearC.Meets 16 (Kraken.Labels.label! "wk_clear"))
+    (go_ : ∀ (p : PinP) (d : Nat), (Lr.lrDC (imN V g fe) (Lr.lvSide p) 0#32 dm d).Meets d (Kraken.Labels.label! "wk_walk_l")) (dd : Nat) :
     (topCL V g fe dm dd).Meets dd (Kraken.Labels.label! "inst_lr") := by
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro x R ra t hcall hargs hacc hstk

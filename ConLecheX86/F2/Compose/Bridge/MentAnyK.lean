@@ -1,7 +1,10 @@
+import ConLecheX86.F2.Prove.F11.MentionsAny
+import ConLecheX86.F2.Prove.Walk.DoorLend
 import ConLecheX86.Compose.Bridge.MentAnyK
 import ConLecheX86.F2.Compose.Bridge.RfvK
 import ConLecheX86.F2.Compose.Bridge.LeafReadersB
 import ConLecheX86.F2.Prove.F11.MentionsC
+import ConLecheX86.F2.Prove.F11.ViewK
 import ConLecheX86.F2.Prove.F11.G2.Forms
 import ConLecheX86.F2.Prove.F11.TierLend
 import ConLecheX86.Prove.F11.WalkPure
@@ -74,8 +77,11 @@ open ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store ConLecheX86
 open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.View ConLecheX86.F2.Prove.Kept
   ConLecheX86.F2.Prove.Walk ConLecheX86.F2.Prove.F11
 open ConLecheX86.Prove.F11.Leaf (u32s)
-open ConLecheX86.F2.Prove.F11.MentionsGo (mentAnyC MAArgs EntryAfter EntryOK)
-open ConLecheX86.Prove.F11.MentionsGo (mentKind names bw)
+open ConLecheX86.F2.Prove.F11.MentionsGo (mentAnyC MAArgs)
+open ConLecheX86.F2.Prove.F11.MentionsAny (AnyDoor Later)
+open ConLecheX86.F2.Prove.Walk.Whole (MeetsW Again)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt)
+open ConLecheX86.Prove.F11.MentionsGo (names bw)
 open ConLecheX86.F2.Compose.Bridge.RfvK (walkW keptOf keptOf_wb keptOf_gen keptOf_walk walkCells_noRO units32_noRO)
 
 namespace ConLecheX86.F2.Compose.Bridge.MentAnyK
@@ -91,27 +97,37 @@ def ownM (x : MAArgs) (t : MachineData) : SepProp := IbList t.regs.rdi.toBitVec 
 
 /-- What the caller passes besides: the arena words, the walk words, the stack area. -/
 def qM (x : MAArgs) (t : MachineData) : SepProp :=
-  (X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.w.ws) ∗ ConLecheX86.Prove.F11.WalkCells t.regs.r14.toBitVec x.w.lim x.w.gen x.w.wbase x.w.mws ∗
+  (X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.w.ws) ∗ KDoorCells t.regs.r14.toBitVec x.w.lim x.w.c ∗
     memRegion x.w.lo (t.regs.rsp.toBitVec.toNat - x.w.lo.toNat)
 
 /-- What the caller keeps of the post: the native's, without the names. -/
 def qM' (x : MAArgs) (t _s : MachineData) : SepProp :=
-  ∃∗ gen' : BitVec 32, ∃∗ mws' : List (BitVec 64), ⌜EntryAfter mentKind x.w gen' mws'⌝ ∗
-    ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.w.ws) ∗ ConLecheX86.Prove.F11.WalkCells t.regs.r14.toBitVec x.w.lim gen' x.w.wbase mws' ∗
+  ∃∗ c' : NumSt, ⌜KDoorAfter x.w.c c'⌝ ∗
+    ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.w.ws) ∗ KDoorCells t.regs.r14.toBitVec x.w.lim c' ∗
       memRegion x.w.lo (t.regs.rsp.toBitVec.toNat - x.w.lo.toNat))
 
-/-- **The lent contract**: `mentAnyC` with the names owned by the caller. -/
-theorem lent_meets {d : Nat} {e : Int64} (h : mentAnyC.Meets d e) :
-    (lendC mentAnyC ownM qM qM').Meets d e :=
-  meets_lend h ownM (fun x t => t.regs.rdi.toBitVec ↦₃₂ᵣ* x.as) qM qM'
+theorem kdoorCells_noRO (S lim : BitVec 64) (c : NumSt) : (KDoorCells S lim c).NoRO := SepProp.NoRO.sepConj (kwalkCells_noRO _ _ _) (SepProp.NoRO.memRegion _ _)
+
+theorem lent_met {e : Int64} (h : MeetsW mentAnyC AnyDoor 0 e) :
+    MeetsW (lendC mentAnyC ownM qM qM') (Again (lendC mentAnyC ownM qM qM') 0 Later (Kraken.Labels.label! "ib_mentions_any_b")) 0 e :=
+  h.lend ownM (fun x t => t.regs.rdi.toBitVec ↦₃₂ᵣ* x.as) qM qM'
     (fun _ _ => ConLecheX86.Prove.F11.lends_words32 _ _)
     (fun x t => by
       simp only [mentAnyC, qM]
       exact X86WP.Heap.Entails.of_eq (by ac_rfl))
-    (fun _ _ _ => Lend.post_sepExists fun _ => Lend.post_sepExists fun _ => post_drop2)
-    (fun _ _ _ => SepProp.NoRO.sepExists fun _ => SepProp.NoRO.sepExists fun _ =>
+    (fun _ _ _ => Lend.post_sepExists fun _ => post_drop2)
+    (fun _ _ _ => SepProp.NoRO.sepExists fun _ =>
       SepProp.NoRO.sepConj (SepProp.NoRO.pure _) (SepProp.NoRO.sepConj (units32_noRO _ _)
-        (SepProp.NoRO.sepConj (walkCells_noRO _ _ _ _ _) (SepProp.NoRO.memRegion _ _))))
+        (SepProp.NoRO.sepConj (kdoorCells_noRO _ _ _) (SepProp.NoRO.memRegion _ _))))
+    (fun x t => by
+      simp only [mentAnyC, qM]
+      generalize t.regs.rdi.toBitVec ↦₃₂ᵣ* x.as = L
+      refine entails_trans (X86WP.Heap.Entails.of_eq (sepConj_left_comm _ L _)) (entails_trans (X86WP.Heap.Entails.of_eq (sepConj_comm L _)) (sepConj_mono_right (entails_anyHeap _))))
+    (fun _ _ => SepProp.NoRO.sepConj (units32_noRO _ _) (SepProp.NoRO.sepConj (kdoorCells_noRO _ _ _) (SepProp.NoRO.memRegion _ _)))
+    (fun x t y s hup => by
+      obtain ⟨⟨c, -, rfl⟩, hdi, -, -⟩ := hup
+      show IbList t.regs.rdi.toBitVec x.as = IbList s.regs.rdi.toBitVec x.as
+      rw [hdi])
 
 /-! ## Step 3: the knot form -/
 

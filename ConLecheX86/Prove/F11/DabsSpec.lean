@@ -107,9 +107,7 @@ def TaK.regs (σ : RState) (x : TaK) (t : MachineData) : Prop :=
 def TaK.acc (x : TaK) : Prop :=
   RdOK x.a (8 * x.hdr.length) ∧ RdOK (shMembers x.hdr) (8 * x.msw.length) ∧ RdOK x.hl (4 * x.hv.length)
 
-/-- The bytes `ib_target_abs` uses below `rsp` before its walk's stack guard: `r13`, the 48-byte frame, the return
-cell of `ib_target_abs_go` (or of `walk_wrap`). -/
-abbrev taNeed : Nat := 64
+abbrev taNeed : Nat := 192
 
 /-- The records lent to `ib_target_abs` in the knot form (read-only). -/
 def TaK.cells (x : TaK) : SepProp := ShapeCells x.a x.hdr x.msw x.hl x.hv

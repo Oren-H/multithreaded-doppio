@@ -40,12 +40,8 @@ kr_type_put__new:
     movq %rcx, 1560(%r14)
 kr_type_put__store:
     movl %edi, %r10d
-    shrl $6, %r10d
-    movl %edi, %ecx
-    shrl %ecx
-    movl $1, %r9d
-    shll %cl, %r9d
-    orl %r9d, -268435456(%r15,%r10,4)
+    shrl $4, %r10d
+    movb $1, -268435456(%r15,%r10)
     movl %esi, %edx
     shlq $32, %rdx
     orq %rdi, %rdx
@@ -73,4 +69,6 @@ kr_type_put__eager:
     movl %esi, %edx
     movl $3, %esi
     jmp kr_x_put
+    movabsq $0, %rax
+    xorl %eax, %eax
 .size kr_type_put, .-kr_type_put

@@ -1,6 +1,6 @@
 {
   "binary": "checker/bin/doppio",
-  "sha256": "df09bdbc53afcf2b879686e6062595da6fd3d7dbe3d4b8b674f1fc7f8c95506e",
-  "checker": {"program": "ConLecheX86.Text.Version30", "modules": ["ConLecheX86Text.Version30", "ConLecheX86Text.PinData_7dff9c53"]},
+  "sha256": "ad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa",
+  "checker": {"program": "ConLecheX86.Text.Version37", "modules": ["ConLecheX86Text.Version37", "ConLecheX86Text.PinData_7dff9c53"]},
   "start": {"program": "ConLecheX86.Text.Start", "modules": ["Doppio.Start.Text"]}
 }

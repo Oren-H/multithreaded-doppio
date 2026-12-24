@@ -87,14 +87,14 @@ def stageMem {V : Tables2} (x : ProjArgs V) (t : MachineData) (i : Nat) (r : Bit
         (x.tab.ctor.toNat :: (x.tab.bodies.take i).map (·.toNat))
         (c'.toNat :: bs'.map (·.toNat)) ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      LitResOK st' x.lr ∧ ScratchOK x.src img'.us x.sus ∧
+      LitResOK st' x.lr ∧ ScratchOK x.src img'.us x.sus.old ∧
       SrcAgree x.src st' x.sb ∧ st'.decl = x.st.decl ∧
       (∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → x.st.node? hh = none →
         F2.Prove.Env.nw img'.us hh = 0) ∧
       st'.WF2 ∧ ConLecheX86.Model.Store.Ext x.st st' ∧
       ConLecheX86.F2.Flush.Promote.CacheZero2 st' img'.us x.st.top ∧
       ConLecheX86.Model.Store.PadsOK2 st' img'.us⌝ ∗
-    (x.toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' r ∗
+    (x.toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi' r ∗
       ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ x.eb) ∗
       ProjCells (x.eb + BitVec.ofNat 64 (8 * x.off)) (stageTab x.tab c' bs' i))
 
@@ -105,11 +105,11 @@ def CutAcc {V : Tables2} (x : ProjArgs V) (t : MachineData) (s : MachineData) : 
     x.lo.toNat + needProj ≤ t.regs.rsp.toBitVec.toNat ∧
     s.regs.r14.toBitVec = t.regs.r14.toBitVec ∧ s.regs.r15.toBitVec = t.regs.r15.toBitVec ∧
     Kraken.X64.Stack.EntryAligned t ∧
-    StoreImgOK2 x.st x.img ∧ x.st.WF2 ∧ (x.sb ≤ 2 ^ 32 ∧ SrcIs V x.src) ∧ LitResOK x.st x.lr ∧ ScratchOK x.src x.img.us x.sus ∧
+    StoreImgOK2 x.st x.img ∧ x.st.WF2 ∧ (x.sb ≤ 2 ^ 32 ∧ SrcIs V x.src x.sb x.sus) ∧ LitResOK x.st x.lr ∧ ScratchOK x.src x.img.us x.sus.old ∧
     SrcAgree x.src x.st x.sb ∧ x.img.limit ≤ x.sb ∧
     (∀ h ∈ x.tab.hs, x.sb ≤ h → h < x.src.top ∧ (x.src.node? h).isSome) ∧
     StackFit x.lo x.lim t.regs.rsp.toBitVec needProj ∧
-    ScratchAcc t.regs.r15.toBitVec x.img.limit x.sus
+    ScratchAcc t.regs.r15.toBitVec x.img.limit x.sus.old
 
 def cuts {V : Tables2} (x : ProjArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab := Cut.lab
@@ -140,7 +140,7 @@ theorem cuts_lab_entry {V : Tables2} (x : ProjArgs V) (R : SepProp) (ra : Int64)
 
 /-- The one callee contract the proj blocks need, stated as `Callees.kid`'s field type verbatim. -/
 abbrev KidMeets (V : Tables2) : Prop :=
-  (kidC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid")
+  (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid")
 
 /-- **The entry region.** `off ≠ 0` together with `off < 2 ^ 32` excludes the `je` (the `testl` sees the low 32
 bits only, so without the bound a nonzero `off` whose low word is zero would take the branch and the two
@@ -190,11 +190,7 @@ theorem frame_region (r a b c d : BitVec 64) :
     (SepProp.sepConj_mono (pointsTo64_memRegion _ _)
       (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (pointsTo64_memRegion _ _))))
 
-/-- **The stack area a `cells` holds grows when `rsp` rises.** `GoArgs.cells` owns `memRegion x.lo (r - x.lo)`,
-the area BELOW the `rsp` it is given, and nothing else in it depends on `r`; so handing back the `n` bytes
-starting at `r` turns a `cells` at `r` into a `cells` at `r + n`. This is the whole of what the pops do to the
-contract's heap, and it is why the cut's memory is stated at the cut's own `rsp`. -/
-theorem cells_pop {V : Tables2} (x : GoArgs V) (B S : BitVec 64) (img : StoreImg2) (vi : V.Img)
+theorem cells_pop {V : Tables2} (x : CallArgs V) (B S : BitVec 64) (img : StoreImg2) (vi : V.Img)
     (r : BitVec 64) (n : Nat) (hlo : x.lo.toNat ≤ r.toNat) (hn : r.toNat + n < 2 ^ 64) :
     x.cells B S img vi r ∗ memRegion r n ⊢ x.cells B S img vi (r + BitVec.ofNat 64 n) := by
   have hlt := x.lo.isLt
@@ -210,14 +206,10 @@ theorem cells_pop {V : Tables2} (x : GoArgs V) (B S : BitVec 64) (img : StoreImg
     have h := memRegion_split x.lo (r.toNat - x.lo.toNat) n (by lia)
     rw [haddr] at h
     rw [htop, show r.toNat + n - x.lo.toNat = r.toNat - x.lo.toNat + n by lia, h]
-  simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, hsplit, SepProp.sepConj_assoc]
+  simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, hsplit, SepProp.sepConj_assoc]
   exact Entails.of_eq (by ac_rfl)
 
-/-- **The frame comes out of the stack area, the prologue's direction.** The four pushes and the pad of the
-entry block write into the area `GoArgs.cells` owns, so the `n` bytes below the entry's `rsp` are carved out
-of it before the block is stepped; the entry and loop regions both need this, and `cells_pop` above puts them
-back. Stated as an equality because the heap is the same one, read in two groupings. -/
-theorem cells_split {V : Tables2} (x : GoArgs V) (B S : BitVec 64) (img : StoreImg2) (vi : V.Img)
+theorem cells_split {V : Tables2} (x : CallArgs V) (B S : BitVec 64) (img : StoreImg2) (vi : V.Img)
     (r : BitVec 64) (n : Nat) (hlo : x.lo.toNat + n ≤ r.toNat) (hr : r.toNat < 2 ^ 64) :
     x.cells B S img vi r
       = x.cells B S img vi (r - BitVec.ofNat 64 n) ∗ memRegion (r - BitVec.ofNat 64 n) n := by
@@ -235,7 +227,7 @@ theorem cells_split {V : Tables2} (x : GoArgs V) (B S : BitVec 64) (img : StoreI
     have h := memRegion_split x.lo ((r - BitVec.ofNat 64 n).toNat - x.lo.toNat) n (by rw [hsub]; lia)
     rw [haddr] at h
     rw [show r.toNat - x.lo.toNat = (r - BitVec.ofNat 64 n).toNat - x.lo.toNat + n by rw [hsub]; lia, h]
-  simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, hsplit]
+  simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, hsplit]
   ac_rfl
 
 /-- **The exit's heap, with the contract's three other parts held abstract.** The return cell leaves the
@@ -282,7 +274,7 @@ theorem out_mem {V : Tables2} (x : ProjArgs V) (t : MachineData) (ra : Int64) (r
         rfl, rfl, stageTab_bodies_length hlen (Nat.le_refl _), hok, hvok, hacc, hgrow,
         hlr', hsok', hsrc', hdecl', hfresh', hcz, hpz⟩)
     (SepProp.sepConj_mono_right
-      (out_frame r _ _ _ _ _ _ _ _ _ _ (cells_pop x.toGoArgs _ _ img' vi' r 40 hlo (by lia))))
+      (out_frame r _ _ _ _ _ _ _ _ _ _ (cells_pop x.toCallArgs _ _ img' vi' r 40 hlo (by lia))))
 
 set_option maxHeartbeats 1000000 in
 theorem r_out {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote_proj k) (x : ProjArgs V)
@@ -376,7 +368,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
     RdOK.of_wr hwr
   simp only [projC, MachineData.noMem, O_ENV_BASE] at hmem ⊢
   rw [← h14, ← h15, ← hspb] at hmem ⊢
-  rw [cells_split x.toGoArgs s.regs.r15.toBitVec s.regs.r14.toBitVec x.img x.vi
+  rw [cells_split x.toCallArgs s.regs.r15.toBitVec s.regs.r14.toBitVec x.img x.vi
       s.regs.rsp.toBitVec 48 (by lia) (by lia)] at hmem ⊢
   have hoffne : BitVec.setWidth 32 s.regs.rdi.toBitVec ≠ 0#32 := by
     intro hz
@@ -406,7 +398,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
         ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at h
       exact h
     rw [hroom]
-    xcallHe hkid with x.toGoArgs (frame := F)
+    xcallHe hkid with x.toCallArgs (frame := F)
     case hd => lia
     case hdf => exact hdf
     case hal =>
@@ -415,7 +407,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
       lia
     case hacc =>
       have e : s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 48 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-      simp only [kidC, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, e]
+      simp only [kidCallC, goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, e]
       exact ⟨hA, hvacc, hstk.below (by lia), hsacc⟩
     case hstk =>
       have e : s.regs.rsp.toBitVec - 40#64 - 8 - BitVec.ofNat 64 0
@@ -423,12 +415,12 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
       simp only [StackAt, Reg64s.get64, needKid, e]
       exact ⟨RdOK.of_wr hw48, hw48⟩
     case hmem =>
-      simp only [kidC, goC, MachineData.noMem, callEntry, Reg64s.get64, Reg64s.set64,
+      simp only [kidCallC, goCallC, MachineData.noMem, callEntry, Reg64s.get64, Reg64s.set64,
         memRegion_zero, SepProp.emp_sepConj]
       xent
     case hargs =>
       have e : s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - BitVec.ofNat 64 48 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-      simp only [kidC, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StackFit,
+      simp only [kidCallC, goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StackFit,
         needKid, hctor, e]
       refine ⟨himg, hvok, hwf, hsb, hlr, hsok, hsrc, hlim, ?_, ?_, ⟨hslack, ?_⟩, hpz⟩
       · have := x.tab.ctor.isLt; lia
@@ -439,7 +431,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
       intro s1 hres
       refine wpS_open3' (fun st' img' vi' hφ => ?_)
       obtain ⟨hpw, hok', hvok', hvacc', hgr, hlr2, hsok2, hsrc2, hdecl2, hfresh2, hcz1, hpz1⟩ := hφ
-      simp only [kidC, goC, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [kidCallC, goCallC, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         at hpw hvacc' hres
       have hrax : (BitVec.setWidth 32 s1.regs.rax.toBitVec).toNat = s1.regs.rax.toBitVec.toNat := by
         simp only [BitVec.toNat_setWidth]; lia
@@ -486,7 +478,7 @@ theorem r_entry {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap1
           (SepProp.sepConj_mono_right ?_)
         ·
           simp only [List.nil_append, List.drop_zero]
-          rw [cells_split x.toGoArgs s.regs.r15.toBitVec s.regs.r14.toBitVec img' vi'
+          rw [cells_split x.toCallArgs s.regs.r15.toBitVec s.regs.r14.toBitVec img' vi'
               (s.regs.rsp.toBitVec - 40#64) 8
               (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
               (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia),
@@ -639,7 +631,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
       hso.wr (by decide) (by decide) (by decide)
     have hw24 : WrOK (s.regs.rsp.toBitVec - BitVec.ofNat 64 24) 8 :=
       hso.wr (by decide) (by decide) (by decide)
-    rw [cells_split x.toGoArgs t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi'
+    rw [cells_split x.toCallArgs t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi'
         s.regs.rsp.toBitVec 24 (by lia) (by exact s.regs.rsp.toBitVec.isLt)]
     xrun hk
     have h4i : 4 * i < 2 ^ 64 := by lia
@@ -661,7 +653,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
     have hbod : x.tab.bodies.getD i 0#32 = x.tab.bodies[i]'hi' := by
       simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi', Option.getD_some]
     have hb32 := (x.tab.bodies[i]'hi').isLt
-    xcallHe hkid with ({ x.toGoArgs with st := st', img := img', vi := vi' } : GoArgs V) (frame := F)
+    xcallHe hkid with ({ x.toCallArgs with st := st', img := img', vi := vi' } : CallArgs V) (frame := F)
     case hd => lia
     case hdf => exact hdf
     case hal =>
@@ -669,7 +661,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
       simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]
       lia
     case hacc =>
-      simp only [kidC, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [kidCallC, goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨by rw [h14, h15]; exact StoreAcc2.of_grow hA hgrow, by rw [h14]; exact hvacc', ?_,
         by rw [h15, limit_eq himg hok' hext']; exact hsacc⟩
       have e : s.regs.rsp.toBitVec - 16#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 64 := by
@@ -682,12 +674,12 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
       simp only [StackAt, Reg64s.get64, needKid, e]
       exact ⟨RdOK.of_wr hw24, hw24⟩
     case hmem =>
-      simp only [kidC, goC, MachineData.noMem, callEntry, Reg64s.get64, Reg64s.set64,
-        memRegion_zero, SepProp.emp_sepConj, ConLecheX86.F2.Prove.Cap16.GoArgs.cells]
+      simp only [kidCallC, goCallC, MachineData.noMem, callEntry, Reg64s.get64, Reg64s.set64,
+        memRegion_zero, SepProp.emp_sepConj, ConLecheX86.F2.Prove.Cap16.CallArgs.cells]
       rw [← h14, ← h15, limit_eq himg hok' hext']
       xent
     case hargs =>
-      simp only [kidC, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StackFit,
+      simp only [kidCallC, goCallC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, StackFit,
         needKid, hbod]
       refine ⟨hok', hvok', hwf', hsb, hlr', hsok', hsrc',
         by rw [limit_eq himg hok' hext']; exact hlim, ?_, ?_, ⟨hfitS.1, ?_⟩, hpz'⟩
@@ -707,7 +699,7 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
       intro s1 hres
       refine wpS_open3' (fun st'' img'' vi'' hφ => ?_)
       obtain ⟨hpw2, hok'', hvok'', hvacc'', hgr2, hlr3, hsok3, hsrc3, hdecl3, hfresh3, hcz2, hpz2⟩ := hφ
-      simp only [kidC, goC, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [kidCallC, goCallC, callEntry, afterCall, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         at hpw2 hvacc'' hres
       xrun hk
       rw [show (x.eb + BitVec.ofNat 64 (8 * x.off) + BitVec.ofNat 64 (4 * i) + 16#64
@@ -763,9 +755,9 @@ theorem r_loop {V : Tables2} {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16
           freshTrans hok' hstep.2 hgr2 hfresh' hfresh3, hstep.1,
           hext'.trans hstep.2, hcz3, hpz2⟩) (SepProp.sepConj_mono_right ?_)
         ·
-          rw [cells_split x.toGoArgs s.regs.r15.toBitVec s.regs.r14.toBitVec img'' vi''
+          rw [cells_split x.toCallArgs s.regs.r15.toBitVec s.regs.r14.toBitVec img'' vi''
               s.regs.rsp.toBitVec 24 (by lia) (by exact s.regs.rsp.toBitVec.isLt)]
-          simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells, limit_eq himg hok' hext',
+          simp only [ConLecheX86.F2.Prove.Cap16.CallArgs.cells, limit_eq himg hok' hext',
             limit_eq himg hok'' (hext'.trans hstep.2)]
           rw [show (bs' ++ List.drop i x.tab.bodies).length = x.tab.bodies.length from by
               simp only [List.length_append, List.length_drop, hblen']; lia,

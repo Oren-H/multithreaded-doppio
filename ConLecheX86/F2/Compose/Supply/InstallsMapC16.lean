@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Prove.Env.InstallVW
@@ -56,7 +56,7 @@ theorem install_at
   install_edge (viewsAt P.M P.Lw P.is n).O P.M (viewsAt P.M P.Lw P.is n).LR K tag htag4
     (theOuterCM_keep (P.M.lim2 n) P.M P.Lw) h
 
-variable {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+variable {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
 
 include ro
 

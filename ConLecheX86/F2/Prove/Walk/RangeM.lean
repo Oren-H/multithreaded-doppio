@@ -211,15 +211,6 @@ def Facts (V : Tables2) (dm dd : Nat) (x : Args V) (t : MachineData) : Prop :=
 def Live {V : Tables2} (x : Args V) (t : MachineData) : Prop :=
   x.vs.length ≠ 0 ∧ lbrCut x.st t.regs.rdi.toBitVec.toNat t.regs.rcx.toBitVec.toNat = false
 
-def CallMem {V : Tables2} (dd : Nat) (x : Args V) (R : SepProp) (ra : Int64) (t s : MachineData) (gen : BitVec 32)
-    (ws : List (BitVec 64)) (c : BitVec 64) : SepProp :=
-  ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ ra.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ t.regs.rbp.toBitVec) ∗
-    memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗
-    memRegion (s.regs.rsp.toBitVec - 8#64 - BitVec.ofNat 64 (dd - 16)) (dd - 16) ∗
-    ((StoreCells2 s.regs.r15.toBitVec s.regs.r14.toBitVec x.img ∗ V.cells s.regs.r14.toBitVec x.vi ∗
-      Cells s.regs.r14.toBitVec t.regs.rsi.toBitVec x t.regs.rsi.toBitVec (BitVec.ofNat 64 x.vs.length) gen ws c) ∗
-      R)
-
 def AtCall (t s : MachineData) : Prop :=
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - 8#64 ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rbp = t.regs.rcx ∧
     s.regs.rbx = t.regs.rbx ∧ s.regs.r12 = t.regs.r12 ∧ s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧

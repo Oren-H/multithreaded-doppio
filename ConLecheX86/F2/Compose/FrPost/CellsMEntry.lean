@@ -34,7 +34,7 @@ theorem ib_facts {M : LMap} {L : Nat} (hM : M.Is L) :
     have e3 : (full : LMap).endB = 283467841536 := rfl
     rw [e1, e2, e3]
     lia
-  · have e1 : (ConLecheX86.F2.Prove.F0.LayoutMap.small L).ib = 1056964608 := rfl
+  · have e1 : (ConLecheX86.F2.Prove.F0.LayoutMap.small L).ib = 7383023616 := rfl
     have e2 : (ConLecheX86.F2.Prove.F0.LayoutMap.small L).cIb = 16777216 := rfl
     have e4 : W_SMALL_MIN = 14159970304 := rfl
     rw [e4] at hs

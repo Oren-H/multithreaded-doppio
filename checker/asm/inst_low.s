@@ -11,11 +11,12 @@ inst_low:
     leaq 4096(%rsp), %r8
     cmpq 56(%r14), %r8
     jb cl_exhausted
-    movq %rsi, 448(%r14)
-    movq %rdx, 456(%r14)
+    movq %r12, 448(%r14)
     pushq %rbp
     movq %rcx, %rbp
+    leaq (%rsi,%rcx,4), %r12
     callq inst_rev_go_p
+    movq 448(%r14), %r12
     popq %rbp
     retq
 inst_low__lo:
@@ -28,4 +29,10 @@ inst_low__sat:
     testq %rdx, %rdx
     je inst_low__same
     jmp cl_exhausted
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
 .size inst_low, .-inst_low

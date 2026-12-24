@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Store.MkLSucc2
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -13,9 +13,9 @@ namespace ConLecheX86.F2.Prove.Store.MkLSucc
 variable [XHost]
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.st_mk_lsucc := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.st_mk_lsucc := by rfl
 
-theorem st_mk_lsucc_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_lsucc k)
+theorem st_mk_lsucc_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_lsucc k)
     (hfix : GenFix0.genFix0C.Meets 0 (Kraken.Labels.label! "st_gen_fix0")) :
     mkLSuccC.Meets 0 (Kraken.Labels.label! "st_mk_lsucc") :=
   mkLSucc_meets_code (code_eq_text ▸ hk) hfix

@@ -1,5 +1,7 @@
 import ConLecheX86.F2.Again.FoldHead
 import ConLecheX86.F2.Again.Head
+import ConLecheX86.F2.Again.StartStep
+import ConLecheX86.F2.Again.NarrowStart
 import ConLecheX86.Isa.OutKeep
 
 open Kraken.X64
@@ -18,6 +20,7 @@ open ConLecheX86.Isa ConLecheX86.Isa.OutKeep
 open ConLecheX86.Check.V2.DomKeep (SameKeys)
 
 namespace ConLecheX86.F2.Again
+open Narrow
 
 /-- The sign of a fold: `false` the first, `true` the second. -/
 abbrev sign (b : Bool) : ConLecheX86.F2.Flush.Tiers.SecondRun := ⟨b⟩
@@ -37,71 +40,101 @@ abbrev topOf (P : PartsF2 code ro k0 k1) (x : CallArgs) : BitVec 64 := P.top x
 
 end At
 
-def WideStep [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (x : CallArgs) : Prop :=
-  ∀ {k : Nat}, XInfixAt moreWide k → ∀ {s : MachineData} {Fr : SepProp}, GoRegs P x s → s.dmem ⊨ GoMem P x ∗ Fr → ∀ {T : MachineState → Prop},
-    (∀ s', GoRegs P x s' → s'.dmem ⊨ GoMem P x ∗ Fr → Runs (Kraken.Labels.label! "cl_again__go") s' T) → Runs (Kraken.Labels.label! "cl_again_more__wide") s T
+/-- **The parts read as the text's.** -/
+structure Reads [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (x : CallArgs) : Prop where
+  top : P.top x = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x
+  B : P.B x = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x
+  el : P.ElOK x = ConLecheX86.F2.Prove.F9.ClCheck.ELM.ElOK x
+  view : View P x = ∃∗ q, ViewAt x (ConLecheX86.F2.Compose.PinsM.ERec2Q x) q
+  start : FoldView P x = StartAt x
+
+theorem Reads.regs [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} (h : Reads P x) {s : MachineData} (hs : StartRegs x s) : GoRegs P x s :=
+  ⟨hs.1, hs.2.1.trans h.B.symm, hs.2.2.1.trans h.top.symm, hs.2.2.2⟩
+
+theorem Reads.mem [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} {P : PartsF2 code ro k0 k1} {x : CallArgs} (h : Reads P x) : GoMem P x = StartMem x := by
+  have e : GoMem P x = FoldView P x ∗ memRegion (P.top x - 8#64) 8 ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ anyHeap := by
+    unfold GoMem FoldView
+    rw [sepConj_assoc]
+  rw [e, h.start, h.top]
+  rfl
 
 /-- What the frame of the first fold holds, but for the caller's own: for the exits. -/
 def FrameExits (x : CallArgs) (w : Saved) (ra v : BitVec 64) (R : SepProp) (F : SepProp) : Prop :=
   F ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ (Flag (Wof x) v ∗ (anyHeap ∗ R)))
 
-/-- **What is true of the memory between the two folds.** -/
-def Retry (X : XHost) {code ro : Program} {k0 k1 : Nat} [hX : HostOf code ro] (P : AllParts code ro k0 k1) (hc : Code code k0) (hr : Code ro k1) (x : CallArgs) (w : Saved) (ra : BitVec 64) (R : SepProp)
-    (hT hE hF : Heap) (ws : List (BitVec 64)) (m0 : DataMem) : Prop :=
-  ∃ Q : Nat → Prop, ∃ hH : @HostOf code ro (X.narrow Q),
-    (exactly hT ⊢ @FoldView (X.narrow Q) (sign false) _ _ _ _ (@P (X.narrow Q) hH (sign false) hc hr) x ∗ anyHeap) ∧
-    @GoOK (X.narrow Q) (sign false) _ _ _ _ (@P (X.narrow Q) hH (sign false) hc hr) x ∧ @RdOK X (Wof x + 57741312#64) 8 ∧ @RdOK X (Wof x) 56 ∧
-    @baseOf (X.narrow Q) (sign false) _ _ _ _ (@P (X.narrow Q) hH (sign false) hc hr) x = @baseOf X (sign false) _ _ _ _ (@P X hX (sign false) hc hr) x ∧ @topOf (X.narrow Q) (sign false) _ _ _ _ (@P (X.narrow Q) hH (sign false) hc hr) x = @topOf X (sign false) _ _ _ _ (@P X hX (sign false) hc hr) x ∧
-    (ws.getD 273 0#64 ≠ 0#64 → ∀ mg : DataMem, SameKeys m0 mg → SameOut (fun y => X.wr y ∧ Q y) m0 mg → mg ⊨ anyHeap ∗ exactly hF →
-      ∃ (h : HeadArgs) (F : SepProp), h.w = w ∧ h.S = Wof x ∧
-        (∀ s : MachineData, s.regs.r14.toBitVec = Wof x → s.regs.r15.toBitVec = @baseOf X (sign false) _ _ _ _ (@P X hX (sign false) hc hr) x → s.df = false → @HeadArgs.OK X h s) ∧
-        (F ⊢ anyHeap ∗ R) ∧ mg ⊨ h.mem ∗ ((w.ersp ↦₆₄ ra) ∗ F) ∧
-        ∀ (m1 : DataMem) (s : MachineData), SameKeys mg m1 → m1 ⊨ (@capRestartC X).post h.toRsArgs s s ∗ (Flag h.S 0#64 ∗ (memRegion (h.top - 40#64) 40 ∗ ((w.ersp ↦₆₄ ra) ∗ F))) →
-          ∃ Fr : SepProp, FrameExits x w ra 0#64 R Fr ∧ m1 ⊨ @GoMem X (sign true) _ _ _ _ (@P X _ (sign true) hc hr) x ∗ Fr ∧ h.top = @topOf X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) x ∧ h.B = @baseOf X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) x ∧
-            @GoOK X (sign true) _ _ _ _ (@P X _ (sign true) hc hr) x ∧ @WideStep X (sign true) _ _ _ _ (@P X hX (sign true) hc hr) x)
+def Rounds (X : XHost) {code ro : Program} {k0 k1 : Nat} [hX : HostOf code ro] (P : AllParts code ro k0 k1) (hc : Code code k0) (hr : Code ro k1) (x : CallArgs) (w : Saved) (ra : BitVec 64) (R : SepProp)
+    (v0 : BitVec 64) (m0 : DataMem) : Prop :=
+  ∃ (Q : Nat → Prop) (hH : @HostOf code ro (X.narrow Q)) (A : BitVec 64 → DataMem → Prop),
+    A v0 m0 ∧
+    (∀ b, @GoOK (X.narrow Q) (sign b) _ _ _ _ (@P (X.narrow Q) hH (sign b) hc hr) x) ∧ (∀ b, @Reads (X.narrow Q) (sign b) _ _ _ _ (@P (X.narrow Q) hH (sign b) hc hr) x) ∧
+    @WrOK (X.narrow Q) (Wof x) 4096 ∧ @RdOK X (Wof x + 57741312#64) 8 ∧ @RdOK X (Wof x) 56 ∧
+    ∀ v m, A v m → ∃ Fr : SepProp, FrameExits x w ra v R Fr ∧ m ⊨ @StartMem (X.narrow Q) x ∗ Fr ∧
+      (∀ m', SameKeys m m' → SameOut (fun y => X.wr y ∧ Q y) m m' → m' ⊨ @StartMem (X.narrow Q) x ∗ Fr → A v m') ∧
+      (v ≠ 0#64 → ∀ mg : DataMem, SameKeys m mg → SameOut (fun y => X.wr y ∧ Q y) m mg → mg ⊨ anyHeap ∗ Fr →
+        ∃ (h : HeadArgs) (F : SepProp), h.w = w ∧ h.S = Wof x ∧ h.v = v ∧ h.B = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x ∧ h.top = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x ∧
+          (∀ s : MachineData, s.regs.r14.toBitVec = Wof x → s.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x → s.df = false → @HeadArgs.OK X h s) ∧
+          (F ⊢ anyHeap ∗ R) ∧ mg ⊨ h.mem ∗ ((w.ersp ↦₆₄ ra) ∗ F) ∧
+          ∀ (v' : BitVec 64) (m1 : DataMem) (s : MachineData), SameKeys mg m1 →
+            m1 ⊨ (@capRestartC X).post h.toRsArgs s s ∗ (Flag h.S v' ∗ (memRegion (h.top - 40#64) 40 ∗ ((w.ersp ↦₆₄ ra) ∗ F))) → A v' m1)
 
 /-! ## The fold once more, from its label -/
 
 inductive GCut | entry
 
-/-- The one cut of the second fold's block. -/
 def gcuts [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (x : CallArgs) (Fr : SepProp) : Cuts GCut where
   lab _ := "cl_again__go"
   pre _ s := GoRegs P x s
   mem _ _ m := m ⊨ GoMem P x ∗ Fr
   meas _ _ := 0
 
-/-- **The second fold, from `cl_again__go`.** -/
-theorem second_runs [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} [HostOf code ro] {k : Nat} (hk : XInfixAt againGo k) (P : PartsF2 code ro k0 k1)
-    (hon : ConLecheX86.F2.Flush.Tiers.SecondRun.on = true) {x : CallArgs} (H : GoOK P x) {w : Saved} {ra : BitVec 64} {Fr F : SepProp}
-    (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8) {s : MachineData} (hs : GoRegs P x s) (hm : s.dmem ⊨ GoMem P x ∗ Fr) :
-    Runs (Kraken.Labels.label! "cl_again__go") s (GoEnd x (P.B x) w ra F Fr) := by
-  refine (gcuts P x Fr).runs_label (fun .entry => ?_) .entry rfl hs hm
-  xenter hk
-  obtain ⟨h14, h15, hsp, hdf⟩ := hpre
-  have hlab : ConLecheX86.F2.Flush.Tiers.tiersLab = "cap_tiers_2" := by unfold ConLecheX86.F2.Flush.Tiers.tiersLab; rw [hon]; rfl
-  xrun hk
+theorem call_runs [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} [HostOf code ro] {tl : Program} (hTl : TailOK tl) (P : PartsF2 code ro k0 k1) {x : CallArgs} (H : GoOK P x)
+    {w : Saved} {ra : BitVec 64} {Fr F : SepProp} (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8) {s : MachineData} (hs : GoRegs P x s) {Q : MachineData → Prop}
+    {T : MachineState → Prop} (hT : ∀ st, GoEnd x (P.B x) w ra F Fr st → T st) :
+    wpS (.instr (.regular .W64 .W64 (.call (.rel (.sub (.label ConLecheX86.F2.Flush.Tiers.tiersLab) .after_current_instruction)))) :: (drvCall ++ tl)) Q (fun a s' => Runs a s' T) s (Satisfies (GoMem P x ∗ Fr)) := by
+  obtain ⟨h14, h15, hsp, hdf⟩ := hs
   refine wpS_call_at (F := ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE (P.M x).I (P.E x) x.b x.pb (Wof x) (P.B x) (P.lo x) (P.top x - 8#64) ∗ P.TierIn x ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ anyHeap ∗ Fr)
     ?_ (by rw [hsp]; exact H.cell) (by rw [hsp]; exact H.al) hdf ?_
   · rw [hsp]; unfold GoMem; exact Entails.of_eq (by ac_rfl)
   · intro j hj m hm
-    rw [← hlab]
-    refine Runs.mono (fold_runs hj P H hFr hrR ?_ ?_) fun st h => Or.inl h
+    refine Runs.mono (fold_runs hTl hj P H hFr hrR ?_ ?_) hT
     · exact ⟨h14, h15, by show s.regs.rsp.toBitVec - 8#64 = _; rw [hsp], hdf⟩
     · refine Satisfies.mono ?_ hm
       rw [hsp]; unfold GoMemAt; exact Entails.of_eq (by ac_rfl)
 
-/-- The first fold's memory out of its view, the return address on the stack and the table. -/
-theorem goMemAt_of_view [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] {code ro : Program} {k0 k1 : Nat} (P : PartsF2 code ro k0 k1) (x : CallArgs) (A : SepProp) (top rb : BitVec 64)
-    (h : A ⊢ FoldView P x ∗ anyHeap) (ht : top = topOf P x) :
-    A ∗ ((top - 8#64) ↦₆₄ rb) ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells ⊢ GoMemAt P x rb := by
-  subst ht
-  refine entails_trans (sepConj_mono_left h) (Entails.of_eq ?_)
-  unfold FoldView GoMemAt topOf
-  generalize ConLecheX86.Prove.F9.ClCheckCap.FrontOutRE _ _ _ _ _ _ _ _ = V
-  generalize (_ ↦₆₄ rb) = M
-  generalize ConLecheX86.Prove.F9.PinsC.NatOpTblCells = T
-  ac_rfl
+theorem go_runs [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] (hlab : ConLecheX86.F2.Flush.Tiers.tiersLab = "cap_tiers_2") {code ro : Program} {k0 k1 : Nat} [HostOf code ro] {k : Nat} (hk : XInfixAt againGo k)
+    (P : PartsF2 code ro k0 k1) {x : CallArgs} (H : GoOK P x) {w : Saved} {ra : BitVec 64} {Fr F : SepProp} (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8)
+    {s : MachineData} (hs : GoRegs P x s) (hm : s.dmem ⊨ GoMem P x ∗ Fr) : Runs (Kraken.Labels.label! "cl_again__go") s (GoEnd x (P.B x) w ra F Fr) := by
+  refine (gcuts P x Fr).runs_label (fun .entry => ?_) .entry rfl hs hm
+  xenter hk
+  have h := fun Q => call_runs (Q := Q) againTail_ok P H hFr hrR hpre (T := (gcuts P x Fr).Tgt (GoEnd x (P.B x) w ra F Fr) 0) fun st h => Or.inl h
+  simp only [hlab] at h
+  xstep 1
+  exact h _
+
+theorem was_runs [XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun] (hlab : ConLecheX86.F2.Flush.Tiers.tiersLab = "cap_tiers") {code ro : Program} {k0 k1 : Nat} [HostOf code ro] {k : Nat} (hk : XInfixAt againGo k)
+    (P : PartsF2 code ro k0 k1) {x : CallArgs} (H : GoOK P x) {w : Saved} {ra : BitVec 64} {Fr F : SepProp} (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8)
+    {k' : Nat} (hk' : XInfixAt wasCall k') {s : MachineData} (hs : GoRegs P x s) (hm : s.dmem ⊨ GoMem P x ∗ Fr) : Runs (Host.addrOf k') s (GoEnd x (P.B x) w ra F Fr) := by
+  have hout : ∃ j, XInfixAt againTail j := ⟨_, by have h := hk; rw [againGo_eq] at h; exact h.append_right.append_right⟩
+  refine runs_of_wpS_cont hk' (s := s) (M := Satisfies (GoMem P x ∗ Fr)) hm ?_
+  have h := call_runs (Q := fun s' => Runs (Host.addrOf (k' + wasCall.length)) s' (GoEnd x (P.B x) w ra F Fr)) (wasTail_ok hout) P H hFr hrR hs (T := GoEnd x (P.B x) w ra F Fr) fun st h => h
+  rw [hlab] at h
+  exact h
+
+theorem second_runs [XHost] {code ro : Program} {k0 k1 : Nat} [HostOf code ro] {k : Nat} (hk : XInfixAt codeAgain k) (b : Bool) (P : letI := sign b; PartsF2 code ro k0 k1)
+    {x : CallArgs} (H : @GoOK _ (sign b) _ _ _ _ P x) {w : Saved} {ra : BitVec 64} {Fr F : SepProp}
+    (hFr : Fr ⊢ ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ F)) (hrR : RdOK w.ersp 8) {st : MachineState} (hat : AtCall b st) (hs : @GoRegs _ (sign b) _ _ _ _ P x st.data)
+    (hm : st.data.dmem ⊨ @GoMem _ (sign b) _ _ _ _ P x ∗ Fr) :
+    Runs st.pc st.data (GoEnd x (@baseOf _ (sign b) _ _ _ _ P x) w ra F Fr) := by
+  have hgo : XInfixAt againGo (k + (againHead ++ againGap).length) := by
+    have h := hk; unfold codeAgain at h; exact h.append_right
+  cases b with
+  | true =>
+    rw [show st.pc = _ from hat]
+    exact @go_runs _ (sign true) rfl _ _ _ _ _ _ hgo P x H w ra Fr F hFr hrR _ hs hm
+  | false =>
+    obtain ⟨k', hk', hpc⟩ := hat
+    rw [hpc]
+    exact @was_runs _ (sign false) rfl _ _ _ _ _ _ hgo P x H w ra Fr F hFr hrR k' hk' _ hs hm
 
 /-! ## The ends as outcomes of `cl_fold`'s contract -/
 
@@ -121,7 +154,7 @@ theorem back_out (hw : w.Of t) (hF : F ⊢ anyHeap ∗ R) {st : MachineState} (h
   · exact ConLecheX86.Prove.Exit.u64_eq (h13.trans w13)
   · exact ConLecheX86.Prove.Exit.u64_eq (h14.trans w14)
   · exact ConLecheX86.Prove.Exit.u64_eq (h15.trans w15)
-  · apply sysv_ret_mem (by lia)
+  · apply sysv_ret_mem (by omega)
     rw [memRegion_zero, emp_sepConj]
     rw [wsp] at hm
     refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _) ?_) hm
@@ -168,6 +201,7 @@ theorem sat_exact_right {m : DataMem} {A B : SepProp} (h : m ⊨ A ∗ B) : ∃ 
 structure Around [XHost] : Prop where
   fold : ∃ k, XInfixAt codeFold k
   again : ∃ k, XInfixAt codeAgain k
+  first : ∃ k, XInfixAt ConLecheX86.F2.Prove.Walk.ClFirstCode.code_cl_first k
   more : ∃ k, XInfixAt codeMore k
   reject : ∃ k, XInfixAt rejectCode k
   decline : ∃ k, XInfixAt declineCode k
@@ -177,41 +211,119 @@ structure Around [XHost] : Prop where
   restart : capRestartC.Meets 32 (Kraken.Labels.label! "cap_restart")
 
 theorem frame_exits {code ro : Program} {k0 k1 : Nat} {x : CallArgs} {w : Saved} {ra : BitVec 64} {hE hF : Heap} {ws : List (BitVec 64)} {R : SepProp} {top B : BitVec 64}
-    [XHost] (hw : (BlockWords x w top B).holds hE) (hf : (FirstFrame code ro k0 k1 x w ra hE ws R).holds hF) :
-    FrameExits x w ra (ws.getD 273 0#64) R (exactly hF) := by
+    [XHost] {v : BitVec 64} (hw : (BlockWords x w top B).holds hE) (hf : (FirstFrame code ro k0 k1 x w ra v hE ws R).holds hF) :
+    FrameExits x w ra v R (exactly hF) := by
   refine entails_trans (exactly_of hf) ?_
   unfold FirstFrame
   refine entails_trans (sepConj_mono_left (exactly_of hw)) ?_
   unfold BlockWords
-  generalize Flag (Wof x) (ws.getD 273 0#64) = G
+  generalize Flag (Wof x) v = G
   generalize ((Wof x + 57737216#64) ↦₆₄* ws) = C
   refine entails_trans (Entails.of_eq (by ac_rfl : _ = ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra) ∗ (G ∗ ((((Wof x + 1216#64) ↦₆₄ top) ∗ ((Wof x + 2144#64) ↦₆₄ B) ∗
     ((Wof x + 4088#64) ↦₆₄ 0#64) ∗ ((Wof x + 512#64) ↦₆₄ Wof x) ∗ ((Wof x + 1208#64) ↦₆₄ BitVec.ofNat 64 (Lof x)) ∗ ((Wof x + 1408#64) ↦₆₄ x.inp) ∗ ((Wof x + 520#64) ↦₆₄ BitVec.ofNat 64 x.b.size) ∗
     C ∗ RO2 code ro k0 k1 x) ∗ R))))) ?_
   exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _))))
 
+section Rounds
+
+variable (X : XHost) {code ro : Program} {k0 k1 : Nat} [hX : HostOf code ro] (P : AllParts code ro k0 k1) (hc : Code code k0) (hr : Code ro k1) (Inv : CallArgs → List (BitVec 8) → Prop)
+
+theorem startMem_at {x : CallArgs} {rb : BitVec 64} {Fr : SepProp} {m : DataMem} (h : m ⊨ StartMem x ∗ Fr) (hrb : m ⊨ ((ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x - 8#64) ↦₆₄ rb) ∗ anyHeap) :
+    m ⊨ (StartAt x ∗ ((ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x - 8#64) ↦₆₄ rb) ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ anyHeap) ∗ Fr := by
+  have h1 : m ⊨ memRegion (ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x - 8#64) 8 ∗ (StartAt x ∗ (ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ (anyHeap ∗ Fr))) := by
+    refine Satisfies.mono (Entails.of_eq ?_) h
+    unfold StartMem
+    generalize ConLecheX86.Prove.F9.PinsC.NatOpTblCells = T
+    ac_rfl
+  refine Satisfies.mono (Entails.of_eq ?_) (ConLecheX86.Isa.Loose.sat_swap (ConLecheX86.Isa.Loose.owns_region _ 8) (ConLecheX86.Isa.Loose.owns_word64 _ rb) h1 hrb)
+  generalize ConLecheX86.Prove.F9.PinsC.NatOpTblCells = T
+  ac_rfl
+
 set_option maxHeartbeats 1000000 in
-/-- **`cl_fold`, with a second try where the first one gives up for want of room, meets its contract**, given the memory's part (`Retry`) at every start of the first fold. -/
-theorem fold_twice [X : XHost] {code ro : Program} {k0 k1 : Nat} [hX : HostOf code ro] (P : AllParts code ro k0 k1) (hc : Code code k0) (hr : Code ro k1) (A : Around) (Inv : CallArgs → List (BitVec 8) → Prop)
+theorem after_fold (A : @Around X) {x : CallArgs} {R : SepProp} {ra : Int64} {t : MachineData} {w : Saved} (hwt : w.Of t) (hrR : @RdOK X w.ersp 8) {Q : Nat → Prop} {S : BitVec 64 → DataMem → Prop}
+    (hwS : @WrOK (X.narrow Q) (Wof x) 4096) (hfl : @RdOK X (Wof x + 57741312#64) 8) (hrS : @RdOK X (Wof x) 56) {v : BitVec 64} {m : DataMem} {Fr : SepProp} (hFr : FrameExits x w ra.toBitVec v R Fr)
+    (hstart : ∀ v m, S v m → ∃ Fr : SepProp, FrameExits x w ra.toBitVec v R Fr ∧ m ⊨ @StartMem (X.narrow Q) x ∗ Fr ∧
+      ∀ m', SameKeys m m' → SameOut (fun y => X.wr y ∧ Q y) m m' → m' ⊨ @StartMem (X.narrow Q) x ∗ Fr → S v m')
+    (hup : v ≠ 0#64 → ∀ mg : DataMem, SameKeys m mg → SameOut (fun y => X.wr y ∧ Q y) m mg → mg ⊨ anyHeap ∗ Fr →
+        ∃ (h : HeadArgs) (F : SepProp), h.w = w ∧ h.S = Wof x ∧ h.v = v ∧ h.B = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x ∧ h.top = ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x ∧
+          (∀ s : MachineData, s.regs.r14.toBitVec = Wof x → s.regs.r15.toBitVec = ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x → s.df = false → @HeadArgs.OK X h s) ∧
+          (F ⊢ anyHeap ∗ R) ∧ mg ⊨ h.mem ∗ ((w.ersp ↦₆₄ ra.toBitVec) ∗ F) ∧
+          ∀ (v' : BitVec 64) (m1 : DataMem) (s : MachineData), SameKeys mg m1 →
+            m1 ⊨ (@capRestartC X).post h.toRsArgs s s ∗ (Flag h.S v' ∗ (memRegion (h.top - 40#64) 40 ∗ ((w.ersp ↦₆₄ ra.toBitVec) ∗ F))) → S v' m1)
+    (ih : ∀ v', left v' < left v → ∀ b st, S v' st.data.dmem → StartRegs x st.data → @AtCall X b st → @Runs X st.pc st.data ((@clFoldC X code ro k0 k1 Inv).Outcome 0 x R ra t))
+    {st : MachineState} (hend : GoEnd x (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) w ra.toBitVec (Flag (Wof x) v ∗ (anyHeap ∗ R)) Fr st) (hkg : SameKeys m st.data.dmem)
+    (hog : SameOut (fun y => X.wr y ∧ Q y) m st.data.dmem) : @Runs X st.pc st.data ((@clFoldC X code ro k0 k1 Inv).Outcome 0 x R ra t) := by
+  obtain ⟨ka, hka⟩ := A.again
+  obtain ⟨kn, hkn⟩ := A.more
+  obtain ⟨k1, hk1⟩ := A.first
+  obtain ⟨kr, hkr⟩ := A.reject
+  obtain ⟨kd, hkd⟩ := A.decline
+  obtain ⟨ke, hke⟩ := A.exhausted
+  obtain ⟨kl, hkl⟩ := A.leave
+  rcases hend with hb | hu
+  · exact Eventually.done _ (back_out hwt (by
+      rw [← sepConj_assoc]; exact sepConj_mono_left (entails_anyHeap _)) hb)
+  obtain ⟨hg, u14, u15, udf, um⟩ := hu
+  obtain ⟨st, pc⟩ := st
+  dsimp only at hg u14 u15 udf um hkg hog
+  have um' : st.dmem ⊨ ExitCells (Wof x) w ∗ (w.ersp ↦₆₄ ra.toBitVec) ∗ (Flag (Wof x) v ∗ (anyHeap ∗ R)) := by
+    refine Satisfies.mono ?_ um
+    refine entails_trans (sepConj_mono_right hFr) ?_
+    refine entails_trans (Entails.of_eq (by ac_rfl : _ = ExitCells (Wof x) w ∗ (w.ersp ↦₆₄ ra.toBitVec) ∗ (Flag (Wof x) v ∗ ((anyHeap ∗ anyHeap) ∗ R)))) ?_
+    exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _))))
+  have hFR : ∀ v : BitVec 64, Flag (Wof x) v ∗ (anyHeap ∗ R) ⊢ anyHeap ∗ R := fun v => by
+    rw [← sepConj_assoc]; exact sepConj_mono_left (entails_anyHeap _)
+  rcases hg with rfl | rfl | rfl
+  · exact (leave_other hkr hkd (Or.inl rfl) u14 hrS hrR um').mono fun st' h => exit_out hwt (hFR _) udf h
+  · exact (leave_other hkr hkd (Or.inr rfl) u14 hrS hrR um').mono fun st' h => exit_out hwt (hFR _) udf h
+  by_cases hv : v = 0#64
+  · rw [hv] at um'
+    exact (exhausted_off hke hkl u14 hrS hfl hrR um').mono fun st' h => exit_out hwt (hFR _) udf ⟨3#64, Or.inr (Or.inr rfl), h⟩
+  refine eventually_trans _ _ _ _ (exhausted_on X hke u14 hfl hv (Satisfies.mono ?_ um')) ?_
+  · refine entails_trans (Entails.of_eq (by ac_rfl : _ = Flag (Wof x) v ∗ (ExitCells (Wof x) w ∗ (w.ersp ↦₆₄ ra.toBitVec) ∗ (anyHeap ∗ R)))) ?_
+    exact sepConj_mono_right (entails_anyHeap _)
+  rintro ⟨st2, pc2⟩ ⟨hpc2, hr2, hd2, hm2⟩
+  dsimp only at hpc2 hr2 hd2 hm2
+  subst hpc2
+  obtain ⟨h, F, hhw, hhS, hhv, hhB, hht, hOK, hhF, hmg, hnext⟩ := hup hv st.dmem hkg hog um
+  have G1 := again_runs hka hk1 hkl A.restart (x := h) (F := F) (ra := ra.toBitVec) (s := st2) (hOK st2 (by rw [hr2]; exact u14) (by rw [hr2]; exact u15) (by rw [hd2]; exact udf)) (by rw [hhv]; exact hv)
+    (by rw [hm2, hhw]; exact hmg)
+  refine eventually_trans _ _ _ _ (eventually_keeps (Loose.sameKeys_closed _ st.dmem) (by show SameKeys st.dmem st2.dmem; rw [hm2]; exact fun _ => Iff.rfl) G1) ?_
+  rintro ⟨st3, pc3⟩ ⟨⟨s0, hp, hd0⟩ | ⟨v', k3, hnx, hkr, hpc3, g14, g15, gsp, gdf, gm⟩, hk3⟩
+  · rw [hhw] at hp
+    refine Eventually.done _ (exit_out hwt (F := anyHeap ∗ F) ?_ hd0 ⟨3#64, Or.inr (Or.inr rfl), hp⟩)
+    refine entails_trans (sepConj_mono_right hhF) ?_
+    rw [← sepConj_assoc]; exact sepConj_mono_left (entails_anyHeap _)
+  dsimp only at hpc3 g14 g15 gsp gdf gm hk3
+  subst hpc3
+  rw [hhw] at gm
+  obtain ⟨Fr', hFr', hm3, hcl⟩ := hstart v' _ (hnext v' st3.dmem st3 hk3 gm)
+  have hkw : XInfixAt moreWide (kn + moreCall.length) := by
+    have h := hkn; unfold codeMore at h; exact h.append_right
+  have S1 := @start_step (X.narrow Q) _ _ hkr hkw x hwS hfl v' Fr' (entails_trans hFr' (entails_trans (Entails.of_eq (by ac_rfl : _ = Flag (Wof x) v' ∗ (ExitCells (Wof x) w ∗ ((w.ersp ↦₆₄ ra.toBitVec) ∗ (anyHeap ∗ R)))))
+    (sepConj_mono_right (entails_anyHeap _)))) st3 ⟨g14.trans hhS, g15.trans hhB, gsp.trans hht, gdf⟩ hm3
+  have S2 := @eventually_keeps _ (X.narrow Q) (Loose.sameKeys_closed _ st3.dmem) _ _ (fun _ => Iff.rfl) S1
+  have S3 := @eventually_sameOut (X.narrow Q) _ _ S2
+  refine eventually_trans _ _ _ _ (eventually_widen X Q S3) ?_
+  rintro st4 ⟨⟨⟨⟨b, hb⟩, hr4, hm4⟩, hk4⟩, ho4⟩
+  exact ih v' (by rw [← hhv]; exact hnx) b st4 (hcl _ hk4 ho4 hm4) hr4 hb
+
+set_option maxHeartbeats 1000000 in
+theorem fold_twice (A : @Around X)
     (hI : ∀ x w s, CallAccFold code ro k0 k1 x s → Inv x w →
       pointsToBytes x.work w ∗ pointsToBytesRO x.pins (bytesOf x.pb) ∗ textImage code ro k0 k1 ⊢ @JAgain X (sign false) _ _ _ _ (@P X _ (sign false) hc hr) x ∗ anyHeap)
     (htbl : ∀ a, RO2 code ro k0 k1 a ⊢ ConLecheX86.Prove.F9.PinsC.NatOpTblCells ∗ RO2 code ro k0 k1 a)
     (hretry : ∀ (x : CallArgs) (R : SepProp) (ra : Int64) (t : MachineData) (hT hE hF : Heap) (ws : List (BitVec 64)) (m0 : DataMem),
       (clFoldC code ro k0 k1 Inv).args x t → (clFoldC code ro k0 k1 Inv).acc x t → @Marked1 X (sign false) _ _ _ _ (@P X _ (sign false) hc hr) x (savedOf t) hT hE ws →
-      (FirstFrame code ro k0 k1 x (savedOf t) ra.toBitVec hE ws R).holds hF → SameKeys t.dmem m0 → t.dmem ⊨ callPreFold code ro k0 k1 Inv x ∗ anyHeap →
+      (FirstFrame code ro k0 k1 x (savedOf t) ra.toBitVec (ws.getD 273 0#64) hE ws R).holds hF → SameKeys t.dmem m0 → t.dmem ⊨ callPreFold code ro k0 k1 Inv x ∗ anyHeap →
       m0 ⊨ (exactly hT ∗ memRegion (@topOf X (sign false) _ _ _ _ (@P X hX (sign false) hc hr) x - 8#64) 8 ∗ ConLecheX86.Prove.F9.PinsC.NatOpTblCells) ∗ exactly hF →
-      Retry X P hc hr x (savedOf t) ra.toBitVec R hT hE hF ws m0) :
+      @Reads X (sign false) _ _ _ _ (@P X hX (sign false) hc hr) x ∧ Rounds X P hc hr x (savedOf t) ra.toBitVec R (ws.getD 273 0#64) m0) :
     GoalFold code ro k0 k1 Inv := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by decide : 0 ≤ 2 ^ 64) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   obtain ⟨kf, hkf⟩ := A.fold
   obtain ⟨ka, hka⟩ := A.again
-  obtain ⟨kn, hkn⟩ := A.more
-  obtain ⟨kr, hkr⟩ := A.reject
-  obtain ⟨kd, hkd⟩ := A.decline
-  obtain ⟨ke, hke⟩ := A.exhausted
-  obtain ⟨kl, hkl⟩ := A.leave
   obtain ⟨km, hkm⟩ := A.mark
   have hwt : (savedOf t).Of t := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
   have H1 := (@fcuts X (sign false) _ _ _ _ (@P X _ (sign false) hc hr) Inv x R ra t).runs_label
@@ -223,74 +335,55 @@ theorem fold_twice [X : XHost] {code ro : Program} {k0 k1 : Nat} [hX : HostOf co
   subst hpc
   obtain ⟨hF, hf, hFm, hm0⟩ := sat_exact_right hm
   have hm1 := Satisfies.mono (sepConj_mono_left (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion _ _)))) hm0
-  obtain ⟨Q, hH, hview, hok, hfl, hrS, hBe, hte, hagain⟩ := hretry x R ra t hT hE hF ws d.dmem hargs hacc hM hf hkeys (by
+  obtain ⟨hR0, Q, hH, S, hS0, hGO, hRE, hwS, hfl, hrS, hlaw⟩ := hretry x R ra t hT hE hF ws d.dmem hargs hacc hM hf hkeys (by
     refine Satisfies.mono ?_ hmem
     refine entails_trans (Entails.of_eq (by ac_rfl : _ = callPreFold code ro k0 k1 Inv x ∗ ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 0) 0 ∗ R))) ?_
     exact sepConj_mono_right (entails_anyHeap _)) hm1
-  have hexit := frame_exits (code := code) (ro := ro) (k0 := k0) (k1 := k1) (@Marked1.words X (sign false) _ _ _ _ _ _ _ _ _ _ hM) hf
   have hrR : RdOK (savedOf t).ersp 8 := hacc.2.2.2.1
-  have R1 : @Runs (X.narrow Q) (Kraken.Labels.label! "cap_tiers") d
-      (GoEnd x (@baseOf (X.narrow Q) (sign false) _ _ _ _ (@P (X.narrow Q) hH (sign false) hc hr) x) (savedOf t) ra.toBitVec (Flag (Wof x) (ws.getD 273 0#64) ∗ (anyHeap ∗ R)) (exactly hF)) := by
-    exact @fold_runs (X.narrow Q) (sign false) _ _ _ _ hH _ hkg (@P (X.narrow Q) hH (sign false) hc hr) x hok (savedOf t) ra.toBitVec (exactly hF) _ hexit hrR d
-      ⟨hregs.1, hregs.2.1.trans hBe.symm, hregs.2.2.1.trans (congrArg (· - 8#64) hte.symm), hregs.2.2.2⟩
-      (Satisfies.mono (sepConj_mono_left (@goMemAt_of_view (X.narrow Q) (sign false) _ _ _ _ _ x _ _ _ hview hte.symm)) hm0)
-  have R2 := @eventually_keeps _ (X.narrow Q) (Loose.sameKeys_closed _ d.dmem) _ _ (fun _ => Iff.rfl) R1
-  have R3 := @eventually_sameOut (X.narrow Q) _ _ R2
-  refine eventually_trans _ _ _ _ (eventually_widen X Q R3) ?_
-  rintro st ⟨⟨hb | hu, hkg'⟩, hog⟩
-  · exact Eventually.done _ (back_out hwt (by
-      rw [← sepConj_assoc]; exact sepConj_mono_left (entails_anyHeap _)) hb)
-  obtain ⟨hg, u14, u15, udf, um⟩ := hu
-  obtain ⟨st, pc⟩ := st
-  dsimp only at hg u14 u15 udf um hkg' hog
-  have um' : st.dmem ⊨ ExitCells (Wof x) (savedOf t) ∗ ((savedOf t).ersp ↦₆₄ ra.toBitVec) ∗ (Flag (Wof x) (ws.getD 273 0#64) ∗ (anyHeap ∗ R)) := by
-    refine Satisfies.mono ?_ um
-    refine entails_trans (sepConj_mono_right hexit) ?_
-    refine entails_trans (Entails.of_eq (by ac_rfl : _ = ExitCells (Wof x) (savedOf t) ∗ ((savedOf t).ersp ↦₆₄ ra.toBitVec) ∗ (Flag (Wof x) (ws.getD 273 0#64) ∗ ((anyHeap ∗ anyHeap) ∗ R)))) ?_
-    exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _))))
-  have hFR : ∀ v : BitVec 64, Flag (Wof x) v ∗ (anyHeap ∗ R) ⊢ anyHeap ∗ R := fun v => by
-    rw [← sepConj_assoc]; exact sepConj_mono_left (entails_anyHeap _)
-  rcases hg with rfl | rfl | rfl
-  · exact (leave_other hkr hkd (Or.inl rfl) u14 hrS hrR um').mono fun st' h => exit_out hwt (hFR _) udf h
-  · exact (leave_other hkr hkd (Or.inr rfl) u14 hrS hrR um').mono fun st' h => exit_out hwt (hFR _) udf h
-  by_cases hv : ws.getD 273 0#64 = 0#64
-  · rw [hv] at um'
-    exact (exhausted_off hke hkl u14 hrS hfl hrR um').mono fun st' h => exit_out hwt (hFR _) udf ⟨3#64, Or.inr (Or.inr rfl), h⟩
-  refine eventually_trans _ _ _ _ (exhausted_on X hke u14 hfl hv (Satisfies.mono ?_ um')) ?_
-  · refine entails_trans (Entails.of_eq (by ac_rfl : _ = Flag (Wof x) (ws.getD 273 0#64) ∗ (ExitCells (Wof x) (savedOf t) ∗ ((savedOf t).ersp ↦₆₄ ra.toBitVec) ∗ (anyHeap ∗ R)))) ?_
+  have hT0 := @Reads.top X (sign false) _ _ _ _ _ _ hR0
+  have hB0 := @Reads.B X (sign false) _ _ _ _ _ _ hR0
+  have hTn := @Reads.top (X.narrow Q) (sign false) _ _ _ _ _ _ (hRE false)
+  have hBn := @Reads.B (X.narrow Q) (sign false) _ _ _ _ _ _ (hRE false)
+  have hSn := @Reads.start (X.narrow Q) (sign false) _ _ _ _ _ _ (hRE false)
+  have hstart : ∀ v m, S v m → ∃ Fr : SepProp, FrameExits x (savedOf t) ra.toBitVec v R Fr ∧ m ⊨ @StartMem (X.narrow Q) x ∗ Fr ∧
+      ∀ m', SameKeys m m' → SameOut (fun y => X.wr y ∧ Q y) m m' → m' ⊨ @StartMem (X.narrow Q) x ∗ Fr → S v m' := fun v m h => by
+    obtain ⟨Fr, h1, h2, h3, -⟩ := hlaw v m h
+    exact ⟨Fr, h1, h2, h3⟩
+  have run : ∀ n v, left v = n → ∀ b st, S v st.data.dmem → StartRegs x st.data → @AtCall X b st → @Runs X st.pc st.data ((clFoldC code ro k0 k1 Inv).Outcome 0 x R ra t) := by
+    intro n
+    induction n using Nat.strongRecOn with
+    | ind n ihn =>
+      intro v hv b s hs hrg hat
+      obtain ⟨Fr, hFr, hms, -, hup⟩ := hlaw v _ hs
+      have R1 := @second_runs (X.narrow Q) _ _ _ _ hH _ hka b (@P (X.narrow Q) hH (sign b) hc hr) x (hGO b) (savedOf t) ra.toBitVec Fr _ hFr hrR s hat (@Reads.regs (X.narrow Q) (sign b) _ _ _ _ _ _ (hRE b) _ hrg)
+        (by rw [@Reads.mem (X.narrow Q) (sign b) _ _ _ _ _ _ (hRE b)]; exact hms)
+      rw [show @baseOf (X.narrow Q) (sign b) _ _ _ _ (@P (X.narrow Q) hH (sign b) hc hr) x = _ from @Reads.B (X.narrow Q) (sign b) _ _ _ _ _ _ (hRE b)] at R1
+      have R2 := @eventually_keeps _ (X.narrow Q) (Loose.sameKeys_closed _ s.data.dmem) _ _ (fun _ => Iff.rfl) R1
+      refine eventually_trans _ _ _ _ (eventually_widen X Q (@eventually_sameOut (X.narrow Q) _ _ R2)) ?_
+      rintro st ⟨⟨h1, h2⟩, h3⟩
+      exact after_fold X Inv A hwt hrR hwS hfl hrS hFr hstart hup (fun v' hlt => ihn (left v') (hv ▸ hlt) v' rfl) h1 h2 h3
+  obtain ⟨Fr, hFr, hms, -, hup⟩ := hlaw _ _ hS0
+  have hcell : d.dmem ⊨ ((ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x - 8#64) ↦₆₄ (Host.addrOf kg).toBitVec) ∗ anyHeap := by
+    have h := Satisfies.mono (sepConj_mono_left (sepConj_mono_right (sepConj_mono_right (entails_anyHeap _)))) hm0
+    refine Satisfies.mono ?_ h
+    rw [hT0]
+    refine entails_trans (Entails.of_eq (by ac_rfl : _ = ((ConLecheX86.F2.Prove.F9.ClCheck.ELM.top x - 8#64) ↦₆₄ (Host.addrOf kg).toBitVec) ∗ (exactly hT ∗ anyHeap ∗ exactly hF))) ?_
     exact sepConj_mono_right (entails_anyHeap _)
-  rintro ⟨st2, pc2⟩ ⟨hpc2, hr2, hd2, hm2⟩
-  dsimp only at hpc2 hr2 hd2 hm2
-  subst hpc2
-  obtain ⟨h, F, hhw, hhS, hOK, hhF, hmg, hnext⟩ := hagain hv st.dmem hkg' hog um
-  have G1 := again_runs hka hkn hkl A.restart (x := h) (F := F) (ra := ra.toBitVec) (s := st2) (hOK st2 (by rw [hr2]; exact u14) (by rw [hr2]; exact u15.trans hBe) (by rw [hd2]; exact udf))
-    (by rw [hm2, hhw]; exact hmg)
-  refine eventually_trans _ _ _ _ (eventually_keeps (Loose.sameKeys_closed _ st.dmem) (by show SameKeys st.dmem st2.dmem; rw [hm2]; exact fun _ => Iff.rfl) G1) ?_
-  rintro ⟨st3, pc3⟩ ⟨⟨s0, hp, hd0⟩ | ⟨hpc3, g14, g15, gsp, gdf, gm⟩, hk3⟩
-  · rw [hhw] at hp
-    refine Eventually.done _ (exit_out hwt (F := anyHeap ∗ F) ?_ hd0 ⟨3#64, Or.inr (Or.inr rfl), hp⟩)
-    refine entails_trans (sepConj_mono_right hhF) ?_
-    rw [← sepConj_assoc]; exact sepConj_mono_left (entails_anyHeap _)
-  dsimp only at hpc3 g14 g15 gsp gdf gm hk3
-  subst hpc3
-  rw [hhw] at gm
-  obtain ⟨Fr, hFrE, hm3, htop, hB, hok2, hwide⟩ := hnext st3.dmem st3 hk3 gm
-  have hkgo : XInfixAt againGo (ka + againHead.length) := by
-    have h := hka; unfold codeAgain at h; exact h.append_right
-  have hkw : XInfixAt moreWide (kn + moreCall.length) := by
-    have h := hkn; unfold codeMore at h; exact h.append_right
-  have S := hwide hkw (s := st3) (Fr := Fr) ⟨g14.trans hhS, g15.trans hB, gsp.trans htop, gdf⟩ hm3 fun s' hs' hm' =>
-    @second_runs X (sign true) _ _ _ _ _ _ hkgo (@P X _ (sign true) hc hr) rfl x hok2 (savedOf t) ra.toBitVec Fr _ hFrE hrR s' hs' hm'
-  refine eventually_trans _ _ _ _ S ?_
-  rintro ⟨st4, pc4⟩ (hb | hu)
-  · exact Eventually.done _ (back_out hwt (hFR _) hb)
-  obtain ⟨hg, v14, v15, vdf, vm⟩ := hu
-  dsimp only at hg v14 v15 vdf vm
-  have vm' : st4.dmem ⊨ ExitCells (Wof x) (savedOf t) ∗ ((savedOf t).ersp ↦₆₄ ra.toBitVec) ∗ (Flag (Wof x) 0#64 ∗ (anyHeap ∗ R)) := by
-    refine Satisfies.mono ?_ vm
-    refine entails_trans (sepConj_mono_right hFrE) ?_
-    refine entails_trans (Entails.of_eq (by ac_rfl : _ = ExitCells (Wof x) (savedOf t) ∗ ((savedOf t).ersp ↦₆₄ ra.toBitVec) ∗ (Flag (Wof x) 0#64 ∗ ((anyHeap ∗ anyHeap) ∗ R)))) ?_
-    exact sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (entails_anyHeap _))))
-  exact (runs_off hkr hkd hke hkl (t := st4) (s := st4) (a := pc4) ⟨hg, rfl, rfl, vdf, Kept.intro⟩ v14 hrS hfl hrR vm').mono fun st' h => exit_out hwt (hFR _) vdf h
+  have R1 : @Runs (X.narrow Q) (Kraken.Labels.label! "cap_tiers") d
+      (GoEnd x (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B x) (savedOf t) ra.toBitVec (Flag (Wof x) (ws.getD 273 0#64) ∗ (anyHeap ∗ R)) Fr) := by
+    rw [← hBn]
+    exact @fold_runs (X.narrow Q) (sign false) _ _ _ _ hH _ (@outTail_ok (X.narrow Q)) _ hkg (@P (X.narrow Q) hH (sign false) hc hr) x (hGO false) (savedOf t) ra.toBitVec Fr _ hFr hrR d
+      ⟨hregs.1, hregs.2.1.trans (hB0.trans hBn.symm), hregs.2.2.1.trans (congrArg (· - 8#64) (hT0.trans hTn.symm)), hregs.2.2.2⟩ (by
+        have h := @startMem_at (X.narrow Q) x _ _ _ hms hcell
+        rw [← hSn, ← hTn] at h
+        refine Satisfies.mono (sepConj_mono_left (Entails.of_eq ?_)) h
+        unfold FoldView GoMemAt
+        exact sepConj_assoc _ _ _)
+  have R2 := @eventually_keeps _ (X.narrow Q) (Loose.sameKeys_closed _ d.dmem) _ _ (fun _ => Iff.rfl) R1
+  refine eventually_trans _ _ _ _ (eventually_widen X Q (@eventually_sameOut (X.narrow Q) _ _ R2)) ?_
+  rintro st ⟨⟨h1, h2⟩, h3⟩
+  exact after_fold X Inv A hwt hrR hwS hfl hrS hFr hstart hup (fun v' _ => run _ v' rfl) h1 h2 h3
+
+end Rounds
 
 end ConLecheX86.F2.Again

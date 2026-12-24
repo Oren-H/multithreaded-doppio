@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Supply.DivModAt
 import ConLecheX86.F2.Compose.Values.F9PinsCapM
@@ -22,19 +22,19 @@ open ConLecheX86.F2.Compose.Supply.ArmsAtMap (armsAt)
 
 /-- **`divMod_at`**, relative to `hSCA` and `hVal` only. -/
 theorem divMod_at_c {ro : Program}
-    (hSCA : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro],
+    (hSCA : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro],
       ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstConstAllMeetsF2)
-    (hVal : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (P : MapAt) (n : Nat)
+    (hVal : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (P : MapAt) (n : Nat)
       (x : ConLecheX86.F2.Prove.F9.Arms.AArgsR (armsAt P n) ConLecheX86.F2.Prove.F9.Arms.RecK),
       ConLecheX86.F2.Prove.F9.Arms.RecOKR (armsAt P n) x.d x.σ x.a →
       ∀ cv v hh, x.a.r = .defnDecl cv v hh →
       ((ConLecheX86.F2.Prove.F9.Arms.stOR (armsAt P n) x.σ).decodeE v).isSome) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro],
       ∀ {k kG kS kS0 kSA kTG kDTG kDCG kDTC kDCC : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k →
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
       XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS →
-      XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 kS0 →
       XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA →
       XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
       XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG →
@@ -55,14 +55,14 @@ theorem divMod_at_c {ro : Program}
     hVal
 
 theorem divMod_at_d {ro : Program}
-    (hSCA : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro],
+    (hSCA : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro],
       ConLecheX86.F2.Compose.Bridge.ScaHypsDw.C16.SubstConstAllMeetsF2) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro],
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro],
       ∀ {k kG kS kS0 kSA kTG kDTG kDCG kDTC kDCC : Nat},
       XInfixAt ConLecheX86.Text.F2.fn.div_mod_pin k →
       XInfixAt ConLecheX86.Text.F2.fn.nat_op_guard kG →
       XInfixAt ConLecheX86.Text.F2.fn.nat_shape kS →
-      XInfixAt ConLecheX86.Text.Version30.fn.subst_const0 kS0 →
+      XInfixAt ConLecheX86.Text.Version37.fn.subst_const0 kS0 →
       XInfixAt ConLecheX86.Text.F2.fn.subst_const_all kSA →
       XInfixAt ConLecheX86.Text.F2.fn.pin_term_guard kTG →
       XInfixAt ConLecheX86.Text.F2.fn.dm_tp_guard kDTG →

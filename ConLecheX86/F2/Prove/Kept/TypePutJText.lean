@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Prove.Kept.TypePutJ
 open_if_ns ConLecheX86.Prove.Kept.TypePutJ ConLecheX86.Prove.Kept ConLecheX86.Prove
 variable [XHost]
 
-theorem kr_type_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_type_put k)
+theorem kr_type_put_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.kr_type_put k)
     (hfar : farT1C.Meets 56 (Kraken.Labels.label! "kr_far_t1m"))
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh"))
     (hx : XPut.xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put"))
@@ -33,7 +33,7 @@ namespace ConLecheX86.F2.Prove.Kept.TypePutJ
 open ConLecheX86.Prove.Kept
 variable [XHost]
 
-theorem kr_type_put_meets_j {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_type_put k)
+theorem kr_type_put_meets_j {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.kr_type_put k)
     (hfar : farT1C.Meets 56 (Kraken.Labels.label! "kr_far_t1m"))
     (hf : freshC.Meets 16 (Kraken.Labels.label! "kr_fresh"))
     (hx : XPut.xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put"))

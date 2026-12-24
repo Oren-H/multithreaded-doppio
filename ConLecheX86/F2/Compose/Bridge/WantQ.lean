@@ -81,7 +81,7 @@ theorem headLamOK_of {W : ConLecheX86.F2.Prove.F7.KView} (K : KeptKRel L2 (ConLe
   fun hr hp hq => ((K.live hr.2.2.2.2).2.read hq hp).2
 
 /-- **What the hit and the chain ask of `kr_x_get`**, at the text's placement. -/
-theorem chainGet_meets {W : ConLecheX86.F2.Prove.F7.KView} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_x_get k)
+theorem chainGet_meets {W : ConLecheX86.F2.Prove.F7.KView} {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.kr_x_get k)
     (hfar : ConLecheX86.F2.Prove.Kept.KrFarX.farXC.Meets 56 (Kraken.Labels.label! "kr_far_x"))
     (hmore : ConLecheX86.Prove.Kept.XGet.xMoreC.Meets 72 (Kraken.Labels.label! "kr_x_get_more"))
     (K : KeptKRel L2 (ConLecheX86.F2.Prove.F7.KView.withEnv W)) (F : FreshEnv L2 (ConLecheX86.F2.Prove.F7.KView.withEnv W) K) : ConLecheX86.F2.Prove.Head.ChainGet W :=

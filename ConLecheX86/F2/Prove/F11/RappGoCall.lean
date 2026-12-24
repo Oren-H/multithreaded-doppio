@@ -47,7 +47,35 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rapp Co
 
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace ConLecheX86.F2.Prove.F11.Rapp
 
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace wnWords oWn numW)
+open ConLecheX86.F2.Prove.Walk.Wn (keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK)
+open ConLecheX86.Hand.Kept.WkTab (WkAcc WkSt WkOK)
+
 variable [XHost]
+
+open ConLecheX86.F2.Prove.Walk.Whole (MeetsW wpS_callW)
+
+theorem wpS_callGo {α : Type} {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P : SepProp} {e : Int64}
+    (htgt : ∀ m, Satisfies P m → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := m } pr e.toBitVec)
+    {c : Contract α} {X : α → SepProp → Int64 → MachineData → MachineState → Prop} {d : Nat} (hc : MeetsW c X d e) {x : α} {F : SepProp} (hd : 8 + d < 2 ^ 64)
+    (hmem : P ⊢ memRegion (s.regs.get64 .rsp - 8) 8 ∗ (memRegion (s.regs.get64 .rsp - 8 - BitVec.ofNat 64 d) d ∗ (c.pre x (callEntry s 0).noMem ∗ F)))
+    (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false) (hargs : c.args x (callEntry s 0).noMem)
+    (hret : ∀ s' : MachineData, c.res x (callEntry s 0).noMem (afterCall s s').noMem → wpS rest Q E (afterCall s s') (Satisfies
+        (memRegion (s.regs.get64 .rsp - 8) 8 ∗ (memRegion (s.regs.get64 .rsp - 8 - BitVec.ofNat 64 d) d ∗ (c.post x (callEntry s 0).noMem (afterCall s s').noMem ∗ F)))))
+    (hend : ∀ (ra a' : Int64) (s' : MachineData), c.ends x (callEntry s ra).noMem a' s'.noMem → (s'.dmem ⊨ anyHeap ∗ F) → E a' s')
+    (hway : ∀ (m : Mem 64) (ra : Int64) (st : MachineState), X x F ra (callEntry { s with dmem := m } ra) st → E st.pc st.data)
+    (hacc : c.acc x (callEntry s 0).noMem) (hstk : StackAt d (s.regs.get64 .rsp - 8)) :
+    wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
+  have e0 : 8 + d - 8 - d = 0 := by lia
+  have hcarve := room_carve (s.regs.get64 .rsp) (Nat.le_refl (8 + d)) hd
+  rw [e0, memRegion_zero, sepConj_emp] at hcarve
+  refine wpS_callW htgt hc (x := x) (F := F) (D := 8 + d) (Nat.le_refl _) hd ?_ hal hdf hargs (fun s' h => ?_) hend (fun m ra st h => ?_) hacc hstk
+  · rw [hcarve, sepConj_assoc]; exact hmem
+  · have h' := hret s' h
+    rw [hcarve, sepConj_assoc]; exact h'
+  · rw [e0, memRegion_zero, emp_sepConj] at h
+    exact hway m ra st h
 
 /-- Open an existential of a callee's post (the third factor, after the return cell and the reservation). -/
 theorem oE {α : Type} {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop}
@@ -71,7 +99,7 @@ theorem oP {φ : Prop} {p : Program} {Q : MachineData → Prop} {E : Int64 → M
   exact h hh.1 m ⟨h0, hh.2, hk⟩
 
 theorem rgoC_post (V : Tables2) (dm dd : Nat) (x : PA V) (t s : MachineData) :
-    (rgoC V dm dd).post x t s = ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : List (BitVec 64),
+    (rgoC V dm dd).post x t s = ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : NumSt,
       ⌜rapp x.names x.us 0 x.n t.regs.rdi.toBitVec.toNat x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
         PAfter t.regs.r14.toBitVec x st' img' vi' ws'⌝ ∗
       PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x img' vi' ws' := rfl

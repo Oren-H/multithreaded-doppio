@@ -68,7 +68,7 @@ constant (`constantsOf` in the Lean text below).
 In Lean, the theorem and the definition `Doppio.Soundness` (`Doppio/Headline/Statement.lean`):
 
 ```lean
-theorem sound (h64 : System.Platform.numBits = 64) : Soundness binary 0xdf09bdbc53afcf2b879686e6062595da6fd3d7dbe3d4b8b674f1fc7f8c95506e
+theorem sound (h64 : System.Platform.numBits = 64) : Soundness binary 0xad803a392c206e5ace44983dac0fac5e2b6b59371b280e47b41e69c58fa17bfa
 
 def Soundness (f : File) (digest : Nat) : Prop :=
   f.sha256 = digest ∧

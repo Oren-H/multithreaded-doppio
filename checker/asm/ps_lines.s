@@ -2459,26 +2459,29 @@ ps_lines__x_arg:
         movq    (%rdx), %rax
         cmpq    0(%rsp), %rax
         jne     ps_lines__x_fnum2
-        movl    %r11d, %edi
-        jmp     ps_lines__x_ie1
+        jmp     ps_lines_more__x_prev
+        xorl    %eax, %eax
+        retq
 ps_lines__x_tab:
         movq    14(%rbx), %rax
         movabsq $-7046029254386353131, %rcx
         imulq   %rax, %rcx
         shrq    $52, %rcx
         cmpq    2097152(%r14,%rcx,8), %rax
-        jne     ps_lines__x_slow
+        jne     ps_lines_more__x_short
         movl    2129924(%r14,%rcx,8), %edx
         movl    2129920(%r14,%rcx,8), %esi
         movl    3112960(%r14,%rcx,4), %ecx
+ps_lines__x_tab_in:
         leaq    14(%rbx,%rdx), %rdx
         movq    (%rdx), %rax
         cmpq    0(%rsp), %rax
         jne     ps_lines__x_fnum2
         cmpq    %r12, 6(%rdx,%r10)
         jne     ps_lines__x_fnum2
-        movl    %r11d, %edi
-        jmp     ps_lines__x_ie1
+        jmp     ps_lines_more__x_prev
+        xorl    %eax, %eax
+        retq
 ps_lines__x_on:
         leaq    22(%rbx,%r10), %rdx
         cmpq    %r12, 14(%rbx,%r10)
@@ -2614,8 +2617,9 @@ ps_lines__x_any:
         cmovbl  %esi, %eax
         cmpl    %r11d, %eax
         je      ps_lines__x_mk
-        leaq    3(%rax), %rax
-        jmp     ps_lines__x_nold
+        jmp     ps_lines_more__x_look
+        xorl    %eax, %eax
+        xorl    %eax, %eax
 ps_lines__x_nmade:
         movq    1064(%r14), %r9
         movq    1040(%r14), %r8
@@ -3474,26 +3478,29 @@ ps_lines__z_arg:
         movq    (%rdx), %rax
         cmpq    0(%rsp), %rax
         jne     ps_lines__z_fnum2
-        movl    %r11d, %edi
-        jmp     ps_lines__z_ie1
+        jmp     ps_lines_more__z_prev
+        xorl    %eax, %eax
+        retq
 ps_lines__z_tab:
         movq    14(%rbx), %rax
         movabsq $-7046029254386353131, %rcx
         imulq   %rax, %rcx
         shrq    $52, %rcx
         cmpq    2097152(%r14,%rcx,8), %rax
-        jne     ps_lines__z_slow
+        jne     ps_lines_more__z_short
         movl    2129924(%r14,%rcx,8), %edx
         movl    2129920(%r14,%rcx,8), %esi
         movl    3112960(%r14,%rcx,4), %ecx
+ps_lines__z_tab_in:
         leaq    14(%rbx,%rdx), %rdx
         movq    (%rdx), %rax
         cmpq    0(%rsp), %rax
         jne     ps_lines__z_fnum2
         cmpq    %r12, 6(%rdx,%r10)
         jne     ps_lines__z_fnum2
-        movl    %r11d, %edi
-        jmp     ps_lines__z_ie1
+        jmp     ps_lines_more__z_prev
+        xorl    %eax, %eax
+        retq
 ps_lines__z_on:
         leaq    22(%rbx,%r10), %rdx
         cmpq    %r12, 14(%rbx,%r10)
@@ -3640,8 +3647,9 @@ ps_lines__z_any:
         cmovbl  %esi, %eax
         cmpl    %r11d, %eax
         je      ps_lines__z_mk
-        leaq    3(%rax), %rax
-        jmp     ps_lines__z_nold
+        jmp     ps_lines_more__z_look
+        xorl    %eax, %eax
+        xorl    %eax, %eax
 ps_lines__z_nmade:
         movq    1064(%r14), %r9
         movq    1040(%r14), %r8

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Supply.KnotC3Iota
 import ConLecheX86.F2.Compose.Closed.KnotDB
 import ConLecheX86.F2.Compose.Supply.UwlClosedC3
@@ -15,10 +15,10 @@ open ConLecheX86.F2.Compose.Supply.KnotC3
 
 /-- **`hc3` relative to `f_si`** only. -/
 theorem knotFns_c3_fsi [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (f_si : ∀ (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {Lb : Nat}, M.Is Lb → ∀ V : ConLecheX86.F2.Compose.Views,
-        ∀ [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata] {k : Nat} (n : Nat),
-        XInfixAt ConLecheX86.Text.Version30.fn.stuck_irrel k →
+        ∀ [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata] {k : Nat} (n : Nat),
+        XInfixAt ConLecheX86.Text.Version37.fn.stuck_irrel k →
         ConLecheX86.F2.Prove.F7.KnotBelow (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)
           (ConLecheX86.F2.Prove.F7.KnotWc.Km V.L2) (n + 1) →
         (ConLecheX86.F2.Prove.F7.armC (ConLecheX86.F2.Compose.Bridge.KnotArmsM.KV M V.WL)

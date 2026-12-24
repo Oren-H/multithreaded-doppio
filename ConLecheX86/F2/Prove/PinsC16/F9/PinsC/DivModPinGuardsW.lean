@@ -338,7 +338,7 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
     refine ⟨by rw [h14, hxS]; exact h14t, by rw [h15, hxB]; exact h15t, ⟨?_, hpinE⟩, hrep, ?_⟩
     · rw [show recs.getD (gw_blkW kr f) 0#64 = BitVec.ofNat 64 (q.pins.getD f 0) from hob.1]
       exact gw_lo32 hpin32
-    · rw [hxlo]; show x.lo.toNat + 32 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia
+    · rw [hxlo]; show x.lo.toNat + 64 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia
   case hacc =>
     simp only [termGuardC, qC, sigE, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     exact ⟨hqacc hA, trivial, by rw [hxlo]; exact hsa8⟩
@@ -419,7 +419,7 @@ theorem r_guards (hTG : (termGuardC T).Meets 0 (Kraken.Labels.label! "pin_term_g
     case hargs =>
       simp only [qLC, lendC, qC, sigDT, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨by rw [h14, hck1.1, hxS]; exact h14t, by rw [h15, hck1.2.1, hxB]; exact h15t, ⟨?_, ?_, ?_, ?_, ?_⟩,
-        hrep1, by rw [hlo1x]; show x.lo.toNat + 64 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia⟩
+        hrep1, by rw [hlo1x]; show x.lo.toNat + 96 ≤ (s.regs.rsp.toBitVec - 8#64).toNat; lia⟩
       · rw [hE, ha0]
       · rw [ha0]; dsimp only; lia
       · intro _; rw [hpsl, ha0]

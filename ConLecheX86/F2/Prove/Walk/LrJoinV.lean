@@ -61,7 +61,7 @@ theorem r_kwv {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat} (
   have hd16 : κ.d + 1 < 2 ^ 16 := by rw [hd]; have : satLbr = 65535 := rfl; lia
   have hbpA : (s.regs.rbp.toBitVec + 1#64).toNat = κ.d + 1 := by
     rw [BitVec.toNat_add, hbp]; simp only [BitVec.toNat_ofNat]; lia
-  have h13' : s.regs.r13.toBitVec + 4294967296#64 = keyN 0 (κ.d + 1) x.gen.toNat := by rw [h13]; exact Wn.keyN_deeper _ _
+  have h13' : ConLecheX86.Hand.Kept.wnStep + s.regs.r13.toBitVec = keyN 0 (κ.d + 1) x.gen.toNat := by rw [BitVec.add_comm, h13]; exact Wn.keyN_deeper (by rw [hd]; exact hd1) hc.memo.2.2.1 (hc.memo.2.1 ▸ hc.memo.1.num)
   generalize s.regs.rbp.toBitVec + 1#64 = B at hbpA ⊢
   have hbpl : B.toNat < satLbr := by rw [hbpA, hd]; exact hd1
   have hA' : (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat = b := GoP.kid_val hU ha32

@@ -88,9 +88,8 @@ theorem above_dwT {V : Tables2} (hV : AboveLaw V) : AboveLaw (ConLecheX86.F2.Com
   rw [e]
   exact h.2 g hg
 
-/-- The family with the promotion's memo: the memo's words are in the walk area, not in the arena. -/
-theorem above_memT {V : Tables2} (hV : AboveLaw V) (src : Store) (gen : BitVec 32) (wb : BitVec 64) :
-    AboveLaw (ConLecheX86.F2.Prove.Cap16.memT V src gen wb) :=
+theorem above_movT {V : Tables2} (hV : AboveLaw V) (src : Store) (sb : Nat) (old : List (BitVec 32)) :
+    AboveLaw (ConLecheX86.F2.Prove.Cap16.movT V src sb old) :=
   fun hok hlen hag h => ⟨hV hok hlen hag h.1, h.2⟩
 
 /-- **The family of the composition**. -/

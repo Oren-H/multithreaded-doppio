@@ -31,9 +31,9 @@ def ccuts (x : NumSt) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Unit w
 
 set_option maxHeartbeats 4000000 in
 theorem r_clear {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_clear k) (hz : zwC.Meets 0 (Kraken.Labels.label! "cap_zero_words"))
-    (x : NumSt) (R : SepProp) (ra : Int64) (t : MachineData) (hargs : clearC.args x t.noMem) (hacc : clearC.acc x t.noMem)
+    (x : NumSt) (R : SepProp) (ra : Int64) (t : MachineData) (hargs : emptyC.args x t.noMem) (hacc : emptyC.acc x t.noMem)
     (hdf : t.df = false) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (hstk : StackOK 16 t) (i : Unit) :
-    (ccuts x R ra t).Region (clearC.Outcome 16 x R ra t) i := by
+    (ccuts x R ra t).Region (emptyC.Outcome 16 x R ra t) i := by
   xenter hk
   subst hpre
   obtain ⟨hlen, hg1, hg2⟩ := id hargs
@@ -46,8 +46,8 @@ theorem r_clear {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_clear k) (hz : z
   xcallHe hz with (⟨s.regs.r14.toBitVec + oWn, x.wn⟩ : ZwArgs) (frame := Fw)
   case Fw =>
     exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((s.regs.r14.toBitVec + 3640#64) ↦₃₂ numW x.num) ∗
-      ((s.regs.r14.toBitVec + 3644#64) ↦₃₂ numW x.old) ∗ ((s.regs.r14.toBitVec + 3648#64) ↦₆₄ 4294967296#64) ∗
-      memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R
+      ((s.regs.r14.toBitVec + 3644#64) ↦₃₂ numW x.old) ∗ ((s.regs.r14.toBitVec + 3648#64) ↦₆₄ ConLecheX86.Hand.Kept.wnStep) ∗
+      ConLecheX86.Hand.Kept.WkTab.WkCells s.regs.r14.toBitVec x.wk ∗ memRegion (s.regs.rsp.toBitVec - 8#64) 8 ∗ R
   case hd => decide
   case hmem =>
     simp only [zwC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, memRegion_zero, emp_sepConj]
@@ -80,7 +80,7 @@ theorem r_clear {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_clear k) (hz : z
     refine Or.inl ⟨rfl, ⟨rfl, rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ?_⟩, Kept.intro, trivial⟩
     refine sysv_ret_mem (by decide) (Satisfies.mono ?_ hm)
     rw [show s.regs.rsp.toBitVec - BitVec.ofNat 64 16 = s.regs.rsp.toBitVec - 16#64 from rfl, split16]
-    simp only [clearC, NumCells, numW_zero, numW_one]
+    simp only [emptyC, NumCells, numW_zero, numW_one]
     have h1 : s'.regs.rdx = s.regs.rdx := hdx'
     have h2 : s'.regs.r8 = s.regs.r8 := h8'
     have h3 : s'.regs.r9 = s.regs.r9 := h9'
@@ -94,7 +94,7 @@ theorem r_clear {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_clear k) (hz : z
 
 /-- **`inst_rev_n_clear` meets its contract**, when `cap_zero_words` meets its own. -/
 theorem clear_meets {k : Nat} (hk : XInfixAt WnCode.code_inst_rev_n_clear k) (hz : zwC.Meets 0 (Kraken.Labels.label! "cap_zero_words")) :
-    clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear") := by
+    emptyC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear") := by
   intro x R ra t hcall hargs hacc hstk
   have hmem := sysv_call_heap (by decide) hcall
   obtain ⟨hal, hdf, _⟩ := hcall

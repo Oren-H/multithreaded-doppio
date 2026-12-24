@@ -1003,7 +1003,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.Iota.IotaRecOf
                            rw [hrdx4']; exact hbv
                          have hpay : ConLecheX86.Prove.Store.u64At x3.img.us (s4.regs.rdx.toBitVec.toNat + 2)
                              = BitVec.ofNat 64 kb :=
-                           F2.Prove.F11.viewE_fields hrep3.1.arena hbv'
+                           (F2.Prove.F11.viewE_fields hrep3.1.arena hbv').1
                          have hkbw : (ConLecheX86.Prove.Store.u64At x3.img.us (s4.regs.rdx.toBitVec.toNat + 2)).toNat = kb := by
                            rw [hpay, BitVec.toNat_ofNat]; lia
                          have hnI32 : mI - rP < 2 ^ 32 := by have := h32.1; lia

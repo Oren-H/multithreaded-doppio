@@ -1,7 +1,7 @@
 import ConLecheX86.F2.Prove.Kept.PutClosed
 import ConLecheX86.F2.Prove.Kept.ResWalkMeets
 import ConLecheX86.F2.Prove.Kept.PmPutMeets
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.Kept.TypePutJText
 import ConLecheX86.F2.Prove.Kept.FreshMeetsText
 import ConLecheX86.F2.Prove.Kept.XPutText
@@ -17,10 +17,10 @@ variable [XHost]
 
 open ConLecheX86.F2.Prove.Kept.Fresh in
 theorem TypePut.kr_type_put_closed_f2 {k kx kf kr : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_type_put k)
-    (hx : XInfixAt ConLecheX86.Text.Version30.fn.kr_x_put kx)
-    (hf : XInfixAt ConLecheX86.Text.Version30.fn.kr_fresh kf)
-    (hr : XInfixAt ConLecheX86.Text.Version30.fn.res_walk kr)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.kr_type_put k)
+    (hx : XInfixAt ConLecheX86.Text.Version37.fn.kr_x_put kx)
+    (hf : XInfixAt ConLecheX86.Text.Version37.fn.kr_fresh kf)
+    (hr : XInfixAt ConLecheX86.Text.Version37.fn.res_walk kr)
     (hl : ConLecheX86.Prove.Kept.LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put"))
     (hfx : ConLecheX86.F2.Prove.Kept.KrFarX.farXC.Meets 56 (Kraken.Labels.label! "kr_far_x"))
     (hf1 : (ConLecheX86.F2.Prove.Kept.KrFarX.farC 1536#64 1544#64).Meets 56 (Kraken.Labels.label! "kr_far_t1m")) :
@@ -30,9 +30,9 @@ theorem TypePut.kr_type_put_closed_f2 {k kx kf kr : Nat}
 
 open ConLecheX86.F2.Prove.Kept.Fresh in
 theorem XPut.kr_x_put_closed_f2 {k kf kr : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_x_put k)
-    (hf : XInfixAt ConLecheX86.Text.Version30.fn.kr_fresh kf)
-    (hr : XInfixAt ConLecheX86.Text.Version30.fn.res_walk kr)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.kr_x_put k)
+    (hf : XInfixAt ConLecheX86.Text.Version37.fn.kr_fresh kf)
+    (hr : XInfixAt ConLecheX86.Text.Version37.fn.res_walk kr)
     (hl : ConLecheX86.Prove.Kept.LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put"))
     (hfx : ConLecheX86.F2.Prove.Kept.KrFarX.farXC.Meets 56 (Kraken.Labels.label! "kr_far_x")) :
     XPut.xPutC.Meets 72 (Kraken.Labels.label! "kr_x_put") :=
@@ -41,9 +41,9 @@ theorem XPut.kr_x_put_closed_f2 {k kf kr : Nat}
 open ConLecheX86.F2.Prove.Kept.Fresh in
 /-- The same at every memo number. -/
 theorem XPut.kr_x_put_closed_N {k kf kr : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.kr_x_put k)
-    (hf : XInfixAt ConLecheX86.Text.Version30.fn.kr_fresh kf)
-    (hr : XInfixAt ConLecheX86.Text.Version30.fn.res_walk kr)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.kr_x_put k)
+    (hf : XInfixAt ConLecheX86.Text.Version37.fn.kr_fresh kf)
+    (hr : XInfixAt ConLecheX86.Text.Version37.fn.res_walk kr)
     (hl : ConLecheX86.Prove.Kept.LmPut.lmPutC.Meets 48 (Kraken.Labels.label! "lm_put"))
     (hfx : ConLecheX86.F2.Prove.Kept.KrFarX.farXC.Meets 56 (Kraken.Labels.label! "kr_far_x")) :
     XPut.xPutNC.Meets 72 (Kraken.Labels.label! "kr_x_put") :=

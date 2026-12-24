@@ -33,7 +33,7 @@ import ConLecheX86.Prove.F5.HasLooseBVarModel
 import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.Compose.Bridge.B17
 import ConLecheX86.Compose.Bridge.RfvK
-import ConLecheX86.Compose.Bridge.RappK
+import ConLecheX86.Prove.F11.RappPolicy
 import ConLecheX86.Compose.Bridge.KWofRm
 import ConLecheX86.Prove.F11.Leaf.CloseTeleRK
 import ConLecheX86.Compose.Bridge.AbsKnot

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.Values.IndOutM
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -12,7 +12,7 @@ open ConLecheX86.Model (Lim2)
 
 namespace ConLecheX86.F2.Compose.Values.IndOutM
 
-noncomputable def indOutWholeM_of {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+noncomputable def indOutWholeM_of {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     (L : ConLecheX86.F2.Prove.F11.Leaf.EnvLink (ConLecheX86.F2.Compose.TierM.tierOfMR M V).V)
     (G : ConLecheX86.F2.Prove.F11.Blk.IndGlue (ConLecheX86.F2.Compose.TierM.tierOfMR M V) ConLecheX86.Prove.F11.Drv.TabsQV ConLecheX86.Prove.F11.Blk.GlueCb.bkW ConLecheX86.Prove.F11.Blk.GlueCb.faW ConLecheX86.Prove.F11.Blk.GlueCb.psW ConLecheX86.Prove.F11.Blk.CR0)

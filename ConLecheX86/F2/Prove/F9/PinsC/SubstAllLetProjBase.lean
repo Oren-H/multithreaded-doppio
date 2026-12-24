@@ -90,8 +90,8 @@ variable [XHost]
 theorem lp_qacc {T : Tables2} {x x' : QX T} (hs : MakeStep x x') (hacc : T.acc x'.S x'.tv) (h : QAcc x) :
     QAcc x' := by
   obtain ⟨hS, hB, ⟨-, hg, -⟩, -, -, he, hhs, -, -, hwb, -⟩ := hs
-  obtain ⟨a1, -, a3, a4, a5⟩ := h
-  refine ⟨?_, hacc, ?_, ?_, ?_⟩
+  obtain ⟨a1, -, a3, a4, a5, a6⟩ := h
+  refine ⟨?_, hacc, ?_, ?_, ?_, by rw [hS]; exact a6⟩
   · rw [hS, hB]; exact StoreAcc2.of_grow a1 hg
   · rw [he]; exact a3
   · rw [hS, hhs]; exact a4

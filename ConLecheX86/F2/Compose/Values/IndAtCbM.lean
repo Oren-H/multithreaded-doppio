@@ -1,4 +1,5 @@
-import ConLecheX86Text.Version30
+import ConLecheX86.F2.Compose.Supply.ZeroWordsText
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.Prove.F11.Drv.PassPSReduce
@@ -45,16 +46,16 @@ open ConLecheX86.F2.Compose.Values.IndOutM (WM KnM)
 local notation "FAv" => ConLecheX86.Prove.F11.Iota.FlagsAt.Forms.faView
 local notation "TM" => ConLecheX86.F2.Compose.TierM.tierOfMR
 
-theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
-    (f_ib_reduce_members : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] {k : Nat},
-      XInfixAt ConLecheX86.Text.Version30.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
+    (f_ib_reduce_members : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] {k : Nat},
+      XInfixAt ConLecheX86.Text.Version37.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
       (na ≤ nd ∧ nc ≤ nd ∧ nw ≤ nd ∧ nq ≤ nd ∧ ns ≤ nd ∧ np ≤ nd) → 80 ≤ nw → 40 ≤ nq →
       ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nc →
       ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.PinsLaw (TM M V) →
       (ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.rmIC (TM M V) nd).Meets 0
         (Kraken.Labels.label! "ib_reduce_members"))
-    (h_ps : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+    (h_ps : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
       (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
       (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
       (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -64,7 +65,7 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
       (ConLecheX86.F2.Prove.F11.Drv.passICE (ConLecheX86.F2.Prove.F11.Drv.tierE W K I hI hN)
         (ConLecheX86.F2.Prove.F11.Drv.envLinkE W) (PassRecG FAv) TailPL (ConLecheX86.F2.Prove.F11.Drv.PassPS FAv) np).Meets 0
         (Kraken.Labels.label! "ib_check_block_pass"))
-    (h_tl : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+    (h_tl : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
       (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
       (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
       (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -75,14 +76,14 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
       ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 160 ≤ nl →
       (ConLecheX86.F2.Prove.F11.Drv.tailEC W K I hI hN (PassRecG FAv) TailPL TabsQV BK nl).Meets 0
         (Kraken.Labels.label! "ib_check_block_tail"))
-    (hisrec : ∀ [XHost] {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
+    (hisrec : ∀ [XHost] [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI),
       T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L →
       ∀ {k k_ma k_lh k_ww : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_is_rec k →
-      XInfixAt ConLecheX86.Text.F2.fn.ib_mentions_any k_ma → XInfixAt ConLecheX86.Text.F2.fn.lps_has k_lh →
+      XInfixAt ConLecheX86.Text.Version37.fn.ib_mentions_any k_ma → XInfixAt ConLecheX86.Text.F2.fn.lps_has k_lh →
       XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_ww →
-      ∀ (nd : Nat), nd + 8 ≤ ConLecheX86.Prove.F7.cStackSlack → 32 ≤ nd →
+      ∀ (nd : Nat), nd + 8 ≤ ConLecheX86.Prove.F7.cStackSlack → 80 ≤ nd →
       (ConLecheX86.F2.Prove.F11.G2.isRecC T).Meets 0 (Kraken.Labels.label! "ib_is_rec"))
-    (hfl : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+    (hfl : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
       (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
       (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
       (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -90,7 +91,7 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
       (_hK : K = (TM M V).K) (_hIt : I = (TM M V).I), ∀ ntb : Nat, 608 ≤ ntb →
       (ConLecheX86.F2.Prove.F11.Tbl.flagsProjG (ConLecheX86.F2.Prove.F11.Drv.tierE W K I hI hN) FAv ntb).Meets 0
         (Kraken.Labels.label! "ib_flags_at"))
-    (hspb : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+    (hspb : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
       (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
       (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
       (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -99,25 +100,25 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
       (ConLecheX86.F2.Prove.F11.Tbl.spbKC (ConLecheX86.F2.Prove.F11.Drv.tierE W K I hI hN) ntb).Meets 0
         (Kraken.Labels.label! "ib_struct_proj_bodies"))
     (hfill :
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_alloc k →
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_alloc k →
         ConLecheX86.Prove.F11.ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc")) →
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_name_nodup k →
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_name_nodup k →
         ConLecheX86.Prove.F11.G0.nameNodupC.Meets 0 (Kraken.Labels.label! "ib_name_nodup")) →
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] {k : Nat},
-        XInfixAt ConLecheX86.Text.Version30.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] {k : Nat},
+        XInfixAt ConLecheX86.Text.Version37.fn.ib_reduce_members k → ∀ (nd na nc nw ns np nq : Nat),
         (na ≤ nd ∧ nc ≤ nd ∧ nw ≤ nd ∧ nq ≤ nd ∧ ns ≤ nd ∧ np ≤ nd) → 80 ≤ nw → 40 ≤ nq →
         ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nc →
         ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.PinsLaw (TM M V) →
         (ConLecheX86.F2.Prove.F11.Drv.ReduceMembers.rmIC (TM M V) nd).Meets 0
           (Kraken.Labels.label! "ib_reduce_members")) →
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (T : ConLecheX86.F2.Prove.F11.TierI) {k : Nat},
         XInfixAt ConLecheX86.Text.F2.fn.ib_is_rec k →
         ∀ {L2 : Lim2} {Lw : ConLecheX86.F2.Prove.View.WholeLaws L2},
         T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M Lw →
         (ConLecheX86.F2.Prove.F11.G2.isRecC T).Meets 0 (Kraken.Labels.label! "ib_is_rec")) →
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.ovl_pop_to k →
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.ovl_pop_to k →
         ConLecheX86.F2.Prove.Env.ovlPopToC.Meets 0 (Kraken.Labels.label! "ovl_pop_to")) →
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
         (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
         (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
         (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -125,7 +126,7 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
         (_hK : K = (TM M V).K) (_hIt : I = (TM M V).I), ∀ ntb : Nat, 608 ≤ ntb →
         (ConLecheX86.F2.Prove.F11.Tbl.flagsProjG (ConLecheX86.F2.Prove.F11.Drv.tierE W K I hI hN) FAv ntb).Meets 0
           (Kraken.Labels.label! "ib_flags_at")) →
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
         (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
         (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
         (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -133,7 +134,7 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
         (_hK : K = (TM M V).K) (_hIt : I = (TM M V).I), ∀ ntb : Nat, 608 ≤ ntb →
         (ConLecheX86.F2.Prove.F11.Tbl.spbKC (ConLecheX86.F2.Prove.F11.Drv.tierE W K I hI hN) ntb).Meets 0
           (Kraken.Labels.label! "ib_struct_proj_bodies")) →
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
         (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
         (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
         (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -143,7 +144,7 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
         (ConLecheX86.F2.Prove.F11.Drv.passICE (ConLecheX86.F2.Prove.F11.Drv.tierE W K I hI hN)
           (ConLecheX86.F2.Prove.F11.Drv.envLinkE W) (PassRecG FAv) TailPL (ConLecheX86.F2.Prove.F11.Drv.PassPS FAv) np).Meets 0
           (Kraken.Labels.label! "ib_check_block_pass")) →
-      (∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+      (∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
         (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
         (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
         (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -154,7 +155,7 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
         ConLecheX86.F2.Prove.F9.Arms.ccvNeed + 160 ≤ nl →
         (ConLecheX86.F2.Prove.F11.Drv.tailEC W K I hI hN (PassRecG FAv) TailPL TabsQV BK nl).Meets 0
           (Kraken.Labels.label! "ib_check_block_tail")) →
-      ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
+      ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro] (W : ConLecheX86.F2.Prove.F7.KView)
         (K : EnvV → Nat → Bool → KnotH) (I : IndCtx RState)
         (hI : I = ConLecheX86.F2.Prove.F11.indCtxK K I.checkConstantVal false)
         (hN : ∀ S B x, NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv W) S B x))
@@ -187,7 +188,8 @@ theorem cb_atM {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro
       obtain ⟨_, h_ma⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_F11Walk1_ib_mentions_any
       obtain ⟨_, h_lh⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_Lps_lps_has
       obtain ⟨_, h_ww⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3t_InstRev3_walk_wrap
-      exact hisrec _ T hV hk h_ma h_lh h_ww 32 (by decide) (by lia))
+      haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
+      exact hisrec _ T hV hk h_ma h_lh h_ww 80 (by decide) (by lia))
     (fun hk => by
       obtain ⟨_, h_xe⟩ := HostOf.placed (ro := ro) ConLecheX86.F2.Compose.Placed3.inf3_x2_ends
       exact ConLecheX86.F2.Prove.Env.ovl_pop_to_meets hk h_xe)

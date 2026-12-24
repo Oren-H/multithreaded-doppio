@@ -49,7 +49,7 @@ theorem rec_inv_fire' {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi
     (hl : PromotedList x.sb x.st gh.st st' (fireHs gh.e.ews gh.i) (ruleHs rs' ++ fi'.hs))
     (hok' : StoreImgOK2 st' img')
     (hvok' : V.ok st' img' vi') (hgr' : Grow2 gh.img img') (hlr' : LitResOK st' x.lr)
-    (hsc' : ScratchOK x.st img'.us (scrW x)) (hsa' : SrcAgree x.st st' x.sb)
+    (hsc' : ScratchOK x.st img'.us gh.sc.old) (hsa' : SrcAgree x.st st' x.sb)
     (hdecl' : st'.decl = gh.st.decl)
     (hnw' : ∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → gh.st.node? hh = none →
       ConLecheX86.F2.Prove.Env.nw img'.us hh = 0)

@@ -14,7 +14,7 @@ namespace ConLecheX86.F2.Prove.Kept.Inst1MF3
 open ConLecheX86.F2.Prove.Walk ConLecheX86.F2.Prove.Kept.MemoTable ConLecheX86.F2.Prove.Walk.InstMemo
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 
-open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumK NumOK NumCells NInv NFresh numW numW_toNat keyN keyN_again Fits oWn wnWords goNC clearC NArgs)
+open ConLecheX86.F2.Prove.Walk.Wn (WkInv NumSt NumK NumOK NumCells NInv NFresh numW numW_toNat keyN keyN_again Fits oWn wnWords goWC clearC NArgs)
 open ConLecheX86.F2.Prove.Walk.Inst1M (Args inst1C inst1C_pre Facts Live Regs)
 
 /-! ## The key, the slot -/
@@ -81,20 +81,19 @@ def tblPut (m : TblImg) (s : BitVec 64) (ws : List (BitVec 64)) (c : NumK) : Tbl
 /-- **A walk may begin at `c`**: no slot of its table carries `c`'s number, so whatever it is asked to hold for that number holds; the older table's
 generation was taken for an earlier walk. -/
 def Opens (c : NumK) : Prop :=
-  1 ≤ c.1.num ∧ c.1.old < c.1.num ∧ ∀ (args : Array Handle) (n B : Nat) (st : Store), NInv args n B st c.1.num c.1.wn
+  1 ≤ c.1.num ∧ c.1.old < c.1.num ∧ ∀ (args : Array Handle) (n B : Nat) (st : Store), NInv args n B st c.1.num c.1.wn ∧ WkInv Rest.none args n B st c.1.num c.1.wk
 
 /-- The number stepped. -/
 def numStep (c : NumK) (h : c.1.num + 1 < 2 ^ 16) : NumK :=
-  ⟨{ c.1 with num := c.1.num + 1 }, ⟨h, Nat.le_succ_of_le c.2.old, c.2.len, c.2.fresh.mono (Nat.le_succ _)⟩⟩
+  ⟨{ c.1 with num := c.1.num + 1 }, ⟨h, Nat.le_succ_of_le c.2.old, c.2.len, c.2.fresh.mono (Nat.le_succ _), c.2.wk.mono (Nat.le_succ _)⟩⟩
 
 theorem numStep_opens (c : NumK) (h : c.1.num + 1 < 2 ^ 16) : Opens (numStep c h) :=
-  ⟨Nat.succ_le_succ (Nat.zero_le _), Nat.lt_succ_of_le c.2.old, fun _ _ _ _ => c.2.fresh.start h⟩
+  ⟨Nat.succ_le_succ (Nat.zero_le _), Nat.lt_succ_of_le c.2.old, fun _ _ _ _ => ⟨c.2.fresh.start h, WkInv.start c.2.wk h⟩⟩
 
-/-- The table emptied, the number 1. -/
-def numOne : NumK := ⟨⟨1, 0, List.replicate wnWords 0#64⟩, NumOK.zero (by decide)⟩
+def numOne (c : NumK) (ht : c.1.wk.turn.toNat + 1 < 2 ^ 32) : NumK := ⟨c.1.cleared, NumOK.cleared c.2.wk ht⟩
 
-theorem numOne_opens : Opens numOne :=
-  ⟨Nat.le_refl _, Nat.zero_lt_one, fun _ _ _ _ => NFresh.start (N := 0) (NFresh.zero 0 wnWords) (by decide)⟩
+theorem numOne_opens (c : NumK) (ht : c.1.wk.turn.toNat + 1 < 2 ^ 32) : Opens (numOne c ht) :=
+  ⟨Nat.le_refl _, Nat.zero_lt_one, fun _ _ _ _ => ⟨NFresh.start (N := 0) (NFresh.zero 0 wnWords) (by decide), WkInv.start (N := 0) (ConLecheX86.F2.Prove.Walk.Wn.wk_cleared c.2.wk ht 0) (by decide)⟩⟩
 
 /-- The word of the number stepped. -/
 theorem numW_succ {N : Nat} (h : N + 1 < 2 ^ 16) : numW N + 65536#32 = numW (N + 1) := by
@@ -103,9 +102,9 @@ theorem numW_succ {N : Nat} (h : N + 1 < 2 ^ 16) : numW N + 65536#32 = numW (N +
   lia
 
 /-- The register `r13` of the walk's call: the number and the depth. -/
-theorem numKey {N : Nat} (hN : N < 2 ^ 16) {r : BitVec 64} (hr : r.toNat < 2 ^ 16) : (BitVec.setWidth 64 (numW N) ||| r) <<< 32 = keyN 0 r.toNat N := by
+theorem numKey {N : Nat} (hN1 : 1 ≤ N) (hN : N < 2 ^ 16) {r : BitVec 64} (hr : r.toNat < satLbr) : (BitVec.setWidth 64 (numW N) - r) <<< 32 - r * 40503#64 = keyN 0 r.toNat N := by
   rw [show numW N = BitVec.ofNat 32 (N * 65536) by unfold numW; rfl]
-  exact keyN_again hr hN rfl
+  exact keyN_again hr hN1 hN rfl
 
 /-- The sixteen bytes that `inst_rev_n_clear` may use, as two words. -/
 theorem region16 (r : BitVec 64) : memRegion (r - 32#64) 16 = memRegion (r - 32#64) 8 ∗ memRegion (r - 24#64) 8 := by

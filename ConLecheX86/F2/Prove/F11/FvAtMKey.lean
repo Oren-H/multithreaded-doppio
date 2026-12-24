@@ -49,11 +49,12 @@ variable [XHost]
 set_option maxHeartbeats 4000000 in
 theorem r_key {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x : RA V) (R : SepProp)
     (ra : Int64) (t : MachineData) (ds holes : List Handle) (hF : x.F = .keyMap ds holes) :
-    (cuts V dm dd x R ra t).Region ((fvAtC V dm dd).Outcome dd x R ra t) .entry := by
+    (cuts V dm dd x R ra t).Region (FvOut V dm dd x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hdi, ⟨hent, hi32⟩, hacc, hstk, hd64⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  obtain ⟨hsA, hvA, hr56, hw532, hr928, hwA⟩ := hacc
+  obtain ⟨hsA, hvA, hwA⟩ := hacc
+  have hr56 : RdOK (s.regs.r14.toBitVec + 56#64) 8 := RdOK.of_wr (hsA.state.sub 56 8 (by lia))
   refine wpS_open3 (rc_open hF (key_open _ ds holes)) fun w hw => ?_
   obtain ⟨a1, a2, a3, a4, dv, hv⟩ := w
   have hw' := hw
@@ -63,14 +64,14 @@ theorem r_key {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x 
   rw [← h14, ← h15, ← hbx]
   rw [← hbx] at hrd
   have hret := StackOK.ret hstk hd64
-  simp only [WalkCells]
+  simp only [NWalk]
   have hl5 : [1#64, a1, a2, a3, a4].length = 5 := rfl
   have hlv : ConLecheX86.Prove.F11.Replace.FvMap.atLevel x.F t.regs.r12.toBitVec.toNat = .keyMap ds holes := by rw [hF]; rfl
   have hva : V.acc t.regs.r14.toBitVec x.vi := by rw [← h14]; exact hvA
   have hdl : dv.length = ds.length := by rw [← hd1, List.length_map]
   have hhl : hv.length = holes.length := by rw [← hh1, List.length_map]
   have hcl := rc_close (S := t.regs.r14.toBitVec) (B := t.regs.r15.toBitVec) (img := x.img) (vi := x.vi)
-    (ws := x.ws) hF (key_close hw')
+    (ws := x.nst) hF (key_close hw')
   have hsav : Kraken.X64.SysV.SavedRegs t s := ⟨hbx, hbp, h12, h13, h14, h15⟩
   clear hw'
   xrun hk
@@ -144,11 +145,12 @@ theorem r_key {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x 
 set_option maxHeartbeats 4000000 in
 theorem r_canon {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (x : RA V) (R : SepProp)
     (ra : Int64) (t : MachineData) (pfvs : List Handle) (hF : x.F = .canon pfvs) :
-    (cuts V dm dd x R ra t).Region ((fvAtC V dm dd).Outcome dd x R ra t) .entry := by
+    (cuts V dm dd x R ra t).Region (FvOut V dm dd x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hal, hdi, ⟨hent, hi32⟩, hacc, hstk, hd64⟩ := hpre
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := hsaved
-  obtain ⟨hsA, hvA, hr56, hw532, hr928, hwA⟩ := hacc
+  obtain ⟨hsA, hvA, hwA⟩ := hacc
+  have hr56 : RdOK (s.regs.r14.toBitVec + 56#64) 8 := RdOK.of_wr (hsA.state.sub 56 8 (by lia))
   refine wpS_open3 (rc_open hF (canon_open _ pfvs)) fun w hw => ?_
   obtain ⟨a1, a2, a3, a4, pv⟩ := w
   have hw' := hw
@@ -158,13 +160,13 @@ theorem r_canon {k : Nat} (hk : XInfixAt fvCode k) (V : Tables2) (dm dd : Nat) (
   rw [← h14, ← h15, ← hbx]
   rw [← hbx] at hrd
   have hret := StackOK.ret hstk hd64
-  simp only [WalkCells]
+  simp only [NWalk]
   have hl5 : [3#64, a1, a2, a3, a4].length = 5 := rfl
   have hlv : ConLecheX86.Prove.F11.Replace.FvMap.atLevel x.F t.regs.r12.toBitVec.toNat = .canon pfvs := by rw [hF]; rfl
   have hva : V.acc t.regs.r14.toBitVec x.vi := by rw [← h14]; exact hvA
   have hpl : pv.length = pfvs.length := by rw [← hp1, List.length_map]
   have hcl := rc_close (S := t.regs.r14.toBitVec) (B := t.regs.r15.toBitVec) (img := x.img) (vi := x.vi)
-    (ws := x.ws) hF (canon_close hw')
+    (ws := x.nst) hF (canon_close hw')
   have hsav : Kraken.X64.SysV.SavedRegs t s := ⟨hbx, hbp, h12, h13, h14, h15⟩
   clear hw'
   xrun hk

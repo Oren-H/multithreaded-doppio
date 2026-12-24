@@ -52,7 +52,7 @@ open_if_ns ConLecheX86.F2.Prove.Cap16.TopValue
 variable [XHost]
 
 def faO {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) (off : Nat) (h : BitVec 32) : FieldArgs V :=
-  { src := x.st, sus := scrW x, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
+  { src := x.st, sus := gh.sc, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
     lo := x.lo, lr := x.lr, a := gh.e.eb + BitVec.ofNat 64 (8 * gh.i), off := off, h := h }
 
 /-- What a field call at half `j` does not touch. -/
@@ -71,14 +71,14 @@ theorem call_memO {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t
     (hlim : gh.img.limit = x.pl) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     Spat x R ra t gh ⊢
       memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗
-        ((faO x gh off ((halves gh.e.ews).getD j 0)).toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec
+        ((faO x gh off ((halves gh.e.ews).getD j 0)).toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec
             gh.img gh.vi (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           (((faO x gh off ((halves gh.e.ews).getD j 0)).a +
             BitVec.ofNat 64 (faO x gh off ((halves gh.e.ews).getD j 0)).off) ↦₃₂
               (faO x gh off ((halves gh.e.ews).getD j 0)).h)) ∗ FrO x R ra t gh j := by
   have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, FrO, faO, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim]
+  simp only [Spat, FrO, faO, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim]
   rw [env_carve1 _ gh.e j hj, ha,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
       (by rw [h40]; lia), h48]
@@ -92,16 +92,17 @@ theorem ret_memO {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
     (ha : gh.e.eb + BitVec.ofNat 64 (4 * j) = gh.e.eb + BitVec.ofNat 64 (8 * gh.i) + BitVec.ofNat 64 off)
     (hlim : gh.img.limit = x.pl) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat)
     (himg : gh'.img = img') (hvi : gh'.vi = vi')
-    (he : EnvCells t.regs.r14.toBitVec (gh.e.setHalves j [h']) = EnvCells t.regs.r14.toBitVec gh'.e) :
+    (he : EnvCells t.regs.r14.toBitVec (gh.e.setHalves j [h']) = EnvCells t.regs.r14.toBitVec gh'.e)
+    (hsc : gh'.sc = gh.sc := by rfl) :
     memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗
-        ((faO x gh off h0).toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi'
+        ((faO x gh off h0).toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec img' vi'
             (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           (((faO x gh off h0).a + BitVec.ofNat 64 (faO x gh off h0).off) ↦₃₂ h')) ∗ FrO x R ra t gh j ⊢
       Spat x R ra t gh' := by
   have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, FrO, faO, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, himg,
-    hvi]
+  simp only [Spat, FrO, faO, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, himg,
+    hvi, hsc]
   rw [← he, ← env_fill1 _ gh.e j h' hj, ha,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)
       (by rw [h40]; lia), h48]
@@ -118,7 +119,7 @@ def HoleT {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machi
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
       ConLecheX86.Prove.F5c.StackCells x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) ∗
-      ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)) ∗ R)
+      ScratchCells2 t.regs.r15.toBitVec x.pl (gh.sc.cur gh.vi)) ∗ R)
 
 /-- **The `S_ENV_TOP` word in front** (the end test's `cmpq 1256(%r14), %r12`). -/
 theorem frontT {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) (gh : Ghost V) :
@@ -141,7 +142,7 @@ def Hole0 {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machi
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
       ConLecheX86.Prove.F5c.StackCells x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) ∗
-      ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)) ∗ R)
+      ScratchCells2 t.regs.r15.toBitVec x.pl (gh.sc.cur gh.vi)) ∗ R)
 
 theorem front0 {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) (gh : Ghost V)
     (hj : 2 * gh.i + 2 ≤ 2 * gh.e.ews.length) :
@@ -168,7 +169,7 @@ def Hole3 {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machi
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ ConLecheX86.Prove.F7.LimitCell t.regs.r14.toBitVec x.lim ∗
       ConLecheX86.Prove.F5c.StackCells x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) ∗
-      ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)) ∗ R)
+      ScratchCells2 t.regs.r15.toBitVec x.pl (gh.sc.cur gh.vi)) ∗ R)
 
 theorem front3 {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) (gh : Ghost V)
     (hj : 2 * gh.i + 3 < 2 * gh.e.ews.length) :

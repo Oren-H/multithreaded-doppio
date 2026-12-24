@@ -43,7 +43,7 @@ kr_type_put__t1m:
   andq 1544(%r14), %rax
   movq 1536(%r14), %r8⸩
 
-/-- `kr_type_put__probe:` (11 instructions). -/
+/-- `kr_type_put__probe:` (12 instructions). -/
 def b4 : Program := ⸨prog|
 kr_type_put__probe:
   movq (%r8,%rax), %rcx
@@ -68,16 +68,12 @@ kr_type_put__new:
   addq $1, %rcx
   movq %rcx, 1560(%r14)⸩
 
-/-- `kr_type_put__store:` (11 instructions). -/
+/-- `kr_type_put__store:` (7 instructions). -/
 def b6 : Program := ⸨prog|
 kr_type_put__store:
   movl %edi, %r10d
-  shrl $6, %r10d
-  movl %edi, %ecx
-  shrl %ecx
-  movl $1, %r9d
-  shll %cl, %r9d
-  orl %r9d, -268435456(%r15,%r10,4)
+  shrl $4, %r10d
+  movb $1, -268435456(%r15,%r10)
   movl %esi, %edx
   shlq $32, %rdx
   orq %rdi, %rdx
@@ -111,12 +107,14 @@ kr_type_put__phase:
   movl $6, %r9d
   jmp lm_put⸩
 
-/-- `kr_type_put__eager:` (3 instructions). -/
+/-- `kr_type_put__eager:` (5 instructions). -/
 def b10 : Program := ⸨prog|
 kr_type_put__eager:
   movl %esi, %edx
   movl $3, %esi
-  jmp kr_x_put⸩
+  jmp kr_x_put
+  movabsq $0, %rax
+  xorl %eax, %eax⸩
 
 def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10
 
@@ -293,7 +291,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (hfar : farT1C.Meets 56 (Kraken
     xend
     rw [heq]
     refine done_of hsp hsaved hdf hkept rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl ⟨rfl, rfl, rfl, rfl⟩ ?_
-    rw [SP.word_val hdi hh hsi, hr8, hi, ← hstop, BitVec.ofNat_add_ofNat, bit_no hdi hh] at hm
+    rw [SP.word_val hdi hh hsi, hr8, hi, ← hstop, BitVec.ofNat_add_ofNat] at hm
     rw [room72]
     simp only [T1MCells, SideCells, SideImg.n, hbb, setBit] at hm ⊢
     rw [← hH2]
@@ -311,7 +309,7 @@ theorem r_probe {k : Nat} (hk : XInfixAt code k) (hfar : farT1C.Meets 56 (Kraken
     xend
     rw [heq]
     refine done_of hsp hsaved hdf hkept rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩ rfl ⟨rfl, rfl, rfl, rfl⟩ ?_
-    rw [SP.word_val hdi hh hsi, hr8, hi, ← hstop, bit_no hdi hh] at hm
+    rw [SP.word_val hdi hh hsi, hr8, hi, ← hstop] at hm
     rw [room72]
     simp only [T1MCells, SideCells, SideImg.n, hbb, setBit] at hm ⊢
     rw [← hH2]

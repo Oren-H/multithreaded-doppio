@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.FlushCone.Cap16.FlushCompose
 import ConLecheX86.F2.Flush.ZeroRulesPin
@@ -28,7 +28,6 @@ set_option linter.unusedSectionVars false
 open X86WP X86WP.Heap SepProp
 open X86WP (XHost)
 open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store
-open ConLecheX86.Check (CallArgs)
 open ConLecheX86.F2.Prove.F9.IfaceWhole (St Outer DG)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 open ConLecheX86.F2.Compose.OuterCap (theOuterCM)
@@ -46,33 +45,33 @@ open ConLecheX86.F2.Prove.Cap16.LawsT (scanT)
 namespace ConLecheX86.F2.Prove.Cap16.FlushAll
 
 /-- The call's map. -/
-noncomputable abbrev Ma (a : CallArgs) : LMap := (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M
+noncomputable abbrev Ma (a : ConLecheX86.Check.CallArgs) : LMap := (ConLecheX86.F2.Compose.ValueM.mapAtOf a).M
 
 /-- The call's side-table limits. -/
-noncomputable abbrev L2a (a : CallArgs) : Lim2 := (Ma a).lim2 a.b.size
+noncomputable abbrev L2a (a : ConLecheX86.Check.CallArgs) : Lim2 := (Ma a).lim2 a.b.size
 
 /-- The call's F11 part: the map travels in it. -/
-noncomputable abbrev F11a [XHost] (a : CallArgs) : Outer (L2a a) :=
+noncomputable abbrev F11a [XHost] (a : ConLecheX86.Check.CallArgs) : Outer (L2a a) :=
   ConLecheX86.F2.Compose.OuterF11M.outer (Ma a)
 
 /-- The front part, the same at every call. -/
-noncomputable abbrev Fronta [XHost] (a : CallArgs) : Outer (L2a a) := ConLecheX86.F2.Compose.OuterFront.outer
+noncomputable abbrev Fronta [XHost] (a : ConLecheX86.Check.CallArgs) : Outer (L2a a) := ConLecheX86.F2.Compose.OuterFront.outer
 
 /-- The call's window. -/
-noncomputable abbrev Lwa (a : CallArgs) : Nat := (ConLecheX86.F2.Compose.ValueM.mapAtOf a).Lw
+noncomputable abbrev Lwa (a : ConLecheX86.Check.CallArgs) : Nat := (ConLecheX86.F2.Compose.ValueM.mapAtOf a).Lw
 
 /-- The call's whole-view laws. -/
-noncomputable abbrev La [XHost] (a : CallArgs) :=
+noncomputable abbrev La [XHost] (a : ConLecheX86.Check.CallArgs) :=
   (ConLecheX86.F2.Compose.ValueM.viewsAt (Ma a) (Lwa a) (ConLecheX86.F2.Compose.ValueM.mapAtOf a).is a.b.size).LR
 
-abbrev PadsAt [XHost] (DF : ∀ a : CallArgs, DeclFacts2 (L2a a)) (a : CallArgs) : Prop :=
+abbrev PadsAt [XHost] (DF : ∀ a : ConLecheX86.Check.CallArgs, DeclFacts2 (L2a a)) (a : ConLecheX86.Check.CallArgs) : Prop :=
   ∀ (s : St (L2a a)) (g : DG (theOuterCM (F11a a) (Fronta a) (Ma a) (Lwa a))),
     (theFlushCM (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)).Tiled s g →
       (ICM (Ma a) (F11a a) (Fronta a) (Lwa a) (La a)).Inv s g →
         ConLecheX86.Model.Store.EdgeZAt s.core.store g.w.img.us g.o.2.promoTop.toNat
 
-noncomputable abbrev RVa [XHost] (DF : ∀ a : CallArgs, DeclFacts2 (L2a a)) (hpads : ∀ [XHost] a, PadsAt DF a)
-    (a : CallArgs) :=
+noncomputable abbrev RVa [XHost] (DF : ∀ a : ConLecheX86.Check.CallArgs, DeclFacts2 (L2a a)) (hpads : ∀ [XHost] a, PadsAt DF a)
+    (a : ConLecheX86.Check.CallArgs) :=
   rvCM_ok (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a) (vtCM (Ma a) (F11a a) (Fronta a) (Lwa a))
     (v_tab_CM (Ma a) (F11a a) (Fronta a) (Lwa a) (La a))
     (ConLecheX86.F2.Prove.Cap16.hpt_CM (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)) (hpads a)
@@ -167,16 +166,16 @@ end
 /-! ## The theorem -/
 
 theorem flushC_meets_capFlush_all
-    (DF : ∀ a : CallArgs, DeclFacts2 (L2a a))
+    (DF : ∀ a : ConLecheX86.Check.CallArgs, DeclFacts2 (L2a a))
     (hpads : ∀ [XHost] a, PadsAt DF a)
-    (hcp : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
+    (hcp : ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
       ConLecheX86.F2.Flush.Promote.CapPromoteMeetsW ConLecheX86.F2.Prove.Cap16.Part119.PV) :
-    ∀ (a : CallArgs) [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
+    ∀ (a : ConLecheX86.Check.CallArgs) [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
       (flushCR (ConLecheX86.F2.Compose.ValueM.IMc a) (ConLecheX86.F2.Compose.ValueM.LMc DF a)).Meets 0
         (Kraken.Labels.label! "cap_flush") := by
   intro a _ _
-  exact capFlush_meets_cm (hclr := ConLecheX86.F2.Flush.ZeroRulesPin.rules_meets_f2 (ro := ConLecheX86.Text.Version30.rodata)) (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)
-    (ro := ConLecheX86.Text.Version30.rodata) (RVa DF hpads a) (scanT (Ma a) (F11a a) (Fronta a) (Lwa a))
+  exact capFlush_meets_cm (hclr := ConLecheX86.F2.Flush.ZeroRulesPin.rules_meets_f2 (ro := ConLecheX86.Text.Version37.rodata)) (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)
+    (ro := ConLecheX86.Text.Version37.rodata) (RVa DF hpads a) (scanT (Ma a) (F11a a) (Fronta a) (Lwa a))
     (ConLecheX86.F2.Prove.Cap16.LawsT.promoLaws_cmT (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a) (hpads a)
       (ConLecheX86.F2.Prove.Cap16.GateFlush.hgate_cm_closed (Ma a) (F11a a) (Fronta a) (Lwa a) (La a) (DF a)
         (RVa DF hpads a)))

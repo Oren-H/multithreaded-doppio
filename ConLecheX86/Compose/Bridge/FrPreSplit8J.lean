@@ -24,7 +24,7 @@ namespace ConLecheX86.Compose.Bridge.FrPreSplit8J
 /-! ## The three size words and the stack area -/
 
 /-- The offsets (and the tag) of the last pick: TAIL's size word, STRBUF's size word, the stack area. -/
-def capOffsJ : List Nat := [S_HOISTIX_BYTES, S_PBUF_BYTES, S_STRBUF_BYTES, W_STACK_LO]
+def capOffsJ : List Nat := [S_HOISTIX_BYTES, S_PBUF_BYTES, S_STRBUF_BYTES, ConLecheX86.F2.Model.Layout.W_STACK_LO]
 
 variable [XHost]
 

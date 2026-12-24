@@ -23,7 +23,7 @@ def bE7N : Program := ⸨prog|
 
 def bLV : Program := ⸨prog|
   leaq 2490368(%r14), %rdi
-  movl $147456, %esi
+  movl $151552, %esi
   callq cap_zero_seen⸩
 
 def bFM : Program := ⸨prog|

@@ -12,30 +12,11 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
 
-namespace ConLecheX86.F2.Prove.F5.InstLift
-
-/-- The machine with the depth `satLbr` in `rsi`: what `inst_lift_go` says of its key and its slot is said of the edge walk's at
-`atSat t`. -/
-def atSat (t : MachineData) : MachineData := { t with regs := { t.regs with rsi := 65535 } }
-
-theorem atSat_rsi (t : MachineData) : (atSat t).regs.rsi.toBitVec.toNat = satLbr := by
-  show (65535 : UInt64).toBitVec.toNat = satLbr
-  decide
-
-end ConLecheX86.F2.Prove.F5.InstLift
-
 namespace ConLecheX86.F2.Prove.F5.InstLift.Go.E
 
 open ConLecheX86.Prove.Walk ConLecheX86.Prove.F5.InstLift ConLecheX86.Prove.F5.InstLift.Go
 
-/-- The key of a visit at the depth `satLbr`. -/
-def eKey (t : MachineData) : BitVec 64 := keyOf (atSat t)
-
-/-- The visit's slot address without kind 4's offset. -/
-def eSlot {V : Tables2} (x : GoArgs V) (t : MachineData) : BitVec 64 := slotAddr x (atSat t)
-
-/-- The visit's slot in the area. -/
-def eIx (t : MachineData) : Nat := slotIx (atSat t)
+def eKey {V : Tables2} (x : GoArgs V) (t : MachineData) : BitVec 64 := Walk.Wn.keyP (hOf t) satLbr x.gen.nst.num
 
 variable [XHost]
 
@@ -46,25 +27,24 @@ def Frame {V : Tables2} (m dd : Nat) (x : GoArgs V) (t : MachineData) (n : Nat) 
   t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧
   t.regs.rsp.toBitVec.toNat + 48 + m ≤ dd + x.lim.toNat ∧ 48 + m ≤ x.lim.toNat ∧
   hOf t < 2 ^ 32 ∧ (x.st.decodeE (hOf t)).isSome ∧ lbrCut x.st (hOf t) satLbr = false ∧
-  StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ WrOK x.wbase (8 * aWords) ∧
+  StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ (WrOK x.wbase (8 * aWords) ∧ Walk.Wn.NumAcc t.regs.r14.toBitVec) ∧
   x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧ StackOK dd t ∧ StoreImgOK2 x.st x.img ∧ dd < 2 ^ 64 ∧
   (4 * x.cs.length ≤ x.top.toNat ∧ x.cs.length < 2 ^ 32) ∧ (∀ c ∈ x.cs, (x.st.decodeE c.toNat).isSome) ∧
   RdOK (x.top - BitVec.ofNat 64 (4 * x.cs.length)) (4 * x.cs.length) ∧
   LS.OK x t.regs.r14.toBitVec (LS.ofArgs x)
 
 /-- The five words pushed below the return cell: key, slot address, the caller's rbx rbp r12. -/
-def Pushed {V : Tables2} (x : GoArgs V) (t : MachineData) : SepProp :=
-  ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ eKey t) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ eSlot x t) ∗
+def Pushed {V : Tables2} (x : GoArgs V) (pl : BitVec 64) (t : MachineData) : SepProp :=
+  ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ eKey x t) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ pl) ∗
     ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 32#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
     ((t.regs.rsp.toBitVec - 40#64) ↦₆₄ t.regs.r12.toBitVec)
 
 /-- The memory at a cut below the frame. -/
-def Mem {V : Tables2} (dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (ls : LS V) : SepProp :=
-  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Pushed x t ∗
+def Mem {V : Tables2} (dd : Nat) (x : GoArgs V) (pl : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (ls : LS V) : SepProp :=
+  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ Pushed x pl t ∗
     memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) (dd - 40) ∗ (LSCells x t ls ∗ R)
 
 inductive Cut (V : Tables2)
-  | entry
   | bvar
   | miss
   | app (f a : Nat)
@@ -83,7 +63,6 @@ inductive Cut (V : Tables2)
 def Arm {V : Tables2} (m dd : Nat) (x : GoArgs V) (t : MachineData) (s : MachineData) : Prop :=
   Frame m dd x t 40 s ∧ s.regs.rbx.toBitVec.toNat = hOf t
 
-/-- The registers at `entry`, `bvar`, `miss`: the argument registers and the callee-saved ones as at the entry. -/
 def Top0 (t s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rbx = t.regs.rbx ∧ s.regs.rbp = t.regs.rbp ∧
     s.regs.r12 = t.regs.r12 ∧ s.regs.r13 = t.regs.r13 ∧ s.regs.r14 = t.regs.r14 ∧ s.regs.r15 = t.regs.r15 ∧
@@ -94,18 +73,17 @@ def Call {V : Tables2} (m dd : Nat) (x : GoArgs V) (t : MachineData) : Prop :=
   t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ (instLiftGoEC V m dd).args x t ∧ (instLiftGoEC V m dd).acc x t ∧
     StackOK dd t ∧ dd < 2 ^ 64
 
-def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
+def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (pl : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) :
     Cuts (Cut V) where
   lab
-    | .entry => "inst_lift_go_e" | .bvar => "inst_lift_go_e__bvar" | .miss => "inst_lift_go_e__miss"
+    | .bvar => "inst_lift_go_e__bvar" | .miss => "inst_lift_go_e__miss"
     | .app .. => "inst_lift_go_e__app" | .appF .. => "inst_lift_go_e__app_f" | .appA .. => "inst_lift_go_e__app_a"
     | .bin .. => "inst_lift_go_e__bin" | .binT .. => "inst_lift_go_e__bin_t"
     | .lett .. => "inst_lift_go_e__let" | .letT .. => "inst_lift_go_e__let_t" | .letV .. => "inst_lift_go_e__let_v"
     | .proj .. => "inst_lift_go_e__proj" | .projE .. => "inst_lift_go_e__proj_e" | .out .. => "inst_lift_go_e__out"
   pre
-    | .entry => fun s => s = t ∧ t.df = false ∧ Call m dd x t
     | .bvar => fun s => Top0 t s ∧ Call m dd x t ∧ ∃ j, x.st.viewE? (hOf t) = some (.bvar j)
-    | .miss => fun s => Top0 t s ∧ Call m dd x t ∧ s.regs.rdx.toBitVec = eKey t ∧ s.regs.rcx.toBitVec = eSlot x t ∧
+    | .miss => fun s => Top0 t s ∧ Call m dd x t ∧ s.regs.rdx.toBitVec = eKey x t ∧ s.regs.rcx.toBitVec = pl ∧
         ∃ v, x.st.viewE? (hOf t) = some v ∧ tagOf (.e v) ≠ 1
     | .app f a => fun s => Arm m dd x t s ∧ x.st.viewE? (hOf t) = some (.app f a)
     | .appF f a ls => fun s => Arm m dd x t s ∧ x.st.viewE? (hOf t) = some (.app f a) ∧
@@ -137,13 +115,13 @@ def cuts (V : Tables2) (m dd : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t
         ilw x.vs (hOf t) satLbr x.st = some (r, ls.st) ∧ s.regs.rax.toBitVec.toNat = r ∧ r < 2 ^ 32 ∧
         LS.OK x t.regs.r14.toBitVec ls
   mem
-    | .entry | .bvar | .miss => fun _ => SepProp.Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+    | .bvar | .miss => fun _ => SepProp.Satisfies ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
         memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ (LSCells x t (LS.ofArgs x) ∗ R))
-    | .app .. | .bin .. | .lett .. | .proj .. => fun _ => SepProp.Satisfies (Mem dd x R ra t (LS.ofArgs x))
+    | .app .. | .bin .. | .lett .. | .proj .. => fun _ => SepProp.Satisfies (Mem dd x pl R ra t (LS.ofArgs x))
     | .appF _ _ ls | .appA _ _ _ _ ls | .binT _ _ ls | .letT _ _ _ ls | .letV _ _ _ _ _ ls | .projE _ _ _ ls
-    | .out _ ls => fun _ => SepProp.Satisfies (Mem dd x R ra t ls)
+    | .out _ ls => fun _ => SepProp.Satisfies (Mem dd x pl R ra t ls)
   meas
-    | .entry => fun _ => 30 | .bvar => fun _ => 29 | .miss => fun _ => 28
+    | .bvar => fun _ => 29 | .miss => fun _ => 28
     | .app .. => fun _ => 20 | .bin .. => fun _ => 20 | .lett .. => fun _ => 20 | .proj .. => fun _ => 20
     | .appF .. => fun _ => 15 | .letT .. => fun _ => 15
     | .appA .. => fun _ => 10 | .letV .. => fun _ => 10 | .binT .. => fun _ => 10 | .projE .. => fun _ => 10
@@ -156,7 +134,7 @@ theorem frame_of {V : Tables2} {m dd n : Nat} {x : GoArgs V} {t s : MachineData}
     (hsp : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - BitVec.ofNat 64 n) (h13 : s.regs.r13 = t.regs.r13)
     (h14 : s.regs.r14 = t.regs.r14) (h15 : s.regs.r15 = t.regs.r15) (hdf : s.df = false) (hk : Kept t s)
     (hc : Call m dd x t) (hle : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat) : Frame m dd x t n s := by
-  obtain ⟨hal, ⟨hok, hvok, hrdi, hdec, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr⟩, ⟨hacc, hvacc, hwacc, hracc⟩,
+  obtain ⟨hal, ⟨hok, hvok, hrdi, hdec, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr, -⟩, ⟨hacc, hvacc, hwacc, hracc⟩,
     hstk, hdd⟩ := hc
   exact ⟨hsp, h13, h14, h15, hdf, hk, hal, hle, hlimr hle, hlim48, hrdi, hdec, hcut, hacc, hwacc, hwb, hstk, hok, hdd,
     htop, hcs, hracc, Go.LS.OK.ofArgs hok hvok hvacc hwl hmo hsl⟩
@@ -172,8 +150,8 @@ theorem post_of {V : Tables2} {m dd : Nat} {x : GoArgs V} {t st : MachineData} {
 /-- **A give-up**: the contract's end. -/
 theorem go_end {V : Tables2} {m dd : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64} {t st : MachineData} {a : Int64}
     (h : GiveUpAt t a st) {P : SepProp} (hm : st.dmem ⊨ P) (hP : P ⊢ anyHeap ∗ R) :
-    (instLiftGoEC V m dd).Outcome dd x R ra t ⟨st, a⟩ :=
-  Or.inr ⟨h, SepProp.Satisfies.mono hP hm⟩
+    OutE V m dd x R ra t ⟨st, a⟩ :=
+  Or.inl (Or.inr ⟨h, SepProp.Satisfies.mono hP hm⟩)
 
 /-- **A return**: the return cell and the reservation back, the post beside `R`. -/
 theorem go_ret {V : Tables2} {m dd : Nat} {x : GoArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
@@ -181,8 +159,8 @@ theorem go_ret {V : Tables2} {m dd : Nat} {x : GoArgs V} {R : SepProp} {ra : Int
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hdd : dd ≤ 2 ^ 64)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ ((instLiftGoEC V m dd).post x t.noMem st.noMem ∗ R))) :
-    (instLiftGoEC V m dd).Outcome dd x R ra t ⟨st, ra⟩ := by
-  refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
+    OutE V m dd x R ra t ⟨st, ra⟩ := by
+  refine Or.inl (Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩)
   apply sysv_ret_mem hdd
   exact SepProp.Satisfies.mono (SepProp.sepConj_mono (pointsTo64_memRegion _ _) (SepProp.entails_refl _)) hm
 

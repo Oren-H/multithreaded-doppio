@@ -89,7 +89,7 @@ def W_BVAR : Nat := 3145728
 def W_OVL : Nat := 4194304
 def W_OVLMAP : Nat := 20971520
 def W_OVLREC : Nat := 67108864
-def W_STACK_LO : Nat := 1073741824
+def W_STACK_LO : Nat := 1056964608
 def W_STACK_HI : Nat := 6174015488
 def W_XSTK : Nat := 197568495616
 def W_LIMB : Nat := 7516192768
@@ -279,7 +279,7 @@ def W_ORDER_SM : Nat := 905969664
 def W_ENV_SM : Nat := 922746880
 def C_ENV_SM : Nat := 134217728
 /-- small map: IB (1008 MiB) -/
-def W_IB_SM : Nat := 1056964608
+def W_IB_SM : Nat := 7383023616
 /-- small map: IB bytes -/
 def C_IB_SM : Nat := 16777216
 /-- small map: the call stack's top (W_PAIR_SM; W_STACK_LO stays 1 GiB) -/

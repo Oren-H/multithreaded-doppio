@@ -14,9 +14,9 @@ variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go_e k) (V : Tables2) (mk dd : Nat)
-    (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd)
+    (x : GoArgs V) (pl : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd)
     (f a : Nat) :
-    (cuts V mk dd x R ra t).Region ((instLiftGoEC V mk dd).Outcome dd x R ra t) (.app f a) := by
+    (cuts V mk dd x pl R ra t).Region (OutE V mk dd x R ra t) (.app f a) := by
   xenter hk
   obtain ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hhd, hcut, hacc, hwA, hnw,
     hstk, hiok, hd64, htop, hcs, hracc, hls0⟩, hbx⟩, hv⟩ := hpre
@@ -63,10 +63,11 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code
         xsep hm
     ·
       have hcF : lbrCut x.st f satLbr = false := edge_go (edge_eq hlbrv ‹_›)
-      xcallHe (cal.edge h48) with (GoArgs.sub x (LS.ofArgs x)) (frame := F)
+      refine wpS_callD ?htgt (cal.edge h48) (x := (GoArgs.sub x (LS.ofArgs x))) (F := ?F) ?hd ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
+      case htgt => xtgt
       case F =>
-        exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ eKey t) ∗
-          ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ eSlot x t) ∗
+        exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ eKey x t) ∗
+          ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ pl) ∗
           ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
           ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
           (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗ R
@@ -82,7 +83,7 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code
       case hargs =>
         simp only [instLiftGoEC, GoArgs.sub, LS.ofArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         refine ⟨hls.img, hls.vok, by rw [hrdi]; exact hk32.2.2, by rw [hrdi]; exact hdk, by rw [hrdi]; exact hcF, htop,
-          fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo, hls.stamps, hlim48, ?_⟩
+          fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo', hls.stamps, hlim48, ?_, by have := cal.room; lia⟩
         intro _
         have e : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         rw [e]
@@ -98,6 +99,10 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code
       case hend =>
         intro ra' a' s' hends hm'
         exact Runs.done (Or.inl (go_end (GiveUpAt.trans (t := t) hends h14 h15 hkept) hm' (by appR_af)))
+      case hway =>
+        intro m' ra' st hw
+        exact Runs.done (Or.inl (Or.inr (LiftOwn.up (ls := LS.ofArgs x) hw hls h48 hd64 h14 h15 hkept hsp hrdi rfl (frame_down ht)
+          (fun _ hx2 _ e => back_app1 hv hiok.wf hx2 hcF e))))
       case hret =>
         intro s' _
         simp only [instLiftGoEC]
@@ -127,9 +132,9 @@ theorem r_app {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code
 
 set_option maxHeartbeats 4000000 in
 theorem r_appF {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go_e k) (V : Tables2) (mk dd : Nat)
-    (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd)
+    (x : GoArgs V) (pl : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd)
     (f a : Nat) (ls : LS V) :
-    (cuts V mk dd x R ra t).Region ((instLiftGoEC V mk dd).Outcome dd x R ra t) (.appF f a ls) := by
+    (cuts V mk dd x pl R ra t).Region (OutE V mk dd x R ra t) (.appF f a ls) := by
   xenter hk
   obtain ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hhd, hcut, hacc, hwA, hnw,
     hstk, hiok, hd64, htop, hcs, hracc, hls0⟩, hbx⟩, hv, h1, hdi32, hls⟩ := hpre
@@ -177,10 +182,11 @@ theorem r_appF {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
         xsep hm
     ·
       have hcF : lbrCut ls.st a satLbr = false := edge_go (edge_eq hlbrv ‹_›)
-      xcallHe (cal.edge h48) with (GoArgs.sub x ls) (frame := F)
+      refine wpS_callD ?htgt (cal.edge h48) (x := (GoArgs.sub x ls)) (F := ?F) ?hd ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
+      case htgt => xtgt
       case F =>
-        exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ eKey t) ∗
-          ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ eSlot x t) ∗
+        exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ eKey x t) ∗
+          ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ pl) ∗
           ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
           ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
           (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗ R
@@ -196,7 +202,7 @@ theorem r_appF {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
       case hargs =>
         simp only [instLiftGoEC, GoArgs.sub, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         refine ⟨hls.img, hls.vok, by rw [hrdi]; exact hk32.2.2, by rw [hrdi]; exact hdk, by rw [hrdi]; exact hcF, htop,
-          fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo, hls.stamps, hlim48, ?_⟩
+          fun c hcm => isSome_ext hls.ext (hcs c hcm), hls.len, hnw, hls.memo', hls.stamps, hlim48, ?_, by have := cal.room; lia⟩
         intro _
         have e : (s.regs.rsp.toBitVec - 8).toNat = t.regs.rsp.toBitVec.toNat - 48 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         rw [e]
@@ -212,6 +218,10 @@ theorem r_appF {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
       case hend =>
         intro ra' a' s' hends hm'
         exact Runs.done (Or.inl (go_end (GiveUpAt.trans (t := t) hends h14 h15 hkept) hm' (by appR_af)))
+      case hway =>
+        intro m' ra' st hw
+        exact Runs.done (Or.inl (Or.inr (LiftOwn.up (ls := ls) hw hls h48 hd64 h14 h15 hkept hsp hrdi rfl (frame_down ht)
+          (fun _ hx2 hw2 e => back_app2 hv hiok.wf hvs0 h1 hx2 hw2 hcF e))))
       case hret =>
         intro s' _
         simp only [instLiftGoEC]
@@ -242,9 +252,9 @@ theorem r_appF {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
 
 set_option maxHeartbeats 4000000 in
 theorem r_appA {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go_e k) (V : Tables2) (mk dd : Nat)
-    (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd)
+    (x : GoArgs V) (pl : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd)
     (f a f' : Nat) (st1 : Store) (ls : LS V) :
-    (cuts V mk dd x R ra t).Region ((instLiftGoEC V mk dd).Outcome dd x R ra t) (.appA f a f' st1 ls) := by
+    (cuts V mk dd x pl R ra t).Region (OutE V mk dd x R ra t) (.appA f a f' st1 ls) := by
   xenter hk
   obtain ⟨⟨⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hhd, hcut, hacc, hwA, hnw,
     hstk, hiok, hd64, htop, hcs, hracc, hls0⟩, hbx⟩, hv, h1, h12, h2, hdi32, hdf', hls⟩ := hpre
@@ -268,14 +278,14 @@ theorem r_appA {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
     xrun hk
     xcallHe cal.app with (⟨ls.st, ls.img, f', s.regs.rdi.toBitVec.toNat⟩ : ConLecheX86.F2.Prove.Store.MkApp.Args) (frame := F)
     case F =>
-      exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ eKey t) ∗
-        ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ eSlot x t) ∗
+      exact ((s.regs.rsp.toBitVec + 40#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 32#64) ↦₆₄ eKey x t) ∗
+        ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ pl) ∗
         ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
         ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
         (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec) ∗
         memRegion (s.regs.rsp.toBitVec + 40#64 - BitVec.ofNat 64 dd) (dd - 48 - mk) ∗
         V.cells s.regs.r14.toBitVec ls.vi ∗ ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗
-        ((s.regs.r14.toBitVec + 532#64) ↦₃₂ ls.gen.walk) ∗ ((s.regs.r14.toBitVec + 484#64) ↦₃₂ ls.gen.own) ∗
+        ((s.regs.r14.toBitVec + 532#64) ↦₃₂ ls.gen.walk) ∗ Walk.Wn.NumCells s.regs.r14.toBitVec ls.gen.nst ∗
         ((s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase) ∗
         (x.wbase ↦₆₄* ls.ws) ∗ ILRange s.regs.r14.toBitVec x.top x.cs ∗ R
     case hd => have := x.lim.isLt; lia

@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Supply.DefeqArmsM
 import ConLecheX86.F2.Prove.F7.DefeqStated
 import ConLecheX86.F2.Compose.Bridge.KnotArmsM
@@ -23,7 +23,7 @@ variable [XHost] (K : EnvV → Nat → Bool → KnotH) (UW : ConLecheX86.F2.Prov
 
 /-- **`defeq_lazy` at `KV M L`, at one rank.** -/
 theorem defeqLazy_ofM {L2 : Lim2} (M : LMap) (L : WholeLaws L2) {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.Version30.fn.defeq k) {k2 : Nat} (hk2 : XInfixAt ConLecheX86.Text.Version30.fn.defeq_two_types k2) (f : Nat) (hf1 : 1 ≤ f)
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.defeq k) {k2 : Nat} (hk2 : XInfixAt ConLecheX86.Text.Version37.fn.defeq_two_types k2) (f : Nat) (hf1 : 1 ≤ f)
     (hKC : ConLecheX86.F2.Prove.F7.DefeqLazy.WcSlot K)
     (hb : KnotBelow (Bridge.KnotArmsM.KV M L) K (f + 1))
     (oA : DefeqArmsAt K UW M L f)

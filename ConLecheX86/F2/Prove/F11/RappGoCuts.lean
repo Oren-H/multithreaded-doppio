@@ -54,19 +54,26 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.Rapp Co
 open ConLecheX86.Prove.F11.Replace
 open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace ConLecheX86.F2.Prove.F11.Rapp
 
-/-- The ghost state after a part of the walk: the store, its image, the other tables' image, the T14 area. -/
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace wnWords oWn numW)
+open ConLecheX86.F2.Prove.Walk.Wn (keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK)
+open ConLecheX86.Hand.Kept.WkTab (WkAcc WkSt WkOK)
+open ConLecheX86.F2.Prove.Walk.Whole (MeetsW)
+
 structure GS (V : Tables2) where
   st : Store
   img : StoreImg2
   vi : V.Img
-  ws : List (BitVec 64)
+  ws : NumSt
 
 /-- The entry's ghost state. -/
-def GS.ofA {V : Tables2} (x : PA V) : GS V := ⟨x.st, x.img, x.vi, x.ws⟩
+def GS.ofA {V : Tables2} (x : PA V) : GS V := ⟨x.st, x.img, x.vi, x.nst⟩
 
 /-- The ghost values of a nested call of the walk made from the ghost state `g`. -/
 def PA.sub {V : Tables2} (x : PA V) (g : GS V) : PA V :=
-  ⟨g.st, g.img, g.vi, x.names, x.us, x.n, g.ws, x.wbase, x.gen, x.lim⟩
+  ⟨g.st, g.img, g.vi, x.names, x.us, x.n, g.ws, x.num, x.lim, x.mark, x.pl⟩
+
+def _root_.ConLecheX86.F2.Prove.F11.Rapp.PA.far {V : Tables2} (x : PA V) (w : WkSt) (i : Place) : PA V := { x with nst := { x.nst with wk := w }, pl := i }
 
 /-- What every ghost state reached from the entry `x` keeps. -/
 structure GS.OK {V : Tables2} (x : PA V) (S : BitVec 64) (g : GS V) : Prop where
@@ -75,19 +82,16 @@ structure GS.OK {V : Tables2} (x : PA V) (S : BitVec 64) (g : GS V) : Prop where
   vacc : V.acc S g.vi
   grow : Grow2 x.img g.img
   ext : Ext x.st g.st
-  len : g.ws.length = aWords
-  memo : MemoOK (RappP x.names x.us x.n g.st) rappKind x.gen g.ws
-  stamps : StampsLe x.gen g.ws
-  live : ∀ k, k < 16 → k ≠ rappKind → LiveFrom k x.gen x.ws x.gen g.ws
+  memo : RappM x.names x.us x.n g.st x.num g.ws
+  old : g.ws.old = x.nst.old
+  mark : g.ws.wk.mark = x.mark
 
 /-- The visited handle. -/
 abbrev hOf (t : MachineData) : Nat := t.regs.rdi.toBitVec.toNat
 
-/-- The byte offset of the visit's slot in the T14 area (kind 11, key `h`). -/
-def slotJ (t : MachineData) : Nat := 16 * kslot rappKind (slotOf t.regs.rdi.toBitVec)
+abbrev keyA {V : Tables2} (x : PA V) (t : MachineData) : BitVec 64 := keyP (hOf t) 0 x.num
 
-/-- The address of the visit's slot. -/
-def slotA {V : Tables2} (x : PA V) (t : MachineData) : BitVec 64 := x.wbase + BitVec.ofNat 64 (slotJ t)
+abbrev slotA {V : Tables2} (x : PA V) (_ : MachineData) : BitVec 64 := x.pl.off
 
 variable [XHost]
 
@@ -107,7 +111,6 @@ def Frame {V : Tables2} (dm dd : Nat) (x : PA V) (t : MachineData) (n : Nat) (s 
   s.regs.rsp.toBitVec = t.regs.rsp.toBitVec - BitVec.ofNat 64 n ∧ Kraken.X64.SysV.SavedRegs t s ∧
     s.df = false ∧ Kept t s ∧ Base dm dd x t
 
-/-- The store, the other tables, the walk words and the names of a ghost state (the contract's `PCells`). -/
 abbrev GCells {V : Tables2} (x : PA V) (t : MachineData) (g : GS V) : SepProp :=
   PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x g.img g.vi g.ws
 
@@ -116,10 +119,8 @@ def Mem0 {V : Tables2} (dd : Nat) (x : PA V) (R : SepProp) (ra : Int64) (t : Mac
   (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
     (GCells x t (GS.ofA x) ∗ R)
 
-/-- The memory of a compound frame: the return cell, h, the slot address, the scratch word (two u32 regions),
-the callees' return cell and reservation, the ghost state's cells, the caller's frame. -/
 def Mem3 {V : Tables2} (dd : Nat) (x : PA V) (R : SepProp) (ra : Int64) (t : MachineData) (g : GS V) : SepProp :=
-  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rdi.toBitVec) ∗
+  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ keyA x t) ∗
     ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ slotA x t) ∗ memRegion (t.regs.rsp.toBitVec - 24#64) 4 ∗
     memRegion (t.regs.rsp.toBitVec - 20#64) 4 ∗ memRegion (t.regs.rsp.toBitVec - 32#64) 8 ∗
     memRegion (t.regs.rsp.toBitVec - 32#64 - BitVec.ofNat 64 (dd - 32)) (dd - 32) ∗ (GCells x t g ∗ R)
@@ -148,7 +149,8 @@ def Compound : NodeE → Prop
 def BinRun {V : Tables2} (x : PA V) (h : Nat) (tag : Nat) (a b : Handle) (g : GS V) : Prop :=
   g.st = x.st ∧ a < h ∧ b < h ∧ (tag = 5 ∨ tag = 6 ∨ tag = 7) ∧
     x.st.viewE? h = some (binK tag a b) ∧
-    ConLecheX86.F2.Prove.F11.Replace.rapp x.names x.us 0 x.n h x.st = ConLecheX86.F2.Prove.F11.Replace.desc2 (ConLecheX86.F2.Prove.F11.Replace.rapp x.names x.us 0 x.n) (binK tag) a b x.st
+    ∀ stp : Store, stp.WF → Ext x.st stp →
+      ConLecheX86.F2.Prove.F11.Replace.rapp x.names x.us 0 x.n h stp = ConLecheX86.F2.Prove.F11.Replace.desc2 (ConLecheX86.F2.Prove.F11.Replace.rapp x.names x.us 0 x.n) (binK tag) a b stp
 
 def cuts (V : Tables2) (dm dd : Nat) (x : PA V) (R : SepProp) (ra : Int64) (t : MachineData) :
     Cuts (Cut V) where
@@ -168,7 +170,7 @@ def cuts (V : Tables2) (dm dd : Nat) (x : PA V) (R : SepProp) (ra : Int64) (t : 
         Compound v ∧ s.regs.rax.toBitVec.setWidth 8 = BitVec.ofNat 8 (ConLecheX86.Prove.Store.tagOf (.e v))
     | .miss v => fun s => Frame dm dd x t 0 s ∧ s.regs.rdi = t.regs.rdi ∧ x.st.viewE? (hOf t) = some v ∧
         Compound v ∧ s.regs.rax.toBitVec.setWidth 8 = BitVec.ofNat 8 (ConLecheX86.Prove.Store.tagOf (.e v)) ∧
-        s.regs.rcx.toBitVec = slotA x t
+        s.regs.rcx.toBitVec = slotA x t ∧ s.regs.rdx.toBitVec = keyA x t
     | .app a b => fun s => Frame dm dd x t 24 s ∧ s.regs.rdi = t.regs.rdi ∧
         x.st.viewE? (hOf t) = some (.app a b)
     | .bin tag a b g => fun s => Frame dm dd x t 24 s ∧ s.regs.rdi = t.regs.rdi ∧ BinRun x (hOf t) tag a b g ∧
@@ -196,7 +198,7 @@ def cuts (V : Tables2) (dm dd : Nat) (x : PA V) (R : SepProp) (ra : Int64) (t : 
 structure Callees (V : Tables2) (dm dd : Nat) : Prop where
   keep : TablesKeep2 V
   decl : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us
-  go : 48 + dm ≤ dd → (rgoC V dm (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "ib_replace_apps_go")
+  go : 48 + dm ≤ dd → MeetsW (rgoC V dm (dd - 32)) (RappFull (dd - 32)) (dd - 32) (Kraken.Labels.label! "ib_replace_apps_go")
   app : 48 + dm ≤ dd → MkApp.mkAppC2.Meets (dd - 32) (Kraken.Labels.label! "st_mk_app")
   lam : 48 + dm ≤ dd → ConLecheX86.F2.Prove.Store.mkLamC.Meets (dd - 32) (Kraken.Labels.label! "st_mk_lam")
   pi : 48 + dm ≤ dd → ConLecheX86.F2.Prove.Store.mkPiC.Meets (dd - 32) (Kraken.Labels.label! "st_mk_pi")
@@ -206,6 +208,7 @@ structure Callees (V : Tables2) (dm dd : Nat) : Prop where
   cs16 : 48 + dm ≤ dd → (csC V).Meets (dd - 16) (Kraken.Labels.label! "ib_canon_sub")
   ph32 : 48 + dm ≤ dd → phC.Meets (dd - 32) (Kraken.Labels.label! "ib_ph_app")
   cs32 : 48 + dm ≤ dd → (csC V).Meets (dd - 32) (Kraken.Labels.label! "ib_canon_sub")
+  look : ConLecheX86.F2.Prove.Walk.Wn.Key.KLookRuns
 
 /-- The callees at the frames' reservations, from the theorem's hypotheses. -/
 theorem Callees.of {V : Tables2} {dm dd : Nat} (hc : RappCallees V dm)
@@ -224,11 +227,12 @@ theorem Callees.of {V : Tables2} {dm dd : Nat} (hc : RappCallees V dm)
   cs16 h := hcs.mono_room (by lia) (by lia)
   ph32 _ := hph.mono_room (Nat.zero_le _) (by lia)
   cs32 h := hcs.mono_room (by lia) (by lia)
+  look := hc.look
 
 /-- The contract's pre, unfolded (a `rfl` lemma for the regions). -/
 theorem rgoC_pre (V : Tables2) (dm dd : Nat) (x : PA V) (t : MachineData) :
     (rgoC V dm dd).pre x t.noMem =
-      PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x x.img x.vi x.ws := rfl
+      PCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x x.img x.vi x.nst := rfl
 
 #xcuts ConLecheX86.F2.Prove.F11.RappsCode.code ["ib_replace_apps_go", "ib_replace_apps_go__const", "ib_replace_apps_go__memo",
   "ib_replace_apps_go__miss", "ib_replace_apps_go__app", "ib_replace_apps_go__bin", "ib_replace_apps_go__let",

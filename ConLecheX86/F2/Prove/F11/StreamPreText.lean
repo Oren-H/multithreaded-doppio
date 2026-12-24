@@ -21,12 +21,12 @@ section Pre
 
 variable [XHost] (T : TierI)
 
-theorem ib_stream_pre_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.ib_rec_ty_check k)
+theorem ib_stream_pre_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_rec_ty_check k)
     (nd nc na nr nu : Nat)
     (hX : (closedK T nc).Meets 0 (Kraken.Labels.label! "ib_stream_closed"))
     (hA : (allLPK T na).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
     (hC : (constsResolveK T nr).Meets 0 (Kraken.Labels.label! "consts_resolve"))
-    (hU : (ConLecheX86.F2.Prove.F9.Resolve.unresDC T nu).Meets 0 (Kraken.Labels.label! "unres_class"))
+    (hU : (ConLecheX86.F2.Prove.F9.Resolve.unresDC T nu).Meets 0 (Kraken.Labels.label! "unres_walk"))
     (hnd : 32 + nc ≤ nd ∧ 32 + na ≤ nd ∧ 32 + nr ≤ nd ∧ nu ≤ nd)
     (hSorry : ∀ fe x σ, KRep T.V fe x σ → ConLecheX86.Prove.F9.Uc.SorryLive σ.store fe.wk) :
     (streamPreIC T nd).Meets 0 (Kraken.Labels.label! "ib_stream_pre") :=

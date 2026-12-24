@@ -31,7 +31,7 @@ theorem _root_.ConLecheX86.F2.Prove.Walk.Nest.sub [XHost] {V : Tables2} {x : Ctx
   have h4 := hn.deep
   exact ⟨hn.bok, hn.ext.trans hls.ext, grow_tr hn.grow hls.grow, he, hn.low, hn.len, hn.rd, hn.places, by lia, by
     show ConLecheX86.F2.Prove.Ctx.CtxTab x.b x.opened x.lows ls.pw.top x.cw
-    rw [hls.ptop]; exact hn.ctab, hn.cpl, hn.opn, hls.plc, hn.pacc⟩
+    rw [PW.top_of hls.ptop]; exact hn.ctab, hn.cpl, hn.opn, hls.plc, hn.pacc, hn.wacc⟩
 
 /-- `cmpl 3680(%r14), %edi; jb`: the part is below the number. -/
 theorem low_lt {u low : BitVec 32} {e : Nat} (hr : (BitVec.setWidth 64 u).toNat = e) (h : u.ult low = true) : e < low.toNat := by
@@ -52,7 +52,7 @@ theorem LS.OK.after_go {V : Tables2} {x : CtxArgs V} {S : BitVec 64} {ls : LS V}
     (hd : (ls.st.decodeE h).isSome) (hrun : clGoF2 x.d x.vs h c ls.st = some (r, st'))
     (hok : StoreImgOK2 st' img') (hvok : V.ok st' img' vi') (hvacc : V.acc S vi') (hgr : Grow2 ls.img img')
     (hlen : ws'.length = aWords) (hmemo : MemoOK (ClP x.d x.vs st') absWalkKind x.gen ws')
-    (hst : StampsLe x.gen ws') (hlive : ∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen ls.ws x.gen ws') (hpt : pw'.top = ls.pw.top) (hpp : PwOK st' x.opened pw') :
+    (hst : StampsLe x.gen ws') (hlive : ∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen ls.ws x.gen ws') (hpt : pw'.fix = ls.pw.fix) (hpp : PwOK st' x.opened pw') :
     LS.OK x S ⟨st', img', vi', ws', pw'⟩ ∧ (st'.decodeE r).isSome ∧ Ext ls.st st' := by
   have hg := cl_grows x.d x.vs h c ls.st r st' hls.img.wf hd hrun
   exact ⟨⟨hok, hvok, hvacc, grow_tr hls.grow hgr, Ext.trans hls.ext hg.2.1, hlen, hmemo, hst,
@@ -64,7 +64,7 @@ theorem LS.OK.after_mk {V : Tables2} {x : CtxArgs V} {S : BitVec 64} {ls : LS V}
     (hvok : V.ok st' img' vi') (hvacc : V.acc S vi') (hgr : Grow2 ls.img img') :
     LS.OK x S ⟨st', img', vi', ls.ws, ls.pw⟩ :=
   ⟨hok, hvok, hvacc, grow_tr hls.grow hgr, Ext.trans hls.ext hx, hls.len,
-    hls.memo.mono (fun _ _ hp => ClP.mono hls.img.wf hx hok.wf hp), hls.stamps, hls.live, hls.ptop, hls.plc.ext hls.img.wf hx⟩
+    hls.memo.mono (fun _ _ hp => ClP.mono hls.img.wf hx hok.wf hp), hls.stamps, hls.live, hls.ptop, hls.plc.ext hls.img.wf hok.wf hx⟩
 
 /-- A run of `clEnterF2` (cut or walk) from a decodable handle grows the store and its result decodes. -/
 theorem clE_grows' {d : Nat} {vs : List Handle} {x : Handle} {c : Nat} {st : Store} {r : Handle} {st1 : Store}

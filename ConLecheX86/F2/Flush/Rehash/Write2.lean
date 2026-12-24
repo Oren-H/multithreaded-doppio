@@ -75,7 +75,7 @@ theorem FieldsOK2.congr_in {us us' : List (BitVec 32)} {h : Nat} {v : Node}
   cases v with
   | e e =>
     cases e with
-    | bvar i => simp only [FieldsOK2] at hf ⊢; rw [hu 2 (by simp [Node.units, Node.small, Node.words])]; exact hf
+    | bvar i => simp only [FieldsOK2] at hf ⊢; rw [hu 2 (by simp [Node.units, Node.small, Node.words]), heq 1 (by simp [Node.units, Node.small, Node.words])]; exact hf
     | fvar i ty => simp only [FieldsOK2] at hf ⊢; rw [hu 2 (by simp [Node.units, Node.small, Node.words])]; exact hf
     | sort u => simp only [FieldsOK2] at hf ⊢; rw [hu 2 (by simp [Node.units, Node.small, Node.words])]; exact hf
     | const n us0 => simp only [FieldsOK2] at hf ⊢; rw [hu 2 (by simp [Node.units, Node.small, Node.words])]; exact hf

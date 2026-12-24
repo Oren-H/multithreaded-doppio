@@ -47,7 +47,7 @@ def imL_side (V : Tables2) (g : TblImg) (fe : EnvV) (hg : TblGeom g) : KeepSide 
   base := g.base2
   len := g.ws2.length
   ws i := i.2.ws2
-  other S i := V.cells S i.1 ∗ (tbl1Cells S i.2 ∗ (tbl3Cells S i.2 ∗ (tagCells S i.2 ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S i.2.num.1)))
+  other S i := V.cells S i.1 ∗ (tbl1Cells S i.2 ∗ (tbl3Cells S i.2 ∗ (tagCells S i.2 ∗ (ConLecheX86.Hand.Kept.WkTab.doorCells S ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S i.2.num.1))))
   put i ws' := (i.1, { i.2 with ws2 := ws' })
   mask64 := hg.2.2.2.1
   room := hg.2.2.2.2.1
@@ -68,7 +68,7 @@ def imL_side (V : Tables2) (g : TblImg) (fe : EnvV) (hg : TblGeom g) : KeepSide 
     show V.cells S i.1 ∗ tblCells S { i.2 with ws2 := ws' } = _
     unfold tblCells tbl2Cells tabCells
     show V.cells S i.1 ∗ (tbl1Cells S i.2 ∗ ((((S + 3600#64) ↦₆₄ i.2.mask2) ∗ (((S + 3608#64) ↦₆₄ i.2.base2) ∗ (i.2.base2 ↦₆₄* ws'))) ∗
-      (tbl3Cells S i.2 ∗ (tagCells S i.2 ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S i.2.num.1)))) = _
+      (tbl3Cells S i.2 ∗ (tagCells S i.2 ∗ (ConLecheX86.Hand.Kept.WkTab.doorCells S ∗ ConLecheX86.F2.Prove.Walk.Wn.NumCells S i.2.num.1))))) = _
     rw [hm, hb]
     ac_rfl
   acc := by
@@ -85,15 +85,16 @@ def imL_side (V : Tables2) (g : TblImg) (fe : EnvV) (hg : TblGeom g) : KeepSide 
     have hl' : ws'.length = i.2.ws2.length := hl.trans h.2.2.1.2.2.2.2.2.2.symm
     exact ⟨h.1, h.2.1.lrWrite hl' hb hout i.2.slot, h.2.2.1.trans (TblSame.put i.2 i.2.slot rfl hl'), h.2.2.2.write hk hr hM hout⟩
 
-/-- **The same view without the cells of the numbered walk's table and its counter.** -/
-def imN (V : Tables2) (g : TblImg) (fe : EnvV) : Tables2 where
+def imND (V : Tables2) (g : TblImg) (fe : EnvV) : Tables2 where
   Img := V.Img × TblImg
-  cells S x := V.cells S x.1 ∗ tblCells0 S x.2
+  cells S x := V.cells S x.1 ∗ tblCellsD S x.2
   ok st img x := V.ok st img x.1 ∧ TblOK st x.2 ∧ TblSame g x.2 ∧ LrInv (Means fe st) x.2.ws2
   acc S x := V.acc S x.1 ∧ TblAcc S x.2
-  noro S x := NoRO.sepConj (V.noro S x.1) (tblCells0_noro S x.2)
+  noro S x := NoRO.sepConj (V.noro S x.1) (tblCellsD_noro S x.2)
 
-theorem imN_keep (hk : TablesKeep2 V) : TablesKeep2 (imN V g fe) where
+def imN (V : Tables2) (g : TblImg) (fe : EnvV) : Tables2 := ConLecheX86.Hand.Kept.WkTab.doorR (imND V g fe)
+
+theorem imND_keep (hk : TablesKeep2 V) : TablesKeep2 (imND V g fe) where
   app := fun hmk hok hok' hgr hv =>
     ⟨hk.app hmk hok hok' hgr hv.1, hv.2.1.ext hok.wf (intern2_ext hok.wf hmk), hv.2.2.1,
       hv.2.2.2.mono fun _ _ hM => hM.ext hok.wf (intern2_ext hok.wf hmk) (Lr.mkApp2_decl hmk)⟩
@@ -111,12 +112,12 @@ def imL_num (V : Tables2) (g : TblImg) (fe : EnvV) : NumSide (imL V g fe) (imN V
   up i c h := (i.1, { i.2 with num := ⟨c, h⟩ })
   numOK i := i.2.num.2
   cells S i := by
-    show V.cells S i.1 ∗ tblCells S i.2 = (V.cells S i.1 ∗ tblCells0 S i.2) ∗ _
-    rw [tblCells_split]
+    show V.cells S i.1 ∗ tblCells S i.2 = (ConLecheX86.Hand.Kept.WkTab.doorCells S ∗ (V.cells S i.1 ∗ tblCellsD S i.2)) ∗ _
+    rw [tblCells_split, tblCells0]
     ac_rfl
   cells_up S i c h := by
-    show V.cells S i.1 ∗ tblCells S { i.2 with num := ⟨c, h⟩ } = (V.cells S i.1 ∗ tblCells0 S i.2) ∗ _
-    rw [tblCells_split, tblCells0_num]
+    show V.cells S i.1 ∗ tblCells S { i.2 with num := ⟨c, h⟩ } = (ConLecheX86.Hand.Kept.WkTab.doorCells S ∗ (V.cells S i.1 ∗ tblCellsD S i.2)) ∗ _
+    rw [tblCells_split, tblCells0_num, tblCells0]
     ac_rfl
   ok h := h
   ok_up _ _ h := h

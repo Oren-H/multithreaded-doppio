@@ -27,7 +27,7 @@ def sigDC [XHost] (T : Tables2) : QSig T ConLecheX86.Prove.F9.PinsC.DCArgs where
     ConLecheX86.Prove.F9.PinsC.ExprNode x.st a.sp ∧ (∀ h ∈ ConLecheX86.Prove.F9.PinsC.dcHyps a, ConLecheX86.Prove.F9.PinsC.ExprNode x.st h) ∧ ConLecheX86.Prove.F9.PinsC.ExprNode x.st a.eq.toNat
   xcells a := ConLecheX86.Prove.F9.PinsC.DCCells a
   xacc a := RdOK a.Q 16
-  need := 64
+  need := 96
 
 /-- `consts_resolve` on each handle in order: the first `none` (a give-up) is `none`, the first `false` is
 `false`, else `true` (M4a's `allResolveH` with the model's give-ups). -/
@@ -58,13 +58,13 @@ def dmCertGuardC (T : Tables2) : Contract (QArgs T ConLecheX86.Prove.F9.PinsC.DC
 
 /-- `dm_tp_guard(rdi = A)`: the count word is a 64-bit number; when it is at most `OP_TP_MAX = 4` the block's pin
 words are `ps` (at most 4 of them in any case); each pin's name is a name node and its type an expression node.
-Extra cells: the count word and the pin words (read-only). Stack: 32 bytes of its own, 32 of its callees'. -/
+Extra cells: the count word and the pin words (read-only). Stack: 32 bytes of its own, 64 of its callees'. -/
 def sigDT [XHost] (T : Tables2) : QSig T ConLecheX86.Prove.F9.PinsC.DTArgs where
   regs x a t := t.regs.rdi.toBitVec = a.A ∧ a.m < 2 ^ 64 ∧ (a.m ≤ 4 → a.ps.length = a.m) ∧ a.ps.length ≤ 4 ∧
     ∀ w ∈ a.ps, ConLecheX86.Prove.F9.PinsC.NameNode x.st (ConLecheX86.Prove.F9.PinsC.pinN w) ∧ ConLecheX86.Prove.F9.PinsC.ExprNode x.st (ConLecheX86.Prove.F9.PinsC.pinT w)
   xcells a := ConLecheX86.Prove.F9.PinsC.DTCells a
   xacc a := RdOK (a.A + 16#64) 8 ∧ RdOK (a.A + 96#64) (8 * a.ps.length)
-  need := 64
+  need := 96
 
 /-- The per-pin tests in order (M4a's `typePinsGuardH`, with the model's give-ups). -/
 def tpGoM {T : Tables2} (x : QX T) : List (Handle × Handle) → Option Bool

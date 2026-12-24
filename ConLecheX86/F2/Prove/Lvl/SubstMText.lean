@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Prove.Lvl.SubstM
 
 variable [XHost]
 
-theorem lvl_subst_m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lvl_subst_m k) (V : Tables2)
+theorem lvl_subst_m_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.lvl_subst_m k) (V : Tables2)
     (hmks : (mkLSuccVC V).Meets 0 (Kraken.Labels.label! "st_mk_lsucc"))
     (hmkm : (mkLMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_lmax"))
     (hmki : (mkLIMaxVC V).Meets 0 (Kraken.Labels.label! "st_mk_limax")) :

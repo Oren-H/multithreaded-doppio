@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Hand.Prove.F7.ProjLazyMeets
 import ConLecheX86.F2.Prove.F7.ReduceProj
 import ConLecheX86.F2.Prove.F7.ReduceProjText
@@ -22,7 +22,7 @@ section Final
 variable [XHost]
 
 /-- **The blocks of `proj_lazy` inside the text of `reduce_proj.s`**: they follow the blocks of `reduce_proj`. -/
-theorem codePL_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.reduce_proj k) :
+theorem codePL_infix {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.reduce_proj k) :
     XInfixAt codePL (k + ConLecheX86.F2.Prove.F7.ReduceProj.code.length) := by
   rw [← ConLecheX86.F2.Prove.F7.ReduceProj.code_eq_text] at hk
   exact hk.append_right
@@ -32,7 +32,7 @@ variable (W : ConLecheX86.F2.Prove.F7.KView) (K : EnvV → Nat → Bool → Knot
 /-- **`proj_lazy` meets `plC`.** The code the reader reads from the text of `reduce_proj.s`, placed anywhere in any
 host program, meets `plC W K L npl f` at every rank `f` and need `npl`, whenever its callees meet their contracts
 (the three on the knot below with needs below the slack) and the view gives the facts `reduce_nat`'s tests read. -/
-theorem proj_lazy_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.reduce_proj k) (npl f : Nat)
+theorem proj_lazy_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.reduce_proj k) (npl f : Nat)
     {ng nr nrr ns np : Nat} (hng : ng + 128 ≤ cStackSlack) (hnr : nr + 128 ≤ cStackSlack)
     (hnrr : nrr + 128 ≤ cStackSlack) (hns : ns + 128 ≤ cStackSlack) (hnp : np + 128 ≤ cStackSlack)
     (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView (ConLecheX86.F2.Prove.F7.KView.withEnv W))

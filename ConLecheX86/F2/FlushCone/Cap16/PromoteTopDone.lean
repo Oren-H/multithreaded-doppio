@@ -74,13 +74,13 @@ def PostPure {V : Tables2} (x : PromoArgs2 V) (S : BitVec 64) (img' : StoreImg2)
 
 /-- The cells of `capPromoteC.post` at the witnesses. -/
 abbrev PostCells {V : Tables2} (x : PromoArgs2 V) (t : MachineData) (img' : StoreImg2) (vi' : V.Img)
-    (e' : EnvImg) (st2 : Store) : SepProp :=
+    (e' : EnvImg) (st2 : Store) (sus : List (BitVec 32)) : SepProp :=
   StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗
     V.cells t.regs.r14.toBitVec vi' ∗ LitCell t.regs.r14.toBitVec x.lr ∗
     EnvCells t.regs.r14.toBitVec e' ∗
     PromoTopCell t.regs.r14.toBitVec st2.top ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
     ScanCell t.regs.r14.toBitVec e' e'.et ∗ LimitCell t.regs.r14.toBitVec x.lim ∗
-    StackCells x.lo t.regs.rsp.toBitVec ∗ ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)
+    StackCells x.lo t.regs.rsp.toBitVec ∗ ScratchCells2 t.regs.r15.toBitVec x.pl sus
 
 /-! ## The model side: the records and the tables at the done cut -/
 
@@ -363,7 +363,7 @@ abbrev Core {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Mac
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ LimitCell t.regs.r14.toBitVec x.lim ∗
       StackCells x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame) ∗
-      ScratchCells2 t.regs.r15.toBitVec x.pl (scrW x)) ∗ R)
+      ScratchCells2 t.regs.r15.toBitVec x.pl (gh.sc.cur gh.vi)) ∗ R)
 
 /-- `Spat` is `Core` (the definition of `Top.Mem`). -/
 theorem spat_core {V : Tables2} {x : PromoArgs2 V} {R : SepProp} {ra : Int64} {t : MachineData}
@@ -395,10 +395,10 @@ end Body
 
 theorem done_outcome {V : Tables2} {x : PromoArgs2 V} {R : SepProp} {ra a : Int64} {t st : MachineData}
     {img' : StoreImg2} {vi' : V.Img} {e' : EnvImg} {st2 : Store} {rho : Handle → Handle}
-    (ha : a = ra) (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
+    {sus : List (BitVec 32)} (hsus : sus.length = (scrW x).length) (ha : a = ra) (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st)
     (hφ : PostPure x t.regs.r14.toBitVec img' vi' e' st2 rho)
-    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (PostCells x t img' vi' e' st2 ∗ R)) :
+    (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (PostCells x t img' vi' e' st2 sus ∗ R)) :
     (capPromoteC2 V).Outcome 0 x R ra t ⟨st, a⟩ := by
   rw [ha]
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, sysv_ret_mem (by decide) ?_⟩, hkept, trivial⟩
@@ -408,7 +408,8 @@ theorem done_outcome {V : Tables2} {x : PromoArgs2 V} {R : SepProp} {ra a : Int6
   rw [SepProp.emp_sepConj]
   refine sepConj_mono_left ?_
   exact Entails.sepExists_right img' (Entails.sepExists_right vi' (Entails.sepExists_right e'
-    (Entails.sepExists_right st2 (Entails.sepExists_right rho (SepProp.pure_intro hφ)))))
+    (Entails.sepExists_right st2 (Entails.sepExists_right rho
+      (Entails.sepExists_right sus (SepProp.pure_intro ⟨hsus, hφ⟩))))))
 
 /-! ## The region -/
 
@@ -468,9 +469,9 @@ theorem done_region_of_D3 {V : Tables2}
       ((gh.st.top < x.pl → us1.getD gh.st.top 0 = 0) ∧ (gh.st.top + 1 < x.pl → us1.getD (gh.st.top + 1) 0 = 0)) → a = ra →
       st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64 → st.df = false → Kraken.X64.SysV.SavedRegs t st → Kept t st →
       (st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
-        (PostCells x t { gh.img with us := us1 } gh.vi gh.e gh.st ∗ R)) →
+        (PostCells x t { gh.img with us := us1 } gh.vi gh.e gh.st (gh.sc.cur gh.vi) ∗ R)) →
       (capPromoteC2 V).Outcome 0 x R ra t ⟨st, a⟩ := fun us1 st a h1 h2 h3 ha hr hd hs hk' hm =>
-    done_outcome ha hr hd hs hk' (hφ us1 h1 h2 h3) hm
+    done_outcome hinv.scr_len ha hr hd hs hk' (hφ us1 h1 h2 h3) hm
   have hlo40' : x.lo.toNat + 40 ≤ (s.regs.rsp.toBitVec + 40#64).toNat := by rw [← ersp]; exact hlo40
   obtain ⟨T, hTd⟩ : ∃ T : BitVec 64, T = BitVec.ofNat 64 gh.img.top := ⟨_, rfl⟩
   rw [← hTd] at htn ⊢

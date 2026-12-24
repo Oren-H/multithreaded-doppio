@@ -126,7 +126,7 @@ def cuts (T : Tables2) (c : QArgs T DCArgs) (R : SepProp) (ra : Int64) (t : Mach
 
 theorem args_eq (T : Tables2) (c : QArgs T DCArgs) (t : MachineData) :
     (dmCertGuardC T).args c t = (t.regs.r14.toBitVec = c.x.S ∧ t.regs.r15.toBitVec = c.x.B ∧
-      (sigDC T).regs c.x c.a t ∧ QRep c.x ∧ c.x.lo.toNat + 64 ≤ t.regs.rsp.toBitVec.toNat) := rfl
+      (sigDC T).regs c.x c.a t ∧ QRep c.x ∧ c.x.lo.toNat + 96 ≤ t.regs.rsp.toBitVec.toNat) := rfl
 
 theorem acc_eq (T : Tables2) (c : QArgs T DCArgs) (t : MachineData) :
     (dmCertGuardC T).acc c t = (QAcc c.x ∧ RdOK c.a.Q 16 ∧ StackArea c.x.lo t.regs.rsp.toBitVec) := rfl
@@ -176,7 +176,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2)
     simp only [termGuardC, qC, sigE, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     refine ⟨h14, h15, ⟨by rw [hdi]; exact hdit, hsp_e⟩, hrep, ?_⟩
     have : (s.regs.rsp.toBitVec - 24#64 - 8).toNat = s.regs.rsp.toBitVec.toNat - 32 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-    have hroom64 : c.x.lo.toNat + 64 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; exact hroom
+    have hroom96 : c.x.lo.toNat + 96 ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; exact hroom
     lia
   case hacc =>
     simp only [termGuardC, qC, sigE, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
@@ -213,7 +213,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (T : Tables2)
       have hbf : b = false := b_false hrax (by assumption)
       subst hbf
       xend
-      have hroom64 : c.x.lo.toNat + 64 ≤ t.regs.rsp.toBitVec.toNat := hroom
+      have hroom96 : c.x.lo.toNat + 96 ≤ t.regs.rsp.toBitVec.toNat := hroom
       refine qc_ret (sig := sigDC T) (m := dmCertGuardM) (y := y) (v1 := s.regs.rbx.toBitVec)
         (v2 := s.regs.r12.toBitVec) (v3 := s.regs.r13.toBitVec) (by lia) ?_ rfl hsaved hkept hstep hrepy
         (dc_tg_false hb) rfl ?_

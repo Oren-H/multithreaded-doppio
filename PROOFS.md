@@ -1,19 +1,19 @@
 # A guide to the proof folders
 
 **Where to begin.** The theorem of this repository, `Doppio.sound`, rests on one theorem about the checker's assembly.
-It is `version30_two_step_own` in `Check/FinalTwoStepOwn.lean` (paths on this page begin under `ConLecheX86/`, but for
+It is `version37_two_step_own` in `Check/FinalTwoStepOwn.lean` (paths on this page begin under `ConLecheX86/`, but for
 the first four folders of the table); its proof is `twoStep_top_of`, in `Hand/Own/TwoStepTop.lean`, applied to four
 facts about the text; the fourth, `twoStepF2_A_closed_own`, is what the folders below prove. The statement of the
-theorem is `TwoStepOwnVersion30` in `Check/TwoStepVersion30.lean`, built from `Check/TwoStepStatement.lean` and, below
+theorem is `TwoStepOwnVersion37` in `Check/TwoStepVersion37.lean`, built from `Check/TwoStepStatement.lean` and, below
 it, `ConLecheStatement/TwoCalls.lean`. It says: when the caller hands over the input and a work region filled with
 zero bytes, `cl_parse` returns; when its answer is PARSED and `cl_fold` is then called with the same arguments and the
 work region as it was left, `cl_fold` returns; both touch only what they may; and the answer ACCEPT means that
 con-leche's pure checker accepts the input at con-leche's own built-in prelude and pin list. What it assumes is
 written in it: that Lean is a 64-bit build, that the two are called as the System V convention says, that the input
 and the work region lie inside the address space, and that what the two may write, the work region and the stack,
-overlaps neither the code nor the input. It says nothing about the other answers. Beside it, `version30_two_step_some`
+overlaps neither the code nor the input. It says nothing about the other answers. Beside it, `version37_two_step_some`
 in `Check/FinalTwoStepSome.lean` says the same at some prelude and some pin list; it follows from the first. The
-program is the text `Text.Version30`. No proof here has a hole (`sorry`; one of Kraken's own examples has one, and
+program is the text `Text.Version37`. No proof here has a hole (`sorry`; one of Kraken's own examples has one, and
 nothing uses it); `check.sh` prints the axioms of `Doppio.sound`.
 
 **How the proof is built.** `X86WP/` proves rules for single x86-64 instructions, calls and loops from Kraken's
@@ -48,7 +48,7 @@ The first four are at the top level, all others under `ConLecheX86/`.
 | `AsmRead/`, `AsmRead.lean` | the command `asm_text`: `.s` files, read by Kraken's parser, become Lean terms |
 | `ConLecheX86Text/` | the texts: `S.fn.<file>` is the code of one file of the text `S`, `S.code` all code, `S.rodata` the tables |
 | `ConLecheStatement/` | what the final statements are written with: the memory predicates, the placement of a text, the two calls |
-| `Check/` | the statements, the condition that a text is closed, `version30_two_step_own` and `version30_two_step_some` |
+| `Check/` | the statements, the condition that a text is closed, `version37_two_step_own` and `version37_two_step_some` |
 | `Isa/` | facts about Kraken's step: from a contract to the statement; flags, bits, bytes of the data tables |
 | `M1/` | model: the store of nodes, one node per term; `decodeE` reads a handle back as a con-leche term, a variable by its place among those open now (`ctx`) |
 | `M2/` | model: results kept from one declaration to the next, and what the flush does to them |
@@ -68,15 +68,15 @@ The first four are at the top level, all others under `ConLecheX86/`.
 | `FlushCone/` | the flush: lemmas for `cap_promote`, which is proved in `F2/FlushCone/`, and for `cap_rehash`, proved in `F2/Flush/`. `cap_flush` is in `F9/` |
 | `F2/` | model, contracts, proofs and composition for the checker's own layout of the arena |
 | `Hand/` | functions and memo tables that `Text.F2` has not, or not in this form; the last steps to the top |
-| `Cap16/` | the contract of `drv_fold`, the loop over the declarations, with its test for a flush; its proof for `Text.Version30`: `F2/Cap16/` |
-| `Carry/` | the step from `Text.F2` to `Text.Version30`: for the files that are the same program in both it shows so, each by `rfl`; most proofs about the others speak of `Text.Version30` itself |
-| `Pilot/` | the contract of `pilot_nat_add` (its proof for `Text.Version30`: `F2/Pilot/`); natural numbers as lists of 64-bit words (`natOfWords`) |
+| `Cap16/` | the contract of `drv_fold`, the loop over the declarations, with its test for a flush; its proof for `Text.Version37`: `F2/Cap16/` |
+| `Carry/` | the step from `Text.F2` to `Text.Version37`: for the files that are the same program in both it shows so, each by `rfl`; most proofs about the others speak of `Text.Version37` itself |
+| `Pilot/` | the contract of `pilot_nat_add` (its proof for `Text.Version37`: `F2/Pilot/`); natural numbers as lists of 64-bit words (`natOfWords`) |
 | `Tactic/` | `xentU2`, a tactic for entailments between memory assertions |
 
 **Three generations of the text.** `Prove/`, `Compose/` and `FlushCone/` see the arena as a list of 64-bit words. They
 speak of `Text.Checker3C16`, `Text.Checker5` and of small texts of a few functions each; `Compose/CutTie*.lean` shows
 by `rfl` that these hold the same programs. `F2/` sees the arena as a list of 32-bit units, in which an application,
-lambda or pi node takes 12 bytes, as in `Text.F2` and `Text.Version30`; it uses from the other three what does not
+lambda or pi node takes 12 bytes, as in `Text.F2` and `Text.Version37`; it uses from the other three what does not
 depend on this difference.
 
 **Inside `F2/`:** `Model*/`, `Store/` the model and the store in 32-bit units; `Prove/` the contracts, in the
@@ -152,7 +152,7 @@ functions of `F4`, `F5` and `F8`; `F4` has three (`AllF4`, `AllF4b`, `AllF4cLeq`
 | `Edges`, `edge_<f>__<g>` | one lemma per call: the contract of `g` fits the hypothesis of the theorem about `f` |
 | `C` | a contract: `lmGetC` is the contract of `lm_get` |
 | `H` | a model function on handles: `whnfBodyH` |
-| `C3`, `_c3` | the whole program: `Text.Version30` in `F2/`, `Text.Checker5` in `Compose/`; a contract at it. In `CutTie*.lean` it only marks an equality of programs by `rfl` |
+| `C3`, `_c3` | the whole program: `Text.Version37` in `F2/`, `Text.Checker5` in `Compose/`; a contract at it. In `CutTie*.lean` it only marks an equality of programs by `rfl` |
 | `C16`, `Cap16` | the form with the smaller work region, in which the arena's scratch part is flushed behind a declaration when it, or a table, is filled to its mark. Only for the largest regions the full form is used, which never flushes |
 | `M` | the layout of the work region is a parameter `M : LMap` (the full one or the small one): `WholeM` |
 | `2` | the store in 32-bit units: `WF2`, `StoreImgOK2`; the model functions and theorems copied to it end in `F2`. Commands make the copies (`run_cmd`, in `F2/Model2/`, `Hand/F2/Model2/` and `F2/Copies/`), so a search finds the original only: `wmRunHF2` is the copy of `wmRunH` |
@@ -173,13 +173,13 @@ functions of `F4`, `F5` and `F8`; `F4` has three (`AllF4`, `AllF4b`, `AllF4cLeq`
 | `Text` | at the end of a module's name, in most cases: the part that names the program text |
 | `Closed`, `Stated` | no hypothesis about a callee is left; the file with the final `<f>_meets` theorems of a group |
 | `Part<n>` | one piece of a composition that is split over files; the number says nothing |
-| `f2` | at the end of a theorem's name: about `Text.F2` or `Text.Version30` |
+| `f2` | at the end of a theorem's name: about `Text.F2` or `Text.Version37` |
 
 ## From an assembly file to its proof
 
 The module often has the file's name. For `lm_get.s`: `Prove/Kept/LmGetC.lean` states the contract `lmGetC`,
 `Prove/Kept/LmGet.lean` proves it, and `F2/Prove/Kept/LmGet.lean` (`lm_get_meets_f2`) has the proof for `Text.F2`. In
-`F2/Compose/Placed3/Part4.lean`, `inf3_lm_get` says that this program is a part of `Text.Version30`, by
+`F2/Compose/Placed3/Part4.lean`, `inf3_lm_get` says that this program is a part of `Text.Version37`, by
 `Carry/Tie.lean`; `lmGet_c3` in `F2/Compose/Supply/KnotC3Kept.lean` puts the two together.
 
 In general, search for the file's program `fn.<file>` in `F2/`, `Hand/` and `Prove/`: `fn.abs_range` is in

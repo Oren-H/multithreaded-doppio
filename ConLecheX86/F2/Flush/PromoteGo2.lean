@@ -115,9 +115,8 @@ theorem PromotedW.of_low {src st : Store} {sb h : Handle} (hlow : h < sb) :
 def ScratchOK (src : Store) (us sus : List (BitVec 32)) : Prop :=
   src.WF2 ∧ ArenaOK2 src (us ++ sus) ∧ PayloadOK2 src (us ++ sus)
 
-/-- **The scratch tier's units may be read**: from `B + 4 * lim` on. -/
 def ScratchAcc [XHost] (B : BitVec 64) (lim : Nat) (sus : List (BitVec 32)) : Prop :=
-  RdOK (B + BitVec.ofNat 64 (4 * lim)) (4 * sus.length)
+  WrOK (B + BitVec.ofNat 64 (4 * lim)) (4 * sus.length)
 
 inductive PromotedList (sb : Nat) (src : Store) : Store → Store → List Handle → List Handle → Prop
   | nil {st : Store} : PromotedList sb src st st [] []

@@ -6,7 +6,7 @@ import ConLecheX86.F2.Prove.F9.CrHrunR
 import ConLecheX86.Prove.View.WholeM
 import ConLecheX86.F2.Prove.F9.CrMeets
 import ConLecheX86.F2.Prove.Env.EnvFindX
-import ConLecheX86.F2.Prove.F9.CrBridge
+import ConLecheX86.F2.Compose.Bridge.KeptNum
 
 open Kraken.X64
 

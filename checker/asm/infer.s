@@ -18,12 +18,8 @@ infer:
     retq
 infer__t1m:
     movl %edi, %eax
-    shrl $6, %eax
-    movl -268435456(%r15,%rax,4), %eax
-    movl %edi, %ecx
-    shrl %ecx
-    shrl %cl, %eax
-    testb $1, %al
+    shrl $4, %eax
+    cmpb $0, -268435456(%r15,%rax)
     je infer__t1no
     leaq 5120(,%rdi,4), %rax
     andq 1544(%r14), %rax
@@ -98,12 +94,8 @@ infer__pnew:
     movq %rcx, 1560(%r14)
 infer__pstore:
     movl %ebx, %r10d
-    shrl $6, %r10d
-    movl %ebx, %ecx
-    shrl %ecx
-    movl $1, %r9d
-    shll %cl, %r9d
-    orl %r9d, -268435456(%r15,%r10,4)
+    shrl $4, %r10d
+    movb $1, -268435456(%r15,%r10)
     movl %eax, %ecx
     shlq $32, %rcx
     orq %rbx, %rcx
@@ -165,6 +157,10 @@ infer__io:
     callq kr_x_put
     movl %ebp, %eax
     jmp infer__out
+    movabsq $0, %rax
+    movabsq $0, %rax
+    xorl %eax, %eax
+    retq
 .size infer, .-infer
 .globl infer_nio
 .type infer_nio, @function
@@ -183,12 +179,8 @@ infer_nio:
     retq
 infer_nio__t1m:
     movl %edi, %eax
-    shrl $6, %eax
-    movl -268435456(%r15,%rax,4), %eax
-    movl %edi, %ecx
-    shrl %ecx
-    shrl %cl, %eax
-    testb $1, %al
+    shrl $4, %eax
+    cmpb $0, -268435456(%r15,%rax)
     je infer_nio__t1no
     leaq 5120(,%rdi,4), %rax
     andq 1544(%r14), %rax
@@ -228,6 +220,8 @@ infer_nio__slow:
     jb cl_exhausted
     xorl %esi, %esi
     jmp infer__slow
+    movabsq $0, %rax
+    retq
 .size infer_nio, .-infer_nio
 .globl infer_nio_m
 .type infer_nio_m, @function
@@ -768,8 +762,6 @@ infer_body__app:
     movq %rsp, %r9
     movl %ebx, %edi
 infer_body__sp:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     subq $16, %rsp
     movl 8(%r15,%rdi,4), %eax
     movl 4(%r15,%rdi,4), %edi
@@ -790,7 +782,11 @@ infer_body__sp:
     movl 4(%r15,%rdi,4), %edi
     movl %eax, 0(%rsp)
     cmpb $5, 0(%r15,%rdi,4)
-    je infer_body__sp
+    jne infer_body__sp4
+    cmpq 56(%r14), %rsp
+    jb cl_exhausted
+    jmp infer_body__sp
+infer_body__sp4:
     movq %rsp, %rsi
     jmp infer_body__spd
 infer_body__sp3:
@@ -802,8 +798,6 @@ infer_body__sp2:
 infer_body__sp1:
     leaq 12(%rsp), %rsi
 infer_body__spd:
-    cmpq 56(%r14), %rsp
-    jb cl_exhausted
     subq $48, %rsp
     movq %r9, 0(%rsp)
     subq %rsi, %r9
@@ -847,12 +841,8 @@ infer_body__sstep:
     cmpl $2, %eax
     ja infer_body__ni_w2
     movl %edi, %eax
-    shrl $6, %eax
-    movl -268435456(%r15,%rax,4), %eax
-    movl %edi, %ecx
-    shrl %ecx
-    shrl %cl, %eax
-    testb $1, %al
+    shrl $4, %eax
+    cmpb $0, -268435456(%r15,%rax)
     je infer_body__ni_no
     leaq 5120(,%rdi,4), %rax
     andq 1544(%r14), %rax
@@ -1409,6 +1399,14 @@ infer_body__pmiss:
     cmpq %rcx, 24(%r15,%rbx,4)
     jb cl_decline
     jmp cl_reject
+    xorl %eax, %eax
+    xorl %eax, %eax
+    xorl %eax, %eax
+    retq
+    xorl %eax, %eax
+    xorl %eax, %eax
+    xorl %eax, %eax
+    xorl %eax, %eax
 .size infer_body, .-infer_body
 .globl infer_darg
 .type infer_darg, @function

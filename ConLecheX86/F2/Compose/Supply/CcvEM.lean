@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Supply.CcvEMFacts
 import ConLecheX86.F2.Compose.Supply.NamesConstsAt
 import ConLecheX86.F2.Compose.Supply.CcvE
@@ -52,7 +52,7 @@ namespace ConLecheX86.F2.Compose.Supply.CcvEM
 
 variable [XHost]
 
-theorem ccvEC_atM_of_eight {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ccvEC_atM_of_eight {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) {nc : Nat} (hnc : ccvNeed ≤ nc)
     (hF : ∀ cap, (CcvI.envFindW (theCcvEM M L cap)).Meets 0 (Kraken.Labels.label! "env_find"))
     (hLS : ∀ cap, (CcvI.litShapeW (theCcvEM M L cap)).Meets 0 (Kraken.Labels.label! "lit_shape_ok"))
@@ -75,7 +75,7 @@ theorem ccvEC_atM_of_eight {ro : Program} [HostOf ConLecheX86.Text.Version30.cod
 
 /-- **The same with `env_find`, `infer` and `ensure_sort` discharged at the map's tier.** `whnf` and `infer` are
 named premises at this tier. -/
-theorem ccvEC_atM_three {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ccvEC_atM_three {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) {nc : Nat} (hnc : ccvNeed ≤ nc)
     (f_env_find : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.env_find k →
       ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
@@ -120,7 +120,7 @@ theorem ccvEC_atM_three {ro : Program} [HostOf ConLecheX86.Text.Version30.code r
         (ConLecheX86.F2.Compose.TierM.theTierMR M L).V (ConLecheX86.F2.Compose.TierM.theTierMR M L).K
         ConLecheX86.Prove.F7.fuelTop hwhnf)
 
-theorem ccvEC_atM_four {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ccvEC_atM_four {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) {nc : Nat} (hnc : ccvNeed ≤ nc)
     (f_env_find : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.env_find k →
       ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
@@ -152,7 +152,7 @@ theorem ccvEC_atM_four {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro
   intro st e b h
   exact congrArg (fun o => Option.getD o true) h
 
-theorem ccvEC_atM_seven {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ccvEC_atM_seven {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : LMap) {L2 : Lim2} (L : ConLecheX86.F2.Prove.View.WholeLaws L2) {nc : Nat} (hnc : ccvNeed ≤ nc)
     (f_env_find : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.env_find k →
       ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
@@ -200,7 +200,7 @@ theorem ccvEC_atM_seven {ro : Program} [HostOf ConLecheX86.Text.Version30.code r
 
 /-- **`ccvEC` at `TierM.tierOfM M V` with ALL EIGHT callee facts discharged**: the views form of
 `ccvEC_atM_seven`, read at `L := V.WL`. -/
-theorem ccvEC_atM_s {ro : Program} [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ccvEC_atM_s {ro : Program} [HostOf ConLecheX86.Text.Version37.code ro]
     (M : LMap) (V : ConLecheX86.F2.Compose.Views) {nc : Nat} (hnc : ccvNeed ≤ nc)
     (f_env_find : ∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.env_find k →
       ConLecheX86.F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))

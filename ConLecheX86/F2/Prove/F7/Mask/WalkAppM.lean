@@ -145,7 +145,7 @@ theorem bvar_node {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h i
     u64At img.us (h + 2) = BitVec.ofNat 64 i ∧ h + 3 < img.us.length := by
   obtain ⟨-, hF, -, hsp, -⟩ := live_facts2 hok hv
   have hu : (Node.e (NodeE.bvar i)).units = 6 := by simp [Node.units, Node.small, Node.words]
-  exact ⟨hF, by lia⟩
+  exact ⟨hF.1, by lia⟩
 
 /-- The environments' area is smaller than the largest range. -/
 theorem EnvR.len {M nx : Nat} {st : Store} {ws : List (BitVec 64)} {A a : BitVec 64} {E : List MV} (h : EnvR M st ws A a nx E) : E.length ≤ nx := by

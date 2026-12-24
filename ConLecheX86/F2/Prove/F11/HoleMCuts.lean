@@ -1,5 +1,6 @@
 import ConLecheX86.F2.Prove.F11.HoleMStable
 import ConLecheX86.F2.Prove.F11.RfvC
+import ConLecheX86.F2.Prove.F11.RfvWay
 import ConLecheX86.F2.Prove.F11.RfvCode
 import ConLecheX86.Prove.F11.HoleMCuts
 import X86WP.Loop.Tactic
@@ -14,8 +15,11 @@ open ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Model.Ind ConLecheX86
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
 
 namespace ConLecheX86.F2.Prove.F11.Rfv.HoleM
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt Place IsPlace)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Says)
 
-open ConLecheX86.Prove.F11.Rfv (rfvKind optH)
+open ConLecheX86.Prove.F11.Rfv (optH)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt)
 open ConLecheX86.Prove.F11.Rfv.HoleM (bufSz Recs Mine Junk holeAt HoleOK P3 szAt)
 open ConLecheX86.F2.Prove.F11.Replace
 
@@ -23,14 +27,15 @@ structure LS (V : Tables2) where
   st : Store
   img : StoreImg2
   vi : V.Img
-  ws : List (BitVec 64)
+  nst : NumSt
 
-/-- The ghost values of a nested call made from the ghost state `ls` (the same top map, area base, generation,
-stack limit). -/
 def RA.sub {V : Tables2} (x : RA V) (ls : LS V) : RA V :=
-  ⟨ls.st, ls.img, ls.vi, x.F, ls.ws, x.wbase, x.gen, x.lim⟩
+  ⟨ls.st, ls.img, ls.vi, x.F, ls.nst, x.lim⟩
 
 variable [XHost]
+
+abbrev HoleOut (V : Tables2) (dm dd : Nat) (x : RA V) (R : SepProp) (ra : Int64) (t : MachineData) (st : MachineState) : Prop :=
+  ConLecheX86.F2.Prove.Walk.Whole.OutcomeW (holeC V dm dd) (RBack fvRun dd) dd x R ra t st
 
 /-- What every ghost state reached from the entry `x` keeps. -/
 structure LS.OK {V : Tables2} (x : RA V) (S : BitVec 64) (ls : LS V) : Prop where
@@ -39,10 +44,8 @@ structure LS.OK {V : Tables2} (x : RA V) (S : BitVec 64) (ls : LS V) : Prop wher
   vacc : V.acc S ls.vi
   grow : Grow2 x.img ls.img
   ext : Ext x.st ls.st
-  len : ls.ws.length = aWords
-  memo : MemoOK (RfvP x.F ls.st) rfvKind x.gen ls.ws
-  stamps : StampsLe x.gen ls.ws
-  live : ∀ k, k < 16 → k ≠ rfvKind → LiveFrom k x.gen x.ws x.gen ls.ws
+  memo : RfvM x.F ls.st x.nst.num ls.nst
+  mark : ls.nst.wk.mark = x.nst.wk.mark
 
 /-- The facts of the entry `t` every region uses (the contract's arguments and access facts, the stack). -/
 structure EF (V : Tables2) (dm dd : Nat) (x : RA V) (t : MachineData) : Prop where
@@ -59,10 +62,10 @@ def Fr (V : Tables2) (x : RA V) (t s : MachineData) : Prop :=
 
 /-- The cells of a call of the cycle at the entry `t`, for the ghost state `ls`. -/
 abbrev RC {V : Tables2} (x : RA V) (t : MachineData) (ls : LS V) : SepProp :=
-  RCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x ls.img ls.vi ls.ws
+  RCells t.regs.r14.toBitVec t.regs.r15.toBitVec t.regs.rbx.toBitVec x ls.img ls.vi ls.nst
 
 /-- The entry's ghost state. -/
-def LS.ofArgs {V : Tables2} (x : RA V) : LS V := ⟨x.st, x.img, x.vi, x.ws⟩
+def LS.ofArgs {V : Tables2} (x : RA V) : LS V := ⟨x.st, x.img, x.vi, x.nst⟩
 
 /-- The memory at the loop, root and frame cuts: the return cell, the three pushed words, the rest of the grant
 (top-relative), the entry's cells, the records' copy, the caller's frame. -/

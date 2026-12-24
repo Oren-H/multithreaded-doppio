@@ -17,8 +17,8 @@ variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go k) (V : Tables2) (mk dd : Nat)
-    (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd) :
-    (cuts V mk dd x R ra t).Region ((instLiftGoC V mk dd).Outcome dd x R ra t) .proj := by
+    (x : GoArgs V) (pl : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd) :
+    (cuts V mk dd x pl R ra t).Region (OutW V mk dd x R ra t) .proj := by
   xenter hk
   obtain ⟨hF, hdi, hsi, hbx, hbp, h12, sn, i, e, hv⟩ := hpre
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hc, hhd, hcut, hacc, hwA, hnw,
@@ -56,13 +56,14 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   rw [ht, projR_split _ h48 hd64, ← h14, ← h15]
   xnormt
   xrun hk
-  xcallHe (cal.go h48) with x (frame := F1)
+  refine wpS_callD ?htgt (cal.go h48) (x := x) (F := ?F1) ?hd ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
+  case htgt => xtgt
   case F1 =>
     exact ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
       ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
       ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗
-      ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ keyOf t) ∗
-      (s.regs.rsp.toBitVec ↦₆₄ slotAddr x t) ∗ R
+      ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ keyOf x t) ∗
+      (s.regs.rsp.toBitVec ↦₆₄ pl) ∗ R
   case hd => lia
   case hmem =>
     simp only [instLiftGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, ILCells, ILRange,
@@ -81,13 +82,17 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
   case hacc =>
     simp only [instLiftGoC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [h14, h15]
-    exact ⟨hacc, hvacc, hwA, hracc⟩
+    exact ⟨hacc, hvacc, ⟨hwA.1, hwA.2⟩, hracc⟩
   case hstk =>
     show StackAt (dd - 48) (s.regs.rsp.toBitVec - 24#64 - 8)
     exact projR_stk hstk h48 hd64 (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))
   case hend =>
     intro ra' a' s' hends hm'
     exact Runs.done (Or.inl (il_go_end (GiveUpAt.trans (t := t) hends h14 h15 hkept) hm' (by projR_af)))
+  case hway =>
+    intro m' ra' st hw
+    exact Runs.done (Or.inl (Or.inr (LiftOwn.up (ls := LS.ofArgs x) hw hE h48 hd64 h14 h15 hkept (by show s.regs.rsp.toBitVec - 24#64 = _; rw [hsp]; bv_omega) hed (by show s.regs.rsi.toBitVec.toNat = _; rw [hsi]) (frame_mid ht)
+      (fun _ hx2 _ e => back_proj hv hiok.wf hx2 hcute e))))
   case hret =>
     intro s' _
     refine ig_wpS_openE fun st1 => ig_wpS_openE fun img1 => ig_wpS_openE fun vi1 => ig_wpS_openE fun gen1 =>
@@ -118,14 +123,14 @@ theorem r_proj {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
     xcallHe (Contract.Meets.mono_room cal.proj hmk48 (by lia)) with (⟨st1, img1, vi1⟩ : MkArgs2 V)
       (frame := F2)
     case F2 =>
-      exact ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 532#64) ↦₃₂ gen1.walk) ∗ ((s.regs.r14.toBitVec + 484#64) ↦₃₂ gen1.own) ∗
+      exact ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 532#64) ↦₃₂ gen1.walk) ∗ Walk.Wn.NumCells s.regs.r14.toBitVec gen1.nst ∗
         ((s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase) ∗ (x.wbase ↦₆₄* ws1) ∗
         ILRange s.regs.r14.toBitVec x.top x.cs ∗
         ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.r12.toBitVec) ∗
         ((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
         ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗
-        ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ keyOf t) ∗
-        (s.regs.rsp.toBitVec ↦₆₄ slotAddr x t) ∗ R
+        ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ keyOf x t) ∗
+        (s.regs.rsp.toBitVec ↦₆₄ pl) ∗ R
     case hd => lia
     case hmem =>
       simp only [ConLecheX86.F2.Prove.Store.mkProjVC, mkVC2, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, ILRange,

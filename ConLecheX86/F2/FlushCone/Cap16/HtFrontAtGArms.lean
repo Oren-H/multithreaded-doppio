@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.FlushCone.Cap16.HtFrontAtG
 import ConLecheX86.Carry.Tie
 import ConLecheX86.F2.Prove.F9.ClCheckJoinAssembleTE
@@ -13,7 +13,6 @@ open Kraken.X64
 namespace ConLecheX86.F2.Prove.Cap16.HtFrontAtGArms
 
 open X86WP X86WP.Heap SepProp
-open ConLecheX86.Check (CallArgs)
 open ConLecheX86.Compose (HostOf)
 open ConLecheX86.Prove.F9.Top (FrontGhost)
 open ConLecheX86.Prove.F9.ClCheck (Wof)
@@ -28,17 +27,17 @@ open ConLecheX86.F2.Compose.Supply.HclImcMAt (MMi)
 
 variable [X86WP.XHost] [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
-theorem hT_smallAt {XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (MMi a).I.P.St → (MMi a).I.G → X86WP.Heap.SepProp}
-    (L : ∀ a : CallArgs, FlushI (MMi a).I) (TIs : ∀ a : CallArgs, TierI (MMi a).I)
-    (smallLawAt : ∀ (a : CallArgs), ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw →
+theorem hT_smallAt {XtO : ∀ a : ConLecheX86.Check.CallArgs, BitVec 64 → BitVec 64 → (MMi a).I.P.St → (MMi a).I.G → X86WP.Heap.SepProp}
+    (L : ∀ a : ConLecheX86.Check.CallArgs, FlushI (MMi a).I) (TIs : ∀ a : ConLecheX86.Check.CallArgs, TierI (MMi a).I)
+    (smallLawAt : ∀ (a : ConLecheX86.Check.CallArgs), ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw →
       TierLaw (MMi a).I (TIs a)
         (retopSt (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M.arenaWords)
         (tierOkSm (L2 := (mapAtOf a).M.lim2 a.b.size) (mapAtOf a).M.arenaWords)
         (L a).LiveF (XtO a))
-    (hTi : ∀ a : CallArgs, ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw →
+    (hTi : ∀ a : ConLecheX86.Check.CallArgs, ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw →
       ∀ s g, TiledW (capViewCM (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M)
         ConLecheX86.F2.Compose.OuterFront.outer (mapAtOf a).M (mapAtOf a).Lw) s g → (L a).Tiled s g)
-    (hGtR : ∀ (a : CallArgs) (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) S B σ g g',
+    (hGtR : ∀ (a : ConLecheX86.Check.CallArgs) (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw) S B σ g g',
       (smallLawAt a h).GtR S B σ g g' →
         GtRSmAt (mapAtOf a).M ((mapAtOf a).M.lim2 a.b.size)
           (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).rd
@@ -47,7 +46,7 @@ theorem hT_smallAt {XtO : ∀ a : CallArgs, BitVec 64 → BitVec 64 → (MMi a).
           (viewsAt (mapAtOf a).M (mapAtOf a).Lw (mapAtOf a).is a.b.size).preB (initOf (mapAtOf a).M)
           (ConLecheX86.F2.Compose.OuterF11M.outer (mapAtOf a).M) ConLecheX86.F2.Compose.OuterFront.outer
           (mapAtOf a).Lw S B σ g g') :
-    ∀ (a : CallArgs) (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw)
+    ∀ (a : ConLecheX86.Check.CallArgs) (h : ¬ ConLecheX86.F2.Model.Layout.W_END ≤ (mapAtOf a).Lw)
       (q : FrontGhost (MMi a).I),
       frontPure (MMi a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) q →

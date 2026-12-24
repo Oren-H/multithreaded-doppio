@@ -73,7 +73,7 @@ variable (T : TierI) [XHost] (FR : Store → RO → BitVec 64 → TargetMajor �
 
 set_option maxHeartbeats 8000000 in
 theorem r_pin {k : Nat} (hk : XInfixAt code k) (nd nm : Nat)
-    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_loose")) (hnm : nm + 8 ≤ 331776)
+    (hLL : (liftLooseK T nm).Meets 0 (Kraken.Labels.label! "lift_ln")) (hnm : nm + 8 ≤ 331776)
     (a : IArgs T NestedArgs) (R : SepProp) (ra : Int64) (t : MachineData) (g : G T) :
     (cuts T FR nd a R ra t).Region ((C T FR nd).Outcome 0 a R ra t) (.pin g) := by
   xenter hk

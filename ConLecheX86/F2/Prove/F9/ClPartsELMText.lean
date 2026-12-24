@@ -20,9 +20,9 @@ open ConLecheX86.F2.Prove.F0.LayoutJoinM (Args2 entryLayoutJoinC EntryLayoutJoin
 open ConLecheX86.F2.Model.Layout (S_STACK_TOP S_ARENA_B)
 
 /-- The text meets the contract, from the named obligation. -/
-theorem el (hEL : EntryLayoutJoinMeets) {k k2 : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.entry_layout k)
-    (hk2 : XInfixAt ConLecheX86.F2.Prove.F0.EntryLayoutX.code k2) :
-    entryLayoutJoinC.Meets 16 (Kraken.Labels.label! "entry_layout_x") :=
-  hEL hk hk2
+theorem el (hEL : EntryLayoutJoinMeets) {k k2 k3 : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.entry_layout k)
+    (hk2 : XInfixAt ConLecheX86.F2.Prove.F0.EntryLayoutX.code k2) (hk3 : XInfixAt ConLecheX86.F2.Prove.F0.WkEntry.code k3) :
+    entryLayoutJoinC.Meets 32 (Kraken.Labels.label! "wk_entry") :=
+  hEL hk hk2 hk3
 
 end ConLecheX86.F2.Prove.F9.ClCheck.ELM

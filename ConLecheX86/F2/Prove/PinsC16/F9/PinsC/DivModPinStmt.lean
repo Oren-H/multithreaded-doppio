@@ -249,7 +249,7 @@ theorem dg_qacc_make [XHost] {T : Tables2} {x x' : QX T} (h : MakeStep x x') (hq
   · rw [a1, b1]; exact StoreAcc2.of_grow q1 g1
   · rw [i1]; exact q3
   · rw [a1, h1]; exact q4
-  · rw [w1]; exact q5
+  · rw [w1, a1]; exact q5
 
 variable [XHost] {A : ArmsIR}
 

@@ -9,7 +9,8 @@ open_if_ns ConLecheX86.F2.Prove.Store
 
 namespace ConLecheX86.F2.Prove.Walk.Range
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk ConLecheX86.Prove.Walk.Range
-open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumReady NInv NumCells NumGeom NumIn NumOut nextNum RArgs rangeWC Fits ShutAt Shut0 oWn wnWords)
+open ConLecheX86.Hand.Kept.WkTab (WkOK WkAcc)
+open ConLecheX86.F2.Prove.Walk.Wn (WkInv NumSt NumOK NumReady NInv NumCells NumGeom NumIn NumOut nextNum RArgs rangeWC Fits ShutAt Shut0 oWn wnWords)
 
 /-- What a call knows of the counter beside its own values: the values under its own that the next number's slots speak of too, the counter's state, the bounds. -/
 structure Gh where
@@ -36,7 +37,7 @@ def rangeN (V : Tables2) (dm dd : Nat) (g : Gh) : Contract (Args V) :=
       t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ x.st.decodeE t.regs.rdi.toBitVec.toNat = some x.E ∧
       x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧
       (StampsLe x.gen x.ws ∧ NumIn g.lows (g.args x) t.regs.rsi.toBitVec t.regs.rcx.toBitVec.toNat ∧ NumGeom t.regs.r14.toBitVec ∧
-        WrOK (t.regs.r14.toBitVec + oWn) (8 * wnWords) ∧ ShutAt x t.regs.rdi.toBitVec.toNat t.regs.rcx.toBitVec.toNat) ∧
+        (WrOK (t.regs.r14.toBitVec + oWn) (8 * wnWords) ∧ WkAcc t.regs.r14.toBitVec) ∧ ShutAt x t.regs.rdi.toBitVec.toNat t.regs.rcx.toBitVec.toNat) ∧
       4816 + dm ≤ x.lim.toNat ∧ 32 ≤ dd ∧ 32 ≤ t.regs.rsp.toBitVec.toNat ∧
       (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat + 4096 → t.regs.rsp.toBitVec.toNat + 4816 + dm ≤ dd + x.lim.toNat)
     post := fun x t s => ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ tp : BitVec 64, ∃∗ kk : BitVec 64,
@@ -86,7 +87,7 @@ def FactsN (V : Tables2) (dm dd : Nat) (g : Gh) (x : Args V) (t : MachineData) :
     RdOK t.regs.rsp.toBitVec 8 ∧ t.regs.rsp.toBitVec.toNat % 16 = 8 ∧ dd < 2 ^ 64
 
 /-- **The return of a call that opened a walk.** -/
-theorem rangeWC_ret {V : Tables2} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem rangeWC_ret {V : Tables2} {en : BitVec 32} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepProp} {ra : Int64} {t st : MachineData}
     (st' : Store) (img' : StoreImg2) (vi' : V.Img) (tp kk : BitVec 64) (gen' : BitVec 32) (ws' : List (BitVec 64))
     (c' : BitVec 64) (nst' : NumSt) (hd : dd < 2 ^ 64)
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
@@ -94,11 +95,11 @@ theorem rangeWC_ret {V : Tables2} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepPr
     (hres : instRevRangeWF2 memoNever x.st t.regs.rdi.toBitVec.toNat x.args 0 x.vs.length t.regs.rcx.toBitVec.toNat =
         some (st.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws' ∧ NumOut g.lows (g.args x) t.regs.rdi.toBitVec.toNat st' nst')
+      ws'.length = aWords ∧ StampsLe gen' ws' ∧ NumOut en g.lows (g.args x) t.regs.rdi.toBitVec.toNat st' nst')
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
       (((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
         Cells t.regs.r14.toBitVec t.regs.rsi.toBitVec x tp kk gen' ws' c') ∗ lowCells t.regs.rsi.toBitVec g.lows x.vs ∗ NumCells t.regs.r14.toBitVec nst') ∗ R)) :
-    (rangeWC V dm dd g.lows).Outcome dd (g.args x) R ra t ⟨st, ra⟩ := by
+    (rangeWC V dm dd g.lows en).Outcome dd (g.args x) R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨hrsp, hdf, hsaved, ?_⟩, hkept, trivial⟩
   apply sysv_ret_mem (by lia)
   refine Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _)
@@ -112,11 +113,11 @@ def frameN {V : Tables2} (g : Gh) (x : Args V) (t : MachineData) (R : SepProp) :
   NumCells t.regs.r14.toBitVec g.nst ∗ (lowCells t.regs.rsi.toBitVec g.lows x.vs ∗ R)
 
 /-- **A result with the counter untouched in the frame.** -/
-theorem rangeWC_same {V : Tables2} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepProp} {ra : Int64} {t : MachineData} {st : MachineState}
-    (hg : StampsLe x.gen x.ws) (h : (rangeN V dm dd g).Outcome dd x (frameN g x t R) ra t st) : (rangeWC V dm dd g.lows).Outcome dd (g.args x) R ra t st := by
+theorem rangeWC_same {V : Tables2} {en : BitVec 32} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepProp} {ra : Int64} {t : MachineData} {st : MachineState}
+    (hg : StampsLe x.gen x.ws) (h : (rangeN V dm dd g).Outcome dd x (frameN g x t R) ra t st) : (rangeWC V dm dd g.lows en).Outcome dd (g.args x) R ra t st := by
   rcases h with ⟨hpc, ⟨h1, h2, h3, hmem⟩, hk, hr⟩ | ⟨he, hany⟩
   · refine Or.inl ⟨hpc, ⟨h1, h2, h3, Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => Std.ExtHashMap.sep_mono (fun _ h => h) (fun _ h => SepProp.Satisfies.mono ?_ h) h) hmem⟩, hk, hr⟩
-    show (rangeN V dm dd g).post x t.noMem _ ∗ frameN g x t R ⊢ (rangeWC V dm dd g.lows).post (g.args x) t.noMem _ ∗ R
+    show (rangeN V dm dd g).post x t.noMem _ ∗ frameN g x t R ⊢ (rangeWC V dm dd g.lows en).post (g.args x) t.noMem _ ∗ R
     simp only [rangeN, frameN, sepExists_sepConj]
     refine Entails.sepExists_elim fun st' => Entails.sepExists_elim fun img' => Entails.sepExists_elim fun vi' => Entails.sepExists_elim fun tp =>
       Entails.sepExists_elim fun kk => Entails.sepExists_elim fun gen' => Entails.sepExists_elim fun ws' => Entails.sepExists_elim fun c' => ?_
@@ -134,26 +135,29 @@ theorem rangeWC_same {V : Tables2} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepP
     exact sepConj_mono_left (entails_trans (sepConj_mono_left (entails_anyHeap _)) (entails_anyHeap _))
 
 /-- `rng_exh` for `rangeWC`. -/
-theorem rng_exhW {V : Tables2} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem rng_exhW {V : Tables2} {en : BitVec 32} {dm dd : Nat} {g : Gh} {x : Args V} {R : SepProp} {ra : Int64} {t st : MachineData}
     (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false) (hkept : Kept t st) (hm : st.dmem ⊨ SepProp.anyHeap ∗ R) :
-    (rangeWC V dm dd g.lows).Outcome dd (g.args x) R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ := Or.inr ⟨⟨rfl, h14, h15, hdf, hkept⟩, hm⟩
+    (rangeWC V dm dd g.lows en).Outcome dd (g.args x) R ra t ⟨st, Kraken.Labels.label! "cl_exhausted"⟩ := Or.inr ⟨⟨rfl, h14, h15, hdf, hkept⟩, hm⟩
 
 /-- **The opened walk's state**: the next number, whose slots are answers over the whole array. -/
 def NumRun {V : Tables2} (g : Gh) (x : Args V) (c : NumSt) : Prop :=
   c.num = nextNum g.nst.num ∧ NumOK c ∧ 1 ≤ c.num ∧ c.old < c.num ∧
-    NInv (arrOf (g.lows ++ x.vs)) (g.lows ++ x.vs).length g.B x.st c.num c.wn
+    NInv (arrOf (g.lows ++ x.vs)) (g.lows ++ x.vs).length g.B x.st c.num c.wn ∧
+    WkInv Rest.none (arrOf (g.lows ++ x.vs)) (g.lows ++ x.vs).length g.B x.st c.num c.wk
 
 omit [XHost] in
 /-- The number stepped, no carry. -/
 theorem numRun_step {V : Tables2} {g : Gh} {x : Args V} (h : NumReady (arrOf (g.lows ++ x.vs)) (g.lows ++ x.vs).length g.B x.st g.nst) (hN : g.nst.num + 1 < 2 ^ 16) :
     NumRun g x { g.nst with num := g.nst.num + 1 } :=
-  ⟨(ite_eq_left hN).symm, (h.step hN).1, Nat.succ_le_succ (Nat.zero_le _), Nat.lt_succ_of_le h.old, (h.step hN).2⟩
+  ⟨(ite_eq_left hN).symm, (h.step hN).1, Nat.succ_le_succ (Nat.zero_le _), Nat.lt_succ_of_le h.old, (h.step hN).2, h.ownW hN⟩
 
 omit [XHost] in
 /-- The numbers used up: the table is empty, the number 1. -/
-theorem numRun_clear {V : Tables2} {g : Gh} {x : Args V} (hN : ¬ g.nst.num + 1 < 2 ^ 16) : NumRun g x ⟨1, 0, List.replicate wnWords 0#64⟩ := by
-  refine ⟨(ite_eq_right hN).symm, ConLecheX86.F2.Prove.Walk.Wn.NumOK.clear, Nat.le_refl _, Nat.zero_lt_one, ?_⟩
-  exact (ConLecheX86.F2.Prove.Walk.Wn.NFresh.clear 0).start (N := 0) (by decide)
+theorem numRun_clear {V : Tables2} {g : Gh} {x : Args V} {c : NumSt} {M : Nat} (hN : ¬ g.nst.num + 1 < 2 ^ 16) (hw : WkOK M c.wk)
+    (ht : c.wk.turn.toNat + 1 < 2 ^ 32) : NumRun g x c.cleared := by
+  refine ⟨(ite_eq_right hN).symm, ConLecheX86.F2.Prove.Walk.Wn.NumOK.cleared hw ht, Nat.le_refl _, Nat.zero_lt_one, ?_, ?_⟩
+  · exact (ConLecheX86.F2.Prove.Walk.Wn.NFresh.clear 0).start (N := 0) (by decide)
+  · exact WkInv.start (N := 0) (ConLecheX86.F2.Prove.Walk.Wn.wk_cleared hw ht 0) (by decide)
 
 omit [XHost] in
 /-- The number's word stepped: no carry. -/

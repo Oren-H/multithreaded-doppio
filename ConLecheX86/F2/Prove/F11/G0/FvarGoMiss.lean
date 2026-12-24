@@ -20,29 +20,18 @@ open ConLecheX86.Prove.F11.G0.Fvar ConLecheX86.Prove.F11.G0.FvarGo
 
 open ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 open_if_ns ConLecheX86.F2.Prove.F11
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc Place IsPlace oWn wnWords wnSlots keyP nKey nRes numW wpS_nload)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Says Memo KLookRuns putK wpS_ask0 wpS_putK wpS_lookK)
 
 variable [XHost]
 
-theorem pre_eq (n : Nat) (x : WalkArgs) (t : MachineData) : (fvrGoC n).pre x t =
-    (X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec x.ws ∗ WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.mws ∗
-      memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) := rfl
-
-theorem cuts_pre_proj (n : Nat) (x : WalkArgs) (R : SepProp) (ra : Int64) (t : MachineData) (sn i y : Nat)
-    (s : MachineData) :
-    (cuts n x R ra t).pre (.proj sn i y) s =
-      (Frame n x t s ∧ x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.proj sn i y)) := rfl
-
-theorem cuts_mem_proj (n : Nat) (x : WalkArgs) (R : SepProp) (ra : Int64) (t : MachineData) (sn i y : Nat)
-    (s : MachineData) (m : DataMem) :
-    (cuts n x R ra t).mem (.proj sn i y) s m = SepProp.Satisfies (FrameMem x R ra t x.mws) m := rfl
-
 omit [XHost] in
 /-- `CallMem` at `S = r - 24` with its words addressed from `r` (the stack pointer of the miss's entry). -/
-theorem callMem_at (r P12 Pbp B T : BitVec 64) (x : WalkArgs) (R : SepProp) (ra : Int64)
-    (mws : List (BitVec 64)) :
-    CallMem (r - 24#64) P12 Pbp B T x R ra mws = ((r ↦₆₄ ra.toBitVec) ∗ ((r - 8#64) ↦₆₄ Pbp) ∗
-      ((r - 16#64) ↦₆₄ P12) ∗ memRegion (r - 24#64) 8 ∗
-      ((X86WP.Heap.pointsToWords32 B x.ws ∗ WalkCells T x.lim x.gen x.wbase mws ∗ memRegion (r - 32#64) 8 ∗
+theorem callMem_at (r P12 Pbp Pcx B T : BitVec 64) (x : KWalk) (R : SepProp) (ra : Int64)
+    (w : NumSt) :
+    CallMem (r - 24#64) P12 Pbp Pcx B T x R ra w = ((r ↦₆₄ ra.toBitVec) ∗ ((r - 8#64) ↦₆₄ Pbp) ∗
+      ((r - 16#64) ↦₆₄ P12) ∗ ((r - 24#64) ↦₆₄ Pcx) ∗
+      ((X86WP.Heap.pointsToWords32 B x.ws ∗ KWalkCells T x.lim w ∗ memRegion (r - 32#64) 8 ∗
         memRegion x.lo ((r - 32#64).toNat - x.lo.toNat)) ∗ R)) := by
   have e1 : r - 24#64 + 24#64 = r := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   have e2 : r - 24#64 + 16#64 = r - 8#64 := by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
@@ -96,16 +85,17 @@ theorem kidsL {st : Store} {us : List (BitVec 32)} (hwf : st.WF2) (har : ArenaOK
 
 set_option maxHeartbeats 4000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt code k) (n : Nat)
-    (ih : (fvrGoC n).Meets 0 (Kraken.Labels.label! "ib_fvr_go"))
-    (x : WalkArgs) (R : SepProp) (ra : Int64) (t : MachineData) (v : NodeE) :
-    (cuts (n + 1) x R ra t).Region ((fvrGoC (n + 1)).Outcome 0 x R ra t) (.miss v) := by
+    (ih : Met n)
+    (x : KWalk) (R : SepProp) (ra : Int64) (t : MachineData) (w : NumSt) (pl : Place) (v : NodeE) :
+    (cuts (n + 1) x R ra t).Region (Fin (n + 1) x R ra t) (.miss w pl v) := by
   xenter hk
-  obtain ⟨hpr, hlp⟩ := hpre
+  obtain ⟨hpr, hrax, hlp, hrcx, haf, hpl⟩ := hpre
+  unfold Hdr at hrax
   unfold Probe EntryOK at hpr
-  obtain ⟨hsp, hrdi, hsaved, hdf, hkept, ⟨hal, hargs, hacc, hg⟩, hrR, hrax, hv, hcomp, hfv⟩ := hpr
-  obtain ⟨hwf, har, hn, h32, hve, hwk, hrbx⟩ := id hargs
-  obtain ⟨hB, h56, h532, h928, hW, hSA⟩ := id hacc
-  obtain ⟨hml, hmok, hmst, hslack, hwb⟩ := id hwk
+  obtain ⟨hsp, hrdi, hsaved, hdf, hkept, ⟨hal, hargs, hacc, hg⟩, hrR, hv, hcomp, hfv⟩ := hpr
+  obtain ⟨hwf, har, hn, h32, hve, hwk⟩ := id hargs
+  obtain ⟨hB, hS4, hNA, hSA⟩ := id hacc
+  obtain ⟨hmm, hslack⟩ := id hwk
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   rw [← h15] at hB
   have hals : s.regs.rsp.toBitVec.toNat % 16 = 8 := by rw [hsp]; exact hal
@@ -124,8 +114,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (n : Nat)
   have hr8 := s.regs.rsp.toBitVec.isLt
   have hlo32 : x.lo.toNat + 32 ≤ s.regs.rsp.toBitVec.toNat := by lia
   have hWst : WrOK x.lo (s.regs.rsp.toBitVec.toNat + 8 - x.lo.toNat) := hSAs.2.2
-  rw [pre_eq]
-  simp only [MachineData.noMem]
+  simp only [EarlyMem]
   rw [← h15, ← hsp]
   rw [area_top4 x.lo s.regs.rsp.toBitVec hlo32]
   xrun hk
@@ -133,10 +122,10 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (n : Nat)
     rename_i h11
     have ht11 : tagOf (.e v) = 11 := by have e := tag_rax_eq hrax h11; rw [htag'] at e; exact e
     obtain ⟨sn, i, y, rfl⟩ := proj_of ht11
-    fcutm (Cut.proj sn i y)
+    fcutm (Cut.proj w pl sn i y)
     · rw [cuts_pre_proj]
       unfold Frame EntryOK
-      refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨hal, hargs, hacc, hg⟩, hfv⟩, hv⟩
+      refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨hal, hargs, hacc, hg⟩, hfv⟩, hv, haf, hpl⟩
       · xnormt; rw [hsp]
       · xnormt; rw [hrdi]
       · fxs hbx
@@ -151,7 +140,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (n : Nat)
         · fxs hkept.2.2.2
     · rw [cuts_mem_proj]
       unfold FrameMem
-      rw [← hbp, ← h12, ← h15, ← hsp]
+      rw [← hbp, ← h12, ← h15, ← hsp, ← hrcx]
       xsep hm
     · show 1 < 2
       decide
@@ -163,34 +152,36 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (n : Nat)
     obtain ⟨hrd1, hrd2, hrd3, hc1, hc2, hb3s, hc13, hc23, hb33, hix8⟩ := kidsL hwf har hvs
     rw [hrd1, sw_ofNat (by lia)]
     refine wpS_conseq (M' := Satisfies (CallMem (s.regs.rsp.toBitVec - 24#64) s.regs.r12.toBitVec
-      s.regs.rbp.toBitVec s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra x.mws))
+      s.regs.rbp.toBitVec s.regs.rcx.toBitVec s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra w))
       (fun m hm => by rw [callMem_at]; xsep hm) ?_
-    refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxs hdf) (hrdi := by xnormt; try rfl)
-      (hbx := by xnormt; rw [hbx]; exact hrbx) (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
+    refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxs hdf) (hrdi := by xnormt; try rfl) (ht := by rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm)
+          (htn := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia) (hlo := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+      (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
       (h14 := by fxs h14) (h15 := by fxs h15)
       (hkept := ⟨by fxs hkept.1, by fxs hkept.2.1, by fxs hkept.2.2.1, by fxs hkept.2.2.2⟩)
       (hal := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
       (hSA := by
         rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         exact hSAs.below (by lia))
-      hwf har (by lia) (by lia) hc1 hwk hB h56 h532 h928 hW ?_
-    intro σ1 mws1 hwa1 hres1
+      hwf har (by lia) (by lia) hc1 hwk haf hB hS4 hNA ?_
+    intro σ1 w1 hwa1 hres1
     rw [callMem_at]
     xrun hk
     rw [hrd2, sw_ofNat (by lia)]
     refine wpS_conseq (M' := Satisfies (CallMem (s.regs.rsp.toBitVec - 24#64) s.regs.r12.toBitVec
-      s.regs.rbp.toBitVec s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra mws1))
+      s.regs.rbp.toBitVec s.regs.rcx.toBitVec s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra w1))
       (fun m hm => by rw [callMem_at]; xsep hm) ?_
-    refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxr hdf) (hrdi := by xnormt; try rfl)
-      (hbx := by xnormt; rw [hbx]; exact hrbx) (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
+    refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxr hdf) (hrdi := by xnormt; try rfl) (ht := by rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm)
+          (htn := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia) (hlo := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+      (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
       (h14 := by fxr h14) (h15 := by fxr h15)
       (hkept := ⟨by fxr hkept.1, by fxr hkept.2.1, by fxr hkept.2.2.1, by fxr hkept.2.2.2⟩)
       (hal := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
       (hSA := by
         rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         exact hSAs.below (by lia))
-      hwf har (by lia) (by lia) hc2 (area_ok hwk hwa1) hB h56 h532 h928 hW ?_
-    intro σ2 mws2 hwa2 hres2
+      hwf har (by lia) (by lia) hc2 hwk hwa1 hB hS4 hNA ?_
+    intro σ2 w2 hwa2 hres2
     rw [callMem_at]
     xrun hk
     ·
@@ -202,25 +193,25 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (n : Nat)
     ·
       rw [hrd3, sw_ofNat (by lia)]
       refine wpS_conseq (M' := Satisfies (CallMem (s.regs.rsp.toBitVec - 24#64) s.regs.r12.toBitVec
-        s.regs.rbp.toBitVec s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra mws2))
+        s.regs.rbp.toBitVec s.regs.rcx.toBitVec s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra w2))
         (fun m hm => by rw [callMem_at]; xsep hm) ?_
-      refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxr hdf) (hrdi := by xnormt; try rfl)
-        (hbx := by xnormt; rw [hbx]; exact hrbx) (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
+      refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxr hdf) (hrdi := by xnormt; try rfl) (ht := by rw [← hsp]; exact (BitVec.sub_add_cancel _ _).symm)
+          (htn := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia) (hlo := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+        (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
         (h14 := by fxr h14) (h15 := by fxr h15)
         (hkept := ⟨by fxr hkept.1, by fxr hkept.2.1, by fxr hkept.2.2.1, by fxr hkept.2.2.2⟩)
         (hal := by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
         (hSA := by
           rw [show s.regs.rsp.toBitVec - 24#64 - 8#64 = s.regs.rsp.toBitVec - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
           exact hSAs.below (by lia))
-        hwf har (by lia) (by lia) hb3s (area_ok hwk (area_trans hwa1 hwa2)) hB h56 h532 h928 hW ?_
-      intro σ3 mws3 hwa3 hres3
+        hwf har (by lia) (by lia) hb3s hwk hwa2 hB hS4 hNA ?_
+      intro σ3 w3 hwa3 hres3
       rw [callMem_at]
       xrun hk
-      fcutm (Cut.write (fvP x.st t.regs.rdi.toBitVec.toNat) mws3)
+      fcutm (Cut.write (fvP x.st t.regs.rdi.toBitVec.toNat) w3 pl)
       · rw [cuts_pre_write]
         unfold Frame EntryOK
-        refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨hal, hargs, hacc, hg⟩, hfv⟩, ?_, rfl,
-          area_trans (area_trans hwa1 hwa2) hwa3, ⟨_, hv, hcomp⟩⟩
+        refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨hal, hargs, hacc, hg⟩, hfv⟩, ?_, rfl, hwa3, hpl⟩
         · xnormt; rw [hsp]
         · xnormt; rw [hrdi]
         · fxr hbx
@@ -236,7 +227,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (n : Nat)
         · xnormt
           rw [cmova_max, cmova_max, hres1, hres2, hres3, fvP_let hwf.toWF hv]
       · rw [cuts_mem_write, frameMem_call (r := s.regs.rsp.toBitVec - 24#64) (by rw [hsp]), callMem_at, ← hbp,
-          ← h12, ← h15]
+          ← h12, ← h15, ← hrcx]
         xsep hm
       · show 0 < 2
         decide

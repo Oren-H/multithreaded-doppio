@@ -32,22 +32,22 @@ open_if_ns ConLecheX86.F2.Prove.F9.PinsC
 /-! ## Ghost updates -/
 
 /-- A ghost with the fuel, the walk generation and the memo's words replaced. -/
-def _root_.ConLecheX86.F2.Prove.F9.PinsC.QX.upd {T : Tables2} (x : QX T) (p : Nat × BitVec 32 × List (BitVec 64)) : QX T :=
-  { x with f := p.1, gen := p.2.1, ws := p.2.2 }
+def _root_.ConLecheX86.F2.Prove.F9.PinsC.QX.upd {T : Tables2} (x : QX T) (p : Nat × BitVec 32 × List (BitVec 64) × ConLecheX86.F2.Prove.Walk.Wn.NumK) : QX T :=
+  { x with f := p.1, gen := p.2.1, ws := p.2.2.1, num := p.2.2.2 }
 
-theorem _root_.ConLecheX86.F2.Prove.F9.PinsC.CheckStep.eq_upd {T : Tables2} {x y : QX T} (h : CheckStep x y) : y = x.upd (y.f, y.gen, y.ws) := by
+theorem _root_.ConLecheX86.F2.Prove.F9.PinsC.CheckStep.eq_upd {T : Tables2} {x y : QX T} (h : CheckStep x y) : y = x.upd (y.f, y.gen, y.ws, y.num) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, -, h11, h12, h13, h14⟩ := h
   cases y; cases x
   simp only at h1 h2 h3 h4 h5 h6 h7 h8 h9 h11 h12 h13 h14
   subst h1 h2 h3 h4 h5 h6 h7 h8 h9 h11 h12 h13 h14
   rfl
 
-theorem _root_.ConLecheX86.F2.Prove.F9.PinsC.CheckStep.upd {T : Tables2} {x : QX T} {p : Nat × BitVec 32 × List (BitVec 64)} (h : p.1 ≤ x.f) :
+theorem _root_.ConLecheX86.F2.Prove.F9.PinsC.CheckStep.upd {T : Tables2} {x : QX T} {p : Nat × BitVec 32 × List (BitVec 64) × ConLecheX86.F2.Prove.Walk.Wn.NumK} (h : p.1 ≤ x.f) :
     CheckStep x (x.upd p) :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, h, rfl, rfl, rfl, rfl⟩
 
 theorem _root_.ConLecheX86.F2.Prove.F9.PinsC.QRep.fuel_down {T : Tables2} {x : QX T} {f' : Nat} (h : QRep x) (hf : f' ≤ x.f) :
-    QRep (x.upd (f', x.gen, x.ws)) :=
+    QRep (x.upd (f', x.gen, x.ws, x.num)) :=
   ⟨h.img, h.tab, h.env, h.okv, h.pins, Nat.lt_of_le_of_lt hf h.fuel, h.slack, h.wlen, h.wfit, h.stamps, h.lit, h.closed, h.res⟩
 
 /-! ## The table -/
@@ -95,12 +95,12 @@ def BodyMem {T : Tables2} (x : QArgs T NOGArgs) (t : MachineData) (ra : Int64) (
 
 /-- The memory at a cut of the body: some ghost `x.x.upd p` that a check's steps reached. -/
 def CutMem {T : Tables2} (x : QArgs T NOGArgs) (t : MachineData) (ra : Int64) (R : SepProp) : SepProp :=
-  ∃∗ p : Nat × BitVec 32 × List (BitVec 64), ⌜p.1 ≤ x.x.f ∧ QRep (x.x.upd p)⌝ ∗ BodyMem x t ra R (x.x.upd p)
+  ∃∗ p : Nat × BitVec 32 × List (BitVec 64) × ConLecheX86.F2.Prove.Walk.Wn.NumK, ⌜p.1 ≤ x.x.f ∧ QRep (x.x.upd p)⌝ ∗ BodyMem x t ra R (x.x.upd p)
 
 /-- Opening the cut's ghost under a WP judgement. -/
 theorem wpS_cut {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData}
     {T : Tables2} {x : QArgs T NOGArgs} {t : MachineData} {ra : Int64} {R : SepProp}
-    (h : ∀ q : Nat × BitVec 32 × List (BitVec 64), q.1 ≤ x.x.f → QRep (x.x.upd q) →
+    (h : ∀ q : Nat × BitVec 32 × List (BitVec 64) × ConLecheX86.F2.Prove.Walk.Wn.NumK, q.1 ≤ x.x.f → QRep (x.x.upd q) →
       wpS p Q E s (Satisfies (BodyMem x t ra R (x.x.upd q)))) :
     wpS p Q E s (Satisfies (CutMem x t ra R)) := by
   intro m hm
@@ -110,7 +110,7 @@ theorem wpS_cut {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineD
 
 /-- Closing a cut's memory. -/
 theorem sat_cut {T : Tables2} {x : QArgs T NOGArgs} {t : MachineData} {ra : Int64} {R : SepProp} {m : DataMem}
-    (q : Nat × BitVec 32 × List (BitVec 64)) (h1 : q.1 ≤ x.x.f) (h2 : QRep (x.x.upd q))
+    (q : Nat × BitVec 32 × List (BitVec 64) × ConLecheX86.F2.Prove.Walk.Wn.NumK) (h1 : q.1 ≤ x.x.f) (h2 : QRep (x.x.upd q))
     (hm : m ⊨ BodyMem x t ra R (x.x.upd q)) : m ⊨ CutMem x t ra R :=
   let ⟨hh, hq, hk⟩ := hm
   ⟨hh, ⟨q, by simp only [pure_sepConj]; exact ⟨⟨h1, h2⟩, hq⟩⟩, hk⟩
@@ -145,7 +145,7 @@ theorem call_ns {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
     (hacc : QAcc y) (harea : StackArea y.lo s.regs.rsp.toBitVec)
     (hend : ∀ (ra a' : Int64) (s' : MachineData), GiveUpAt (callEntry s ra).noMem a' s'.noMem →
       (s'.dmem ⊨ anyHeap ∗ F) → E a' s')
-    (hk : ∀ (s' : MachineData) (p : Nat × BitVec 32 × List (BitVec 64)), p.1 ≤ y.f → QRep (y.upd p) →
+    (hk : ∀ (s' : MachineData) (p : Nat × BitVec 32 × List (BitVec 64) × ConLecheX86.F2.Prove.Walk.Wn.NumK), p.1 ≤ y.f → QRep (y.upd p) →
       resB (natShapeM y a.n a.kd a.t a.lp) (afterCall s s') →
       wpS rest Q E (afterCall s s')
         (Satisfies (QCells (y.upd p) ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ F))) :
@@ -179,7 +179,7 @@ theorem call_ns {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
     refine ConLecheX86.Prove.F9.Decl.wpS_open1 (fun x' hx' => ?_)
     have he := hx'.1.eq_upd
     have hp : x'.f ≤ y.f := hx'.1.2.2.2.2.2.2.2.2.2.1
-    refine wpS_weaken ?_ (hk s' (x'.f, x'.gen, x'.ws) hp (he ▸ hx'.2) hrax)
+    refine wpS_weaken ?_ (hk s' (x'.f, x'.gen, x'.ws, x'.num) hp (he ▸ hx'.2) hrax)
     rw [← he, area_call hr8]
     simp only [sigNS, emp_sepConj]
     rw [show (s.regs.rsp.toBitVec - 8 : BitVec 64) = s.regs.rsp.toBitVec - 8#64 from rfl]
@@ -210,12 +210,12 @@ theorem call_ef {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
     (hacc : QAcc y) (harea : StackArea y.lo s.regs.rsp.toBitVec)
     (hend : ∀ (ra a' : Int64) (s' : MachineData), GiveUpAt (callEntry s ra).noMem a' s'.noMem →
       (s'.dmem ⊨ anyHeap ∗ ((T.cells y.S y.tv ∗ LimitCell y.S y.lim ∗ HCells y.S y.hs ∗ WalkArea y.S y.gen y.wb y.ws ∗
-        ConLecheX86.Prove.Store.LitCell y.S y.lr) ∗
+        ConLecheX86.Prove.Store.LitCell y.S y.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells y.S y.num) ∗
         memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)) → E a' s')
-    (hk : ∀ (s' : MachineData) (f' : Nat), f' ≤ y.f → QRep (y.upd (f', y.gen, y.ws)) →
+    (hk : ∀ (s' : MachineData) (f' : Nat), f' ≤ y.f → QRep (y.upd (f', y.gen, y.ws, y.num)) →
       ((afterCall s s').regs.rax.toBitVec = 0#64 ↔ (y.V.findV y.st n).isSome = false) →
       wpS rest Q E (afterCall s s')
-        (Satisfies (QCells (y.upd (f', y.gen, y.ws)) ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ F))) :
+        (Satisfies (QCells (y.upd (f', y.gen, y.ws, y.num)) ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ F))) :
     wpS (.instr (.regular aw .W64 (.call tgt)) :: rest) Q E s (Satisfies P) := by
   have hsub : (s.regs.rsp.toBitVec - 8#64).toNat = s.regs.rsp.toBitVec.toNat - 8 := by
     have := s.regs.rsp.toBitVec.isLt
@@ -223,7 +223,7 @@ theorem call_ef {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : Program} 
   have hr8 : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat := hroom
   refine wpS_callHe (x := ({ st := y.st, V := y.V, img := y.img, e := y.e, n := n, f := y.f } : ConLecheX86.F2.Prove.Env.FindArgs))
     (F := (T.cells y.S y.tv ∗ LimitCell y.S y.lim ∗ HCells y.S y.hs ∗ WalkArea y.S y.gen y.wb y.ws ∗
-        ConLecheX86.Prove.Store.LitCell y.S y.lr) ∗
+        ConLecheX86.Prove.Store.LitCell y.S y.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells y.S y.num) ∗
       memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)
     htgt hef (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   ·

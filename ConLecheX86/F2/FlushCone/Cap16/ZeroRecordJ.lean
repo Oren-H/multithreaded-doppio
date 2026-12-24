@@ -292,6 +292,7 @@ noncomputable def theZeroCMJ (scan : BitVec 64 → BitVec 64 → St L2 → DG (t
       (pwmAccOf M hK) hk.2.mem.2.2.2.2.2.1 (longAccOf M hK)
       (ConLecheX86.F2.Prove.Kept.MemoTable.LongOK.len
         (ConLecheX86.F2.Prove.Kept.MemoTable.TblOK.long hk.2.mem.1.1))
+      hk.2.mem.2.2.2.2.2.2.2.1.2.2.2.len
       (lpuAccOf M hK) hk.2.mem.2.2.2.2.2.2.1.2.2.1 (askAccOf M hK) hk.2.mem.2.2.2.2.2.2.2.2.1.tabOK
       (rkHot_len hk.2.mem.2.2.2.2.2.2.2.2.1) (lxAccOf M hK)
   acc_of := fun S B d s' g' w t hp hacc hS =>

@@ -4,6 +4,7 @@ import ConLecheX86.F2.Flush.PromoteStmt
 import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.FlushCone.Cap16.PromoteTopEntry
+import ConLecheX86.Prove.F11.Tac
 
 open Kraken.X64
 
@@ -29,7 +30,7 @@ open ConLecheX86.F2.Prove.Cap16.TopValue (sat_close_body Spat)
 
 variable [XHost]
 
-def entryGhost {V : Tables2} (x : PromoArgs2 V) : Ghost V where
+def entryGhost {V : Tables2} (x : PromoArgs2 V) (sc : Scr V) : Ghost V where
   st := { x.stc with cap := x.pl }
   img := zoneImg x
   vi := x.vi
@@ -37,6 +38,7 @@ def entryGhost {V : Tables2} (x : PromoArgs2 V) : Ghost V where
   V := x.fe.base
   rho := id
   i := x.ss
+  sc := sc
 
 /-- **The entry image's units, cut at the zone's end**: the makers' arena and the scratch tier beside it. -/
 theorem arena_split {V : Tables2} (B : BitVec 64) (x : PromoArgs2 V)
@@ -78,11 +80,12 @@ theorem store_zone {V : Tables2} (B S : BitVec 64) (x : PromoArgs2 V) :
 
 /-! ## The model side, as one premised obligation -/
 
-def EntryInv {V : Tables2} (x : PromoArgs2 V) : Prop :=
+def EntryInv {V : Tables2} (x : PromoArgs2 V) (sc : Scr V) : Prop :=
+  SrcIs V x.st x.sb sc → sc.old = scrW x →
   (∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us) →
     AfterRehash2 x → BeforeRehash2 x → ZoneOK2 x → EnvAtBoundary2 x → CutStoreOK2 x →
       ArenaOK2 x.st x.img.us → PayloadOK2 x.st x.img.us → LitResOK x.st x.lr →
-        Inv x (entryGhost x) (fun _ c => c) (fun _ => [])
+        Inv x (entryGhost x sc) (fun _ c => c) (fun _ => [])
 
 /-! ## The region -/
 
@@ -90,18 +93,32 @@ set_option maxHeartbeats 4000000 in
 theorem entry_region (V : Tables2)
     (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us)
     {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k)
-    (hinv0 : ∀ x : PromoArgs2 V, EntryInv x) : EntryRegion V := by
+    (hinv0 : ∀ (x : PromoArgs2 V) (sc : Scr V), EntryInv x sc) : EntryRegion V := by
   intro x hsrc R ra t
+  obtain ⟨sc, hsc, hold, hcur⟩ := hsrc
   xenter hk
-  obtain ⟨h14, h15, hrsp, hdf, hal, hkept, hargs, hacc⟩ := id hpre
+  obtain ⟨hregs, hdf, hkept, hargs, hacc, hal⟩ := id hpre
   obtain ⟨hafter, hbefore, hzone, henv, hcut, harena0, hpay0, hlr, hfit⟩ := id hargs
   obtain ⟨hsacc, hvacc, henvacc, harea⟩ := id hacc
+  have hsp : s.regs.rsp = t.regs.rsp := by rw [hregs]
+  have hbx : s.regs.rbx = t.regs.rbx := by rw [hregs]
+  have hbp : s.regs.rbp = t.regs.rbp := by rw [hregs]
+  have h12 : s.regs.r12 = t.regs.r12 := by rw [hregs]
+  have h13 : s.regs.r13 = t.regs.r13 := by rw [hregs]
+  have h14 : s.regs.r14 = t.regs.r14 := by rw [hregs]
+  have h15 : s.regs.r15 = t.regs.r15 := by rw [hregs]
+  have h40 : x.lo.toNat + 40 ≤ s.regs.rsp.toBitVec.toNat := by
+    have := hfit.2; simp only [promoNeed] at this; rw [hsp]; exact Nat.le_trans (by lia) this
+  have hrlt := s.regs.rsp.toBitVec.isLt
+  have harea' : StackArea x.lo s.regs.rsp.toBitVec := by rw [hsp]; exact harea
+  have hsw : WrOK x.lo (s.regs.rsp.toBitVec.toNat + 8 - x.lo.toNat) := harea'.2.2
   have hpl : x.pl ≤ x.img.us.length := by
     rw [harena0.len]
     exact hzone.zone_cap
-  simp only [ConLecheX86.F2.Prove.Cap16.Top.EntMem, frame, PromoTopCell, ZoneCells, ScanCell, O_PROMO_LIMIT,
+  simp only [ConLecheX86.F2.Prove.Cap16.Top.EntMem, PromoTopCell, ZoneCells, ScanCell, O_PROMO_LIMIT,
     O_SCR_BASE, O_ENV_SCAN]
-  rw [← h14, ← h15, store_split s.regs.r15.toBitVec s.regs.r14.toBitVec x hpl]
+  rw [← h14, ← h15, ← hsp, store_split s.regs.r15.toBitVec s.regs.r14.toBitVec x hpl,
+    ConLecheX86.Prove.Cap16.Top.Entry.area_frame40 h40]
   have hsacc' : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img := hsacc
   rw [← h14, ← h15] at hsacc'
   have hSw : WrOK s.regs.r14.toBitVec 4096 := hsacc'.1
@@ -115,12 +132,13 @@ theorem entry_region (V : Tables2)
     lia
   xrun hk
   xcut Cut.crec
-  · exact ⟨by xnormt; exact h14, by xnormt; exact h15, by xnormt; exact hrsp, hdf, hal, hkept, hargs, hacc⟩
-  · refine sat_close_body (entryGhost x)
-      ⟨hinv0 x hP hafter hbefore hzone henv hcut harena0 hpay0 hlr, by xnormt; rfl, trivial, hvacc⟩ ?_
-    simp only [Spat, entryGhost, ConLecheX86.F2.Prove.Cap16.Top.Mem, frame, PromoTopCell, ZoneCells,
-      ScanCell, O_PROMO_LIMIT, O_SCR_BASE, O_ENV_SCAN, store_zone]
-    rw [← h14, ← h15]
+  · refine ⟨by xn h14, by xn h15, by xnormt; rw [hsp]; rfl, by xn hdf, hal, ?_, hargs, hacc⟩
+    exact ⟨by xn hkept.1, by xn hkept.2.1, by xn hkept.2.2.1, by xn hkept.2.2.2⟩
+  · refine sat_close_body (entryGhost x sc)
+      ⟨hinv0 x sc hsc hold hP hafter hbefore hzone henv hcut harena0 hpay0 hlr, by xnormt; rfl, trivial, hvacc⟩ ?_
+    simp only [Spat, entryGhost, ConLecheX86.F2.Prove.Cap16.Top.Mem, Saved, frame, PromoTopCell, ZoneCells,
+      ScanCell, O_PROMO_LIMIT, O_SCR_BASE, O_ENV_SCAN, store_zone, hcur]
+    rw [← h14, ← h15, ← hsp, ← hbx, ← hbp, ← h12, ← h13]
     rw [h88] at hm
     xnormt
     xsep hm

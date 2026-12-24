@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F1.Gap.PaConst
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -14,13 +14,13 @@ open ConLecheX86.F2.Prove.F1.Gap
 
 namespace ConLecheX86.F2.Prove.F1.Gap.PaConst
 
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.pa_const := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.pa_const := by rfl
 
 variable [XHost]
 
 /-- **`pa_const` meets its contract**: the text placed anywhere in any host program, when the code at `st_mk_llist` meets `mkLListVC V hs` for every list of handles, the code at
 `st_mk_const` meets `mkConstVC V` (both with a reservation `dg`), `pa_gap` meets `gapC`, and every image of the store's other tables keeps the names' declaration words (`hD`). -/
-theorem pa_const_meetsG {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.pa_const k) (V : Tables2) (hD : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us) {dg : Nat}
+theorem pa_const_meetsG {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.pa_const k) (V : Tables2) (hD : ∀ st img vi, V.ok st img vi → DeclWordOK2 st img.us) {dg : Nat}
     (hdg : dg + 48 < 2 ^ 64) (hll : ∀ hs, (ConLecheX86.F2.Prove.Store.mkLListVC V hs).Meets dg (Kraken.Labels.label! "st_mk_llist"))
     (hmc : (ConLecheX86.F2.Prove.Store.mkConstVC V).Meets dg (Kraken.Labels.label! "st_mk_const"))
     (hgap : ConLecheX86.F2.Prove.F1.IdTail.gapC.Meets 0 (Kraken.Labels.label! "pa_gap")) : (paConstG V).Meets (dg + 48) (Kraken.Labels.label! "pa_const") := by

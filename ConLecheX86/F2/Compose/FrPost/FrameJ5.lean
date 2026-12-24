@@ -3,6 +3,7 @@ import ConLecheX86.F2.Compose.FrPost.FrameJ
 import ConLecheX86.Hand.KeptTblEntry
 import ConLecheX86.Hand.Kept.TblHead
 import ConLecheX86.Hand.Kept.FrLx
+import ConLecheX86.Hand.Kept.WkZero
 import ConLecheX86.Hand.Kept.FrPwm
 import ConLecheX86.Hand.Kept.FrAsk
 import ConLecheX86.Hand.PinTie.KRfl
@@ -78,7 +79,7 @@ def frWordsJ5 (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64)
 
 /-- The stage-5 frame's areas: `FrameJ.frAreasJ` less the limb area. -/
 def frAreasJ5 (M : LMap) : List (Nat × Nat) :=
-  [(2490368, 147456), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+  [(2490368, 151552), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
    (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog),
    (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.lmemo, 32 * 2 ^ C_LOCAL_MAXLOG), (M.lbv, C_LBV_BYTES),
    (M.pair, 32 * 2 ^ M.pairMaxLog),
@@ -138,7 +139,7 @@ def capGJ (M : LMap) (W : BitVec 64) (inl L : Nat) : ConLecheX86.Compose.OuterCa
 def CapLay (M : LMap) (W : BitVec 64) (inl L : Nat) : SepProp :=
   ConLecheX86.F2.Compose.OuterCap.capWordsNS W (capGJ M W inl L) ∗
     ConLecheX86.Hand.Kept.TblHead.tblHead W (ConLecheX86.Hand.KeptTblEntry.tblEntry M W inl) ∗
-    ConLecheX86.Hand.Kept.FrLx.entryExtra W ∗
+    (ConLecheX86.Hand.Kept.FrLx.entryExtra W ∗ ConLecheX86.Hand.Kept.WkZero.WkZ W) ∗
     ((at' W M.pwm ↦₆₄* List.replicate ConLecheX86.Hand.Kept.FrPwm.PWM_WORDS 0#64) ∗
       ConLecheX86.Hand.Kept.FrPwm.entryExtra W (at' W M.pwm)) ∗
     (ConLecheX86.Hand.Kept.FrCtx.entryExtra W ∗ ConLecheX86.Hand.Kept.FrXs.entryExtra W) ∗

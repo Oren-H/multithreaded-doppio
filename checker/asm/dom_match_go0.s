@@ -14,8 +14,7 @@ dom_match_go0__app:
     movl 8(%r15,%rsi,4), %r8d
     cmpb $1, 0(%r15,%rcx,4)
     jne dom_match_go0__app_nb
-    movq 8(%r15,%rcx,4), %rax
-    negq %rax
+    movslq 4(%r15,%rcx,4), %rax
     movl -4(%r10,%rax,4), %r9d
     cmpl %r8d, %r9d
     jne dom_match_go0__no
@@ -58,5 +57,7 @@ dom_match_go0__app_call:
     popq %rdi
     testl %eax, %eax
     jne dom_match_go0__app_f
+    retq
+    xorl %eax, %eax
     retq
 .size dom_match_go0, .-dom_match_go0

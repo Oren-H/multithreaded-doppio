@@ -1,0 +1,92 @@
+import ConLecheX86.F2.Prove.Walk.WnGAsm
+import ConLecheX86.F2.Prove.Walk.WasNBase
+import ConLecheX86.F2.Gen.OpenIf
+import ConLecheX86.F2.Prove.Walk.WasNCuts
+import ConLecheX86.F2.Prove.Walk.WnWasCode
+import ConLecheX86.F2.Prove.Walk.WasNWay
+open Kraken.X64
+
+open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
+open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store
+open_if_ns ConLecheX86.F2.Prove.Store
+open ConLecheX86.Prove.Walk
+open_if_ns ConLecheX86.F2.Prove.Walk
+
+namespace ConLecheX86.F2.Prove.Walk.GoN.Was
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NInvQ Bnd FitsQ OldOK NumCells keyN goNC goWC NArgs)
+open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk.GoM
+
+variable [XHost]
+
+theorem goN_of_regions {V : Tables2} {dm dd : Nat}
+    (hreg : ∀ (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData),
+      (goMC V dm true dd).args x t.noMem → (goMC V dm true dd).acc x t.noMem → StackOK dd t → dd < 2 ^ 64 →
+      (dm ≤ dd ∧ dm ≤ t.regs.rsp.toBitVec.toNat) →
+      t.regs.rsp.toBitVec.toNat % 16 = 8 → Wn.IsPlace x.pl → ∀ c, (cuts V dd x R ra t).Region (Post V dm dd x R ra t) c) :
+    (goRC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_was_n") := by
+  refine meets_at placeW (fun _ _ _ => rfl) (fun _ _ _ h => h) (fun _ _ _ h => h) (fun _ _ _ _ => rfl) (fun _ _ _ _ h => h) (fun _ _ _ _ _ h => h) (fun _ _ _ => rfl) ?_
+  rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
+  · intro x R ra t hcall hargs hacc hstk
+    have hmem := sysv_call_heap (by lia) hcall
+    obtain ⟨hal, hdf, _⟩ := hcall
+    exact (cuts V dd x R ra t).runs_label (hreg x R ra t hargs.1.1 hacc hstk hdd hargs.1.2 hal (hargs.2 ▸ Wn.slotW_lt _)) .entry rfl
+      ⟨rfl, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, hdf, ⟨rfl, rfl, rfl, rfl⟩, rfl, rfl, hargs.2⟩ hmem
+  · exact Contract.Meets.of_large hdd _
+
+theorem goN_induct {V : Tables2} {dm : Nat}
+    (h : ∀ dd, GoBelow V dm dd → (goRC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_was_n")) :
+    ∀ dd, (goRC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_was_n") := by
+  intro dd
+  induction dd using Nat.strongRecOn with
+  | _ dd ih => exact h dd fun dd' hd => ih dd' hd
+
+/-! ## The caller's shape -/
+
+omit [XHost] in
+/-- The two shapes of the walk's cells. -/
+theorem cells_shape {V : Tables2} (S : BitVec 64) (y : NArgs V) (g : BitVec 32) (m : MemN) :
+    WalkCellsM S (ofN y) g m = MarkLaw y.nst.wk.mark y.lim m ∗ ConLecheX86.F2.Prove.Walk.WalkCellsM S y.toGoArgs m.gen m.ws m.c48 ∗ NumCells S m.nst := by
+  simp only [WalkCellsM, WalkCells, StateCells, OldPart, ofN, ConLecheX86.F2.Prove.Walk.WalkCellsM, ConLecheX86.F2.Prove.Walk.WalkCells,
+    ConLecheX86.F2.Prove.Walk.StateCells]
+  generalize NumCells S m.nst = N0
+  generalize MarkLaw y.nst.wk.mark y.lim m = L0
+  generalize (S + 56#64) ↦₆₄ y.lim = A1
+  generalize (S + 448#64) ↦₆₄ y.top = A2
+  generalize (S + 456#64) ↦₆₄ BitVec.ofNat 64 y.k = A3
+  generalize (S + 532#64) ↦₃₂ m.gen = A4
+  generalize (S + 928#64) ↦₆₄ y.wbase = A5
+  generalize y.wbase ↦₆₄* m.ws = A6
+  generalize (S + 3840#64) ↦₆₄ m.c48 = A7
+  generalize ConLecheX86.Prove.Store.pointsToWords32 (y.top - BitVec.ofNat 64 (4 * y.vs.length)) y.vs = A8
+  ac_rfl
+
+theorem goWC_of {V : Tables2} {dm dd : Nat} {e : Int64} (h : (goRC V dm dd).Meets dd e) : (goWC V dm dd).Meets dd e := by
+  refine Contract.Meets.refine h fun y t m R hargs hacc _ => ?_
+  obtain ⟨hok, hvok, hAD, hk, hk0, htop, hdi, hdec, hsi, hcut, hr13, hn1, hwl, hwb, hsl, hnum, hinv, hinw, hold, hlim, hrsp, hfit, hsh, hrm⟩ := hargs
+  have hN : (BitVec.ofNat 32 y.nst.num).toNat = y.nst.num := num_word hnum.num
+  refine ⟨ofN y, SepProp.emp, ?_, ?_, hacc, fun s => ?_, fun _ _ => trivial, fun _ _ he => he⟩
+  · simp only [goWC, goRC, goMC]
+    rw [sepConj_emp, cells_shape, pull_law _ _ (MarkLaw _ _ _) _, MarkLaw, pure_sepConj_of_true (show (ofN y).ws.nst.wk.mark = y.nst.wk.mark from rfl)]
+    exact Entails.of_eq (by simp only [ofN])
+  · exact ⟨⟨hok, hvok, hAD, hk, fun _ => ⟨hk0.1, hk, hk0.2⟩, fun _ => trivial, htop, hdi, hdec, hsi, hcut, hwl, hwb, fun _ => rfl,
+      fun _ => ⟨hnum, hN.symm, by show 1 ≤ (BitVec.ofNat 32 y.nst.num).toNat; rw [hN]; exact hn1, by show NInvQ _ _ _ _ _ (BitVec.ofNat 32 y.nst.num).toNat _; rw [hN]; exact hinv, hold,
+        by show Wn.WkInv _ _ _ _ _ (BitVec.ofNat 32 y.nst.num).toNat _; rw [hN]; exact hinw⟩,
+      hsl, hlim, hrsp, fun _ => by show _ = keyN 0 _ (BitVec.ofNat 32 y.nst.num).toNat; rw [hN]; exact hr13, hfit, hsh⟩, hrm⟩
+  · simp only [goWC, goRC, goMC]
+    rw [sepConj_emp]
+    refine SepProp.sepExists_elim fun st' => SepProp.sepExists_elim fun img' => SepProp.sepExists_elim fun vi' => SepProp.sepExists_elim fun m' => ?_
+    refine SepProp.pure_elim fun hφ => ?_
+    obtain ⟨hrun, hok', hvok', hva', hgr, hwl', ⟨h1, h2, h3, h4, h5, h6⟩, hsl'⟩ := hφ
+    rw [cells_shape, pull_law _ _ (MarkLaw _ _ _) _, MarkLaw]
+    refine SepProp.pure_elim fun hlaw => ?_
+    have h2' : m'.nst.num = y.nst.num := h2.trans hN
+    refine SepProp.entails_trans ?_ (SepProp.sepExists_intro st')
+    refine SepProp.entails_trans ?_ (SepProp.sepExists_intro img')
+    refine SepProp.entails_trans ?_ (SepProp.sepExists_intro vi')
+    refine SepProp.entails_trans ?_ (SepProp.sepExists_intro m'.gen)
+    refine SepProp.entails_trans ?_ (SepProp.sepExists_intro m'.ws)
+    refine SepProp.entails_trans ?_ (SepProp.sepExists_intro m'.c48)
+    refine SepProp.entails_trans ?_ (SepProp.sepExists_intro m'.nst)
+    exact SepProp.pure_intro ⟨hrun, hok', hvok', hva', hgr, hwl', hsl', h2', h1, by rw [h2]; exact h4, by rw [h2]; exact h6, h5, hlaw⟩
+
+end ConLecheX86.F2.Prove.Walk.GoN.Was

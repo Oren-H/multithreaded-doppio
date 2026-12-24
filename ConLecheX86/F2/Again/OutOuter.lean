@@ -20,7 +20,7 @@ theorem z_env (L : Nat) : inZero (small L).env 134217728 = true :=
   (congrArg (inZero · 134217728) (rfl : (small L).env = 922746880)).trans (by decide : inZero 922746880 134217728 = true)
 
 theorem z_ib (L : Nat) : inZero (small L).ib 16777216 = true :=
-  (congrArg (inZero · 16777216) (rfl : (small L).ib = 1056964608)).trans (by decide : inZero 1056964608 16777216 = true)
+  (congrArg (inZero · 16777216) (rfl : (small L).ib = 7383023616)).trans (by decide : inZero 7383023616 16777216 = true)
 
 /-- **ENV's cells at the entry image.** -/
 theorem env_out (L : Nat) : Supp (Kq p) (ConLecheX86.Prove.F9.IfaceWhole.EnvCellsR p.S (ConLecheX86.F2.Compose.FrPost.FrameM.envEntryM (small L) p.S)) := by

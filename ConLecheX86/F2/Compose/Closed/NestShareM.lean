@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.TierF11M
 import ConLecheX86.F2.Compose.Bridge.SFitWhole
 import ConLecheX86.F2.Compose.Bridge.SFitWholeM
@@ -29,7 +29,7 @@ open ConLecheX86.F2.Prove.F0.LayoutMap (LMap)
 namespace ConLecheX86.F2.Compose.Closed.NestShareM
 
 theorem inst1IK_m_tierOfM (M : LMap) {Lb : Nat} (hM : M.Is Lb) {ro : Program} [XHost]
-    [HostOf ConLecheX86.Text.Version30.code ro]
+    [HostOf ConLecheX86.Text.Version37.code ro]
     (V : ConLecheX86.F2.Compose.Views)
     (callees_of_places : ∀ st0 vi0, ConLecheX86.F2.Prove.Walk.CalleesM
       (ConLecheX86.F2.Compose.Bridge.freshT (ConLecheX86.F2.Compose.Bridge.dwT
@@ -54,7 +54,7 @@ theorem inst1IK_m_tierOfM (M : LMap) {Lb : Nat} (hM : M.Is Lb) {ro : Program} [X
 
 theorem abs1IK_tierOfM (M : LMap) [XHost] (V : ConLecheX86.F2.Compose.Views)
     (abs1_of_callees : ∀ st0 vi0 dd, (ConLecheX86.F2.Prove.Walk.walkAbs1C
-      (ConLecheX86.F2.Compose.Bridge.AbsKnot.viewA vi0 st0) 0 dd).Meets (dd + 32) (Kraken.Labels.label! "abs1"))
+      (ConLecheX86.F2.Compose.Bridge.AbsKnot.viewA vi0 st0) 32 dd).Meets (dd + 32) (Kraken.Labels.label! "abs1"))
     (abs1IK_of_abs1I : ∀ (T : ConLecheX86.F2.Prove.F11.TierI) {nd : Nat} {entry : Int64},
       (ConLecheX86.F2.Prove.F7.Infer.abs1I T.V nd).Meets 0 entry →
       (ConLecheX86.F2.Prove.F11.Leaf.abs1IK T nd).Meets 0 entry) :
@@ -62,7 +62,7 @@ theorem abs1IK_tierOfM (M : LMap) [XHost] (V : ConLecheX86.F2.Compose.Views)
       (Kraken.Labels.label! "abs1") := by
   have h : (ConLecheX86.F2.Prove.F7.Infer.abs1I
       (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) 1024).Meets 0 (Kraken.Labels.label! "abs1") :=
-    ConLecheX86.F2.Compose.Bridge.AbsKnotM.abs1I_of_nativeM M V.WL (dm := 0) (by lia) (by decide)
+    ConLecheX86.F2.Compose.Bridge.AbsKnotM.abs1I_of_nativeM M V.WL (dm := 32) (by lia) (by decide)
       abs1_of_callees
   exact abs1IK_of_abs1I (ConLecheX86.F2.Compose.TierM.tierOfMR M V) h
 

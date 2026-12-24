@@ -10,6 +10,7 @@ import ConLecheX86.F2.Prove.Store.MakersVC
 import ConLecheX86.F2.Store.Acc2
 import ConLecheX86.F2.Store.Tables2
 import ConLecheX86.F2.Store.Views2
+import ConLecheX86.F2.Prove.Walk.KeyMemo
 
 open Kraken.X64
 
@@ -19,32 +20,39 @@ open ConLecheX86.Prove.Walk (liftKind liftKey LiftCells MemoOK StampsLe LiveFrom
 
 namespace ConLecheX86.F2.Prove.F5.InstLift
 
-/-! ## The memo of inst_lift (kind 4) -/
-
-/-- **What a live slot of kind 4 holds** at the store `st`, for the call's values `vs`: the memo-free walk from
-`st` returns the slot's result for the visit the key encodes, and leaves `st` as it is. -/
-def ILiftP (vs : Array Handle) (st : Store) (key : BitVec 64) (res : BitVec 32) : Prop :=
-  ∀ e c, e < 2 ^ 32 → c < 2 ^ 16 → key = liftKey e c → IStable vs st e c res.toNat
+def ILiftP (vs : Array Handle) (st : Store) (e c : Nat) (res : BitVec 32) : Prop := IStable vs st e c res.toNat
 
 /-- `ILiftP` survives a growth of the store (the values decode in the smaller one). -/
 theorem ILiftP.mono {vs : Array Handle} {st st' : Store} (hwf : st.WF)
     (hvs : ConLecheX86.Prove.F5.InstLift.VsOK st vs) (hx : Ext st st')
-    (hwf' : st'.WF) {key : BitVec 64} {res : BitVec 32} (h : ILiftP vs st key res) : ILiftP vs st' key res :=
-  fun e c he hc hk => (h e c he hc hk).mono hwf hvs hx hwf'
+    (hwf' : st'.WF) {e c : Nat} {res : BitVec 32} (h : ILiftP vs st e c res) : ILiftP vs st' e c res :=
+  IStable.mono h hwf hvs hx hwf'
 
 /-! ## The two numbers of the walk and its cells -/
 
-/-- The generation `S_WALK_GEN` (`S + 532`) and the walk's own stamp (`S + 484`). -/
 structure Gens where
   walk : BitVec 32
-  own : BitVec 32
+  nst : Walk.Wn.NumSt
 
-/-- No slot of the area carries a stamp above the generation; the walk's own stamp is between 1 and the generation. -/
-def ILStamps (g : Gens) (ws : List (BitVec 64)) : Prop :=
-  StampsLe g.walk ws ∧ 1 ≤ g.own.toNat ∧ g.own.toNat ≤ g.walk.toNat
+def ILMemo (vs : Array Handle) (st : Store) (c : Walk.Wn.NumSt) (g : Gens) : Prop :=
+  Walk.Wn.Key.Memo (Walk.Wn.Key.Says (2 ^ 32) 65535 c.num (ILiftP vs st)) c.num g.nst ∧ g.nst.old = c.old ∧ g.nst.wk.mark = c.wk.mark
+
+theorem ILMemo.mono {vs : Array Handle} {st st' : Store} {c : Walk.Wn.NumSt} {g : Gens} (h : ILMemo vs st c g) (hwf : st.WF)
+    (hvs : ConLecheX86.Prove.F5.InstLift.VsOK st vs) (hx : Ext st st') (hwf' : st'.WF) : ILMemo vs st' c g :=
+  ⟨Walk.Wn.Key.Memo.mono h.1 (Walk.Wn.Key.Says.mono fun _ _ _ hp => ILiftP.mono hwf hvs hx hwf' hp), h.2⟩
+
+theorem ILMemo.trans {vs : Array Handle} {st st' : Store} {c : Walk.Wn.NumSt} {g g' : Gens} (h : ILMemo vs st c g) (h' : ILMemo vs st' g.nst g') : ILMemo vs st' c g' := by
+  obtain ⟨h1, h2, h3⟩ := h'
+  rw [h.1.num] at h1
+  exact ⟨h1, h2.trans h.2.1, h3.trans h.2.2⟩
+
+theorem ILMemo.self {vs : Array Handle} {st : Store} {c : Walk.Wn.NumSt} {g : Gens} (h : ILMemo vs st c g) : ILMemo vs st g.nst g := by
+  refine ⟨?_, rfl, rfl⟩
+  have h1 := h.1
+  rw [h1.num]; exact h1
 
 def ILCells [XHost] (S lim : BitVec 64) (g : Gens) (wbase : BitVec 64) (ws : List (BitVec 64)) : SepProp :=
-  ((S + 56#64) ↦₆₄ lim) ∗ ((S + 532#64) ↦₃₂ g.walk) ∗ ((S + 484#64) ↦₃₂ g.own) ∗ ((S + 928#64) ↦₆₄ wbase) ∗ (wbase ↦₆₄* ws)
+  ((S + 56#64) ↦₆₄ lim) ∗ ((S + 532#64) ↦₃₂ g.walk) ∗ Walk.Wn.NumCells S g.nst ∗ ((S + 928#64) ↦₆₄ wbase) ∗ (wbase ↦₆₄* ws)
 
 /-- The range's words: `S_ILIFT_TOP` (`S + 472`) = `top`, the lower half of `S_ILIFT_K` (`S + 480`) = the number of cells, and
 the range cells from `top - 4k` upward (`vs = cs.reverse`: `vs[j]` is the u32 at `top - 4(j+1)`). -/
@@ -97,25 +105,23 @@ def instLiftGoC (V : Tables2) (m dd : Nat) : Contract (GoArgs V) where
     lbrCut x.st t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat = false ∧
     (4 * x.cs.length ≤ x.top.toNat ∧ x.cs.length < 2 ^ 32) ∧ (∀ c ∈ x.cs, (x.st.decodeE c.toNat).isSome) ∧
     x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧
-    MemoOK (ILiftP x.vs x.st) ConLecheX86.Prove.F5.InstLift.ilKind x.gen.own x.ws ∧ ILStamps x.gen x.ws ∧
+    ILMemo x.vs x.st x.gen.nst x.gen ∧ StampsLe x.gen.walk x.ws ∧
     48 + m ≤ x.lim.toNat ∧
     (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 48 + m ≤ dd + x.lim.toNat)
   post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : Gens,
     ∃∗ ws' : List (BitVec 64),
     ⌜ilw x.vs t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      ws'.length = aWords ∧ MemoOK (ILiftP x.vs st') ConLecheX86.Prove.F5.InstLift.ilKind gen'.own ws' ∧
-      ILStamps gen' ws' ∧
+      ws'.length = aWords ∧ ILMemo x.vs st' x.gen.nst gen' ∧
+      StampsLe gen'.walk ws' ∧
       ∀ k, k < 16 → k ≠ liftKind → k ≠ ConLecheX86.Prove.F5.InstLift.ilKind → LiveFrom k x.gen.walk x.ws gen'.walk ws'⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
       ILCells t.regs.r14.toBitVec x.lim gen' x.wbase ws' ∗
       ILRange t.regs.r14.toBitVec x.top x.cs)
   ends _ t a s := GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
-    WrOK x.wbase (8 * aWords) ∧ RdOK (x.top - BitVec.ofNat 64 (4 * x.cs.length)) (4 * x.cs.length)
+    (WrOK x.wbase (8 * aWords) ∧ Walk.Wn.NumAcc t.regs.r14.toBitVec) ∧ RdOK (x.top - BitVec.ofNat 64 (4 * x.cs.length)) (4 * x.cs.length)
 
-/-- **The contract of `inst_lift_go_e`**: the walk at the depth `satLbr` (no register holds the depth), at the reservation `dd`,
-the makers' reservation `m`. -/
 def instLiftGoEC (V : Tables2) (m dd : Nat) : Contract (GoArgs V) where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
     ILCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.ws ∗
@@ -125,38 +131,21 @@ def instLiftGoEC (V : Tables2) (m dd : Nat) : Contract (GoArgs V) where
     lbrCut x.st t.regs.rdi.toBitVec.toNat satLbr = false ∧
     (4 * x.cs.length ≤ x.top.toNat ∧ x.cs.length < 2 ^ 32) ∧ (∀ c ∈ x.cs, (x.st.decodeE c.toNat).isSome) ∧
     x.ws.length = aWords ∧ x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧
-    MemoOK (ILiftP x.vs x.st) ConLecheX86.Prove.F5.InstLift.ilKind x.gen.own x.ws ∧ ILStamps x.gen x.ws ∧
+    ILMemo x.vs x.st x.gen.nst x.gen ∧ StampsLe x.gen.walk x.ws ∧
     48 + m ≤ x.lim.toNat ∧
-    (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 48 + m ≤ dd + x.lim.toNat)
+    (x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat → t.regs.rsp.toBitVec.toNat + 48 + m ≤ dd + x.lim.toNat) ∧ 32 ≤ dd
   post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : Gens,
     ∃∗ ws' : List (BitVec 64),
     ⌜ilw x.vs t.regs.rdi.toBitVec.toNat satLbr x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      ws'.length = aWords ∧ MemoOK (ILiftP x.vs st') ConLecheX86.Prove.F5.InstLift.ilKind gen'.own ws' ∧
-      ILStamps gen' ws' ∧
+      ws'.length = aWords ∧ ILMemo x.vs st' x.gen.nst gen' ∧
+      StampsLe gen'.walk ws' ∧
       ∀ k, k < 16 → k ≠ liftKind → k ≠ ConLecheX86.Prove.F5.InstLift.ilKind → LiveFrom k x.gen.walk x.ws gen'.walk ws'⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
       ILCells t.regs.r14.toBitVec x.lim gen' x.wbase ws' ∗
       ILRange t.regs.r14.toBitVec x.top x.cs)
   ends _ t a s := GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
-    WrOK x.wbase (8 * aWords) ∧ RdOK (x.top - BitVec.ofNat 64 (4 * x.cs.length)) (4 * x.cs.length)
-
-/-- **What the walk's regions assume**: the other tables' keep lemmas and declaration words, the walk itself at
-the reservation `dd - 48` (the induction hypothesis), `lift_loose` at every reservation in the
-form that keeps the other kinds' slots at every stamp (`liftLooseKC`), the makers at the reservation `mk`. -/
-structure Callees (V : Tables2) (mk dd : Nat) : Prop where
-  keep : TablesKeep2 V
-  decl : ConLecheX86.F2.Prove.Walk.VDecl V
-  go : 48 ≤ dd → (instLiftGoC V mk (dd - 48)).Meets (dd - 48) (Kraken.Labels.label! "inst_lift_go")
-  edge : 48 ≤ dd → (instLiftGoEC V mk (dd - 48)).Meets (dd - 48) (Kraken.Labels.label! "inst_lift_go_e")
-  loose : ∀ dd', (ConLecheX86.F2.Prove.Walk.LiftLoose.liftLooseKC V mk dd').Meets (dd' + 16)
-    (Kraken.Labels.label! "lift_loose")
-  app : (ConLecheX86.F2.Prove.Store.binC Store.mkApp2).Meets mk (Kraken.Labels.label! "st_mk_app")
-  lam : (ConLecheX86.F2.Prove.Store.binC Store.mkLam2).Meets mk (Kraken.Labels.label! "st_mk_lam")
-  pi : (ConLecheX86.F2.Prove.Store.binC Store.mkForallE2).Meets mk (Kraken.Labels.label! "st_mk_pi")
-  bvar : (ConLecheX86.F2.Prove.Store.mkBVarVC V).Meets mk (Kraken.Labels.label! "st_mk_bvar")
-  lett : (ConLecheX86.F2.Prove.Store.mkLetVC V).Meets mk (Kraken.Labels.label! "st_mk_let")
-  proj : (ConLecheX86.F2.Prove.Store.mkProjVC V).Meets mk (Kraken.Labels.label! "st_mk_proj")
+    (WrOK x.wbase (8 * aWords) ∧ Walk.Wn.NumAcc t.regs.r14.toBitVec) ∧ RdOK (x.top - BitVec.ofNat 64 (4 * x.cs.length)) (4 * x.cs.length)
 
 end ConLecheX86.F2.Prove.F5.InstLift

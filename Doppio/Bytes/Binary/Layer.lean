@@ -2,7 +2,7 @@ module
 
 public import Doppio.Headline.Layer
 public import Doppio.Bytes.Binary.Parts.All
-import all ConLecheX86Text.Version30
+import all ConLecheX86Text.Version37
 import all ConLecheX86Text.PinData_7dff9c53
 import all Doppio.Start.Text
 

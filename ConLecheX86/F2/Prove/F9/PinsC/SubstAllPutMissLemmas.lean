@@ -86,8 +86,8 @@ theorem MakeStep.lo'' {T : Tables2} {x y : QX T} (h : MakeStep x y) : y.lo = x.l
 
 theorem QAcc_of_step [XHost] {T : Tables2} {x x' : QX T} (hs : MakeStep x x') (h : QAcc x) : QAcc x' := by
   obtain ⟨hS, hB, ⟨-, hg, -, -⟩, -, -, he, hhs, -, -, hwb, -, hta, -⟩ := hs
-  obtain ⟨a1, a2, a3, a4, a5⟩ := h
-  refine ⟨?_, hta a2, ?_, ?_, ?_⟩
+  obtain ⟨a1, a2, a3, a4, a5, a6⟩ := h
+  refine ⟨?_, hta a2, ?_, ?_, ?_, by rw [hS]; exact a6⟩
   · rw [hS, hB]; exact StoreAcc2.of_grow a1 hg
   · rw [he]; exact a3
   · rw [hS, hhs]; exact a4

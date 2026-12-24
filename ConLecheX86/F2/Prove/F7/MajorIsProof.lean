@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F7.MipEntry
 import ConLecheX86.F2.Prove.F7.MipFast
 import ConLecheX86.F2.Prove.Env.Base
@@ -28,7 +28,7 @@ open_if_ns ConLecheX86.F2.Prove.Store ConLecheX86.F2.Prove.Env ConLecheX86.F2.Pr
 namespace ConLecheX86.F2.Prove.F7.MajorIsProof
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.MajorIsProof
 
-theorem code_eq_text2 : MajorIsProof.code = ConLecheX86.Text.Version30.fn.major_is_proof := by rfl
+theorem code_eq_text2 : MajorIsProof.code = ConLecheX86.Text.Version37.fn.major_is_proof := by rfl
 
 section Region
 
@@ -55,7 +55,7 @@ theorem major_is_proof_meets_code {k : Nat} (hk : XInfixAt MajorIsProof.code k) 
 for (`KRep`), every live major `m` in `rdi`, the recursor's CREC in `rsi` with its list base in `rdx` and depth
 `d` in `rcx`, the call returns `rax` = the value of `majorIsProofH fe eager (K fe n eager) d rules m` with the
 new state's image in memory, or ends at a give-up. -/
-theorem major_is_proof_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.major_is_proof k)
+theorem major_is_proof_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.major_is_proof k)
     (n np : Nat) (hnp : np ≤ 65536)
     (hfd : F2.Prove.Env.envFindC.Meets 0 (Kraken.Labels.label! "env_find"))
     (hpw : (propPwC W np).Meets 0 (Kraken.Labels.label! "prop_pw"))

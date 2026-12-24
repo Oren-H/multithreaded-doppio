@@ -1,3 +1,4 @@
+import ConLecheX86.F2.FlushCone.Cap16.MovedCall
 import ConLecheX86.FlushCone.Cap16.PromoteTopCuts
 import ConLecheX86.F2.FlushCone.Cap16.TopEnvFrame
 import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
@@ -47,6 +48,7 @@ structure Ghost (V : Tables2) where
   /-- The image of the other tables at that store (`V` is the table family the five callees are stated
   over; at the instantiation it is T_GEN). -/
   vi : V.Img
+  sc : Scr V
   /-- The machine image of the environment at that store. -/
   e : EnvImg
   /-- The constant table the ENV bytes stand for at that store (the view's `base`; its overlay is empty from
@@ -58,8 +60,6 @@ structure Ghost (V : Tables2) where
 def RenOK {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) (h : Handle) : Prop :=
   (x.sb ≤ h → gh.rho h < gh.st.top ∧ denoteAgree x.st gh.st h (gh.rho h)) ∧ (h < x.sb → gh.rho h = h)
 
-/-- **The scratch tier's words**: the entry image's words past the zone's end. The
-makers' arena is the first `pl` words; these follow it, are read and never written. -/
 def scrW {V : Tables2} (x : PromoArgs2 V) : List (BitVec 32) := x.img.us.drop x.pl
 
 /-- **The makers' image at the entry**: the first `pl` words of the entry image,
@@ -111,7 +111,9 @@ structure Inv {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V)
   and the read store's nodes lie in the same arena word array, so every callee's `ScratchOK`/`SrcAgree`
   premises are available at the arms. -/
   src_agree : SrcAgree x.st gh.st x.sb
-  scratch : ScratchOK x.st gh.img.us (scrW x)
+  scratch : ScratchOK x.st gh.img.us gh.sc.old
+  src_is : SrcIs V x.st x.sb gh.sc
+  sc_old : gh.sc.old = scrW x
   /-- The zone words the entry wrote: the top follows the store, the limit is `S_PROMO_LIMIT`. -/
   img_top : gh.img.top = gh.st.top
   img_limit : gh.img.limit = x.pl
@@ -195,7 +197,7 @@ abbrev AtDone {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) : Prop := Inv x gh
 def Mem {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) (B S r : BitVec 64) : SepProp :=
   StoreCells2 B S gh.img ∗ V.cells S gh.vi ∗ LitCell S x.lr ∗ EnvCells S gh.e ∗
     PromoTopCell S x.P ∗ ZoneCells S x.pl x.sb ∗ ScanCell S x.e x.ss ∗ LimitCell S x.lim ∗
-    StackCells x.lo r ∗ ScratchCells2 B x.pl (scrW x)
+    StackCells x.lo r ∗ ScratchCells2 B x.pl (gh.sc.cur gh.vi)
 
 structure Regs {V : Tables2} (x : PromoArgs2 V) (t s : MachineData) : Prop where
   r14 : s.regs.r14 = t.regs.r14
@@ -218,5 +220,40 @@ theorem Inv.wf2 {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
     {cur : (Handle → Handle) → CInfoH → CInfoH} {hsCur : CInfoH → List Handle}
     (hinv : Inv x gh cur hsCur) : gh.st.WF2 :=
   hinv.imgok.wf2
+
+theorem Inv.scr_len {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
+    {cur : (Handle → Handle) → CInfoH → CInfoH} {hsCur : CInfoH → List Handle}
+    (hinv : Inv x gh cur hsCur) : (gh.sc.cur gh.vi).length = (scrW x).length :=
+  (hinv.src_is.len hinv.vok).trans (congrArg List.length hinv.sc_old)
+
+theorem Inv.scr_acc {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V}
+    {cur : (Handle → Handle) → CInfoH → CInfoH} {hsCur : CInfoH → List Handle}
+    (hinv : Inv x gh cur hsCur) {B S : BitVec 64} (hsa : StoreAcc2 B S x.img) :
+    ScratchAcc B gh.img.limit gh.sc.old := by
+  obtain ⟨-, -, -, -, -, hw, -⟩ := hsa
+  have h1 := hinv.imgok.floor
+  have h2 := hinv.img_top
+  have h3 := hinv.in_zone
+  have h4 := hinv.floor
+  have h5 := hinv.scratch.2.1.len
+  rw [hinv.sc_old] at h5
+  have h6 := hinv.scratch.1.cap_le
+  have h7 := hinv.imgok.arena.len
+  have h8 := hinv.imgok.limit
+  have h9 := hinv.img_limit
+  have hl : (scrW x).length = x.img.us.length - x.pl := by simp only [scrW, List.length_drop]
+  rw [List.length_append] at h5
+  unfold ScratchAcc
+  rw [h9, hinv.sc_old]
+  by_cases hz : (scrW x).length = 0
+  · rw [hz]; exact WrOK.zero _
+  · refine hw.within ?_
+    have e : B + BitVec.ofNat 64 (4 * x.pl) - (B + BitVec.ofNat 64 (4 * x.img.fl)) =
+        BitVec.ofNat 64 (4 * (x.pl - x.img.fl)) := by
+      apply BitVec.eq_of_toNat_eq
+      simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_ofNat]
+      lia
+    rw [e, BitVec.toNat_ofNat, Nat.mod_eq_of_lt (by lia)]
+    lia
 
 end ConLecheX86.F2.Prove.Cap16.Top

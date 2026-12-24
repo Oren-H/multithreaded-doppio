@@ -27,7 +27,7 @@ variable {V : Tables2} {W : RestView} [XHost]
 
 /-- The places of the look-up; `l` the last node's handle in `20(%rsp)`. -/
 inductive XNCut where
-  | old | beh | tab
+  | old | beh | tab | first
   | same (d : Nat) (l : BitVec 32) | far (d : Nat) (l : BitVec 32) | look (d : Nat) (l : BitVec 32) | miss (d : Nat) (l : BitVec 32)
   | found (l : BitVec 32)
 
@@ -38,6 +38,7 @@ def xcuts_n (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : 
     | .old => "ps_lines__x_nold"
     | .beh => "ps_lines__x_nbeh"
     | .tab => "ps_lines__x_ntab"
+    | .first => "ps_lines__x_nfirst"
     | .same _ _ => "ps_lines__x_nsame"
     | .far _ _ => "ps_lines__x_nfar"
     | .look _ _ => "ps_lines__x_nlook"
@@ -51,6 +52,8 @@ def xcuts_n (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : 
         (q.img.us.getD (max (exAt q.ids f).toNat (exAt q.ids a).toNat + 3 + 1) 0#32 = BitVec.ofNat 32 (exAt q.ids f).toNat ∧
           q.img.us.getD (max (exAt q.ids f).toNat (exAt q.ids a).toNat + 3 + 2) 0#32 = BitVec.ofNat 32 (exAt q.ids a).toNat)
     | .tab => fun s => LnF LG room dc x t nd j p q kApp0 g a f s ∧ s.regs.r9.toBitVec = (runX p q a f).k ∧ NotBehind (runX p q a f) ∧ s.regs.r11.toBitVec.toNat + 3 = q.img.top
+    | .first => fun s => LnF LG room dc x t nd j p q kApp0 g a f s ∧ ProbeF p q a f 0 s ∧
+        s.regs.rax.toBitVec.toNat = q.img.tapp.slot ((runX p q a f).slotAt 0) ∧ q.img.tapp.slot ((runX p q a f).slotAt 0) ≠ 0 ∧ s.regs.r11.toBitVec.toNat + 3 = q.img.top
     | .same d l => fun s => LnF LG room dc x t nd j p q kApp0 g a f s ∧ ProbeF p q a f d s ∧ Walk (runX p q a f) d s ∧
         s.regs.rax.toBitVec.toNat = q.img.tapp.slot ((runX p q a f).slotAt d) ∧ q.img.tapp.slot ((runX p q a f).slotAt d) ≠ 0 ∧ l.toNat + 3 = q.img.top
     | .far d l => fun s => LnF LG room dc x t nd j p q kApp0 g a f s ∧ ProbeF p q a f d s ∧ d + 1 < seqLen4 q.img.tapp ∧ Before (runX p q a f) (d + 1) ∧
@@ -62,12 +65,13 @@ def xcuts_n (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : 
         p.st.mkApp2 (exAt q.ids f).toNat (exAt q.ids a).toNat = some (s.regs.rax.toBitVec.toNat, p.st) ∧ l.toNat + 3 = q.img.top
   mem
     | .old => fun s => Satisfies (LoopMem dc x R ra t (qSt q c0 t0) g s.regs.rsp.toBitVec)
-    | .beh | .tab => fun s => Satisfies (LoopMem dc x R ra t (qSt q q.ids.ne t0) g s.regs.rsp.toBitVec)
+    | .beh | .tab | .first => fun s => Satisfies (LoopMem dc x R ra t (qSt q q.ids.ne t0) g s.regs.rsp.toBitVec)
     | .same _ l | .far _ l | .look _ l | .miss _ l | .found l => fun s => Satisfies (LoopMem dc x R ra t (qSt q q.ids.ne t0) { g with w20 := l } s.regs.rsp.toBitVec)
   meas
     | .old => fun _ => 2 ^ 64 + 3
     | .beh => fun _ => 2 ^ 64 + 2
     | .tab => fun _ => 2 ^ 64 + 1
+    | .first => fun _ => 2 ^ 64
     | .same d _ => fun _ => 3 * (seqLen4 q.img.tapp - d) + 1
     | .far d _ => fun _ => 3 * (seqLen4 q.img.tapp - d)
     | .look d _ => fun _ => 3 * (seqLen4 q.img.tapp - d) + 2
@@ -203,20 +207,32 @@ theorem xn_tab : (xcuts_n LG room dc x R ra t nd j p q g a f c0 t0).Region (fun 
   rw [hv]
   xrun hk
   ·
+    rename_i hnz
+    xcut .first
+    · exact ⟨hF.same, ⟨hr9, rfl, hdx, by unfold seqLen4; lia, fun e he => absurd he (Nat.not_lt_zero e), hnb⟩, hslot.symm,
+        by rw [hslot, zext_toNat]; exact slot_ne_of_beq hnz, ht11⟩
+    · simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
+  ·
     rename_i hz
     xcut (.miss 0 g.w20)
     · exact ⟨hF.same, ⟨hr9, rfl, hdx, by unfold seqLen4; lia, fun e he => absurd he (Nat.not_lt_zero e), hnb⟩, by rw [hslot, hz]; rfl, ht11⟩
     · simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2]; rw [← h14, ← h15]; xsep hm
-  ·
-    rename_i hnz
-    xcut (.same 0 (BitVec.setWidth 32 s.regs.r11.toBitVec))
-    · exact ⟨hF.same, ⟨hr9, rfl, hdx, by unfold seqLen4; lia, fun e he => absurd he (Nat.not_lt_zero e), hnb⟩,
-        ⟨hr9, left4_zero.symm⟩, hslot.symm,
-        by rw [hslot, zext_toNat]; exact slot_ne_of_beq hnz, hF.last32 ht11⟩
-    · simp only [LoopMem, PCells, toW, StoreCells2, HotCellsApp2, rdCells_loc]; rw [← h14, ← h15]; xsep hm
-    · show 3 * (seqLen4 q.img.tapp - 0) + 1 < 2 ^ 64 + 1
-      have := hok.tapp.seqLen_lt
-      lia
+
+set_option maxHeartbeats 4000000 in
+theorem xn_first : (xcuts_n LG room dc x R ra t nd j p q g a f c0 t0).Region (fun st => Runs st.pc st.data T) .first := by
+  xenter hk
+  obtain ⟨hF, ⟨hr9, hr8, hdx, hd, hb, hnb⟩, hax, hnz, ht11⟩ := hpre
+  have ⟨hsr, hsw⟩ := hF.core.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  rw [hF.core.1] at hsr hsw
+  have hok := hF.img.st
+  simp only [LoopMem, PCells]
+  xrun hk
+  xcut (.same 0 (BitVec.setWidth 32 s.regs.r11.toBitVec))
+  · exact ⟨hF.same, ⟨hr9, hr8, hdx, hd, hb, hnb⟩, ⟨hr9, left4_zero.symm⟩, hax, hnz, hF.last32 ht11⟩
+  · simp only [LoopMem, PCells, rdCells_loc]; xsep hm
+  · show 3 * (seqLen4 q.img.tapp - 0) + 1 < 2 ^ 64
+    have := hok.tapp.seqLen_lt
+    lia
 
 set_option maxHeartbeats 4000000 in
 theorem xn_same (d : Nat) (l : BitVec 32) : (xcuts_n LG room dc x R ra t nd j p q g a f c0 t0).Region (fun st => Runs st.pc st.data T) (.same d l) := by
@@ -495,21 +511,34 @@ theorem xn_found (l : BitVec 32) : (xcuts_n LG room dc x R ra t nd j p q g a f c
 
 omit g a f c0 t0 in
 include hLG hV hrun hnd hstep in
-/-- **The look-up of a node in the loop**, from `ps_lines__x_nold`. -/
-theorem xn_runs (g : Rd) (a f c0 t0 : Nat) (s : MachineData) (hF : LnF LG room dc x t nd j p q kApp0 g a f s) (h9 : s.regs.r9.toBitVec = BitVec.ofNat 64 p.exprs.size)
-    (hax : s.regs.rax.toBitVec.toNat = max (exAt q.ids f).toNat (exAt q.ids a).toNat + 3) (hne : s.regs.rax.toBitVec.toNat ≠ q.img.top)
-    (h11 : s.regs.r11.toBitVec.toNat + 3 = q.img.top)
-    (hm : Satisfies (LoopMem dc x R ra t (qSt q c0 t0) g s.regs.rsp.toBitVec) s.dmem) : Runs (Kraken.Labels.label! "ps_lines__x_nold") s T := by
-  have hR : ∀ i, (xcuts_n LG room dc x R ra t nd j p q g a f c0 t0).Region (fun st => Runs st.pc st.data T) i := fun
+theorem xn_all (g : Rd) (a f c0 t0 : Nat) : ∀ i, (xcuts_n LG room dc x R ra t nd j p q g a f c0 t0).Region (fun st => Runs st.pc st.data T) i := fun
     | .old => xn_old hk LG room dc x R ra t nd j p q g a f c0 t0
     | .beh => xn_beh hk LG room dc x R ra t nd j p q g a f c0 t0
     | .tab => xn_tab hk LG room dc x R ra t nd j p q g a f c0 t0
+    | .first => xn_first hk LG room dc x R ra t nd j p q g a f c0 t0
     | .same d l => xn_same hk LG room dc x R ra t nd j p q g a f c0 t0 d l
     | .far d l => xn_far hk LG room dc x R ra t nd j p q g a f c0 t0 d l
     | .look d l => xn_look hk LG room dc x R ra t nd j p q g a f c0 t0 d l
     | .miss d l => xn_miss hk LG hLG room dc hV x R ra t nd j p q g a f c0 t0 hrun d l
     | .found l => xn_found hk LG hLG room dc hV x R ra t nd j p q g a f c0 t0 hnd hstep l
-  exact runs_trans ((xcuts_n LG room dc x R ra t nd j p q g a f c0 t0).runs_label hR .old rfl ⟨hF, hax, fun h => hne (hax.trans h), h9, h11⟩ hm) fun _ h => h
+
+omit g a f c0 t0 in
+include hLG hV hrun hnd hstep in
+/-- **The look-up of a node in the loop**, from `ps_lines__x_nold`. -/
+theorem xn_runs (g : Rd) (a f c0 t0 : Nat) (s : MachineData) (hF : LnF LG room dc x t nd j p q kApp0 g a f s) (h9 : s.regs.r9.toBitVec = BitVec.ofNat 64 p.exprs.size)
+    (hax : s.regs.rax.toBitVec.toNat = max (exAt q.ids f).toNat (exAt q.ids a).toNat + 3) (hne : s.regs.rax.toBitVec.toNat ≠ q.img.top)
+    (h11 : s.regs.r11.toBitVec.toNat + 3 = q.img.top)
+    (hm : Satisfies (LoopMem dc x R ra t (qSt q c0 t0) g s.regs.rsp.toBitVec) s.dmem) : Runs (Kraken.Labels.label! "ps_lines__x_nold") s T := by
+  exact runs_trans ((xcuts_n LG room dc x R ra t nd j p q g a f c0 t0).runs_label (xn_all hk LG hLG room dc hV x R ra t nd j p q hrun hnd hstep g a f c0 t0) .old rfl ⟨hF, hax, fun h => hne (hax.trans h), h9, h11⟩ hm) fun _ h => h
+
+omit g a f c0 t0 in
+include hLG hV hrun hnd hstep in
+theorem xn_runs_first (g : Rd) (a f t0 : Nat) (s : MachineData) (hF : LnF LG room dc x t nd j p q kApp0 g a f s) (hP : ProbeF p q a f 0 s)
+    (hax : s.regs.rax.toBitVec.toNat = q.img.tapp.slot ((runX p q a f).slotAt 0)) (hnz : q.img.tapp.slot ((runX p q a f).slotAt 0) ≠ 0)
+    (h11 : s.regs.r11.toBitVec.toNat + 3 = q.img.top)
+    (hm : Satisfies (LoopMem dc x R ra t (qSt q q.ids.ne t0) g s.regs.rsp.toBitVec) s.dmem) : Runs (Kraken.Labels.label! "ps_lines__x_nfirst") s T := by
+  exact runs_trans ((xcuts_n LG room dc x R ra t nd j p q g a f 0 t0).runs_label (xn_all hk LG hLG room dc hV x R ra t nd j p q hrun hnd hstep g a f 0 t0) .first rfl
+    ⟨hF, hP, hax, hnz, h11⟩ hm) fun _ h => h
 
 end
 

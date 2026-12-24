@@ -5,7 +5,8 @@ import ConLecheX86.F2.Compose.Bridge.LeafReadersB
 import ConLecheX86.F2.Compose.Supply.StepEdges
 import ConLecheX86.F2.Prove.F11.KCallees
 import ConLecheX86.F2.Gen.OpenIf
-import ConLecheX86.Compose.Bridge.RappK
+import ConLecheX86.Compose.Bridge.RfvK
+import ConLecheX86.Prove.F11.RappPolicy
 import ConLecheX86.Prove.F11.Leaf.ParamLevels
 import ConLecheX86.Prove.F11.Leaf.CtorResidModel
 import ConLecheX86.Prove.F11.LeafForm
@@ -397,7 +398,7 @@ variable [XHost]
 
 theorem nestOccRK_of_nestOccKM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
-    (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {nd : Nat} (hnd : 48 ≤ nd)
+    (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) {nd : Nat} (hnd : 96 ≤ nd)
     (hwfit : ∀ fe (x : KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)) σ,
       KRep (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) fe x σ →
       x.kept.wb.toNat + 8 * ConLecheX86.Prove.Walk.aWords ≤ 2 ^ 64)

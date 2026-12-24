@@ -76,7 +76,7 @@ theorem zavT : ZavT M F11 Front Lw L W DF (RV := RV) (promote := promote) scan :
     payloadOK2_node hn
       (ConLecheX86.F2.Prove.Store.GenChunkMk.PayloadOK2.of_agree hso.wf2 hpay (fun j hj => ?_))⟩,
     fun _ => hacc2⟩
-  show (w.img2.us ++ w.img'.us.drop g'.o.2.promoLimit.toNat).getD j 0 = w.img2.us.getD j 0
+  show (w.img2.us ++ w.sus).getD j 0 = w.img2.us.getD j 0
   simp only [List.getD_eq_getElem?_getD, List.getElem?_append_left (Nat.lt_of_lt_of_le hj hlen)]
 
 end

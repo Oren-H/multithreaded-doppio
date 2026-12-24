@@ -174,12 +174,10 @@ def PostPure (S : BitVec 64) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : Store
     ((st2.top < x.pl → img'.us.getD st2.top 0 = 0) ∧ (st2.top + 1 < x.pl → img'.us.getD (st2.top + 1) 0 = 0)) ∧
     img'.fl = x.img.fl ∧ img'.old = x.img.old
 
-/-- **The cells of `capPromoteC`'s post** without the stack, at `S` and `B`; the last group is the entry image's
-words past the zone, which the zero step owns next. -/
 def PostCells (S B : BitVec 64) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : StoreTImg) (e' : EnvImg)
-    (st2 : Store) : SepProp :=
+    (st2 : Store) (sus : List (BitVec 32)) : SepProp :=
   StoreCells2 B S img' ∗ PV.cells S vi' ∗ LitCell S x.lr ∗ EnvCells S e' ∗ PromoTopCell S st2.top ∗
-    ZoneCells S x.pl x.sb ∗ ScanCell S e' e'.et ∗ LimitCell S x.lim ∗ ScratchCells2 B x.pl (x.img.us.drop x.pl)
+    ZoneCells S x.pl x.sb ∗ ScanCell S e' e'.et ∗ LimitCell S x.lim ∗ ScratchCells2 B x.pl sus
 
 /-- **The stage view after the promotion**: the post's cells and the frame, with the entry state, the rehashed
 images, the stack floor and the post's witnesses under existentials, and in the pure part the step relation,
@@ -188,11 +186,13 @@ def M3 (W : BvarView I) (RV : RehashView2 I F W) (D : PromoData I)
     (promote : I.P.St → I.G → I.P.St → I.G → Prop) : StageV I := fun S B d s' g' =>
   ∃∗ s : I.P.St, ∃∗ g : I.G, ∃∗ img' : StoreImg2, ∃∗ gg : GenImg, ∃∗ lo : BitVec 64,
     ∃∗ img2 : StoreImg2, ∃∗ vi2 : StoreTImg, ∃∗ e2 : EnvImg, ∃∗ st2 : Store, ∃∗ rho : Handle → Handle,
+    ∃∗ sus : List (BitVec 32),
     ⌜promote s g s' g' ∧ (s', g') = D.after S B s g img2 vi2 e2 st2 rho ∧ F.Tiled s g ∧ I.Inv s g ∧
       M2Pure W RV S B s g img' gg ∧
       PostPure S (ghost W RV D S B s g img' gg lo) img2 vi2 e2 st2 rho ∧
-      D.VQ S B s g⌝ ∗
-    (PostCells S B (ghost W RV D S B s g img' gg lo) img2 vi2 e2 st2 ∗ frame D S B d s g)
+      D.VQ S B s g ∧
+      sus.length = ((ghost W RV D S B s g img' gg lo).img.us.drop (ghost W RV D S B s g img' gg lo).pl).length⌝ ∗
+    (PostCells S B (ghost W RV D S B s g img' gg lo) img2 vi2 e2 st2 sus ∗ frame D S B d s g)
 
 /-- **The laws the instantiation proves**, for the step relation `promote`. -/
 structure PromoLaws (F : FlushI I) (W : BvarView I) (RV : RehashView2 I F W) (D : PromoData I)

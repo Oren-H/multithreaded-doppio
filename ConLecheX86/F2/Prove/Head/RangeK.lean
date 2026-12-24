@@ -3,6 +3,7 @@ import ConLecheX86.F2.Prove.Head.Note
 import ConLecheX86.F2.Prove.F7.KWalk
 import ConLecheX86.M3a.Asks
 import ConLecheX86.F2.Prove.F7.KCall
+import ConLecheX86.Hand.Kept.DoorCells
 
 open Kraken.X64
 
@@ -60,8 +61,14 @@ def KNoGen {V : KView} (wm : WMem V) (S B : BitVec 64) (x : KImg V) : SepProp :=
 def KSet {V : KView} (wm : WMem V) (S B : BitVec 64) (x : KImg V) (g o : BitVec 32) : SepProp :=
   KNoGen wm S B x ∗ ((S + 3640#64) ↦₃₂ g) ∗ ((S + 3644#64) ↦₃₂ o)
 
+def KNoGen0 {V : KView} (wm : WMem V) (S B : BitVec 64) (x : KImg V) : SepProp :=
+  StoreCells2 B S x.img ∗ V.T.cells S x.tv ∗ V.envCells S B x.env ∗ ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) x.hs ∗ wm.rest0 S B x.kept
+
+def KSetE {V : KView} (wm : WMem V) (S B : BitVec 64) (x : KImg V) (g o e : BitVec 32) : SepProp :=
+  KNoGen0 wm S B x ∗ ((S + 4020#64) ↦₃₂ e) ∗ ((S + 3640#64) ↦₃₂ g) ∗ ((S + 3644#64) ↦₃₂ o)
+
 def rangeShF (f : RM Handle → RM Handle) (nd : Nat) : Contract (KArgs V ShA) where
-  pre a t := KSet wm a.S a.B a.x (wm.gen a.x.kept - 65536#32) 0#32 ∗ KnotWords a.S a.lim a.φ a.e ∗ a.a.xcells ∗
+  pre a t := KSetE wm a.S a.B a.x (wm.gen a.x.kept - 65536#32) 0#32 2#32 ∗ KnotWords a.S a.lim a.φ a.e ∗ a.a.xcells ∗
     memRegion a.lo (t.regs.rsp.toBitVec.toNat - a.lo.toNat)
   args a t := t.regs.r14.toBitVec = a.S ∧ t.regs.r15.toBitVec = a.B ∧ RangeA.regs a.σ a.a.toRangeA t ∧ KRep V a.fe a.x a.σ ∧ a.φ ≤ fuelTop ∧
     a.lo.toNat + cStackSlack ≤ a.lim.toNat ∧ a.lo.toNat + nd ≤ t.regs.rsp.toBitVec.toNat ∧ a.a.d = 0 ∧ wm.gen a.x.kept ≠ 0#32 ∧
@@ -95,16 +102,53 @@ theorem kcells_gen (wm : WMem V) (S B : BitVec 64) (x : KImg V) :
     KCells V S B x = (KNoGen wm S B x ∗ ((S + 3640#64) ↦₃₂ wm.gen x.kept) ∗ ((S + 3644#64) ↦₃₂ wm.old x.kept)) := by
   simp only [KCells, KNoGen, wm.cells, sepConj_assoc]
 
+omit [XHost] in
+theorem knogen_opener (wm : WMem V) (S B : BitVec 64) (x : KImg V) : KNoGen wm S B x = (memRegion (S + 4020#64) 4 ∗ KNoGen0 wm S B x) := by
+  unfold KNoGen KNoGen0
+  rw [wm.opener]; ac_rfl
+
+omit [XHost] in
+theorem kset_shut (wm : WMem V) (S B : BitVec 64) (x : KImg V) (g o e : BitVec 32) : KSetE wm S B x g o e ⊢ KSet wm S B x g o := by
+  unfold KSetE KSet
+  rw [knogen_opener, sepConj_left_comm, sepConj_assoc]
+  exact sepConj_mono_left (ConLecheX86.Hand.Kept.WkTab.word_bytes _ _)
+
+omit [XHost] in
+theorem kcells_opener (wm : WMem V) (S B : BitVec 64) (x : KImg V) :
+    KCells V S B x = (memRegion (S + 4020#64) 4 ∗ (KNoGen0 wm S B x ∗ ((S + 3640#64) ↦₃₂ wm.gen x.kept) ∗ ((S + 3644#64) ↦₃₂ wm.old x.kept))) := by
+  rw [kcells_gen wm, knogen_opener, sepConj_assoc]
+
+theorem wpS_word {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {a : BitVec 64} {F : SepProp}
+    (h : ∀ v : BitVec 32, wpS p Q E s (SepProp.Satisfies ((a ↦₃₂ v) ∗ F))) : wpS p Q E s (SepProp.Satisfies (memRegion a 4 ∗ F)) := fun m hm k hk => by
+  have h5 := SepProp.Satisfies.mono (sepConj_mono_left (ConLecheX86.Hand.Kept.WkTab.bytes_word a)) hm
+  rw [sepExists_sepConj] at h5
+  obtain ⟨hh, ⟨v, hv⟩, h2⟩ := h5
+  exact h v m ⟨hh, hv, h2⟩ k hk
+
+def KAtE (wm : WMem V) {β : Type} (y : KArgs V β) (x : KImg V) (g o e : BitVec 32) (φ : Nat) (xc : SepProp) (r : BitVec 64) (F : SepProp) : SepProp :=
+  KSetE wm y.S y.B x g o e ∗ KnotWords y.S y.lim φ y.e ∗ xc ∗ memRegion y.lo (r.toNat - y.lo.toNat) ∗ F
+
 /-- The memory of a call with `g` and `o` in the two words of the numbers. -/
 def KAtS (wm : WMem V) {β : Type} (y : KArgs V β) (x : KImg V) (g o : BitVec 32) (φ : Nat) (xc : SepProp) (r : BitVec 64) (F : SepProp) : SepProp :=
   KSet wm y.S y.B x g o ∗ KnotWords y.S y.lim φ y.e ∗ xc ∗ memRegion y.lo (r.toNat - y.lo.toNat) ∗ F
+
+def KAtG (wm : WMem V) {β : Type} (y : KArgs V β) (x : KImg V) (g o : BitVec 32) (φ : Nat) (xc : SepProp) (r : BitVec 64) (F : SepProp) : SepProp :=
+  (KNoGen0 wm y.S y.B x ∗ ((y.S + 3640#64) ↦₃₂ g) ∗ ((y.S + 3644#64) ↦₃₂ o)) ∗ KnotWords y.S y.lim φ y.e ∗ xc ∗ memRegion y.lo (r.toNat - y.lo.toNat) ∗ F
+
+omit [XHost] in
+theorem kAtS_opener (wm : WMem V) {β : Type} (y : KArgs V β) (x : KImg V) (g o : BitVec 32) (φ : Nat) (xc : SepProp) (r : BitVec 64) (F : SepProp) :
+    KAtS wm y x g o φ xc r F = (memRegion (y.S + 4020#64) 4 ∗ KAtG wm y x g o φ xc r F) := by
+  unfold KAtS KAtG KSet
+  rw [knogen_opener]
+  generalize KNoGen0 wm y.S y.B x = K
+  ac_rfl
 
 /-- **The call rule of the shared walk.** -/
 theorem wpS_callSh {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop}
     {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {f : Int64} {nd : Nat} {fm : RM Handle → RM Handle}
     (htgt : ∀ mm, SepProp.Satisfies P mm → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := mm } pr f.toBitVec)
     (hc : (rangeShF V wm fm nd).Meets 0 f) (y : KArgs V ShA)
-    (hmem : P ⊢ KAtS wm y y.x (wm.gen y.x.kept - 65536#32) 0#32 y.φ (y.a.xcells) s.regs.rsp.toBitVec F)
+    (hmem : P ⊢ KAtE wm y y.x (wm.gen y.x.kept - 65536#32) 0#32 2#32 y.φ (y.a.xcells) s.regs.rsp.toBitVec F)
     (hargs : (rangeShF V wm fm nd).args y (callEntry s 0).noMem) (hacc : (rangeShF V wm fm nd).acc y (callEntry s 0).noMem)
     (hroom : y.lo.toNat + 8 ≤ s.regs.rsp.toBitVec.toNat) (hal : s.regs.rsp.toBitVec.toNat % 16 = 0) (hdf : s.df = false)
     (hret : ∀ (s' : MachineData) (v : Handle) (σ' : RState) (x' : KImg V) (g : BitVec 32) (φ' : Nat),
@@ -125,9 +169,9 @@ theorem wpS_callSh {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : Machin
   refine wpS_callR' htgt hc (x := y) (F := F) (D := 8) (by lia) (by decide) ?_ hal hdf hargs ?_ ?_ hacc ?_
   · refine SepProp.entails_trans hmem ?_
     show _ ⊢ memRegion (s.regs.rsp.toBitVec - BitVec.ofNat 64 8) 8 ∗
-      ((KSet wm y.S y.B y.x (wm.gen y.x.kept - 65536#32) 0#32 ∗ KnotWords y.S y.lim y.φ y.e ∗
+      ((KSetE wm y.S y.B y.x (wm.gen y.x.kept - 65536#32) 0#32 2#32 ∗ KnotWords y.S y.lim y.φ y.e ∗
         y.a.xcells ∗ memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat)) ∗ F)
-    simp only [KAtS]
+    simp only [KAtE]
     rw [hsplit]
     xent
   · intro s' _ mm hmm

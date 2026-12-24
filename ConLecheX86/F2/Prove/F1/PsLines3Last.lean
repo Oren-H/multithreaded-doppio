@@ -20,6 +20,9 @@ import ConLecheX86.F2.Prove.F1.PsLines4Short
 import ConLecheX86.F2.Prove.F1.PsLines5End
 import ConLecheX86.F2.Prove.F1.PsLines3In
 import ConLecheX86.F2.Prove.F1.PsLines6Exit
+import ConLecheX86.F2.Prove.F1.PsLines3Look
+import ConLecheX86.F2.Prove.F1.PsLines3Short7
+import ConLecheX86.F2.Prove.F1.PsLines4Prev
 
 open Kraken.X64
 
@@ -45,19 +48,19 @@ theorem runs_below [XHost] {ι : Type} (C : Cuts ι) {post : MachineState → Pr
   · exact Or.inr ⟨j, ha, ⟨⟨hP.1, Nat.le_of_lt (Nat.lt_of_lt_of_le hlt hp.2)⟩, hP.2⟩, hlt⟩
 
 /-- A cut inside a line, of measure at most the loop's head or wrap at line `j1`: the line is not before `j1`. -/
-theorem line_ge {n j j1 b c : Nat} (hb : b ≤ 22) (hj : j < n) (h : (2 ^ 33 + 40) * (n - j) + c ≤ (2 ^ 33 + 40) * (n - j1) + b) : j1 ≤ j := by lia
+theorem line_ge {n j j1 b c : Nat} (hb : b ≤ 24) (hj : j < n) (h : (2 ^ 33 + 40) * (n - j) + c ≤ (2 ^ 33 + 40) * (n - j1) + b) : j1 ≤ j := by lia
 
-variable {V : Tables2} {W : RestView} [XHost]
+variable {V : Tables2} {W : RestView} [XHost] [LinesMore]
 
 section
 variable {LG : LGT} {room : Room} {dc : Nat} {x : LsArgs V (withTab W)} {R : SepProp} {ra : Int64}
   {t : MachineData} {T : MachineState → Prop} {j0 : Nat}
 
-/-- **The loop for six to eight digits**: from every cut of measure at most `b` over line `j1` every run reaches `T`; `b` = 20 for the head, 22 for the wrap. -/
+/-- **The loop for six to eight digits**: from every cut of measure at most `b` over line `j1` every run reaches `T`; `b` = 22 for the head, 24 for the wrap. -/
 theorem x_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : TablesKeep2 V)
     (hLP : WrOK (t.regs.r14.toBitVec + 2425088#64) 152) (hKt : WrOK (t.regs.r14.toBitVec + 2425240#64) 208)
-    (hO : Outs LG room dc x ra t T j0 (LpInv t.regs.r14.toBitVec ∗ (KtCells t.regs.r14.toBitVec ∗ R))) (n : Nat) (h6 : 6 ≤ n) (h8 : n ≤ 8) (j1 b : Nat) (hj0 : j0 ≤ j1) (hb : b ≤ 22)
-    (hjb : j0 < j1 ∨ b ≤ 20) (hN : ∀ j, j1 < j → j < x.ls.length → NextX LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T n)
+    (hO : Outs LG room dc x ra t T j0 (LpInv t.regs.r14.toBitVec ∗ (KtCells t.regs.r14.toBitVec ∗ R))) (n : Nat) (h6 : 6 ≤ n) (h8 : n ≤ 8) (j1 b : Nat) (hj0 : j0 ≤ j1) (hb : b ≤ 24)
+    (hjb : j0 < j1 ∨ b ≤ 22) (hN : ∀ j, j1 < j → j < x.ls.length → NextX LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T n)
     (i : XCut V W) (s : MachineData) (hP : (xcuts LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t n).P i s)
     (hle : (xcuts LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t n).meas i s ≤ (2 ^ 33 + 40) * (x.ls.length - j1) + b) :
     Runs ((xcuts LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t n).addr i) s T := by
@@ -69,6 +72,13 @@ theorem x_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : TablesK
   | on j p q g c0 t0 => exact x_on hk LG room dc x _ ra t n h6 h8 hLP j p q g c0 t0 s hp
   | arg j p q g c0 t0 => exact x_arg hk LG room dc x _ ra t n h6 h8 hLP j p q g c0 t0 s hp
   | tab j p q g c0 t0 => exact x_tab hk LG room dc x _ ra t n h6 h8 hLP j p q g c0 t0 s hp
+  | digs j p q g c0 t0 => exact x_digs LG room dc x _ ra t n h6 h8 hLP j p q g c0 t0 s hp
+  | tabin j p q g c0 t0 d i => exact x_tabin hk LG room dc x _ ra t n h6 h8 hLP j p q g c0 t0 d i s hp
+  | prev j p q g c0 t0 P a => exact x_prev LG hLG room dc hV x _ ra t n h6 h8 hLP j p q g c0 t0 P a s hp
+  | look j p q g c0 t0 a f =>
+    have hj := (LpLine.next hp.1).1
+    exact x_look hk LG hLG room dc hV x _ ra t n h6 h8 hrd j p q g c0 t0 a f
+      (fun p' q' => hO.step (j + 1) p' q' (Nat.lt_succ_of_le (Nat.le_trans hj0 (hge (Nat.lt_of_succ_lt hj) hle))) (Nat.le_of_lt hj)) s hp
   | fnum2 j p q g c0 t0 P a => exact x_fnum2 hk LG room dc x _ ra t n h6 h8 hLP j p q g c0 t0 P a s hp
   | ie1 j p q g c0 t0 P a f => exact x_ie1 hk LG room dc x _ ra t n h6 h8 hLP j p q g c0 t0 P a f s hp
   | ie2 j p q g c0 t0 P a f => exact x_ie2 hk LG room dc x _ ra t n h6 h8 hLP j p q g c0 t0 P a f s hp
@@ -87,7 +97,7 @@ theorem x_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : TablesK
     have h1 : j0 < j := by
       rcases hjb with h | h
       · exact Nat.lt_of_lt_of_le h (hge hj hle)
-      · have h2 : (2 ^ 33 + 40) * (x.ls.length - j) + 21 ≤ (2 ^ 33 + 40) * (x.ls.length - j1) + b := hle
+      · have h2 : (2 ^ 33 + 40) * (x.ls.length - j) + 23 ≤ (2 ^ 33 + 40) * (x.ls.length - j1) + b := hle
         lia
     exact x_carry hk LG room dc x _ ra t n h6 h8 j p q g c0 t0 (hO.carry j p q h1 hj) s hp
   | noroom j p q g => exact x_noroom hk LG room dc x _ ra t n h6 h8 j p q g (hO.on j p q (Nat.le_trans hj0 (hge hp.2.1 hle)) hp.2.1) s hp
@@ -112,7 +122,7 @@ theorem x_head_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : Ta
     (hN : ∀ j, j1 < j → j < x.ls.length → NextX LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T n) :
     LpH LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j1 T kApp0 "ps_lines__x_on" n (BitVec.ofInt 32 ((n : Int) - 8)) (tailW n) := by
   intro p q g c0 t0 s hS hm
-  refine x_runs hk hLG hV hLP hKt hO n h6 h8 j1 20 hj0 (by decide) (Or.inr (Nat.le_refl _)) hN (.on j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.le_refl _)
+  refine x_runs hk hLG hV hLP hKt hO n h6 h8 j1 22 hj0 (by decide) (Or.inr (Nat.le_refl _)) hN (.on j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.le_refl _)
   · exact hS
   · exact hm
 
@@ -123,7 +133,7 @@ theorem x_wrap_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : Ta
     (hN : ∀ j, j1 < j → j < x.ls.length → NextX LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T n) :
     LpWrapH LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j1 T kApp0 "ps_lines__x_wrap" n (BitVec.ofInt 32 ((n : Int) - 8)) (tailW n) := by
   intro p q g c0 t0 s hS hm
-  refine x_runs hk hLG hV hLP hKt hO n h6 h8 j1 22 (Nat.le_of_lt hj0) (Nat.le_refl _) (Or.inl hj0) hN (.wrap j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.le_refl _)
+  refine x_runs hk hLG hV hLP hKt hO n h6 h8 j1 24 (Nat.le_of_lt hj0) (Nat.le_refl _) (Or.inl hj0) hN (.wrap j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.le_refl _)
   · exact hS
   · exact hm
 
@@ -134,15 +144,15 @@ theorem x_carry_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : T
     (hN : ∀ j, j1 < j → j < x.ls.length → NextX LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T n) :
     LpCarH LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j1 T "ps_lines__x_carry" n (BitVec.ofInt 32 ((n : Int) - 8)) (tailW n) := by
   intro p q g c0 t0 s hS hm
-  refine x_runs hk hLG hV hLP hKt hO n h6 h8 j1 22 (Nat.le_of_lt hj0) (Nat.le_refl _) (Or.inl hj0) hN (.carry j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.add_le_add_left (by decide) _)
+  refine x_runs hk hLG hV hLP hKt hO n h6 h8 j1 24 (Nat.le_of_lt hj0) (Nat.le_refl _) (Or.inl hj0) hN (.carry j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.add_le_add_left (by decide) _)
   · exact hS
   · exact hm
 
-/-- **The loop for nine digits**: from every cut of measure at most `b` over line `j1` every run reaches `T`; `b` = 20 for the head, 22 for the wrap. -/
+/-- **The loop for nine digits**: from every cut of measure at most `b` over line `j1` every run reaches `T`; `b` = 22 for the head, 24 for the wrap. -/
 theorem z_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : TablesKeep2 V)
     (hLP : WrOK (t.regs.r14.toBitVec + 2425088#64) 152) (hKt : WrOK (t.regs.r14.toBitVec + 2425240#64) 208)
-    (hO : Outs LG room dc x ra t T j0 (LpInv t.regs.r14.toBitVec ∗ (KtCells t.regs.r14.toBitVec ∗ R))) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v) (j1 b : Nat) (hj0 : j0 ≤ j1) (hb : b ≤ 22)
-    (hjb : j0 < j1 ∨ b ≤ 20) (hN : ∀ j, j1 < j → j < x.ls.length → NextZ LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T w v)
+    (hO : Outs LG room dc x ra t T j0 (LpInv t.regs.r14.toBitVec ∗ (KtCells t.regs.r14.toBitVec ∗ R))) (w : BitVec 32) (v : BitVec 64) (hwv : LpSet w v) (j1 b : Nat) (hj0 : j0 ≤ j1) (hb : b ≤ 24)
+    (hjb : j0 < j1 ∨ b ≤ 22) (hN : ∀ j, j1 < j → j < x.ls.length → NextZ LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T w v)
     (i : ZCut V W) (s : MachineData) (hP : (zcuts LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t w v).P i s)
     (hle : (zcuts LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t w v).meas i s ≤ (2 ^ 33 + 40) * (x.ls.length - j1) + b) :
     Runs ((zcuts LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t w v).addr i) s T := by
@@ -154,6 +164,13 @@ theorem z_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : TablesK
   | on j p q g c0 t0 => exact z_on hk LG room dc x _ ra t w v hLP j p q g c0 t0 s hp
   | arg j p q g c0 t0 => exact z_arg hk LG room dc x _ ra t w v hLP j p q g c0 t0 s hp
   | tab j p q g c0 t0 => exact z_tab hk LG room dc x _ ra t w v hLP j p q g c0 t0 s hp
+  | digs j p q g c0 t0 => exact z_digs LG room dc x _ ra t w v hLP j p q g c0 t0 s hp
+  | tabin j p q g c0 t0 d i => exact z_tabin hk LG room dc x _ ra t w v hLP j p q g c0 t0 d i s hp
+  | prev j p q g c0 t0 P a => exact z_prev LG hLG room dc hV x _ ra t w v hLP j p q g c0 t0 P a s hp
+  | look j p q g c0 t0 a f =>
+    have hj := (LpLine.next hp.1).1
+    exact z_look hk LG hLG room dc hV x _ ra t w v hwv hrd j p q g c0 t0 a f
+      (fun p' q' => hO.step (j + 1) p' q' (Nat.lt_succ_of_le (Nat.le_trans hj0 (hge (Nat.lt_of_succ_lt hj) hle))) (Nat.le_of_lt hj)) s hp
   | fnum2 j p q g c0 t0 P a => exact z_fnum2 hk LG room dc x _ ra t w v hLP j p q g c0 t0 P a s hp
   | ie1 j p q g c0 t0 P a f => exact z_ie1 hk LG room dc x _ ra t w v hLP j p q g c0 t0 P a f s hp
   | ie2 j p q g c0 t0 P a f => exact z_ie2 hk LG room dc x _ ra t w v hLP j p q g c0 t0 P a f s hp
@@ -172,7 +189,7 @@ theorem z_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : TablesK
     have h1 : j0 < j := by
       rcases hjb with h | h
       · exact Nat.lt_of_lt_of_le h (hge hj hle)
-      · have h2 : (2 ^ 33 + 40) * (x.ls.length - j) + 21 ≤ (2 ^ 33 + 40) * (x.ls.length - j1) + b := hle
+      · have h2 : (2 ^ 33 + 40) * (x.ls.length - j) + 23 ≤ (2 ^ 33 + 40) * (x.ls.length - j1) + b := hle
         lia
     exact z_carry hk LG room dc x _ ra t w v hwv j p q g c0 t0 (hO.carry j p q h1 hj) s hp
   | noroom j p q g => exact z_noroom hk LG room dc x _ ra t w v hwv j p q g (hO.on j p q (Nat.le_trans hj0 (hge hp.2.1 hle)) hp.2.1) s hp
@@ -197,7 +214,7 @@ theorem z_head_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : Ta
     (hN : ∀ j, j1 < j → j < x.ls.length → NextZ LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T w v) :
     LpH LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j1 T kApp0 "ps_lines__z_on" 9 w v := by
   intro p q g c0 t0 s hS hm
-  refine z_runs hk hLG hV hLP hKt hO w v hwv j1 20 hj0 (by decide) (Or.inr (Nat.le_refl _)) hN (.on j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.le_refl _)
+  refine z_runs hk hLG hV hLP hKt hO w v hwv j1 22 hj0 (by decide) (Or.inr (Nat.le_refl _)) hN (.on j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.le_refl _)
   · exact hS
   · exact hm
 
@@ -208,7 +225,7 @@ theorem z_wrap_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : Ta
     (hN : ∀ j, j1 < j → j < x.ls.length → NextZ LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T w v) :
     LpWrapH LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j1 T kApp0 "ps_lines__z_wrap" 9 w v := by
   intro p q g c0 t0 s hS hm
-  refine z_runs hk hLG hV hLP hKt hO w v hwv j1 22 (Nat.le_of_lt hj0) (Nat.le_refl _) (Or.inl hj0) hN (.wrap j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.le_refl _)
+  refine z_runs hk hLG hV hLP hKt hO w v hwv j1 24 (Nat.le_of_lt hj0) (Nat.le_refl _) (Or.inl hj0) hN (.wrap j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.le_refl _)
   · exact hS
   · exact hm
 
@@ -219,7 +236,7 @@ theorem z_carry_runs {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : T
     (hN : ∀ j, j1 < j → j < x.ls.length → NextZ LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j T w v) :
     LpCarH LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j1 T "ps_lines__z_carry" 9 w v := by
   intro p q g c0 t0 s hS hm
-  refine z_runs hk hLG hV hLP hKt hO w v hwv j1 22 (Nat.le_of_lt hj0) (Nat.le_refl _) (Or.inl hj0) hN (.carry j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.add_le_add_left (by decide) _)
+  refine z_runs hk hLG hV hLP hKt hO w v hwv j1 24 (Nat.le_of_lt hj0) (Nat.le_refl _) (Or.inl hj0) hN (.carry j1 p q g c0 t0) s ⟨?_, ?_⟩ (Nat.add_le_add_left (by decide) _)
   · exact hS
   · exact hm
 

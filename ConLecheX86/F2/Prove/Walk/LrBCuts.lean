@@ -39,7 +39,7 @@ noncomputable def cuts (V : Tables2) (Λ : LvSide) (dd : Nat) (x : LrArgs V Λ) 
     | .kw .u .. => "inst_lr_go_b__uw" | .kw .v .. => "inst_lr_go_b__vw" | .kw .w .. => "inst_lr_go_b__ww" | .kw .x .. => "inst_lr_go_b__xw"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧
-        s.regs.rdi = t.regs.rdi
+        s.regs.rdi = t.regs.rdi ∧ x.pl = Wn.Place.own (slotN (keyL x t))
     | .miss => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧
         s.regs.rdi = t.regs.rdi ∧ s.regs.rdx.toBitVec = keyL x t ∧ s.regs.rcx.toBitVec = slotL x t
     | .kn σ κ c => fun s => InL x t s σ.depth κ.rb κ.d ∧ s.regs.rdi.toBitVec.toNat = κ.c ∧ Done x t c.st κ σ ∧
@@ -89,9 +89,8 @@ noncomputable def cuts (V : Tables2) (Λ : LvSide) (dd : Nat) (x : LrArgs V Λ) 
     | .kn .x .. | .kl .x .. => fun _ => 20 | .kw .x .. => fun _ => 19
     | .out .. => fun _ => 1
 
-/-- The contract's outcome: `inst_lr_go`'s. -/
 abbrev PostL (V : Tables2) (Λ : LvSide) (dm dd : Nat) (x : LrArgs V Λ) (R : SepProp) (ra : Int64) (t : MachineData) :
     MachineState → Prop :=
-  (lrGoC V Λ dm dd).Outcome dd x R ra t
+  Lr.PostL V Λ dm dd x R ra t
 
 end ConLecheX86.F2.Prove.Walk.Lr.B

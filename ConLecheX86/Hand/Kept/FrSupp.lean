@@ -214,18 +214,22 @@ theorem xs_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f :
     exact hx
   · exact ConLecheX86.F2.Walk.Support.supp_memRegion f.top _ hXS
 
-/-- **The open context's cells lie in its state words, its table's place and the largest places' table.** -/
 theorem ctx_cells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : FrCtx.Img) (hl : f.ws.length = 262144) (hls : f.sers.length = 65536) (hlt : f.tab.length = 131072)
+    (hlf : f.fv.length = 1024)
     (hCT : ∀ x b, (x - (S + 3672#64)).toNat < 8 → Q x (.rw b))
     (hCL : ∀ x b, (x - (S + 3680#64)).toNat < 8 → Q x (.rw b))
     (hCF : ∀ x b, (x - (S + 3656#64)).toNat < 8 → Q x (.rw b))
     (hCN : ∀ x b, (x - (S + 3664#64)).toNat < 8 → Q x (.rw b))
     (hCS : ∀ x b, (x - (S + 3712#64)).toNat < 8 → Q x (.rw b))
+    (hCD : ∀ x b, (x - (S + 4000#64)).toNat < 8 → Q x (.rw b))
+    (hCM : ∀ x b, (x - (S + 3976#64)).toNat < 8 → Q x (.rw b))
     (hCP : ∀ x b, (x - (S + BitVec.ofNat 64 54525952)).toNat < 1572864 → Q x (.rw b))
+    (hCV : ∀ x b, (x - (S + 2637824#64)).toNat < 4096 → Q x (.rw b))
     (hCW : ∀ x b, (x - (S + 277872640#64)).toNat < 1048576 → Q x (.rw b)) : Supp Q (FrCtx.cells S f) := by
-  unfold FrCtx.cells FrCtx.tabCells FrCtx.placeCells FrCtx.scr ConLecheX86.F2.Prove.Ctx.PlaceCells
-  refine supp_sepConj (supp_word64 _ _ hCT) (supp_sepConj ?_ (supp_sepConj (supp_words32 _ _ (by lia) fun x b hx => hCW x b (by lia))
-    (supp_sepConj (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj (supp_word64 _ _ hCN) (supp_sepConj ?_ ?_)))) (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ hCS))))
+  unfold FrCtx.cells FrCtx.tabCells FrCtx.placeCells FrCtx.scr ConLecheX86.F2.Prove.Ctx.PlaceCells ConLecheX86.F2.Prove.Ctx.placeDeep ConLecheX86.F2.Prove.Ctx.placeSpent ConLecheX86.F2.Prove.Ctx.FvCells
+  refine supp_sepConj (supp_word64 _ _ hCT) (supp_sepConj (supp_sepConj ?_ (supp_sepConj (supp_words32 _ _ (by lia) fun x b hx => hCW x b (by lia))
+    (supp_sepConj (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj (supp_word64 _ _ hCN) (supp_sepConj ?_ (supp_sepConj ?_ (supp_sepConj (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ hCD) (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ hCM))))))) (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ hCS))))
+    (supp_words32 _ _ (by lia) fun x b hx => hCV x b (by lia)))
   · rw [pointsTo32_eq]
     exact supp_bytes _ _ fun x b hx => hCL x b (Nat.lt_of_lt_of_le (by simpa using hx) (by decide : 4 ≤ 8))
   · rw [pointsTo32_eq]
@@ -319,13 +323,16 @@ theorem frCells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : 
     (hXC : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_LVCNT)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_LVCNT_BYTES → Q x (.rw b))
     (hXM : ∀ x b, (x - (S + BitVec.ofNat 64 ConLecheX86.Hand.Prove.F0.CellsLayout.W_FMASK)).toNat < ConLecheX86.Hand.Prove.F0.CellsLayout.C_FMASK_BYTES → Q x (.rw b))
     (hXW : ∀ o ∈ HmW.offs, ∀ x b, (x - (S + BitVec.ofNat 64 o)).toNat < 8 → Q x (.rw b))
-    (hl7 : f.ctx.ws.length = 262144) (hl7s : f.ctx.sers.length = 65536) (hl7t : f.ctx.tab.length = 131072)
+    (hl7 : f.ctx.ws.length = 262144) (hl7s : f.ctx.sers.length = 65536) (hl7t : f.ctx.tab.length = 131072) (hl7f : f.ctx.fv.length = 1024)
     (hCT : ∀ x b, (x - (S + 3672#64)).toNat < 8 → Q x (.rw b))
     (hCL : ∀ x b, (x - (S + 3680#64)).toNat < 8 → Q x (.rw b))
     (hCF : ∀ x b, (x - (S + 3656#64)).toNat < 8 → Q x (.rw b))
     (hCN : ∀ x b, (x - (S + 3664#64)).toNat < 8 → Q x (.rw b))
     (hCS : ∀ x b, (x - (S + 3712#64)).toNat < 8 → Q x (.rw b))
+    (hCD : ∀ x b, (x - (S + 4000#64)).toNat < 8 → Q x (.rw b))
+    (hCM : ∀ x b, (x - (S + 3976#64)).toNat < 8 → Q x (.rw b))
     (hCP : ∀ x b, (x - (S + BitVec.ofNat 64 54525952)).toNat < 1572864 → Q x (.rw b))
+    (hCV : ∀ x b, (x - (S + 2637824#64)).toNat < 4096 → Q x (.rw b))
     (hl8 : f.ask.ws.length = FrAsk.ASK_WORDS)
     (hAB : ∀ x b, (x - (S + 3688#64)).toNat < 8 → Q x (.rw b))
     (hAT : ∀ x b, (x - f.ask.base).toNat < 33554432 → Q x (.rw b))
@@ -346,7 +353,7 @@ theorem frCells_supp {Q : BitVec 64 → HeapCell → Prop} (S : BitVec 64) (f : 
       (supp_sepConj (wsc_cells_supp S f.wsc hl2 hWSC)
         (supp_sepConj (llq_cells_supp S f.llq hl3 hLLQ) (supp_sepConj (pwm_cells_supp S f.pwm hl4 hPB hPC hPT)
           (supp_sepConj (xs_cells_supp S f.xs hl5 hl6 hXT hXL hXS hXC hXM hXW)
-            (supp_sepConj (ctx_cells_supp S f.ctx hl7 hl7s hl7t hCT hCL hCF hCN hCS hCP fun x b hx => hIN x b ?_) (supp_sepConj (ask_cells_supp S f.ask hl8 hl9 hl10 hRK hHT hAB hAT)
+            (supp_sepConj (ctx_cells_supp S f.ctx hl7 hl7s hl7t hl7f hCT hCL hCF hCN hCS hCD hCM hCP hCV fun x b hx => hIN x b ?_) (supp_sepConj (ask_cells_supp S f.ask hl8 hl9 hl10 hRK hHT hAB hAT)
               (supp_sepConj (home_cells_supp S f.home hl11 hHN hHB hHA) (supp_sepConj (later_cells_supp S f.later hl12 hLT) (len_cell_supp S f.len hLN))))))))))
   · have e : FrLpu.dictOff = FR_BASE := rfl
     rw [e] at hx
@@ -388,7 +395,10 @@ theorem frCells_supp_entry {Q : BitVec 64 → HeapCell → Prop} (S pb xb xl ab 
     (hCF : ∀ x b, (x - (S + 3656#64)).toNat < 8 → Q x (.rw b))
     (hCN : ∀ x b, (x - (S + 3664#64)).toNat < 8 → Q x (.rw b))
     (hCS : ∀ x b, (x - (S + 3712#64)).toNat < 8 → Q x (.rw b))
+    (hCD : ∀ x b, (x - (S + 4000#64)).toNat < 8 → Q x (.rw b))
+    (hCM : ∀ x b, (x - (S + 3976#64)).toNat < 8 → Q x (.rw b))
     (hCP : ∀ x b, (x - (S + BitVec.ofNat 64 54525952)).toNat < 1572864 → Q x (.rw b))
+    (hCV : ∀ x b, (x - (S + 2637824#64)).toNat < 4096 → Q x (.rw b))
     (hAB : ∀ x b, (x - (S + 3688#64)).toNat < 8 → Q x (.rw b))
     (hAT : ∀ x b, (x - ab).toNat < 33554432 → Q x (.rw b))
     (hRK : ∀ x b, (x - (S + BitVec.ofNat 64 FrRk.W_RK)).toNat < 1048576 → Q x (.rw b))
@@ -409,7 +419,8 @@ theorem frCells_supp_entry {Q : BitVec 64 → HeapCell → Prop} (S pb xb xl ab 
     (by simp only [frEntry, FrPwm.entry, List.length_replicate]) hPB hPC hPT
     (by simp only [frEntry, FrXs.entry, List.length_replicate])
     (by simp only [frEntry, FrXs.entry, List.length_replicate]) hXT hXL hXS hXC hXM hXW FrCtx.entry_len
-    (by simp only [frEntry, FrCtx.entry, List.length_replicate]) (by simp only [frEntry, FrCtx.entry, List.length_replicate]) hCT hCL hCF hCN hCS hCP
+    (by simp only [frEntry, FrCtx.entry, List.length_replicate]) (by simp only [frEntry, FrCtx.entry, List.length_replicate])
+    (by simp only [frEntry, FrCtx.entry, List.length_replicate]) hCT hCL hCF hCN hCS hCD hCM hCP hCV
     (by simp only [frEntry, FrAsk.entry, List.length_replicate]) hAB hAT (by simp only [frEntry, FrAsk.entry, List.length_replicate]) hRK
     (by simp only [frEntry, FrAsk.entry, List.length_replicate]) hHT
     (by simp only [frEntry, FrHome.entry, List.length_replicate]) hHN hHB hHA (by simp only [frEntry, FrLater.entry, List.length_replicate]) hLT hLN

@@ -13,15 +13,15 @@ open ConLecheX86.Prove.Walk ConLecheX86.Prove.F5.InstLift ConLecheX86.Prove.F5.I
 
 variable [XHost]
 
-seal eKey eSlot eIx in
+seal eKey in
 set_option maxHeartbeats 4000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go_e k) (V : Tables2) (mk dd : Nat)
-    (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V mk dd x R ra t).Region ((instLiftGoEC V mk dd).Outcome dd x R ra t) .miss := by
+    (x : GoArgs V) (pl : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) :
+    (cuts V mk dd x pl R ra t).Region (OutE V mk dd x R ra t) .miss := by
   xenter hk
   obtain ⟨⟨hrsp, hdi, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hC, hdx, hcx, v, hv, hn1⟩ := hpre
   obtain ⟨hal, hargs, hacc0, hstk, hdd⟩ := id hC
-  obtain ⟨hok, hvok, hrdi, hdec, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr⟩ := id hargs
+  obtain ⟨hok, hvok, hrdi, hdec, hcut, htop, hcs, hwl, hwb, hmo, hsl, hlim48, hlimr, -⟩ := id hargs
   obtain ⟨hacc, hvacc, hwacc, hracc⟩ := id hacc0
   have ht : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec := by rw [hrsp]
   have hsp0 : s.regs.rsp.toBitVec - 40#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 40 := by rw [hrsp]

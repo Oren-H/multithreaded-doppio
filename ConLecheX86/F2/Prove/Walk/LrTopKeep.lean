@@ -192,9 +192,10 @@ def pcuts (K : KeepSide V fe) (N : NumSide V V0) (dd : Nat) (x : TopArgs V) (R :
     | .pin kp pooled pa => fun s => InF t s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rsi = t.regs.rsi ∧ s.regs.r10.toBitVec.toNat = x.ks.length ∧
         s.regs.r11.toBitVec = lvAt x t ∧ s.regs.rbx.toBitVec = (pinP x t pooled pa).w0 ∧ PinOK (pinP x t pooled pa) x.lxws ∧
         kp.OK K t.regs.rdi.toBitVec.toNat x.vs x.L
-    | .gen kp pooled pa c => fun s => InF t s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rbp.toBitVec = 0#64 ∧ s.regs.r12.toBitVec = fp t ∧
+    | .gen kp pooled pa c => fun s => InF t s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rbp.toBitVec = 0#64 ∧ s.regs.r12.toBitVec = fp t ∧ s.regs.rbx.toBitVec = (pinP x t pooled pa).w0 ∧
         PinOK (pinP x t pooled pa) x.lxws ∧ kp.OK K t.regs.rdi.toBitVec.toNat x.vs x.L ∧ NumOK c ∧ 1 ≤ c.num ∧
-        c.old < c.num ∧ ∀ (r : Rest) (B : Nat), NInvQ r x.args x.vs.length B x.st c.num c.wn
+        c.old < c.num ∧ ∀ (r : Rest) (B : Nat), NInvQ r x.args x.vs.length B x.st c.num c.wn ∧
+          ConLecheX86.F2.Prove.Walk.Wn.WkInv r x.args x.vs.length B x.st c.num c.wk
   mem
     | .pin kp _ _ => fun _ => Satisfies (pinMem K dd x R ra t kp)
     | .gen kp pooled pa c => fun _ => Satisfies (genMem K N dd x R ra t kp pooled pa c)

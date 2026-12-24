@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.StreamKCheck
 import ConLecheX86.F2.Prove.F11.StreamRulesCheck
 import ConLecheX86.F2.Compose.Closed.PartRecK
@@ -17,7 +17,7 @@ namespace ConLecheX86.F2.Compose.Closed.StreamC3
 open ConLecheX86.Compose (HostOf)
 
 theorem ib_stream_rules_check_closed_c3 {ro : Program} : ∀ [XHost]
-    [HostOf ConLecheX86.Text.Version30.code ro]
+    [HostOf ConLecheX86.Text.Version37.code ro]
     (T : ConLecheX86.F2.Prove.F11.TierI) (nb na nd : Nat),
     (ConLecheX86.F2.Prove.F11.ruleBindsIC T nb).Meets 0 (Kraken.Labels.label! "ib_rule_binds") →
     (ConLecheX86.F2.Prove.F11.ruleAgreeIC T na).Meets 0 (Kraken.Labels.label! "ib_rule_agree") →
@@ -30,7 +30,7 @@ theorem ib_stream_rules_check_closed_c3 {ro : Program} : ∀ [XHost]
   exact ConLecheX86.F2.Prove.F11.StreamRulesCheck.ib_stream_rules_check_meets T hk nb na nd hB hA hnd
 
 theorem ib_stream_k_check_closed_c3_shapeV {ro : Program} : ∀ [XHost]
-    [HostOf ConLecheX86.Text.Version30.code ro],
+    [HostOf ConLecheX86.Text.Version37.code ro],
     (ConLecheX86.Prove.F11.StreamKCheck.kcC ConLecheX86.Prove.F11.shapeV).Meets 0
       (Kraken.Labels.label! "ib_stream_k_check") := by
   intro _ _

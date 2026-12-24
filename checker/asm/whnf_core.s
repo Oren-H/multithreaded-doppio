@@ -171,6 +171,12 @@ whnf_core__eproj_more:
     xorl %r12d, %r12d
     jmp whnf_core__loop
 whnf_core__slow_proj:
+    cmpb $0, 1240(%r14)
+    jne whnf_core__sp_frame
+    movl 20(%r15,%rdi,4), %eax
+    testl %eax, %eax
+    jne whnf_core__sp_kept
+whnf_core__sp_frame:
     cmpq 56(%r14), %rsp
     jb cl_exhausted
     pushq %rbx
@@ -185,7 +191,11 @@ whnf_core__slow_proj:
     movq %rsi, 8(%rbp)
     movl %edi, %ebx
     xorl %r12d, %r12d
+    cmpb $0, 1240(%r14)
+    je whnf_core__proj_kw_miss
     jmp whnf_core__proj
+whnf_core__sp_kept:
+    retq
 whnf_core__app_sl_one:
     addq $1, %rax
     jmp whnf_core__app_k
@@ -769,4 +779,13 @@ whnf_core__ef_b0:
     testq %rax, %rax
     je whnf_core__acc
     jmp whnf_core__ef_b_k
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
 .size whnf_core, .-whnf_core

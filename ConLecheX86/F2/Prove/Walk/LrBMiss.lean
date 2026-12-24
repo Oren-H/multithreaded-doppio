@@ -19,7 +19,7 @@ variable {V : Tables2} {Λ : LvSide} [XHost]
 
 set_option maxHeartbeats 16000000 in
 /-- **The memo asked in vain**: a node of height class below 15 goes over to `inst_lr_go_b` at its miss (`hb`); else **the stack guard, the registers pushed, an application's function.** -/
-theorem r_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat} (ih : LrBelow V Λ dm dd) (x : LrArgs V Λ)
+theorem r_miss {k : Nat} (hk : XInfixAt LrBCode.code_inst_lr_go_b k) {dm dd : Nat} (ih : LrSBelow V Λ dm dd) (x : LrArgs V Λ)
     (R : SepProp) (ra : Int64) (t : MachineData) (G : Given V Λ dm dd x t) :
     (cuts V Λ dd x R ra t).Region (PostL V Λ dm dd x R ra t) (.miss) := by
   xenter hk

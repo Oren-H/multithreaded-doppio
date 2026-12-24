@@ -255,7 +255,7 @@ def cuts (T : Tables2) (c : QArgs T DTArgs) (R : SepProp) (ra : Int64) (t : Mach
 
 theorem args_eq (T : Tables2) (c : QArgs T DTArgs) (t : MachineData) :
     (dmTpGuardC T).args c t = (t.regs.r14.toBitVec = c.x.S ∧ t.regs.r15.toBitVec = c.x.B ∧
-      (sigDT T).regs c.x c.a t ∧ QRep c.x ∧ c.x.lo.toNat + 64 ≤ t.regs.rsp.toBitVec.toNat) := rfl
+      (sigDT T).regs c.x c.a t ∧ QRep c.x ∧ c.x.lo.toNat + 96 ≤ t.regs.rsp.toBitVec.toNat) := rfl
 
 theorem acc_eq (T : Tables2) (c : QArgs T DTArgs) (t : MachineData) :
     (dmTpGuardC T).acc c t = (QAcc c.x ∧ (RdOK (c.a.A + 16#64) 8 ∧ RdOK (c.a.A + 96#64) (8 * c.a.ps.length)) ∧

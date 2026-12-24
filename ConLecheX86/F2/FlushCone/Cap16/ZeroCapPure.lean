@@ -41,7 +41,7 @@ theorem capPureM_after
     (h : M3Pure (theFlushCM M F11 Front Lw L DF) W RV (dataCM M F11 Front Lw L scan) promote S B s' g' w) :
     CapPureM M Lw (szOf M F11 Front Lw L S B d s' g' w)
       (gzOf M F11 Front Lw L S B d s' g' w gw aw).o.2 := by
-  obtain ⟨hcap, htie⟩ := h.2.2.2.2.2.2.2
+  obtain ⟨hcap, htie⟩ := h.2.2.2.2.2.2.1.2
   have hT := h.2.2.1
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hP, -, hlim, -⟩ := h.2.2.2.2.2.1
   obtain ⟨-, hg⟩ := Prod.mk.inj h.2.1

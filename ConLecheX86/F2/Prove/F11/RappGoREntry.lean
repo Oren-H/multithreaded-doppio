@@ -73,13 +73,13 @@ macro "xe_leaf" : tactic => `(tactic| (
     refine go_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
       (Nat.le_of_lt hd64) ?_
     refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
-      (SepProp.sepConj_mono_left (post_of x.st x.img x.vi x.ws
+      (SepProp.sepConj_mono_left (post_of x.st x.img x.vi x.nst
         ⟨by
           rw [rapp_leaf x.names x.us 0 x.n hv trivial]
           simp only [Option.some.injEq, Prod.mk.injEq, and_true, BitVec.toNat_setWidth]
           simp only [hOf]; rw [hdi, Nat.mod_eq_of_lt h32, Nat.mod_eq_of_lt (Nat.lt_trans h32 (by decide))],
-          hiok, hvok, hvacc, Grow2.refl _, hlen, hmemo, hst, fun k _ _ => LiveFrom.refl k x.gen x.ws⟩)))) ?_
-    simp only [PCells, StoreCells2, HotCells, WalkCells]
+          hiok, hvok, hvacc, Grow2.refl _, hmemo, rfl, hmk⟩)))) ?_
+    simp only [PCells, StoreCells2, HotCells, RCells]
     rw [← hsp, ← h14, ← h15, ← hbx]
     xsep hm))
 
@@ -92,7 +92,7 @@ macro "xe_const" c:ident u:ident : tactic => `(tactic| (
     xe_base
     xcut (.const $c $u)
     · exact ⟨⟨by rw [hsp]; simp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hBase⟩, hdi, hv⟩
-    · simp only [Mem0, GCells, PCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
+    · simp only [Mem0, GCells, PCells, StoreCells2, HotCells, RCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
       rw [← hsp, ← h14, ← h15, ← hbx]
       xsep hm))
 
@@ -105,16 +105,21 @@ macro "xe_memo" v:term : tactic => `(tactic| (
     xe_base
     xcut (.memo $v)
     · exact ⟨⟨by rw [hsp]; simp, ⟨hbx, hbp, h12, h13, h14, h15⟩, hdf, hkept, hBase⟩, hdi, hv, trivial, htag0⟩
-    · simp only [Mem0, GCells, PCells, StoreCells2, HotCells, WalkCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
+    · simp only [Mem0, GCells, PCells, StoreCells2, HotCells, RCells, ConLecheX86.F2.Prove.F11.Rapp.GoM.GS.ofA]
       rw [← hsp, ← h14, ← h15, ← hbx]
       xsep hm))
+
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells Place IsPlace wnWords oWn numW)
+open ConLecheX86.F2.Prove.Walk.Wn (keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (putK)
+open ConLecheX86.Hand.Kept.WkTab (WkAcc WkSt WkOK)
 
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
 theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code k) (V : Tables2) (dm dd : Nat) (x : PA V) (R : SepProp)
     (ra : Int64) (t : MachineData) :
-    (ConLecheX86.F2.Prove.F11.Rapp.GoM.cuts V dm dd x R ra t).Region ((rgoC V dm dd).Outcome dd x R ra t) .entry := by
+    (ConLecheX86.F2.Prove.F11.Rapp.GoM.cuts V dm dd x R ra t).Region (RappOut V dm dd x R ra t) .entry := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, hal, hargs, hacc0, hstk, hd64⟩ := hpre
   have hE : PEntry dm dd x t := hargs.1
@@ -122,8 +127,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
   have hhd : (x.st.decodeE (hOf t)).isSome := hargs.2.2
   have hacc : PAcc x t := hacc0
   have hstk' : StackOK dd t := hstk
-  obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hlen, hnw, hmemo, hst, hlim48, hres⟩ := id hE
-  obtain ⟨hwS, hvacc, hr56, hw532, hr928, hwA⟩ := id hacc
+  obtain ⟨hiok, hvok, hrbp, hr12, hus, hr13, hnl, hmemo, hmk, hpl, hlim48, hres⟩ := id hE
+  obtain ⟨hwS, hvacc, hr56, hwT, hwK⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   obtain ⟨hwS1, hwS2, hwS3, hwS4, hwS5⟩ := id (hwS : StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img)
   rw [← h14] at hwS1 hr56
@@ -142,7 +147,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RappsCode.code
     rw [e]; exact this
   have htag0 := htag
   rw [rgoC_pre]
-  simp only [PCells, StoreCells2, HotCells, WalkCells]
+  simp only [PCells, StoreCells2, HotCells, RCells]
   rw [← h14, ← h15, ← hbx]
   xnormt
   cases v with

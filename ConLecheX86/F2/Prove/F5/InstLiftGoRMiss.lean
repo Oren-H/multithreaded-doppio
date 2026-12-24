@@ -29,9 +29,9 @@ theorem ig_range {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {f : 
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go k) (V : Tables2) (mk dd : Nat) (x : GoArgs V)
+theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go k) (V : Tables2) (mk dd : Nat) (x : GoArgs V) (pl : BitVec 64)
     (R : SepProp) (ra : Int64) (t : MachineData) (cal : Callees V mk dd) :
-    (cuts V mk dd x R ra t).Region ((instLiftGoC V mk dd).Outcome dd x R ra t) .miss := by
+    (cuts V mk dd x pl R ra t).Region (OutW V mk dd x R ra t) .miss := by
   xenter hk
   obtain ⟨⟨hF, hdi, hsi, hbx, hbp, h12⟩, hdx, hcx, hrax, v, hv, hn1⟩ := hpre
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hc, hhd, hcut, hacc, hwA, hnw,
@@ -111,7 +111,8 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           simp only [cOf, decide_eq_false_iff_not, Nat.not_le]; exact hgt
         have h48 : 48 ≤ dd := by lia
         rw [ig_go_room _ h48 hd64]
-        xcallHe (cal.go h48) with x (frame := F)
+        refine wpS_callD ?htgt (cal.go h48) (x := x) (F := ?F) ?hd ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
+        case htgt => xtgt
         case F => exact ((s.regs.rsp.toBitVec - 40#64) ↦₆₄ s.regs.r12.toBitVec) ∗
           ((s.regs.rsp.toBitVec - 32#64) ↦₆₄ s.regs.rbp.toBitVec) ∗
           ((s.regs.rsp.toBitVec - 24#64) ↦₆₄ s.regs.rbx.toBitVec) ∗
@@ -125,7 +126,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           xent
         case hal => show (s.regs.rsp.toBitVec - 40#64).toNat % 16 = 0; rw [← ht]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
         case hdf => exact hdf
-        case hacc => exact ⟨hacc, by rw [h14]; exact hvacc, hwA, hracc⟩
+        case hacc => exact ⟨hacc, by rw [h14]; exact hvacc, ⟨hwA.1, by rw [h14]; exact hwA.2⟩, hracc⟩
         case hstk =>
           show StackAt (dd - 48) (s.regs.rsp.toBitVec - 40#64 - 8)
           rw [show s.regs.rsp.toBitVec - 40#64 - 8 = s.regs.rsp.toBitVec - 48#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
@@ -144,6 +145,10 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.cod
           exact Runs.done (Or.inl (il_go_end (GiveUpAt.trans (t := t) hends h14 h15 hkept)
             (ig_any_absorb (ig_any_absorb (ig_any_absorb (ig_any_absorb (ig_any_absorb (ig_any_absorb hm'))))))
             (SepProp.entails_refl _)))
+        case hway =>
+          intro m' ra' st hw
+          exact Runs.done (Or.inl (Or.inr (LiftOwn.up (ls := LS.ofArgs x) hw ⟨hiok, hvok, hvacc, Grow2.refl _, Ext.refl _, hwl, hmo, hsl, fun k _ _ _ => LiveFrom.refl k x.gen.walk x.ws⟩ h48 hd64 h14 h15 hkept (by show s.regs.rsp.toBitVec - 40#64 = _; rw [ht]) hfn (by show s.regs.rsi.toBitVec.toNat = _; rw [hsi]) (frame_top ht)
+            (fun _ hx2 _ e => back_app1 hv hiok.wf hx2 hcf e))))
         case hret =>
           intro s' _
           refine ig_wpS_openE fun st' => ig_wpS_openE fun img' => ig_wpS_openE fun vi' => ig_wpS_openE fun gen' =>

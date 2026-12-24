@@ -3,7 +3,6 @@ import ConLecheX86.F2.FlushCone.Cap16.TopEnvFrame
 import ConLecheX86.F2.FlushCone.Cap16.PromoteCode2
 import ConLecheX86.F2.FlushCone.Cap16.PartPromoteGo2
 import ConLecheX86.F2.Flush.PromoteStmt
-import ConLecheX86.F2.FlushCone.Cap16.PromoteMemoT
 import ConLecheX86.F2.Prove.Env.View
 import ConLecheX86.F2.Gen.OpenIf
 import ConLecheX86.Prove.Env.Frame
@@ -38,9 +37,9 @@ variable [XHost]
 
 /-! ## The labels, the stages and the measure -/
 
-/-- The label of each cut: the entry's is the end of the prologue. -/
+/-- The label of each cut. -/
 def Cut.lab2 : Cut → String
-  | .entry => "cap_promote__gen"
+  | .entry => "cap_promote"
   | .crec => "cap_promote__crec"
   | .value => "cap_promote__value"
   | .induct => "cap_promote__induct"
@@ -66,15 +65,20 @@ def Cut.meas {V : Tables2} (x : PromoArgs2 V) : Cut → MachineData → Nat
 
 /-! ## What the entry cut carries -/
 
-/-- The memory at the entry: the return cell, the frame the prologue pushed, the contract's cells at the entry
-images with the stack area below the frame, and the caller's frame. -/
+def SrcAt (V : Tables2) (x : PromoArgs2 V) : Prop :=
+  ∃ sc : Scr V, SrcIs V x.st x.sb sc ∧ sc.old = scrW x ∧ sc.cur x.vi = scrW x
+
+def EntRegs {V : Tables2} (x : PromoArgs2 V) (t s : MachineData) : Prop :=
+  s.regs = t.regs ∧ s.df = false ∧ Kept t s ∧ (capPromoteC2 V).args x t.noMem ∧ (capPromoteC2 V).acc x t.noMem ∧
+    t.regs.rsp.toBitVec.toNat % 16 = 8
+
 def EntMem {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) : SepProp :=
-  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ConLecheX86.Prove.Cap16.Top.Saved t ∗
+  (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
     ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
       LitCell t.regs.r14.toBitVec x.lr ∗ EnvCells t.regs.r14.toBitVec x.e ∗
       PromoTopCell t.regs.r14.toBitVec x.P ∗ ZoneCells t.regs.r14.toBitVec x.pl x.sb ∗
       ScanCell t.regs.r14.toBitVec x.e x.ss ∗ LimitCell t.regs.r14.toBitVec x.lim ∗
-      StackCells x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)) ∗ R)
+      StackCells x.lo t.regs.rsp.toBitVec) ∗ R)
 
 /-! ## What the cuts inside the function carry -/
 
@@ -99,7 +103,9 @@ def ArmPure {V : Tables2} (x : PromoArgs2 V) (kinds : List Nat) (gh : Ghost V)
 address `ra` and the entry state `t`. -/
 def cuts {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : MachineData) : Cuts Cut where
   lab := Cut.lab2
-  pre _ := fun s => Regs x t s
+  pre
+    | .entry => fun s => EntRegs x t s
+    | _ => fun s => Regs x t s
   mem
     | .entry => fun s => SepProp.Satisfies (EntMem x R ra t)
     | .crec => fun s =>
@@ -123,11 +129,9 @@ def cuts {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machin
 
 /-- The region of one cut, for every call. -/
 def RegionOf (V : Tables2) (c : Cut) : Prop :=
-  ∀ (x : PromoArgs2 V), SrcIs V x.st → ∀ (R : SepProp) (ra : Int64) (t : MachineData),
+  ∀ (x : PromoArgs2 V), SrcAt V x → ∀ (R : SepProp) (ra : Int64) (t : MachineData),
     (cuts x R ra t).Region ((capPromoteC2 V).Outcome 0 x R ra t) c
 
-/-- The entry region: the two zone words, `r12 := S_ENV_SCAN`, reaching `crec` with the invariant at the head phase
-for the entry's own store and view. -/
 abbrev EntryRegion (V : Tables2) : Prop := RegionOf V .entry
 
 abbrev CrecRegion (V : Tables2) : Prop := RegionOf V .crec
@@ -144,14 +148,11 @@ abbrev NextRegion (V : Tables2) : Prop := RegionOf V .next
 
 abbrev DoneRegion (V : Tables2) : Prop := RegionOf V .done
 
-/-- **What the function owes behind its prologue**: from the label `cap_promote__gen`, with the frame pushed and the
-registers of every cut, every run reaches `capPromoteC2`'s outcome. -/
 def FromGen (V : Tables2) : Prop :=
-  ∀ (x : PromoArgs2 V), SrcIs V x.st → ∀ (R : SepProp) (ra : Int64) (t s : MachineData), Regs x t s →
+  ∀ (x : PromoArgs2 V), SrcAt V x → ∀ (R : SepProp) (ra : Int64) (t s : MachineData), EntRegs x t s →
     SepProp.Satisfies (EntMem x R ra t) s.dmem →
-      Runs (Kraken.Labels.label! "cap_promote__gen") s ((capPromoteC2 V).Outcome 0 x R ra t)
+      Runs (Kraken.Labels.label! "cap_promote") s ((capPromoteC2 V).Outcome 0 x R ra t)
 
-/-- **The assembly.** The eight regions carry every run from the prologue's end to the contract's outcome. -/
 theorem capPromote_from_regions (V : Tables2) (hentry : EntryRegion V) (hcrec : CrecRegion V)
     (hvalue : ValueRegion V) (hinduct : InductRegion V) (hind : IndRegion V) (hrec : RecRegion V)
     (hnext : NextRegion V) (hdone : DoneRegion V) : FromGen V := by

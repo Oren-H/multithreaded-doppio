@@ -3,8 +3,18 @@
 .globl ib_target_abs
 .type ib_target_abs, @function
 ib_target_abs:
+    testb $1, 96(%r14)
+    jne ib_target_abs_b
+ib_target_abs__door:
+    pushq %rbx
+    pushq %rbp
+    pushq %r12
     pushq %r13
-    subq $48, %rsp
+    pushq %rdi
+    pushq %rsi
+    pushq %rdx
+    pushq %rcx
+    subq $56, %rsp
     movq 48(%rsi), %rax
     addq $0, %rax
     movq %rax, 0(%rsp)
@@ -14,17 +24,57 @@ ib_target_abs:
     movq %rax, 16(%rsp)
     movq %rdx, 24(%rsp)
     movq %rcx, 32(%rsp)
-    addl $1, 532(%r14)
+    addl $65536, 3640(%r14)
     jb ib_target_abs__wrap
 ib_target_abs__run:
+    movl 3908(%r14), %eax
+    movl %eax, 40(%rsp)
+    movl $0, 3908(%r14)
     movq %rsp, %r13
+    leaq -8(%rsp), %rax
+    movq %rax, 3920(%r14)
     callq ib_target_abs_go
-    addq $48, %rsp
+    cmpq $0, 3920(%r14)
+    je ib_target_abs__full
+    movl 40(%rsp), %ecx
+    movl %ecx, 3908(%r14)
+    addq $88, %rsp
     popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
     retq
+ib_target_abs__full:
+    movl 40(%rsp), %ecx
+    movl %ecx, 3908(%r14)
+    subq $1, 96(%r14)
+    addq $56, %rsp
+    popq %rcx
+    popq %rdx
+    popq %rsi
+    popq %rdi
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp ib_target_abs_b
 ib_target_abs__wrap:
-    callq walk_wrap
+    callq bw_clear
     jmp ib_target_abs__run
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
 .size ib_target_abs, .-ib_target_abs
 .globl ib_target_abs_go
 .type ib_target_abs_go, @function
@@ -71,19 +121,16 @@ ib_target_abs_go__keep:
     movl %edi, %eax
     retq
 ib_target_abs_go__memo:
-    movl %edi, %edx
-    movabsq $11400714819323198485, %rcx
-    imulq %rdx, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq 928(%r14), %rcx
-    addq $13631488, %rcx
-    cmpq %rdx, 0(%rcx)
-    jne ib_target_abs_go__miss
-    movl 532(%r14), %r9d
-    cmpl %r9d, 8(%rcx)
-    jne ib_target_abs_go__miss
-    movl 12(%rcx), %eax
+    movl 3640(%r14), %edx
+    shlq $32, %rdx
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $29, %rcx
+    andl $262142, %ecx
+    cmpq %rdx, 278921216(%r14,%rcx,8)
+    jb ib_target_abs_go__miss
+    ja ib_target_abs_go__over
+    movl 278921224(%r14,%rcx,8), %eax
     retq
 ib_target_abs_go__miss:
     pushq %rdx
@@ -159,9 +206,17 @@ ib_target_abs_go__out:
     popq %rbx
     popq %rcx
     popq %rdx
-    movq %rdx, 0(%rcx)
-    movl 532(%r14), %r9d
-    movl %r9d, 8(%rcx)
-    movl %eax, 12(%rcx)
+    movq %rdx, 278921216(%r14,%rcx,8)
+    movl %eax, 278921224(%r14,%rcx,8)
     retq
+ib_target_abs_go__over:
+    callq wk_look
+    testl %eax, %eax
+    je ib_target_abs_go__again
+    retq
+ib_target_abs_go__again:
+    cmpl $-1, 3908(%r14)
+    jae wk_own_full
+    movzbl 0(%r15,%rdi,4), %eax
+    jmp ib_target_abs_go__miss
 .size ib_target_abs_go, .-ib_target_abs_go

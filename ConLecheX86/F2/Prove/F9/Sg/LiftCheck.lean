@@ -305,7 +305,7 @@ theorem findA_of {T : Tables2} {l : Int64} (hP : PinsCIR A T)
   refine ⟨⟨x.st, x.V, x.img, x.e, y.a, 0, x.f⟩,
     (T.cells x.S x.tv ∗ ConLecheX86.Prove.F9.PinsC.LimitCell x.S x.lim ∗ ConLecheX86.Prove.F9.PinsC.HCells x.S x.hs ∗
       ConLecheX86.Prove.F9.PinsC.WalkArea x.S x.gen x.wb x.ws ∗
-      ConLecheX86.Prove.Store.LitCell x.S x.lr) ∗ F ∗ DeclCells y.S y.d ∗
+      ConLecheX86.Prove.Store.LitCell x.S x.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells x.S x.num) ∗ F ∗ DeclCells y.S y.d ∗
       memRegion y.lo (t.noMem.regs.rsp.toBitVec.toNat - y.lo.toNat), ?_,
     ⟨⟨hs.rep.img, hs.rep.env, ?_, hrg.1⟩, hs.rep.fuel⟩, ?_, ?_, fun _ _ => trivial, fun _ _ h => h⟩
   · simp only [findA, amCR, ConLecheX86.F2.Prove.Env.envFindC, ACellsR]

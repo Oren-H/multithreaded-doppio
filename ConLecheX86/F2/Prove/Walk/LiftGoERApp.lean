@@ -31,7 +31,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LiftEArgs) (R : 
   rw [← h15] at hwB
   have hrdi : s.regs.rdi.toBitVec.toNat = ConLecheX86.Prove.Walk.LiftGo.hOf t := by rw [hdi]
   obtain ⟨-, hfo, hspan, -⟩ := node_words hx.img hv
-  have hfo' : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hrdi]; exact hfo
+  have hfo' : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hrdi]; exact hfo.1
   have hspan' : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by rw [hrdi]; exact hspan
   have hi16 : i < 2 ^ 16 := by
     have hn := node?_of_viewE hv

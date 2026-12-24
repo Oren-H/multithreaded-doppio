@@ -13,7 +13,8 @@ namespace ConLecheX86.F2.Prove.Kept.Inst1MF3
 open ConLecheX86.F2.Prove.Walk ConLecheX86.F2.Prove.Kept.MemoTable ConLecheX86.F2.Prove.Walk.InstMemo
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
 
-open ConLecheX86.F2.Prove.Walk.Wn (NInvQ_none Bnd NumSt NumK NumOK NumCells NInv NFresh numW numW_toNat keyN keyN_again Fits oWn wnWords goNC clearC NArgs)
+open ConLecheX86.F2.Prove.Walk.Wn (NInvQ_none Bnd NumSt NumK NumOK NumCells NInv NFresh numW numW_toNat keyN keyN_again Fits oWn wnWords goWC goDC clearC NArgs)
+open ConLecheX86.Hand.Kept.WkTab (doorT doorCells doorCellsE door_open door_shut)
 open ConLecheX86.F2.Prove.Walk.Inst1M (Args inst1C inst1C_pre Facts Live Regs)
 
 variable [XHost]
@@ -50,7 +51,7 @@ theorem grant_pad (r : BitVec 64) {dd : Nat} (h : 32 ≤ dd) (hd : dd < 2 ^ 64) 
 set_option maxHeartbeats 4000000 in
 /-- The region `obs`: the key written into the slot, the slot into `S + 3584`, the number stepped (`inst_rev_n_clear` at
 the carry), to `run`. -/
-theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (hclr : clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear")) {k : Nat}
+theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (hclr : clearC.Meets 16 (Kraken.Labels.label! "wk_clear")) {k : Nat}
     (hk : XInfixAt ConLecheX86.F2.Prove.Kept.Inst1CodeF3.code_inst1_m k) (x : Args (imT V g)) (R : SepProp)
     (ra : Int64) (t : MachineData) (Y : BitVec 64) :
     (cuts V g dm dd x R ra t).Region ((inst1C (imT V g) dm dd).Outcome dd x R ra t) (.obs Y) := by
@@ -107,7 +108,7 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (hclr : clearC.Meets 16 (
       apply BitVec.eq_of_toNat_eq
       rw [BitVec.toNat_add, hNw, numW_toNat (by decide), BitVec.toNat_ofNat]; lia
     rw [hc0]
-    xcallHe hclr with (⟨0, x.vi.snd.num.1.old, x.vi.snd.num.1.wn⟩ : NumSt) (frame := Fw)
+    xcallHe hclr with (⟨0, x.vi.snd.num.1.old, x.vi.snd.num.1.wn, x.vi.snd.num.1.wk⟩ : NumSt) (frame := Fw)
     case Fw =>
       exact ((s.regs.r14.toBitVec + 448#64) ↦₆₄ x.top0) ∗ ((s.regs.r14.toBitVec + 456#64) ↦₆₄ x.k0) ∗
         ((s.regs.r14.toBitVec + 464#64) ↦₃₂ x.one0) ∗ ((s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen) ∗ ((s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase) ∗
@@ -118,7 +119,7 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (hclr : clearC.Meets 16 (
         tbl1Cells s.regs.r14.toBitVec (tblPut x.vi.2 (x.vi.2.base + Y)
           (((x.vi.2.ws.set (Y.toNat / 8) (key0 t)).set ((Y + 8#64).toNat / 8) t.regs.rsi.toBitVec).set
             ((Y + 16#64).toNat / 8) 0#64) x.vi.2.num) ∗
-        (tbl2Cells s.regs.r14.toBitVec x.vi.2 ∗ tbl3Cells s.regs.r14.toBitVec x.vi.2 ∗ tagCells s.regs.r14.toBitVec x.vi.2) ∗
+        (tbl2Cells s.regs.r14.toBitVec x.vi.2 ∗ tbl3Cells s.regs.r14.toBitVec x.vi.2 ∗ tagCells s.regs.r14.toBitVec x.vi.2 ∗ doorCells s.regs.r14.toBitVec) ∗
         ((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 3840#64) ↦₆₄ x.c0) ∗ R
     case hd => decide
     case hmem =>
@@ -130,21 +131,25 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (hclr : clearC.Meets 16 (
       show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0
       rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
-    case hargs => exact ⟨x.vi.snd.num.2.len, hnacc.2⟩
+    case hargs => exact ⟨x.vi.snd.num.2.len, hnacc.2.1⟩
     case hacc => exact ⟨hwS, hnacc.1⟩
     case hstk =>
       show StackAt 16 (s.regs.rsp.toBitVec - 8#64 - 8)
       rw [hsp]; exact Inst1M.stk_call hstk (by lia) hdd (by lia)
-    case hend => intro _ _ _ h; exact h.elim
+    case hend =>
+      intro ra' a' s' hends hm'
+      obtain ⟨rfl, h14', h15', hdf', hk'⟩ := hends
+      exact Runs.done (Or.inl (Inst1M.i1_exh (h14'.trans h14) (h15'.trans h15) hdf' (Inst1M.Kept.trans' hkept hk')
+        (SepProp.Satisfies.mono (by repeat (first | exact ConLecheX86.F2.Prove.Kept.RangeMF3.af_base | refine ConLecheX86.F2.Prove.Kept.RangeMF3.af_cons ?_)) hm')))
     case hret =>
       intro s' _
       simp only [clearC]
       refine Inst1M.wpS_pure fun hφ => ?_
-      obtain ⟨hdi', hsi', hdx', -, -⟩ := hφ
+      obtain ⟨hdi', hsi', hdx', -, -, htn⟩ := hφ
       xrun hk
-      xcut (.run numOne Y)
+      xcut (.run (numOne x.vi.snd.num htn) Y)
       · exact ⟨⟨hsp, hdi'.trans hdi, hsi'.trans hsi, hdx'.trans hdx, hsaved, rfl, hkept⟩, hF, ⟨hL, hlookOf (by assumption)⟩, hcx,
-          ⟨hY32, hYlen⟩, numOne_opens⟩
+          ⟨hY32, hYlen⟩, numOne_opens _ htn⟩
       · simp only [StoreCells2, HotCellsApp2, HotCells, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblPut] at hm
         simp only [hY8, hY16, hi1, hi2] at hm
         rw [region16] at hm
@@ -152,6 +157,8 @@ theorem r_obs {V : Tables2} {g : TblImg} {dm dd : Nat} (hclr : clearC.Meets 16 (
           HotCellsApp2, HotCells]
         rw [Inst1M.grant3 (s.regs.rsp.toBitVec - 16#64) (dd := dd - 16) (by lia) (by lia), Inst1M.sub16_8, Inst1M.sub24_8,
           show dd - 16 - 16 = dd - 32 by lia]
+        rw [show NumCells s.regs.r14.toBitVec (NumSt.cleared ⟨0, x.vi.snd.num.1.old, x.vi.snd.num.1.wn, x.vi.snd.num.1.wk⟩) =
+          NumCells s.regs.r14.toBitVec x.vi.snd.num.1.cleared from rfl] at hm
         xsep hm
 
 /-- The range half of a header (`2(%r15,%r,4)`), its value and its access stated before the steps that read it. -/
@@ -165,12 +172,26 @@ theorem wpS_hdr16 {p : Program} {Q : MachineData → Prop} {E : Int64 → Machin
       have := B.isLt
       simp only [BitVec.toNat_sub, BitVec.toNat_add, BitVec.toNat_mul, BitVec.toNat_ofNat]; lia))
 
+theorem wpS_door {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {S : BitVec 64} (h : P ⊢ doorCells S ∗ F)
+    (k : ∀ en : BitVec 32, wpS p Q E s (Satisfies (doorCellsE S en ∗ F))) : wpS p Q E s (Satisfies P) := by
+  intro m hm
+  obtain ⟨h1, ⟨en, h2⟩, h3⟩ := SepProp.Satisfies.mono (entails_trans h (entails_trans (sepConj_mono_left (door_open S)) (Entails.of_eq (sepExists_sepConj _ _)))) hm
+  exact k en m ⟨h1, h2, h3⟩
+
+theorem wpS_shut {p : Program} {Q : MachineData → Prop} {E : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {S : BitVec 64} {en : BitVec 32} (h : P ⊢ doorCellsE S en ∗ F)
+    (k : wpS p Q E s (Satisfies (doorCells S ∗ F))) : wpS p Q E s (Satisfies P) :=
+  fun m hm => k m (SepProp.Satisfies.mono (entails_trans h (sepConj_mono_left (door_shut S en))) hm)
+
 /-- The walk call's ghost (at the cut state `s`): one value `v` (the low half of `rsi`), its value `Ev`,
 `S_IR_TOP = S + 468`, `k = 1`, the generation and area of the cut, `mi = true`; the other tables' image of the call. -/
 def gArgs {V : Tables2} {g : TblImg} (x : Args (imT V g)) (s : MachineData) (Ev : Expr) (gen : BitVec 32)
     (ws : List (BitVec 64)) : GoArgs V :=
   ⟨x.st, x.img, x.vi.1, #[Ev], [s.regs.rsi.toBitVec.setWidth 32], s.regs.r14.toBitVec + 468#64, 1, x.E, ws,
     x.wbase, gen, x.lim, true⟩
+
+def gArgsW {V : Tables2} {g : TblImg} (x : Args (imT V g)) (s : MachineData) (Ev : Expr) (c : NumSt) (en : BitVec 32) : NArgs (doorT V en) :=
+  { toGoArgs := ⟨x.st, x.img, x.vi.1, (gArgs x s Ev x.gen x.ws).As, (gArgs x s Ev x.gen x.ws).vs, (gArgs x s Ev x.gen x.ws).top, 1, x.E, x.ws, x.wbase, x.gen, x.lim, true⟩, c48 := x.c0, nst := c, b := 1, B := 1,
+    r := ConLecheX86.F2.Prove.Walk.Rest.none }
 
 theorem gArgs_args {V : Tables2} {g : TblImg} (x : Args (imT V g)) (s : MachineData) (Ev : Expr) (gen : BitVec 32)
     (ws : List (BitVec 64)) (h : s.regs.rsi.toBitVec.toNat < 2 ^ 32) :
@@ -184,7 +205,7 @@ set_option maxHeartbeats 4000000 in
 and `rsp - 16`, the pad word at `rsp - 24`), `r13` := the number and the depth (`numKey`), the call 24 bytes below the entry, so the walk runs at `dd - 32`; after it `addq $8, %rsp; popq %r13;
 popq %rbp`. -/
 theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
-    (hgo : (goNC V (ConLecheX86.F2.Prove.Walk.classRoom dm) (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "inst_rev_go_n")) {k : Nat}
+    (hgo : ∀ en : BitVec 32, (goDC (doorT V en) en (ConLecheX86.F2.Prove.Walk.classRoom dm) (dd - 32)).Meets (dd - 32) (Kraken.Labels.label! "wk_walk_n")) {k : Nat}
     (hk : XInfixAt ConLecheX86.F2.Prove.Kept.Inst1CodeF3.code_inst1_m k) (x : Args (imT V g)) (R : SepProp)
     (ra : Int64) (t : MachineData) (c : NumK) (Y : BitVec 64) :
     (cuts V g dm dd x R ra t).Region ((inst1C (imT V g) dm dd).Outcome dd x R ra t) (.run c Y) := by
@@ -226,7 +247,7 @@ theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
   have hzs : BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec) = s.regs.rsi.toBitVec := by
     apply BitVec.eq_of_toNat_eq; simp only [BitVec.toNat_setWidth]; lia
   have hrsiL : (BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rsi.toBitVec)).toNat < x.img.us.length := by rw [hzs]; lia
-  have hkey := numKey c.2.num (r := s.regs.rdx.toBitVec) (by rw [hdx]; unfold satLbr at hcx; lia)
+  have hkey := numKey hN1 c.2.num (r := s.regs.rdx.toBitVec) (by rw [hdx]; exact hcx)
   simp only [RunMem, Inst1M.Cells, StoreCells2, HotCellsApp2, HotCells, tblCells, NumCells, tblRun_num]
   obtain ⟨T, hT⟩ : ∃ T : SepProp, T = ((s.regs.r14.toBitVec + oWn) ↦₆₄* c.1.wn) := ⟨_, rfl⟩
   rw [← hT]
@@ -264,14 +285,15 @@ theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
     rw [gArgs_args x s Ev x.gen x.ws hrsi'] at hw
     obtain rfl := Option.some.inj hw
     exact hshut0
-  xcallHe hgo with (⟨gArgs x s Ev x.gen x.ws, x.c0, c.1, 1, 1, ConLecheX86.F2.Prove.Walk.Rest.none⟩ : NArgs V) (frame := Fp)
+  refine wpS_door (S := s.regs.r14.toBitVec) (by xent) (fun en => ?_)
+  xcallHe (hgo en) with (gArgsW x s Ev c.1 en) (frame := Fp)
   case Fp =>
     exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
       (((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbp.toBitVec) ∗ (((s.regs.rsp.toBitVec - 16#64) ↦₆₄ s.regs.r13.toBitVec) ∗
-        (memRegion (s.regs.rsp.toBitVec - 24#64) 8 ∗ (tblCells0 s.regs.r14.toBitVec (tblRun x t Y c) ∗ R))))
+        (memRegion (s.regs.rsp.toBitVec - 24#64) 8 ∗ (tblCellsD s.regs.r14.toBitVec (tblRun x t Y c) ∗ R))))
   case hd => lia
   case hmem =>
-    simp only [goNC, gArgs, NumCells, tblCells0, ConLecheX86.F2.Prove.Walk.WalkCellsM, ConLecheX86.F2.Prove.Walk.WalkCells, ConLecheX86.F2.Prove.Walk.StateCells, StoreCells2, HotCellsApp2, HotCells, callEntry,
+    simp only [goDC, goWC, gArgsW, gArgs, doorT, NumCells, tblCellsD, ConLecheX86.F2.Prove.Walk.WalkCellsM, ConLecheX86.F2.Prove.Walk.WalkCells, ConLecheX86.F2.Prove.Walk.StateCells, StoreCells2, HotCellsApp2, HotCells, callEntry,
       MachineData.noMem, Reg64s.get64, Reg64s.set64, List.length_singleton, Inst1M.a468,
       ConLecheX86.Prove.Store.pointsToWords32_cons, ConLecheX86.Prove.Store.pointsToWords32_nil, sepConj_emp]
     rw [Inst1M.grant3 (s.regs.rsp.toBitVec - 16#64) (dd := dd - 16) (by lia) (by lia), Inst1M.sub16_8,
@@ -283,19 +305,20 @@ theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
     rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   case hdf => exact hdf
   case hargs =>
-    simp only [goNC, gArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨hok, hvok1, Inst1M.argsDec1 hrsi' hEv', Nat.le_refl _, KOK.of_small (Nat.succ_pos 0) (by decide),
+    simp only [goDC, goWC, gArgsW, gArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    refine ⟨⟨hok, hvok1, Inst1M.argsDec1 hrsi' hEv', Nat.le_refl _, KOK.of_small (Nat.succ_pos 0) (by decide),
       Inst1M.top468 hS', by rw [hdi]; exact hrdi, by rw [hdi]; exact hdec, by rw [hdx]; exact hcx,
-      by rw [hdi, hdx]; exact hL, hkey, hN1, hlen, hwb, hsl, c.2, NInvQ_none.mpr (hNi _ _ _ _), fun e => absurd e (Nat.ne_of_lt hNo), by show 48 + ConLecheX86.F2.Prove.Walk.classRoom dm ≤ x.lim.toNat; unfold ConLecheX86.F2.Prove.Walk.classRoom; lia, ?_,
-      ⟨⟨hfit, nofun⟩, Nat.le_refl _, Nat.le_refl _⟩, hshut, by unfold ConLecheX86.F2.Prove.Walk.classRoom; lia, by unfold ConLecheX86.F2.Prove.Walk.classRoom; rw [hr']; lia⟩
+      by rw [hdi, hdx]; exact hL, hkey, hN1, hlen, hwb, hsl, c.2, NInvQ_none.mpr (hNi _ _ _ _).1, (hNi _ _ _ _).2, fun e => absurd e (Nat.ne_of_lt hNo), by show 48 + ConLecheX86.F2.Prove.Walk.classRoom dm ≤ x.lim.toNat; unfold ConLecheX86.F2.Prove.Walk.classRoom; lia, ?_,
+      ⟨⟨hfit, nofun⟩, Nat.le_refl _, Nat.le_refl _⟩, hshut, by unfold ConLecheX86.F2.Prove.Walk.classRoom; lia, by unfold ConLecheX86.F2.Prove.Walk.classRoom; rw [hr']; lia⟩,
+      by unfold ConLecheX86.F2.Prove.Walk.classRoom; lia, by unfold ConLecheX86.F2.Prove.Walk.classRoom; rw [hr']; lia, hnacc.2.1⟩
     intro hl
     rw [hr'] at hl ⊢
     have := hlimr (by lia)
     unfold ConLecheX86.F2.Prove.Walk.classRoom; lia
   case hacc =>
-    simp only [goNC, gArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, List.length_singleton,
+    simp only [goDC, goWC, gArgsW, gArgs, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64, List.length_singleton,
       Inst1M.a468]
-    exact ⟨hacc', hvacc', hwacc, RdOK.of_wr (hwS.sub 464 4 (by lia)), hnacc.1⟩
+    exact ⟨hacc', hvacc', hwacc, RdOK.of_wr (hwS.sub 464 4 (by lia)), hnacc.1, hnacc.2.2⟩
   case hstk =>
     show StackAt (dd - 32) (s.regs.rsp.toBitVec - 24#64 - 8)
     rw [hsp]; exact Inst1M.stk_call32 hstk hdd32 hdd (Nat.le_refl _)
@@ -306,20 +329,25 @@ theorem r_run {V : Tables2} {g : TblImg} {dm dd : Nat}
       (Inst1M.any_absorb (Inst1M.any_absorb (Inst1M.any_absorb (Inst1M.any_absorb (Inst1M.any_absorb hm')))))))
   case hret =>
     intro s' _
-    simp only [goNC]
-    refine Inst1M.wpS_openE fun st' => Inst1M.wpS_openE fun img' => Inst1M.wpS_openE fun vi' =>
+    simp only [goDC]
+    refine Inst1M.wpS_openE fun st' => Inst1M.wpS_openE fun img' => Inst1M.wpS_openE fun (vi' : V.Img) =>
       Inst1M.wpS_openE fun gen' => Inst1M.wpS_openE fun ws' => Inst1M.wpS_openE fun c' =>
         Inst1M.wpS_openE fun nst' => Inst1M.wpS_pure fun hφ => ?_
-    obtain ⟨hrun, hok', hvok', hvacc'', hgr, hlen', hsl', -, hN', -, -⟩ := hφ
+    obtain ⟨hrun, hok', hvok', hvacc'', hgr, hlen', hsl', -, hN', -, -, -⟩ := hφ
+    simp only [gArgsW, doorT, callEntry, Reg64s.get64, Reg64s.set64]
+    refine wpS_shut (S := s.regs.r14.toBitVec) (en := en) (by xent) ?_
     have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
-    simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblRun, tblPut, callEntry, Reg64s.get64, Reg64s.set64]
+    simp only [tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblRun, tblPut, callEntry, Reg64s.get64, Reg64s.set64]
     obtain ⟨NC, hNC⟩ : ∃ NC : SepProp, NC = NumCells s.regs.r14.toBitVec nst' := ⟨_, rfl⟩
     rw [← hNC]
     clear hkey
     xrun hk
     xend
+    replace hrun : instRevGoF2 memoNever (gArgs x s Ev x.gen x.ws).args 1 1 s.regs.rdi.toBitVec.toNat s.regs.rdx.toBitVec.toNat { st := x.st } =
+      some (s'.regs.rax.toBitVec.toNat, { st := st' }) := hrun
+    replace hvacc'' : V.acc s.regs.r14.toBitVec vi' := hvacc''
+    replace hgr : Grow2 x.img img' := hgr
     rw [gArgs_args x s Ev x.gen x.ws hrsi'] at hrun
-    simp only [gArgs, callEntry, Reg64s.get64, Reg64s.set64, afterCall, List.length_singleton] at hrun hvacc'' hgr
     rw [hdi, hdx, hsi] at hrun
     have hq := ConLecheX86.F2.Prove.Walk.Range.range_go (args := #[t.regs.rsi.toBitVec.toNat]) (n := 1) rfl
       (by decide) hL hcx hrun
@@ -413,12 +441,12 @@ theorem r_gen {V : Tables2} {g : TblImg} {dm dd : Nat} (hold : Pin.MeetsPin ConL
       rw [show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; exact (Inst1M.stack_top hstk (n := 16) (by lia)).1.within (by simp)
     have hr16 : RdOK (s.regs.rsp.toBitVec + 16#64) 8 := by
       rw [show s.regs.rsp.toBitVec + 16#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 8 by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; exact (Inst1M.stack_top hstk (n := 8) (by lia)).1.within (by simp)
-    simp only [tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblRun, tblPut]
+    simp only [tblCells0, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells, tblRun, tblPut]
     obtain ⟨NC, hNC⟩ : ∃ NC : SepProp, NC = NumCells s.regs.r14.toBitVec { c.1 with old := c.1.num } := ⟨_, rfl⟩
     rw [← hNC]
     xrun hk
     xend
-    have hN' : NumOK { c.1 with old := c.1.num } := ⟨c.2.num, Nat.le_refl _, c.2.len, c.2.fresh⟩
+    have hN' : NumOK { c.1 with old := c.1.num } := ⟨c.2.num, Nat.le_refl _, c.2.len, c.2.fresh, c.2.wk⟩
     replace hrun : instRevGoF2 memoNever (gArgs x s Ev x.gen x.ws).args 1 1 s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat { st := x.st } =
       some (s'.regs.rax.toBitVec.toNat, { st := st' }) := hrun
     rw [gArgs_args x s Ev x.gen x.ws hrsi', hdi, hbp, hsi] at hrun
@@ -447,8 +475,8 @@ theorem r_gen {V : Tables2} {g : TblImg} {dm dd : Nat} (hold : Pin.MeetsPin ConL
 its code at `k`, when `inst_rev_n_clear` meets its contract and the numbered walk its own at every reservation (here at `dd - 32`, below the
 pushed `rbp` and `r13` and the pad word). -/
 theorem inst1MF3_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Kept.Inst1CodeF3.code_inst1_m k)
-    {V : Tables2} {g : TblImg} {dm : Nat} (hclr : clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear"))
-    (hgo : ∀ dd', (goNC V (ConLecheX86.F2.Prove.Walk.classRoom dm) dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_n"))
+    {V : Tables2} {g : TblImg} {dm : Nat} (hclr : clearC.Meets 16 (Kraken.Labels.label! "wk_clear"))
+    (hgo : ∀ (en : BitVec 32) dd', (goDC (doorT V en) en (ConLecheX86.F2.Prove.Walk.classRoom dm) dd').Meets dd' (Kraken.Labels.label! "wk_walk_n"))
     (hold : Pin.MeetsPin ConLecheX86.F2.Prove.Walk.Wn.oldW 16 (Kraken.Labels.label! "inst_rev_n_old"))
     (hgm : ∀ dd', (goMC V dm true dd').Meets dd' (Kraken.Labels.label! "inst_rev_go_m"))
     (dd : Nat) : (inst1C (imT V g) dm dd).Meets dd (Kraken.Labels.label! "inst1_m") := by
@@ -461,7 +489,7 @@ theorem inst1MF3_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Kept.I
       | .entry => r_entry hk x R ra t
       | .go => r_go hk x R ra t
       | .obs Y => r_obs hclr hk x R ra t Y
-      | .run c Y => r_run (hgo (dd - 32)) hk x R ra t c Y
+      | .run c Y => r_run (fun en => hgo en (dd - 32)) hk x R ra t c Y
       | .gen c Y => r_gen hold (hgm (dd - 32)) hk x R ra t c Y) .entry rfl
       ⟨rfl, hdf, hargs, hacc, hstk, hrS, hal, hdd⟩ hmem
   · exact Contract.Meets.of_large hdd _

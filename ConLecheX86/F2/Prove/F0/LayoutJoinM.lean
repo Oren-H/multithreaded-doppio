@@ -9,6 +9,7 @@ import ConLecheX86.Hand.Prove.F0.AskWords
 import ConLecheX86.Hand.Prove.F0.Pair2Words
 import ConLecheX86.Hand.Prove.F0.XlimWord
 import ConLecheX86.Hand.Prove.F0.X2Words
+import ConLecheX86.Hand.Kept.WnStep
 
 open Kraken.X64
 
@@ -77,8 +78,7 @@ def appWordsM (M : LMap) : List (Nat × BitVec 64) := [(S_ARENA_LIMIT_APP, nb (M
 /-- The state word that the numbered walk adds to its key for one binder more. -/
 def S_WN_D1 : Nat := 3648
 
-/-- The numbered walk's step: `S_WN_D1 := 2^32`. The text stores the high half (3652), the low half is zero before and after. -/
-def stepWords : List (Nat × BitVec 64) := [(S_WN_D1, 4294967296#64)]
+def stepWords : List (Nat × BitVec 64) := [(S_WN_D1, ConLecheX86.Hand.Kept.wnStep)]
 
 /-! ## 4. The whole 64-bit list and the u32 cells -/
 
@@ -101,8 +101,23 @@ def offsBaseM : List Nat := (writesBaseM full 0 0 W_END).map Prod.fst
 
 def writesJoinB (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) := writesBaseB M W inl L ++ x2WordsM M W inl
 
-def writesJoinM (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
+def writesXM (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
   writesJoinB M W inl L ++ stepWords
+
+def offsXM : List Nat := (writesXM full 0 0 W_END).map Prod.fst
+
+def S_WK_MARK : Nat := 96
+
+def markOf (M : LMap) (W : BitVec 64) : BitVec 64 := if M.stackHi = W_STACK_HI then 1#64 else at' W M.stackHi - 16777216#64
+
+def S_PLACE_SPENT : Nat := 3976
+
+def spentOf (M : LMap) : BitVec 64 := if M.stackHi = W_STACK_HI then 0#64 else 9223372036586340352#64
+
+def markWords (M : LMap) (W : BitVec 64) : List (Nat × BitVec 64) := [(S_WK_MARK, markOf M W), (S_PLACE_SPENT, spentOf M)]
+
+def writesJoinM (M : LMap) (W : BitVec 64) (inl L : Nat) : List (Nat × BitVec 64) :=
+  writesXM M W inl L ++ markWords M W
 
 /-- The 64-bit offsets written: the same list in both answers. -/
 def offsJoinM : List Nat := (writesJoinM full 0 0 W_END).map Prod.fst
@@ -132,6 +147,23 @@ def entryLayoutJoinC [XHost] : Contract Args2 where
   args x t := x.inl < 2 ^ 64 ∧ x.L < 2 ^ 64 ∧ x.old S_WN_D1 = 0#64 ∧ x.old ConLecheX86.Hand.Prove.F0.X2Words.S_X2_ON = 0#64 ∧ t.regs.r14.toBitVec = x.W
   post x t _ := readCells t.regs.r14.toBitVec x.toArgs ∗
     cellsAt t.regs.r14.toBitVec (writesJoinM (ofL x.L) x.W x.inl x.L) ∗
+    u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
+    u32At t.regs.r14.toBitVec S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD) ∗
+    b1Cell x 0#32
+  res x _ _ := W_SMALL_MIN ≤ x.L
+  ends x t a s := ConLecheX86.Prove.Exit.LeaveAt t a s ∧ x.L < W_SMALL_MIN
+  acc x t := WrOK t.regs.r14.toBitVec 4096 ∧
+    (W_SMALL_MIN ≤ x.L → WrOK (at' x.W (ofL x.L).arena + BitVec.ofNat 64 OFF_B1) 4)
+
+def entryLayoutXJoinC [XHost] : Contract Args2 where
+  pre x t := readCells t.regs.r14.toBitVec x.toArgs ∗
+    cellsAt t.regs.r14.toBitVec (offsXM.map fun o => (o, x.old o)) ∗
+    u32At t.regs.r14.toBitVec S_OVL_GEN ((x.old S_OVL_GEN).setWidth 32) ∗
+    u32At t.regs.r14.toBitVec S_HSAT ((x.old S_HSAT).setWidth 32) ∗
+    b1Cell x x.oldB1
+  args x t := x.inl < 2 ^ 64 ∧ x.L < 2 ^ 64 ∧ x.old S_WN_D1 = 0#64 ∧ x.old ConLecheX86.Hand.Prove.F0.X2Words.S_X2_ON = 0#64 ∧ t.regs.r14.toBitVec = x.W
+  post x t _ := readCells t.regs.r14.toBitVec x.toArgs ∗
+    cellsAt t.regs.r14.toBitVec (writesXM (ofL x.L) x.W x.inl x.L) ∗
     u32At t.regs.r14.toBitVec S_OVL_GEN (BitVec.ofNat 32 1) ∗
     u32At t.regs.r14.toBitVec S_HSAT (BitVec.ofNat 32 HEIGHT_FIELD) ∗
     b1Cell x 0#32

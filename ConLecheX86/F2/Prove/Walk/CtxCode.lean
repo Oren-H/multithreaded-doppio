@@ -28,8 +28,27 @@ ctx_open__top:
   pushq %rsi
   pushq %rdx
   pushq %rdi
+  movq %rsi, %r8
+  shlq $32, %r8
+  orq $1073741824, %r8
+  movl %esi, %ecx
+  andl $2046, %ecx
+  movl 2637824(%r14,%rcx,2), %eax
+  cmpq %r8, 8(%r15,%rax,4)
+  jne ctx_open__fv
+  cmpb $2, (%r15,%rax,4)
+  je ctx_open__fvd⸩
+
+def oFv : Program := ⸨prog|
+ctx_open__fv:
   movl $1073741824, %edi
   callq st_mk_fvar_n
+  movq 16(%rsp), %rcx
+  andl $2046, %ecx
+  movl %eax, 2637824(%r14,%rcx,2)⸩
+
+def oFvd : Program := ⸨prog|
+ctx_open__fvd:
   popq %rdi
   movl 20(%r15,%rax,4), %ecx
   cmpq %rdi, %rcx
@@ -156,10 +175,10 @@ ctx_open__fill:
   jne ctx_open__fill
   jmp ctx_open__top⸩
 
-/-- `ctx_open__far:` (1 instructions). -/
 def oFar : Program := ⸨prog|
 ctx_open__far:
-  jmp st_mk_fvar⸩
+  jmp st_mk_fvar
+  retq⸩
 
 /-- `ctx_close:` (14 instructions). -/
 def c0 : Program := ⸨prog|
@@ -183,7 +202,7 @@ ctx_close:
 def cLow : Program := ⸨prog|
 ctx_close__low:
   movl %r8d, 3680(%r14)
-  addl $1, 532(%r14)
+  addl $65536, 3640(%r14)
   jb ctx_close__wrap⸩
 
 /-- `ctx_close__run:` (7 instructions). -/
@@ -194,7 +213,7 @@ ctx_close__run:
   orq %rdx, %rsi
   movq %rsi, %r13
   xorl %esi, %esi
-  callq ctx_go
+  callq ctx_gn_run
   popq %r13⸩
 
 /-- `ctx_close__ret:` (1 instructions). -/
@@ -213,13 +232,15 @@ ctx_close__far:
   movl $-1, 3684(%r14)
   jmp ctx_close__low⸩
 
-/-- `ctx_close__wrap:` (4 instructions). -/
 def cWrap : Program := ⸨prog|
 ctx_close__wrap:
-  subq $8, %rsp
-  callq walk_wrap
-  addq $8, %rsp
-  jmp ctx_close__run⸩
+  pushq %rdi
+  callq wk_clear
+  popq %rdi
+  jmp ctx_close__run
+  retq
+  retq
+  retq⸩
 
 /-- `ctx_go:` (18 instructions). -/
 def b5 : Program := ⸨prog|
@@ -527,7 +548,7 @@ ctx_go__proj:
   callq st_mk_proj
   jmp ctx_go__out5⸩
 
-/-- `ctx_go__ask:` (21 instructions). -/
+/-- `ctx_go__ask:` (23 instructions). -/
 def bAsk : Program := ⸨prog|
 ctx_go__ask:
   leal -1(%r13), %r8d
@@ -550,6 +571,8 @@ ctx_go__ask:
   movl $48, 3660(%r14)
   testl %eax, %eax
   jns ctx_go__asked
+  cmpl $-1, 3908(%r14)
+  je cl_exhausted
   movl $-1, 3684(%r14)⸩
 
 /-- `ctx_go__asked:` (2 instructions). -/
@@ -565,6 +588,13 @@ ctx_go__none:
   movl %edi, %eax
   retq⸩
 
-def code : Program := o0 ++ oTop ++ oFirst ++ oPut ++ oMin ++ oAgain ++ oNamed ++ oHi ++ oLeast ++ oAdj ++ oOff ++ oOffn ++ oFill ++ oFar ++ c0 ++ cLow ++ cRun ++ cRet ++ cFar ++ cWrap ++ b5 ++ b6 ++ bWalk ++ b7 ++ b8 ++ bAppMk ++ b9 ++ bOut2 ++ bSame ++ bOut5 ++ b10 ++ b11 ++ bFvb ++ bNum ++ b12 ++ b13 ++ b14 ++ b15 ++ bBinMk ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ bLetMk ++ b21 ++ bAsk ++ bAsked ++ bNone
+def bNoneF : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax⸩
+
+def code : Program := o0 ++ oTop ++ oFv ++ oFvd ++ oFirst ++ oPut ++ oMin ++ oAgain ++ oNamed ++ oHi ++ oLeast ++ oAdj ++ oOff ++ oOffn ++ oFill ++ oFar ++ c0 ++ cLow ++ cRun ++ cRet ++ cFar ++ cWrap ++ b5 ++ b6 ++ bWalk ++ b7 ++ b8 ++ bAppMk ++ b9 ++ bOut2 ++ bSame ++ bOut5 ++ b10 ++ b11 ++ bFvb ++ bNum ++ b12 ++ b13 ++ b14 ++ b15 ++ bBinMk ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ bLetMk ++ b21 ++ bAsk ++ bAsked ++ bNone ++ bNoneF
 
 end ConLecheX86.F2.Prove.Walk.CtxCode

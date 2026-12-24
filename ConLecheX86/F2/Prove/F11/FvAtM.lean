@@ -47,14 +47,14 @@ open_if_ns ConLecheX86.F2.Prove.F11 ConLecheX86.F2.Prove.F11.Replace
 
 theorem fv_map_at_meets_code [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.RfvCode.code k) (V : Tables2) (dm dd : Nat)
     (hc : RfvCallees V dm)
-    (hh : (holeC V dm dd).Meets dd (Kraken.Labels.label! "ib_nest_hole_img")) :
-    (fvAtC V dm dd).Meets dd (Kraken.Labels.label! "ib_fv_map_at") := by
+    (hh : ConLecheX86.F2.Prove.Walk.Whole.MeetsW (holeC V dm dd) (RBack fvRun dd) dd (Kraken.Labels.label! "ib_nest_hole_img")) :
+    ConLecheX86.F2.Prove.Walk.Whole.MeetsW (fvAtC V dm dd) (RBack fvRun dd) dd (Kraken.Labels.label! "ib_fv_map_at") := by
   intro x R ra t hcall hargs hacc hstk
   have hd := Call.reserve_lt hcall
   have hmem := sysv_call_heap (by lia) hcall
   obtain ⟨hal, hdf, _⟩ := hcall
   have hk' := fvCode_infix hk
-  have hreg : ∀ c : Cut, (cuts V dm dd x R ra t).Region ((fvAtC V dm dd).Outcome dd x R ra t) c := by
+  have hreg : ∀ c : Cut, (cuts V dm dd x R ra t).Region (FvOut V dm dd x R ra t) c := by
     intro c
     cases c
     cases hF : x.F with

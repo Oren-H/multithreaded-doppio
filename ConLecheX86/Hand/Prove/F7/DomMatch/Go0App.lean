@@ -1,4 +1,5 @@
 import ConLecheX86.Hand.Prove.F7.DomMatch.Go0
+import ConLecheX86.F2.Store.BvarNeg
 
 open Kraken.X64
 
@@ -186,11 +187,8 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
     obtain ⟨i, rfl⟩ : ∃ i, va = .bvar i := by cases va <;> simp [tagOf] at h1v ⊢
     have hnca : lbrCut x.st a 0 = false := bvar_not_cut0 hok hva
     have hi16 : i < 2 ^ 16 := bvar_fits hok hva
-    have hW : u64At x.img.us (a + 2) = BitVec.ofNat 64 i := hfla
-    have hWn : (u64At x.img.us (a + 2)).toNat = i := by rw [hW, BitVec.toNat_ofNat]; lia
-    have hjN : (u64At x.img.us ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat +
-        2)).toNat = i := by
-      rw [hav, hWn]
+    have hneg : BitVec.signExtend 64 (x.img.us.getD ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 1) 0#32) = -BitVec.ofNat 64 i :=
+      ConLecheX86.F2.Store.BvarNeg.neg_of_view hok.arena hva' hi16
     have hJk : i < x.cs.length := by have := fits_bvar hok.wf hva hfta (Nat.zero_le i); lia
     have hlen : x.cs.length < 2 ^ 62 := by have := x.top.isLt; lia
     have htopN : (x.top - BitVec.ofNat 64 (4 * x.cs.length)).toNat + 4 * x.cs.length = x.top.toNat := by
@@ -214,12 +212,9 @@ theorem r0_app {k : Nat} (hk : XInfixAt code0 k) (n : Nat)
       simp only [hA]
       rw [if_pos (by simp only [hcw, Bool.or_true]), hwb]
     have hJn : (BitVec.ofNat 64 i).toNat = i := by rw [BitVec.toNat_ofNat]; lia
-    have hJB : u64At x.img.us ((BitVec.setWidth 64 (x.img.us.getD (s.regs.rdi.toBitVec.toNat + 2) 0#32)).toNat + 2) =
-        BitVec.ofNat 64 i := BitVec.eq_of_toNat_eq (by rw [hjN, hJn])
     have hN : (-(BitVec.ofNat 64 i)).toNat = (2 ^ 64 - i) % 2 ^ 64 := by rw [BitVec.toNat_neg, hJn]
     xstep 1
-    rw [hJB]
-    xstep 1
+    rw [hneg]
     xstep 1
     rw [hbx, off_neg x.top _ hJn hJk htop, hPdef]
     clear hN

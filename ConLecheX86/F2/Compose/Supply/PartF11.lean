@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Compose.Bridge.MentAnyDoor
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.MentionsAny
 import ConLecheX86.F2.Prove.F11.MentionsAnyCode
 import ConLecheX86.F2.Prove.F11.MentionsGo
@@ -41,6 +43,7 @@ import ConLecheX86.Prove.F11.Drv.CheckBlockPassR10
 import ConLecheX86.Prove.F11.NestN.Seeds
 import ConLecheX86.Prove.F11.Nest.FrameSortsLoop
 import ConLecheX86.F2.Prove.F11.MentionsAnyCodeText
+import ConLecheX86.F2.Compose.Supply.BlockWalks
 
 open Kraken.X64
 
@@ -48,13 +51,11 @@ open X86WP (XHost XInfixAt)
 
 namespace ConLecheX86.F2.Compose.Supply.PartF11
 
-theorem mentions_any_field [XHost] {k : Nat}
-    (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_mentions_any k)
+theorem mentions_any_field [XHost] [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK] {k : Nat}
+    (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_mentions_any k)
     (hlh : ConLecheX86.Prove.F9.LpsHas.lpsHasC.Meets 0 (Kraken.Labels.label! "lps_has"))
-    (hwrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
-    (ConLecheX86.F2.Prove.F11.MentionsGo.mentAnyC).Meets 0
-      (Kraken.Labels.label! "ib_mentions_any") :=
-  ConLecheX86.F2.Prove.F11.MentionsAny.mentAny_meets
-    (ConLecheX86.F2.Prove.F11.MentionsAnyCode.code_eq_text ▸ hk) hlh hwrap
+    (_hwrap : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
+    ConLecheX86.F2.Compose.Bridge.MentAnyTwo.MentDoor :=
+  ConLecheX86.F2.Compose.Bridge.MentAnyTwo.mentDoor_of hk hlh
 
 end ConLecheX86.F2.Compose.Supply.PartF11

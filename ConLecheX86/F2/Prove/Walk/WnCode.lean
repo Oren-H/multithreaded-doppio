@@ -11,12 +11,12 @@ namespace ConLecheX86.F2.Prove.Walk.WnCode
 def n0 : Program := ⸨prog|
 inst_rev_go_n:
   leaq (%r13,%rdi), %rdx
-  imulq $-1640531535, %rdx, %rcx
-  shrq $26, %rcx
-  andl $2097136, %ecx
-  cmpq %rdx, 278921216(%r14,%rcx)
-  jne inst_rev_go_n__miss
-  movl 278921224(%r14,%rcx), %eax
+  leal (%rdx,%rdx), %ecx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb inst_rev_go_n__miss
+  ja wk_over_n
+  movl 278921224(%r14,%rcx,8), %eax
   retq⸩
 
 /-- `inst_rev_go_n__miss:` (14 instructions). -/
@@ -26,8 +26,8 @@ inst_rev_go_n__miss:
   jb inst_rev_go_b__miss
   cmpb $5, 0(%r15,%rdi,4)
   jne inst_rev_go_n__notapp
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  cmpq 96(%r14), %rsp
+  jb inst_rev_go_d
   pushq %rdx
   pushq %rcx
   pushq %rbx
@@ -35,7 +35,7 @@ inst_rev_go_n__miss:
   movl 4(%r15,%rdi,4), %edi
   cmpw %bp, 2(%r15,%rdi,4)
   jbe inst_rev_go_n__app_fc
-  callq inst_rev_go_n⸩
+  callq inst_rev_go_q⸩
 
 /-- `inst_rev_go_n__app_fw:` (7 instructions). -/
 def n2 : Program := ⸨prog|
@@ -48,7 +48,7 @@ inst_rev_go_n__app_fw:
   je inst_rev_go_n__app_av
   callq inst_rev_go_n⸩
 
-/-- `inst_rev_go_n__app_a:` (10 instructions). -/
+/-- `inst_rev_go_n__app_a:` (9 instructions). -/
 def n3 : Program := ⸨prog|
 inst_rev_go_n__app_a:
   imulq $1073741824, %rax, %rcx
@@ -79,8 +79,8 @@ inst_rev_go_n__out:
   popq %rbx
   popq %rcx
   popq %rdx
-  movq %rdx, 278921216(%r14,%rcx)
-  movl %eax, 278921224(%r14,%rcx)
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq⸩
 
 /-- `inst_rev_go_n__nbeh:` (2 instructions). -/
@@ -97,8 +97,8 @@ inst_rev_go_n__nbehk:
   popq %rbx
   popq %rcx
   popq %rdx
-  movq %rdx, 278921216(%r14,%rcx)
-  movl %eax, 278921224(%r14,%rcx)
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq
   retq⸩
 
@@ -111,7 +111,7 @@ inst_rev_go_n__nbeho:
   ja inst_rev_go_n__ntab
   jmp inst_rev_go_n__nbehk⸩
 
-/-- `inst_rev_go_n__nnew:` (28 instructions). -/
+/-- `inst_rev_go_n__nnew:` (29 instructions). -/
 def n9 : Program := ⸨prog|
 inst_rev_go_n__nnew:
   movl 0(%r15,%rbx,4), %esi
@@ -138,8 +138,8 @@ inst_rev_go_n__nnew:
   popq %rbx
   popq %rcx
   popq %rdx
-  movq %rdx, 278921216(%r14,%rcx)
-  movl %eax, 278921224(%r14,%rcx)
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq
   retq
   retq⸩
@@ -198,8 +198,8 @@ inst_rev_go_n__bvar:
 /-- `inst_rev_go_n__bin:` (15 instructions). -/
 def n20 : Program := ⸨prog|
 inst_rev_go_n__bin:
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  cmpq 96(%r14), %rsp
+  jb inst_rev_go_d
   pushq %rdx
   pushq %rcx
   pushq %rbx
@@ -214,7 +214,7 @@ inst_rev_go_n__bin:
   callq inst_rev_go_n
   movl %eax, %edi⸩
 
-/-- `inst_rev_go_n__bin_t:` (13 instructions). -/
+/-- `inst_rev_go_n__bin_t:` (11 instructions). -/
 def n21 : Program := ⸨prog|
 inst_rev_go_n__bin_t:
   movl %edi, %r12d
@@ -227,7 +227,10 @@ inst_rev_go_n__bin_t:
   cmpb $1, 0(%r15,%rdi,4)
   je inst_rev_go_n__bin_bv
   addq 3648(%r14), %r13
-  callq inst_rev_go_n
+  callq inst_rev_go_n⸩
+
+def n21z : Program := ⸨prog|
+inst_rev_go_n__bin_z:
   subq 3648(%r14), %r13
   movl %eax, %edi⸩
 
@@ -284,8 +287,8 @@ inst_rev_go_n__bin_bw:
 /-- `inst_rev_go_n__let:` (13 instructions). -/
 def n31 : Program := ⸨prog|
 inst_rev_go_n__let:
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  cmpq 96(%r14), %rsp
+  jb inst_rev_go_d
   pushq %rdx
   pushq %rcx
   pushq %rbx
@@ -308,7 +311,7 @@ inst_rev_go_n__let_t:
   callq inst_rev_go_n
   movl %eax, %edi⸩
 
-/-- `inst_rev_go_n__let_v:` (12 instructions). -/
+/-- `inst_rev_go_n__let_v:` (10 instructions). -/
 def n33 : Program := ⸨prog|
 inst_rev_go_n__let_v:
   shlq $32, %rdi
@@ -320,7 +323,10 @@ inst_rev_go_n__let_v:
   cmpw %bp, 2(%r15,%rdi,4)
   jbe inst_rev_go_n__let_b
   addq 3648(%r14), %r13
-  callq inst_rev_go_n
+  callq inst_rev_go_n⸩
+
+def n33z : Program := ⸨prog|
+inst_rev_go_n__let_z:
   subq 3648(%r14), %r13
   movl %eax, %edi⸩
 
@@ -337,8 +343,8 @@ inst_rev_go_n__let_b:
 /-- `inst_rev_go_n__proj:` (15 instructions). -/
 def n35 : Program := ⸨prog|
 inst_rev_go_n__proj:
-  cmpq 56(%r14), %rsp
-  jb cl_exhausted
+  cmpq 96(%r14), %rsp
+  jb inst_rev_go_d
   pushq %rdx
   pushq %rcx
   pushq %rbx
@@ -353,7 +359,7 @@ inst_rev_go_n__proj:
   callq st_mk_proj
   jmp inst_rev_go_n__out3⸩
 
-/-- `inst_rev_go_n__bin_e:` (12 instructions). -/
+/-- `inst_rev_go_n__bin_e:` (13 instructions). -/
 def n36 : Program := ⸨prog|
 inst_rev_go_n__bin_e:
   movl 8(%r15,%rbx,4), %edi
@@ -364,12 +370,12 @@ inst_rev_go_n__bin_e:
   callq inst_rev_n_old
   callq inst_rev_go_e
   movl 3640(%r14), %r13d
-  leaq -1(%r13,%rbp), %r13
+  subq %rbp, %r13
   shlq $32, %r13
-  movl %eax, %edi
-  jmp inst_rev_go_n__bin_b⸩
+  movl $2654364105, %ecx
+  subq %rcx, %r13
+  jmp inst_rev_go_n__bin_z⸩
 
-/-- `inst_rev_go_n__let_e:` (12 instructions). -/
 def n37 : Program := ⸨prog|
 inst_rev_go_n__let_e:
   movl 24(%r15,%rbx,4), %edi
@@ -380,14 +386,24 @@ inst_rev_go_n__let_e:
   callq inst_rev_n_old
   callq inst_rev_go_e
   movl 3640(%r14), %r13d
-  leaq -1(%r13,%rbp), %r13
+  subq %rbp, %r13
   shlq $32, %r13
-  movl %eax, %edi
-  jmp inst_rev_go_n__let_b⸩
+  movl $2654364105, %ecx
+  subq %rcx, %r13
+  jmp inst_rev_go_n__let_z
+  retq
+  retq
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movl $0, %eax
+  retq⸩
 
-/-- `inst_rev_go_n` (252 instructions). -/
+/-- `inst_rev_go_n` (265 instructions). -/
 def code_inst_rev_go_n : Program :=
-  n0 ++ n1 ++ n2 ++ n3 ++ n4 ++ n5 ++ n6 ++ n7 ++ n8 ++ n9 ++ n10 ++ n11 ++ n12 ++ n16 ++ n17 ++ n20 ++ n21 ++ n22 ++ n23 ++ n24 ++ n25 ++ n27 ++ n28 ++ n30 ++ n31 ++ n32 ++ n33 ++ n34 ++ n35 ++ n36 ++ n37
+  n0 ++ n1 ++ n2 ++ n3 ++ n4 ++ n5 ++ n6 ++ n7 ++ n8 ++ n9 ++ n10 ++ n11 ++ n12 ++ n16 ++ n17 ++ n20 ++ n21 ++ n21z ++ n22 ++ n23 ++ n24 ++ n25 ++ n27 ++ n28 ++ n30 ++ n31 ++ n32 ++ n33 ++ n33z ++ n34 ++ n35 ++ n36 ++ n37
 
 /-- `inst_rev_n_old:` (3 instructions). -/
 def o0 : Program := ⸨prog|

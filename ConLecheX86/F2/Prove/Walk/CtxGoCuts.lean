@@ -43,7 +43,7 @@ structure LS.OK {V : Tables2} (x : CtxArgs V) (S : BitVec 64) (ls : LS V) : Prop
   memo : MemoOK (ClP x.d x.vs ls.st) absWalkKind x.gen ls.ws
   stamps : StampsLe x.gen ls.ws
   live : ∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws x.gen ls.ws
-  ptop : ls.pw.top = x.pw.top
+  ptop : ls.pw.fix = x.pw.fix
   plc : PwOK ls.st x.opened ls.pw
 
 /-- The entry's ghost state. -/
@@ -296,6 +296,7 @@ structure Callees (V : Tables2) (mk dd : Nat) : Prop where
   lett : (ConLecheX86.F2.Prove.Store.mkLetVC V).Meets mk (Kraken.Labels.label! "st_mk_let")
   proj : (ConLecheX86.F2.Prove.Store.mkProjVC V).Meets mk (Kraken.Labels.label! "st_mk_proj")
   place : ConLecheX86.F2.Prove.Ctx.ctxPlaceP.Meets (Kraken.Labels.label! "ctx_place")
+  res : 16 ≤ mk
 
 /-- The contract's pre, unfolded (a `rfl` lemma for the regions). -/
 theorem ctxGoC_pre (V : Tables2) (mk dd : Nat) (x : CtxArgs V) (t : MachineData) :

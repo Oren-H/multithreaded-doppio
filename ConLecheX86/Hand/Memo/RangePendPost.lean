@@ -29,8 +29,8 @@ theorem getD_ans1 {ws1 : List (BitVec 64)} {Y : BitVec 64} (w : BitVec 64) (hl :
 end MB
 
 /-- **The first table's clause after a miss's answer is written.** -/
-theorem pend_post_t1 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) (Y : BitVec 64)
-    (ws1 : List (BitVec 64)) (hvok : (imT0 V G).ok x.st x.img x.vi) (hwf : x.st.WF)
+theorem pend_post_t1 {V : Tables2} {G : TblImg} {en : BitVec 32} (x : Args (imT0E V G en)) (t : MachineData) (Y : BitVec 64)
+    (ws1 : List (BitVec 64)) (hvok : (imT0E V G en).ok x.st x.img x.vi) (hwf : x.st.WF)
     (hargs : ArgsDec x.st x.args x.As) (hdec : x.st.decodeE t.regs.rdi.toBitVec.toNat = some x.E)
     (hrdi : t.regs.rdi.toBitVec.toNat < 2 ^ 32) (hcx : t.regs.rcx.toBitVec.toNat < satLbr)
     (htacc : TblAcc t.regs.r14.toBitVec x.vi.2) (hpend : PendOK x t x.vi.2 (.t1 Y ws1)) (w : BitVec 64) (st' : Store)
@@ -74,8 +74,8 @@ theorem pend_post_t1 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : Machi
       htok.geom.of_same hs, htok.long.ext hwf hx⟩, hsame.trans (TblKeep.of_ws2 hs rfl), T2.acc_same hs htacc⟩
 
 /-- **The second table's clause after a miss's answer is written**, for a call of five to twelve entries. -/
-theorem pend_post_t2 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) (Y : BitVec 64)
-    (ws2 : List (BitVec 64)) (hvok : (imT0 V G).ok x.st x.img x.vi) (hwf : x.st.WF)
+theorem pend_post_t2 {V : Tables2} {G : TblImg} {en : BitVec 32} (x : Args (imT0E V G en)) (t : MachineData) (Y : BitVec 64)
+    (ws2 : List (BitVec 64)) (hvok : (imT0E V G en).ok x.st x.img x.vi) (hwf : x.st.WF)
     (hargs : ArgsDec x.st x.args x.As) (hdec : x.st.decodeE t.regs.rdi.toBitVec.toNat = some x.E)
     (hrdi : t.regs.rdi.toBitVec.toNat < 2 ^ 32) (hcx : t.regs.rcx.toBitVec.toNat < satLbr)
     (htacc : TblAcc t.regs.r14.toBitVec x.vi.2) (hpend : PendOK x t x.vi.2 (.t2 Y ws2)) (w : BitVec 64) (st' : Store)
@@ -99,8 +99,8 @@ theorem pend_post_t2 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : Machi
     T2.acc_same hs htacc⟩
 
 /-- **The third table's clause after a miss's answer is written**, for a call of 13 to 32 entries at the depth 0. -/
-theorem pend_post_t3 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : MachineData) (B Y : BitVec 64)
-    (ws3 : List (BitVec 64)) (hvok : (imT0 V G).ok x.st x.img x.vi) (hwf : x.st.WF)
+theorem pend_post_t3 {V : Tables2} {G : TblImg} {en : BitVec 32} (x : Args (imT0E V G en)) (t : MachineData) (B Y : BitVec 64)
+    (ws3 : List (BitVec 64)) (hvok : (imT0E V G en).ok x.st x.img x.vi) (hwf : x.st.WF)
     (hargs : ArgsDec x.st x.args x.As) (hdec : x.st.decodeE t.regs.rdi.toBitVec.toNat = some x.E)
     (hrdi : t.regs.rdi.toBitVec.toNat < 2 ^ 32)
     (htacc : TblAcc t.regs.r14.toBitVec x.vi.2) (hpend : PendOK x t x.vi.2 (.t3 B Y ws3)) (w : BitVec 64) (st' : Store)
@@ -117,7 +117,7 @@ theorem pend_post_t3 {V : Tables2} {G : TblImg} (x : Args (imT0 V G)) (t : Machi
 
 /-- **The tables' clause after a miss's answer is written**, in the cut file's form. -/
 theorem pend_post : pend_post_stmt := by
-  intro V G x t τ hvok hwf hargs hdec hrdi hcx htacc hpend w st' hq
+  intro V G en x t τ hvok hwf hargs hdec hrdi hcx htacc hpend w st' hq
   cases τ with
   | t1 Y ws1 => exact pend_post_t1 x t Y ws1 hvok hwf hargs hdec hrdi hcx htacc hpend w st' hq
   | t2 Y ws2 => exact pend_post_t2 x t Y ws2 hvok hwf hargs hdec hrdi hcx htacc hpend w st' hq

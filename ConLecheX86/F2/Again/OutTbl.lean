@@ -118,8 +118,8 @@ theorem frFixed_out (L : Nat) (xb xl : BitVec 64) :
       exact hx
     · exact (by decide : ∀ o ∈ ConLecheX86.Hand.Kept.HmW.offs, inBlk o 8 = true) o ho
   refine supp_sepConj (ctx_cells_supp p.S _ ConLecheX86.Hand.Kept.FrCtx.entry_len (by simp only [frEntry, ConLecheX86.Hand.Kept.FrCtx.entry, List.length_replicate])
-    (by simp only [frEntry, ConLecheX86.Hand.Kept.FrCtx.entry, List.length_replicate]) (blk_out (by decide)) (blk_out (by decide)) (blk_out (by decide)) (blk_out (by decide)) (blk_out (by decide))
-    (zero_out (by decide)) (zero_out (by decide))) ?_
+    (by simp only [frEntry, ConLecheX86.Hand.Kept.FrCtx.entry, List.length_replicate]) (by simp only [frEntry, ConLecheX86.Hand.Kept.FrCtx.entry, List.length_replicate])
+    (blk_out (by decide)) (blk_out (by decide)) (blk_out (by decide)) (blk_out (by decide)) (blk_out (by decide)) (blk_out (by decide)) (blk_out (by decide)) (zero_out (by decide)) (zero_out (o := 2637824) (by decide)) (zero_out (by decide))) ?_
   refine supp_sepConj (ask_cells_supp p.S _ (by simp only [frEntry, ConLecheX86.Hand.Kept.FrAsk.entry, List.length_replicate]) (by simp only [frEntry, ConLecheX86.Hand.Kept.FrAsk.entry, List.length_replicate])
     (by simp only [frEntry, ConLecheX86.Hand.Kept.FrAsk.entry, List.length_replicate]) (zero_out (by decide)) (zero_out (by decide)) (blk_out (by decide)) (zero_out (z_ask L))) ?_
   exact supp_sepConj (home_cells_supp p.S _ (by simp only [frEntry, ConLecheX86.Hand.Kept.FrHome.entry, List.length_replicate]) (blk_out (by decide)) (blk_out (by decide)) (zero_out (z_pair2 L)))
@@ -130,13 +130,17 @@ theorem tblFixed_out (L inl : Nat) (hib : p.ib = p.S + BitVec.ofNat 64 (small L)
     Supp (Kq p) (tblFixed p.S (ConLecheX86.Hand.KeptTblEntry.tblEntry (small L) p.S inl)) := by
   have hlg : 2 ^ lgInstM (small L) inl ≤ 2 ^ 21 := Nat.pow_le_pow_right (by decide) (ConLecheX86.Hand.Prove.F0.MemoLayout.lgInstM_le (small L) inl)
   have hIN : ∀ x b, (x - (p.S + BitVec.ofNat 64 (small L).inst)).toNat < p.n → Kq p x (.rw b) := fun x b hx => part_out (b := p.ib) (n := p.n) (by simp) x b (by rw [hib]; exact hx)
-  unfold tblFixed tblCells tbl1Cells tbl2Cells tbl3Cells tagCells ConLecheX86.F2.Prove.Walk.Wn.NumCells
+  unfold tblFixed tblCells tbl1Cells tbl2Cells tbl3Cells tagCells ConLecheX86.Hand.Kept.WkTab.doorCells ConLecheX86.Hand.Kept.WkTab.doorReg ConLecheX86.F2.Prove.Walk.Wn.NumCells ConLecheX86.Hand.Kept.WkTab.WkCells ConLecheX86.Hand.Kept.WkTab.wkHints
   dsimp only [ConLecheX86.Hand.KeptTblEntry.tblEntry]
   refine supp_sepConj (supp_sepConj (supp_sepConj (wd 920 _ (by decide)) <| supp_sepConj (wd 3584 _ (by decide)) <| supp_sepConj (wd 3592 _ (by decide)) ?_)
       (supp_sepConj (supp_sepConj (wd 3600 _ (by decide)) <| supp_sepConj (wd 3608 _ (by decide)) ?_) <| supp_sepConj ?_ <|
         supp_sepConj (supp_sepConj (wd 3616 _ (by decide)) <| supp_sepConj (wd 3624 _ (by decide)) <|
           supp_sepConj (arReg 276828160 524288 (by decide)) (arReg 277352448 262144 (by decide))) <|
-        supp_sepConj (wd32 3640 _ (by decide)) <| supp_sepConj (wd32 3644 _ (by decide)) <| supp_sepConj (wd 3648 _ (by decide)) ?_))
+        supp_sepConj (supp_sepConj (supp_sepConj (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ (blk_out (by decide))) <| supp_sepConj (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ (blk_out (by decide))) <|
+          supp_sepConj (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ (blk_out (by decide))) (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ (blk_out (by decide)))) (ConLecheX86.F2.Walk.Support.supp_memRegion _ _ (blk_out (by decide)))) <|
+        supp_sepConj (wd32 3640 _ (by decide)) <| supp_sepConj (wd32 3644 _ (by decide)) <| supp_sepConj (wd 3648 _ (by decide)) <|
+          supp_sepConj ?_ <| supp_sepConj (supp_sepConj (wd32 3896 _ (by decide)) <| supp_sepConj (wd32 3900 _ (by decide)) <| supp_sepConj (wd 96 _ (by decide)) <| supp_sepConj (wd 3936 _ (by decide)) <| supp_sepConj (wd 3944 _ (by decide)) <| supp_sepConj (wd32 3912 _ (by decide)) <|
+            supp_sepConj (wd32 3904 _ (by decide)) <| supp_sepConj (wd32 3908 _ (by decide)) ?_) <| supp_sepConj ?_ ?_))
     (supp_sepConj (wd 640 _ (by decide)) (frFixed_out L _ _))
   ·
     refine supp_words64 _ _ (by rw [List.length_replicate]; lia) fun x b hx => hIN x b ?_
@@ -157,8 +161,19 @@ theorem tblFixed_out (L inl : Nat) (hib : p.ib = p.S + BitVec.ofNat 64 (small L)
   ·
     exact ar 2490368 147456 _ (by decide) (by decide) (by rw [List.length_replicate, LONG_WORDS_eq]; decide)
   ·
-    have hl : (ConLecheX86.F2.Prove.Walk.Wn.numEntry).1.wn.length = 262144 := List.length_replicate
+    have hl : (ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (small L) p.S)).1.wn.length = 262144 := List.length_replicate
     exact ar 278921216 2097152 _ (by decide) (by decide) (by rw [hl]; decide)
+  ·
+    have hl : (ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (small L) p.S)).1.wk.nodes.length = 16842752 := List.length_replicate
+    exact ar 7114061824 134742016 _ (by decide) (by decide) (by rw [hl]; decide)
+  ·
+    have hl : ((ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (small L) p.S)).1.wk.tab.take (2 * ConLecheX86.Hand.Kept.WkTab.wkFront)).length = 32768 := by
+      rw [List.length_take, show (ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (small L) p.S)).1.wk.tab.length = ConLecheX86.Hand.Kept.WkTab.wkWords from List.length_replicate]; decide
+    exact ar 58265728 262144 _ (by decide) (by decide) (by rw [hl]; decide)
+  ·
+    have hl : ((ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (small L) p.S)).1.wk.tab.drop (2 * ConLecheX86.Hand.Kept.WkTab.wkFront)).length = 16777216 := by
+      rw [List.length_drop, show (ConLecheX86.F2.Prove.Walk.Wn.numEntry (ConLecheX86.Hand.KeptTblEntry.softMark (small L) p.S)).1.wk.tab.length = ConLecheX86.Hand.Kept.WkTab.wkWords from List.length_replicate]; decide
+    exact ar 7248805888 134217728 _ (by decide) (by decide) (by rw [hl]; decide)
 
 open ConLecheX86.F2.Prove.Kept.SecondX (X2Held X2HeldIs X2Rel X2Img X2Cells X1Cells x2Lg)
 

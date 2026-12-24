@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Supply.PartF11
 import ConLecheX86.F2.Compose.Bridge.MentAnyKM
 import ConLecheX86.F2.Compose.Bridge.WalkFitM
@@ -111,19 +112,19 @@ open ConLecheX86.Prove.F7 (cStackSlack)
 
 namespace ConLecheX86.F2.Compose.Closed.F1194M
 
-variable [XHost]
+variable [XHost] [ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK]
 
 theorem ib_is_rec_closedM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (T : ConLecheX86.F2.Prove.F11.TierI)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M L)
     {k k_ma k_lh k_ww : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_is_rec k)
-    (h_ma : XInfixAt ConLecheX86.Text.F2.fn.ib_mentions_any k_ma)
+    (h_ma : XInfixAt ConLecheX86.Text.Version37.fn.ib_mentions_any k_ma)
     (h_lh : XInfixAt ConLecheX86.Text.F2.fn.lps_has k_lh)
     (h_ww : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_ww)
-    (nd : Nat) (hnd : nd + 8 ≤ cStackSlack) (hnd32 : 32 ≤ nd) :
+    (nd : Nat) (hnd : nd + 8 ≤ cStackSlack) (hnd80 : 80 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.G2.isRecC T).Meets 0 (Kraken.Labels.label! "ib_is_rec") :=
   ConLecheX86.F2.Prove.F11.G2.IsRec.ib_is_rec_meets T hk nd hnd
-    (ConLecheX86.F2.Compose.Bridge.MentAnyKM.mentionsAnyG_of_mentAnyCM M L T hV hnd32
+    (ConLecheX86.F2.Compose.Bridge.MentAnyTwo.mentionsAnyG_of_door M L T hV hnd80
       (ConLecheX86.F2.Compose.Bridge.WalkFitM.hwfit_wholeM M L)
       (ConLecheX86.F2.Compose.Supply.PartF11.mentions_any_field h_ma
         (ConLecheX86.F2.Prove.F9.LpsHas.lps_has_meets_f2 h_lh)
@@ -131,13 +132,13 @@ theorem ib_is_rec_closedM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : Con
 
 theorem ib_is_rec_closedM_tierOfM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views)
     {k k_ma k_lh k_ww : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_is_rec k)
-    (h_ma : XInfixAt ConLecheX86.Text.F2.fn.ib_mentions_any k_ma)
+    (h_ma : XInfixAt ConLecheX86.Text.Version37.fn.ib_mentions_any k_ma)
     (h_lh : XInfixAt ConLecheX86.Text.F2.fn.lps_has k_lh)
     (h_ww : XInfixAt ConLecheX86.Text.F2.fn.walk_wrap k_ww)
-    (nd : Nat) (hnd : nd + 8 ≤ cStackSlack) (hnd32 : 32 ≤ nd) :
+    (nd : Nat) (hnd : nd + 8 ≤ cStackSlack) (hnd80 : 80 ≤ nd) :
     (ConLecheX86.F2.Prove.F11.G2.isRecC (ConLecheX86.F2.Compose.TierM.tierOfMR M V)).Meets 0
       (Kraken.Labels.label! "ib_is_rec") :=
   ib_is_rec_closedM M V.WL (ConLecheX86.F2.Compose.TierM.tierOfMR M V)
-    (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL) hk h_ma h_lh h_ww nd hnd hnd32
+    (ConLecheX86.F2.Compose.TierM.theTierM_V_wholeR M V.WL) hk h_ma h_lh h_ww nd hnd hnd80
 
 end ConLecheX86.F2.Compose.Closed.F1194M

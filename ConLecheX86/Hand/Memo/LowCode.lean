@@ -17,11 +17,12 @@ inst_low:
   leaq 4096(%rsp), %r8
   cmpq 56(%r14), %r8
   jb cl_exhausted
-  movq %rsi, 448(%r14)
-  movq %rdx, 456(%r14)
+  movq %r12, 448(%r14)
   pushq %rbp
   movq %rcx, %rbp
+  leaq (%rsi,%rcx,4), %r12
   callq inst_rev_go_p
+  movq 448(%r14), %r12
   popq %rbp
   retq⸩
 
@@ -39,7 +40,13 @@ def l3 : Program := ⸨prog|
 inst_low__sat:
   testq %rdx, %rdx
   je inst_low__same
-  jmp cl_exhausted⸩
+  jmp cl_exhausted
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax⸩
 
 def code_inst_low : Program := l0 ++ l1 ++ l2 ++ l3
 

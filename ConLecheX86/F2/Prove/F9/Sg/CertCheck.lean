@@ -128,14 +128,14 @@ theorem r_app (σ : DS A.C) (g : A.G) (a : Handle) :
     rw [ult_nat hi32, hw0, decide_eq_true_eq] at hlt
     obtain ⟨hdt, hlt'⟩ := hty _ hlt
     refine cert_call hSS X86WP.tgt_label (x.a.s, (w (4 + s.regs.r12.toBitVec.toNat)).toNat) _ (by xent) hst hat.df
-      hat.r14 hat.r15 h14t h15t ⟨hat.sb.zext, zext_w _, hlt'⟩ hat.lo (Nat.le_refl _) hA ?_
+      hat.r14 hat.r15 h14t h15t ⟨hat.sb.zext, zext_w _, hlt'⟩ hat.lo (by dsimp only; decide) hA ?_
     intro s1 h σ1 g1 hm1 hres1 hg1
     obtain ⟨e1, hs1⟩ := liftC_ok hm1
     obtain ⟨hax1, hl1⟩ := hres1
     have hat1 := hat.step hFL hs1 hg1 (s' := afterCall s s1) rfl rfl rfl rfl rfl rfl rfl
     xrun hk
     refine cert_call hFV X86WP.tgt_label (s.regs.r12.toBitVec.toNat, h) _ (by xent) hst rfl hat.r14 hat.r15 h14t h15t
-      ⟨zext_nat rfl hi32, zext_nat hax1 (A.live_lt hl1.1), hl1⟩ hat1.lo (Nat.le_refl _) hA ?_
+      ⟨zext_nat rfl hi32, zext_nat hax1 (A.live_lt hl1.1), hl1⟩ hat1.lo (by dsimp only; decide) hA ?_
     intro s2 v σ2 g2 hm2 hres2 hg2
     obtain ⟨e2, hs2⟩ := liftC_ok hm2
     obtain ⟨hax2, hl2⟩ := hres2
@@ -143,7 +143,7 @@ theorem r_app (σ : DS A.C) (g : A.G) (a : Handle) :
     have hla2 := LiveER.grows A hg2 (LiveER.grows A hg1 hla)
     xrun hk
     refine cert_call hAP X86WP.tgt_label (a, v) _ (by xent) hst rfl hat.r14 hat.r15 h14t h15t
-      ⟨zext_lo ha32, zext_nat hax2 (A.live_lt hl2.1), hla2, hl2⟩ hat2.lo (Nat.le_refl _) hA ?_
+      ⟨zext_lo ha32, zext_nat hax2 (A.live_lt hl2.1), hla2, hl2⟩ hat2.lo (by dsimp only; decide) hA ?_
     intro s3 a' σ3 g3 hm3 hres3 hg3
     obtain ⟨e3, hs3⟩ := liftC_ok hm3
     obtain ⟨hax3, hl3⟩ := hres3
@@ -183,7 +183,7 @@ theorem r_app (σ : DS A.C) (g : A.G) (a : Handle) :
     xrun hk
     refine cert_call hSS X86WP.tgt_label (x.a.s, (w1 2).toNat)
       (CheckFr ra t s.regs.rsp.toBitVec tp) (by simp only [CheckFr]; xent) hst rfl hat.r14 hat.r15 h14t h15t
-      ⟨hat1.sb.zext, zext_w _, hlc⟩ hat1.lo (Nat.le_refl _) hA ?_
+      ⟨hat1.sb.zext, zext_w _, hlc⟩ hat1.lo (by dsimp only; decide) hA ?_
     intro s2 h σ2 g2 hm2 hres2 hg2
     obtain ⟨e2, hs2⟩ := liftC_ok hm2
     obtain ⟨hax2, hl2⟩ := hres2

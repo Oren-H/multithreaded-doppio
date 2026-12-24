@@ -73,7 +73,6 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
   rename_i htag
   rw [hcx', tag8 (by decide), htx] at htag
   obtain ⟨j, rfl⟩ := isBvar htag
-  obtain ⟨hj, hspj⟩ := nodeBvar hok hvx
   have hjr : j + 1 ≤ g.σ.store.lbr g.s.t := by
     have h1 : g.σ.store.lbr x = min (j + 1) satLbr := by simp only [Store.lbr, ConLecheX86.Link.hdrD_of_viewE hok.wf hvx, hdrOf, lbrSucc]
     clear hx0 hge
@@ -81,6 +80,7 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
     generalize satLbr = z
     intro h1 h2 h3
     lia
+  obtain ⟨hj, hspj⟩ := nodeBvar hok hvx (by have h2 : satLbr = 65535 := rfl; lia)
   obtain ⟨u, hu⟩ : ∃ u, u = -BitVec.ofNat 64 j := ⟨_, rfl⟩
   have hp2 := ptrIdx_var h12 (show j + 1 ≤ g.s.e by lia)
   rw [← hu] at hp2
@@ -92,9 +92,9 @@ theorem r_opn (hk : XInfixAt code i) (keeps : StepKeeps L (runP K C n y)) (falls
     (fun i h1 h2 => Area.h_copy_ne _ (by lia) h2) rfl
   have hmm := (hp s hr hbx h13 h12).2
   dsimp only at hmm
-  xstep 2
+  xstep 1
   refine wpS_rdx (v := u) ?_ ?_
-  · rw [hcx']; exact (congrArg (fun z => -z) hj).trans hu.symm
+  · rw [hcx']; exact hj.trans hu.symm
   xrunH hk
   ·
     rename_i htag

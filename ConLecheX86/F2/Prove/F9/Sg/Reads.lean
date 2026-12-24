@@ -55,7 +55,8 @@ theorem slots_rd {T : Tables2} (hP : PinsCIR A T) {S B : BitVec 64} {σ : DS A.C
     rwa [slotAddr_eq] at h2
   · have h1 : P ⊢ (ConLecheX86.Prove.F9.PinsB.HCells S x.hs) ∗ ((StoreCells2 x.B S x.img ∗ T.cells S x.tv ∗
         EnvCells S x.e ∗ FuelCell S x.f ∗ ConLecheX86.Prove.F9.PinsC.LimitCell S x.lim ∗
-        ConLecheX86.Prove.F9.PinsC.WalkArea S x.gen x.wb x.ws ∗ ConLecheX86.Prove.Store.LitCell S x.lr) ∗ F ∗ R) := by
+        ConLecheX86.Prove.F9.PinsC.WalkArea S x.gen x.wb x.ws ∗ ConLecheX86.Prove.Store.LitCell S x.lr ∗
+        ConLecheX86.F2.Prove.F9.PinsC.MemoCells S x.num) ∗ F ∗ R) := by
       refine entails_trans hPV (entails_trans (sepConj_mono_left hV) (Entails.of_eq ?_))
       simp only [QCells, hS]
       show _ = _

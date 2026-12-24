@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Compose.Bridge.CtxRead
 def restT (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S : BitVec 64) (k : KeptW) : SepProp :=
   headW M S k ∗ TblHead.tblHead S k.mem ∗ TblHead.tblLow S k.mem ∗ FrLpu.cells S k.mem.fr.lpu ∗ FrLx.cells S k.mem.fr.lx ∗ FrWsc.cells S k.mem.fr.wsc ∗ FrLlq.cells S k.mem.fr.llq ∗
     FrPwm.cells S k.mem.fr.pwm ∗ FrXs.stkCells S k.mem.fr.xs ∗ FrAsk.cells S k.mem.fr.ask ∗ FrXs.cntCells S k.mem.fr.xs ∗ FrXs.maskCells S k.mem.fr.xs ∗
-    ((S + 3680#64) ↦₃₂ k.mem.fr.ctx.low) ∗ FrCtx.placeCells S k.mem.fr.ctx ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
+    ((S + 3680#64) ↦₃₂ k.mem.fr.ctx.low) ∗ FrCtx.placeCells S k.mem.fr.ctx ∗ ConLecheX86.F2.Prove.Ctx.FvCells S k.mem.fr.ctx.fv ∗ FrHome.cells S k.mem.fr.home ∗ FrLater.cells S k.mem.fr.later ∗ ((S + 3888#64) ↦₃₂ k.mem.fr.len)
 
 variable [XHost]
 

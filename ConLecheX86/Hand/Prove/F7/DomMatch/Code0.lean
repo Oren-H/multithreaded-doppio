@@ -16,15 +16,14 @@ dom_match_go0:
   cmpb $5, 0(%r15,%rsi,4)
   jne dom_match_go0__no⸩
 
-/-- `dom_match_go0__app:` (9 instructions). -/
+/-- `dom_match_go0__app:` (8 instructions). -/
 def z1 : Program := ⸨prog|
 dom_match_go0__app:
   movl 8(%r15,%rdi,4), %ecx
   movl 8(%r15,%rsi,4), %r8d
   cmpb $1, 0(%r15,%rcx,4)
   jne dom_match_go0__app_nb
-  movq 8(%r15,%rcx,4), %rax
-  negq %rax
+  movslq 4(%r15,%rcx,4), %rax
   movl -4(%r10,%rax,4), %r9d
   cmpl %r8d, %r9d
   jne dom_match_go0__no⸩
@@ -69,7 +68,6 @@ dom_match_go0__app_nb:
   cmpw $0, 2(%r15,%rcx,4)
   je dom_match_go0__app_cut⸩
 
-/-- `dom_match_go0__app_call:` (14 instructions). -/
 def z8 : Program := ⸨prog|
 dom_match_go0__app_call:
   cmpq 56(%r14), %rsp
@@ -85,6 +83,8 @@ dom_match_go0__app_call:
   popq %rdi
   testl %eax, %eax
   jne dom_match_go0__app_f
+  retq
+  xorl %eax, %eax
   retq⸩
 
 /-- `dom_match_go0` (9 blocks). -/

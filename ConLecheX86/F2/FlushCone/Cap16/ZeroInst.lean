@@ -76,10 +76,10 @@ and the scratch words joined, which is the whole arena the state's image has at 
 walk area and generation as `WalkOut` left them, the six areas zeroed, the seven written words at their new
 values, the fifteen read words, and everything the part did not touch. -/
 def AfterCells (S B : BitVec 64) (d : DeclImg) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : StoreTImg)
-    (e' : EnvImg) (st2 : Store) (z : ZsArgs) (gw : BitVec 32) (aw : List (BitVec 64))
+    (e' : EnvImg) (st2 : Store) (sus : List (BitVec 32)) (z : ZsArgs) (gw : BitVec 32) (aw : List (BitVec 64))
     (rest : SepProp) : SepProp :=
   ⌜WalkCond z gw aw⌝ ∗
-  X86WP.Heap.pointsToWords32 B (img'.us ++ x.img.us.drop x.pl) ∗
+  X86WP.Heap.pointsToWords32 B (img'.us ++ sus) ∗
     (z.wbase ↦₆₄* aw) ∗ ((S + oWalkGen) ↦₃₂ gw) ∗
     (z.xmap.zeroed ∗ z.xrec.zeroed ∗ z.pair.zeroed ∗ z.rulet.zeroed ∗ z.leqv.zeroed ∗ z.inst.zeroed) ∗
     z.wrWords' S ∗ z.roWords S ∗
@@ -103,7 +103,7 @@ def AppCell (S : BitVec 64) (img' : StoreImg2) : SepProp :=
 cells (the arena, the tables, the literal and environment words, the cap words and the scratch words), the
 declaration cells, the bvar cells, and the remainder of the rest. -/
 def PostRest (S B : BitVec 64) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : StoreTImg) (e' : EnvImg)
-    (st2 : Store) : SepProp :=
+    (st2 : Store) (sus : List (BitVec 32)) : SepProp :=
   (X86WP.Heap.pointsToWords32 B img'.us ∗
       HotCellsApp2 S img'.tapp ∗
       HotCellsLam2 S img'.tlam ∗
@@ -112,14 +112,14 @@ def PostRest (S B : BitVec 64) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : Sto
       ConLecheX86.Prove.Env.EnvCells S e' ∗ PromoTopCell S st2.top ∗
       ((S + BitVec.ofNat 64 O_PROMO_LIMIT) ↦₆₄ BitVec.ofNat 64 x.pl) ∗
       ScanCell S e' e'.et ∗ ConLecheX86.Prove.F7.LimitCell S x.lim ∗
-      ScratchCells2 B x.pl (x.img.us.drop x.pl)
+      ScratchCells2 B x.pl sus
 
 /-- **The promotion's post cells are that rest, the arena limit's second word and the three words**
 `S_ARENA_TOP`, `S_ARENA_LIMIT` and `S_SCR_BASE`, which `cap_zero_side` reads and writes. An equality of
 assertions. -/
 theorem post_cells_split (S B : BitVec 64) (x : PromoArgs2 PV) (img' : StoreImg2) (vi' : StoreTImg)
-    (e' : EnvImg) (st2 : Store) :
-    PostCells S B x img' vi' e' st2 = (PostRest S B x img' vi' e' st2 ∗ AppCell S img') ∗
+    (e' : EnvImg) (st2 : Store) (sus : List (BitVec 32)) :
+    PostCells S B x img' vi' e' st2 sus = (PostRest S B x img' vi' e' st2 sus ∗ AppCell S img') ∗
       (((S + 72#64) ↦₆₄ BitVec.ofNat 64 img'.top) ∗ ((S + 80#64) ↦₆₄ BitVec.ofNat 64 img'.limit) ∗
         ((S + 2048#64) ↦₆₄ BitVec.ofNat 64 x.sb)) := by
   simp only [PostCells, PostRest, AppCell, StoreCells2, ZoneCells, O_PROMO_LIMIT, O_SCR_BASE]

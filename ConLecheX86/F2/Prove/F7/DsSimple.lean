@@ -305,8 +305,8 @@ theorem r_lam_b {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code
       (k + (ConLecheX86.F2.Prove.F7.DefeqStuck.b0 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b1 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b4a ++
         ConLecheX86.F2.Prove.F7.DefeqStuck.b5 ++ (ConLecheX86.F2.Prove.F7.DefeqStuck.b6o ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6p ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6a ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6k ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6b ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b6m) ++ (ConLecheX86.F2.Prove.F7.DefeqStuck.b7 ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7f ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7g ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7h ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7i ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b7j) ++ ConLecheX86.F2.Prove.F7.DefeqStuck.b8).length +
         ConLecheX86.F2.Prove.F7.DefeqStuck.b9.length) :=
-    X86WP.Loop.infix_right_at (X86WP.infix_append_left (X86WP.infix_append_left hk))
-      (by simp only [List.length_append, Nat.add_assoc])
+    X86WP.infix_append_left (X86WP.Loop.infix_right_at (X86WP.infix_append_left (X86WP.infix_append_left hk))
+      (by simp only [List.length_append, Nat.add_assoc]))
   intro s hpre m hmem
   obtain ⟨⟨hregs, hst, hva, hvb⟩, hna, htb⟩ := hpre
   obtain ⟨w0, hm0⟩ := hmem

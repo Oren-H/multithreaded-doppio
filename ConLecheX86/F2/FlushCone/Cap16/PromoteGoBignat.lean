@@ -1,4 +1,5 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoTable2
+import ConLecheX86.F2.FlushCone.Cap16.MovedArm
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLeafHelp
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLeafStep
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoMakers
@@ -95,6 +96,23 @@ theorem big_words {st : Store} {us : List (BitVec 32)} {h n : Nat} (hwf : st.WF2
     rw [e] at h1
     simpa only [genKeyWords, List.getD_cons_succ] using h1
 
+theorem big_words_cur {src st : Store} {us old cur : List (BitVec 32)} {lim sb h n : Nat} (hs : ScratchOK src us old) (hma : Moved.Marks src st lim sb old cur)
+    (hl : us.length = lim) (hh : lim ≤ h) (hn : src.node? h = some (.e (.natLit n))) (hw : Moved.Whole lim old cur h (.e (.natLit n))) (hbig : 2 ^ 64 ≤ n) :
+    u64At (us ++ cur) (h + 2) = BitVec.ofNat 64 (h + 6) ∧
+    u64At (us ++ cur) (h + 8) = BitVec.ofNat 64 (limbs n) ∧
+    h + 10 + 2 * limbs n ≤ (us ++ cur).length ∧ (us ++ cur).length ≤ 2 ^ 32 ∧
+    (∀ j, j < limbs n → u64At (us ++ cur) (h + 10 + 2 * j) = (limbList (limbs n) n).getD j 0#64) := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := big_words hs.1 hs.2.1.len hs.2.2 hn hbig
+  have hlen : (us ++ cur).length = (us ++ old).length := (Moved.joined_len hs hma).trans hs.2.1.len.symm
+  have hwb : (Node.e (.natLit n)).units = 10 + 2 * limbs n := by
+    show (if (Node.e (.natLit n)).small then 3 else 2 * (if n < 2 ^ 64 then 3 else 5 + limbs n)) = _
+    simp only [Node.small, Bool.false_eq_true, ↓reduceIte, show ¬ n < 2 ^ 64 by lia]
+    lia
+  refine ⟨?_, ?_, by rw [hlen]; exact h3, by rw [hlen]; exact h4, fun j hj => ?_⟩
+  · rw [hw.u64 hl hh (by lia) (by rw [hwb]; lia)]; exact h1
+  · rw [hw.u64 hl hh (by lia) (by rw [hwb]; lia)]; exact h2
+  · rw [hw.u64 hl hh (by lia) (by rw [hwb]; lia)]; exact h5 j hj
+
 /-! ## Part 1c. The literal-resolution word carries through an intern -/
 
 theorem litResOK_of_mkNatLit {st st' : Store} {n : Nat} {h : Handle} {lr : BitVec 64}
@@ -123,7 +141,8 @@ def frameAt (t : MachineData) (k : Nat) : BitVec 64 :=
 
 /-- The registers at `copyW j`. -/
 def preW (V : Tables2) (n : Nat) (x : GoArgs V) (t : MachineData) (j : Nat) (s : MachineData) : Prop :=
-  x.src.node? t.regs.rdi.toBitVec.toNat = some (.e (.natLit (nOf x t))) ∧ 2 ^ 64 ≤ nOf x t ∧ j ≤ kOf x t ∧
+  x.src.node? t.regs.rdi.toBitVec.toNat = some (.e (.natLit (nOf x t))) ∧
+  Moved.Whole x.img.limit x.old x.sus t.regs.rdi.toBitVec.toNat (.e (.natLit (nOf x t))) ∧ 2 ^ 64 ≤ nOf x t ∧ j ≤ kOf x t ∧
   s.regs.rsp.toBitVec = frameAt t (kOf x t) ∧ s.regs.rbx.toBitVec = t.regs.rdi.toBitVec ∧
   s.regs.rdx.toBitVec = BitVec.ofNat 64 (kOf x t) ∧
   s.regs.r9.toBitVec = BitVec.ofNat 64 (frameSz (kOf x t)) ∧
@@ -419,15 +438,17 @@ theorem done4CK {V : Tables2} {x : GoArgs V} {st1 st2 : Store} {img1 img2 : Stor
     (hgr : Grow2 img1 img2)
     (hfresh : ((∃ e, v' = .e e ∧ (Node.e e).small = false) ∨ (∃ l, v' = .l l) ∨ (∃ v, v' = .n v)) →
       Fresh02 img1 img2 h' 2)
-    (hsok1 : ScratchOK x.src img1.us x.sus) (hsag1 : SrcAgree x.src st1 x.sb) (hlim1 : img1.limit ≤ x.sb)
+    (hsok1 : ScratchOK x.src img1.us x.old) (hsag1 : SrcAgree x.src st1 x.sb) (hlim1 : img1.limit ≤ x.sb)
     (hdecl1 : st1.decl = x.st.decl) (hnw1 : GoLeafArms.NwZero x.st st1 img1)
     (hcz1 : CacheZero2 st1 img1.us x.st.top)
     (hfr3 : (∃ n us, v' = .e (.const n us)) → Fresh02 img1 img2 h' 3)
     (hpz1 : ConLecheX86.Model.Store.PadsOK2 st1 img1.us)
-    (hpk : ConLecheX86.Model.Store.PadsOK2 st1 img1.us → ConLecheX86.Model.Store.PadsOK2 st2 img2.us) :
-    ScratchOK x.src img2.us x.sus ∧ SrcAgree x.src st2 x.sb ∧ st2.decl = x.st.decl ∧
+    (hpk : ConLecheX86.Model.Store.PadsOK2 st1 img1.us → ConLecheX86.Model.Store.PadsOK2 st2 img2.us)
+    {sus1 : List (BitVec 32)} {h0 : Nat} (hma1 : Moved.Marks x.src st1 x.img.limit x.sb x.old sus1) (hke1 : Moved.KeepFrom x.img.limit h0 x.sus sus1) :
+    ScratchOK x.src img2.us x.old ∧ SrcAgree x.src st2 x.sb ∧ st2.decl = x.st.decl ∧
       GoLeafArms.NwZero x.st st2 img2 ∧
-      CacheZero2 st2 img2.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st2 img2.us := by
+      CacheZero2 st2 img2.us x.st.top ∧ ConLecheX86.Model.Store.PadsOK2 st2 img2.us ∧
+      Moved.Marks x.src st2 x.img.limit x.sb x.old sus1 ∧ Moved.KeepFrom x.img.limit (h0 + 2) x.sus sus1 := by
   have hX : ConLecheX86.Model.Store.Ext st1 st2 := by
     rcases ConLecheX86.Model.Store.internC2_cases hi with ⟨_, ⟨_, rfl⟩ | ⟨_, _, _, rfl⟩⟩ | ⟨_, _, _, _, rfl⟩
     · exact ConLecheX86.Model.Store.Ext.refl _
@@ -437,7 +458,7 @@ theorem done4CK {V : Tables2} {x : GoArgs V} {st1 st2 : Store} {img1 img2 : Stor
     ConLecheX86.Prove.Cap16.Scratch.srcAgree_ext hsag1 hX,
     (ConLecheX86.F2.Prove.Cap16.GoLeafArms.decl_internC2 hi).trans hdecl1,
     nwZero_internC2 hi hwf1 hok1 hgr (fun v hv => hfresh (Or.inr (Or.inr ⟨v, hv⟩))) hnw1,
-    cz_internC2 hi hwf1 hok1 hgr hfresh hfr3 hcz1, hpk hpz1⟩
+    cz_internC2 hi hwf1 hok1 hgr hfresh hfr3 hcz1, hpk hpz1, hma1.internC2 hwf1 hi, hke1.mono (Nat.le_add_right _ _)⟩
 
 omit [XHost] in
 theorem w32_noro (a : BitVec 64) (vs : List (BitVec 32)) :
@@ -499,14 +520,14 @@ theorem r_copy {k0 : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.GoTable.code
   xenter hk
   rw [hLW] at hpre
   have hpre0 := hpre
-  obtain ⟨hnode, hbig, hjk, hsp, hbx, hdx, hr9, hsi, hdi, hr10, hbp, h12, h13, h14, h15, hdf, hkept, hal,
+  obtain ⟨hnode, hwh, hbig, hjk, hsp, hbx, hdx, hr9, hsi, hdi, hr10, hbp, h12, h13, h14, h15, hdf, hkept, hal,
     hargs, hacc, hrR, hroom⟩ := hpre
   have hargs0 := hargs
   have hacc0 := hacc
-  obtain ⟨⟨hok, hvok, hwf, hsb32, hlit, hsok, hsag, hlimsb, hdi32, hsbh, htop, hsome, hfit, hpads⟩, -⟩ := hargs
+  obtain ⟨⟨hok, hvok, hwf, hsb32, hlit, hsok, hsag, hlimsb, hdi32, hsbh, htop, hsome, hfit, hpads, hma0⟩, -⟩ := hargs
   obtain ⟨hsa, hva, hSA, hsca⟩ := hacc
   obtain ⟨hl1, hk4, hspan, hws32, hlimbs⟩ :=
-    big_words hsok.1 (joined_len hsok) hsok.2.2 hnode hbig
+    big_words_cur hsok hma0 (len_limit hok) (Nat.le_trans hlimsb hsbh) hnode hwh hbig
   have hll : x.img.us.length = x.img.limit := len_limit hok
   have hB : RdOK t.regs.r15.toBitVec (4 * (x.img.us ++ x.sus).length) := joinAcc hok hsa hsca
   have hK : kOf x t = limbs (nOf x t) := rfl
@@ -574,7 +595,7 @@ theorem r_copy {k0 : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.GoTable.code
   xcut (GoCut.copyW j)
   · show L.preW x R ra t j _
     rw [hLW]
-    exact ⟨hnode, hbig, by lia, hsp, hbx, hdx, hr9, hsi', hdi', hr10', hbp, h12, h13, h14, h15, hdf, hkept,
+    exact ⟨hnode, hwh, hbig, by lia, hsp, hbx, hdx, hr9, hsi', hdi', hr10', hbp, h12, h13, h14, h15, hdf, hkept,
       hal, hargs0, hacc0, hrR, hroom⟩
   · show L.memW x R ra t j _ m
     rw [hLM]
@@ -602,13 +623,13 @@ theorem r_copy0 {k0 : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.GoTable.cod
     (ConLecheX86.F2.Prove.Cap16.GoTable.cuts V n nw L x R ra t).Region ((goBelow V n).Outcome 0 x R ra t) (.copyW 0) := by
   xenter hk
   rw [hLW] at hpre
-  obtain ⟨hnode, hbig, -, hsp, hbx, hdx, hr9, hsi, hdi, hr10, hbp, h12, h13, h14, h15, hdf, hkept, hal,
+  obtain ⟨hnode, hwh, hbig, -, hsp, hbx, hdx, hr9, hsi, hdi, hr10, hbp, h12, h13, h14, h15, hdf, hkept, hal,
     hargs, hacc, hrR, hroom⟩ := hpre
-  obtain ⟨⟨hok, hvok, hwf, hsb32, hlit, hsok, hsag, hlimsb, hdi32, hsbh, htop, hsome, hfit, hpads⟩, hltn⟩ :=
+  obtain ⟨⟨hok, hvok, hwf, hsb32, hlit, hsok, hsag, hlimsb, hdi32, hsbh, htop, hsome, hfit, hpads, hma0⟩, hltn⟩ :=
     id hargs
   obtain ⟨hsa, hva, hSA, hsca⟩ := id hacc
   obtain ⟨hl1, hk4, hspan, hws32, hlimbs⟩ :=
-    big_words hsok.1 (joined_len hsok) hsok.2.2 hnode hbig
+    big_words_cur hsok hma0 (len_limit hok) (Nat.le_trans hlimsb hsbh) hnode hwh hbig
   have hK : kOf x t = limbs (nOf x t) := rfl
   have hLlen : (lsOf x t).length = kOf x t := ConLecheX86.Prove.Nat.View.limbList_length _ _
   have hfs := frameSz_ge (kOf x t)
@@ -723,7 +744,7 @@ theorem r_copy0 {k0 : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.GoTable.cod
             done4CK (v' := .e (.natLit (nOf x t))) hmk1 hwf.toWF hok hgr1
               (fun _ => hfw 2 (List.mem_singleton.mpr rfl))
               hsok hsag hlimsb rfl (nwZero_refl x.st x.img) (cacheZero_refl x.st x.img.us)
-              (fun hk => by obtain ⟨_, _, hv⟩ := hk; cases hv) hpads hpk1⟩)))) ?_
+              (fun hk => by obtain ⟨_, _, hv⟩ := hk; cases hv) hpads hpk1 hma0 (Moved.KeepFrom.refl _ _ _)⟩)))) ?_
         simp only [ConLecheX86.F2.Prove.Cap16.GoArgs.cells]
         rw [ht8, ← frame_join h8 hfr, ← h14, ← h15]
         xsep hm
@@ -738,23 +759,25 @@ theorem r_arm {k0 : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.GoTable.code 
     (ConLecheX86.F2.Prove.Cap16.GoTable.cuts V n nw L x R ra t).Region ((goBelow V n).Outcome 0 x R ra t) (.arm 12) := by
   xenter hk
   obtain ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hrR, hlim⟩, hbx, harm⟩ := hpre
-  have harm' : ∃ nd, x.src.node? t.regs.rdi.toBitVec.toNat = some nd ∧ tagOf nd = 9 ∧
+  have harm' : ∃ nd, x.src.node? t.regs.rdi.toBitVec.toNat = some nd ∧ tagOf nd = 9 ∧ Moved.Whole x.img.limit x.old x.sus t.regs.rdi.toBitVec.toNat nd ∧
       ((x.img.us ++ x.sus).getD t.regs.rdi.toBitVec.toNat 0).toNat &&& 2048 ≠ 0 := harm
-  obtain ⟨nd, hnd, htag, hb11⟩ := harm'
+  obtain ⟨nd, hnd, htag, hwh, hb11⟩ := harm'
   obtain ⟨N, rfl⟩ := natLit_of_tag htag
-  obtain ⟨⟨hok, hvok, hwf, hsb32, hlit, hsok, hsag, hlimsb, hdi32, hsbh, htop, hsome, hfit, hpads⟩, hltn⟩ :=
+  obtain ⟨⟨hok, hvok, hwf, hsb32, hlit, hsok, hsag, hlimsb, hdi32, hsbh, htop, hsome, hfit, hpads, hma0⟩, hltn⟩ :=
     id hargs
   obtain ⟨hsa, hva, hSA, hsca⟩ := id hacc
-  have hpay : PayloadOK2 x.src (x.img.us ++ x.sus) := hsok.2.2
-  have hb11' : (hdrAt (x.img.us ++ x.sus) t.regs.rdi.toBitVec.toNat).toNat &&& 2048 ≠ 0 := by
-    have e : (hdrAt (x.img.us ++ x.sus) t.regs.rdi.toBitVec.toNat).toNat =
-        ((x.img.us ++ x.sus).getD t.regs.rdi.toBitVec.toNat 0).toNat := by
+  have hpay : PayloadOK2 x.src (x.img.us ++ x.old) := hsok.2.2
+  have hhd : (x.img.us ++ x.sus).getD t.regs.rdi.toBitVec.toNat 0 = (x.img.us ++ x.old).getD t.regs.rdi.toBitVec.toNat 0 :=
+    hwh.join (len_limit hok) (Nat.le_trans hlimsb hsbh) _ (Nat.le_refl _) (Nat.lt_add_of_pos_right (Nat.lt_of_lt_of_le (by decide) (Moved.three_le_units _)))
+  have hb11' : (hdrAt (x.img.us ++ x.old) t.regs.rdi.toBitVec.toNat).toNat &&& 2048 ≠ 0 := by
+    have e : (hdrAt (x.img.us ++ x.old) t.regs.rdi.toBitVec.toNat).toNat =
+        ((x.img.us ++ x.old).getD t.regs.rdi.toBitVec.toNat 0).toNat := by
       simp only [hdrAt, BitVec.toNat_setWidth]
-      exact Nat.mod_eq_of_lt (by have := ((x.img.us ++ x.sus).getD t.regs.rdi.toBitVec.toNat 0).isLt; lia)
-    rw [e]; exact hb11
+      exact Nat.mod_eq_of_lt (by have := ((x.img.us ++ x.old).getD t.regs.rdi.toBitVec.toNat 0).isLt; lia)
+    rw [e, ← hhd]; exact hb11
   have hbig : 2 ^ 64 ≤ N := by rw [← hpay.natBit2 _ _ hnd]; exact bit11_of_and hb11'
   have hN : nOf x t = N := by simp only [nOf, hnd]
-  obtain ⟨hl1, hk4, hspan, hws32, hlimbs⟩ := big_words hsok.1 (joined_len hsok) hpay hnd hbig
+  obtain ⟨hl1, hk4, hspan, hws32, hlimbs⟩ := big_words_cur hsok hma0 (len_limit hok) (Nat.le_trans hlimsb hsbh) hnd hwh hbig
   have hll : x.img.us.length = x.img.limit := len_limit hok
   have hK : kOf x t = limbs N := by rw [← hN]; rfl
   have hbx32 : s.regs.rbx.toBitVec.toNat < 2 ^ 32 := by rw [hbx]; exact hdi32
@@ -828,7 +851,7 @@ theorem r_arm {k0 : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.GoTable.code 
   xcut (GoCut.copyW (kOf x t))
   · show L.preW x R ra t (kOf x t) _
     rw [hLW]
-    exact ⟨by rw [hN]; exact hnd, by rw [hN]; exact hbig, Nat.le_refl _, hspA, hbx, rfl, rfl, hsiA, hdiA, rfl,
+    exact ⟨by rw [hN]; exact hnd, by rw [hN]; exact hwh, by rw [hN]; exact hbig, Nat.le_refl _, hspA, hbx, rfl, rfl, hsiA, hdiA, rfl,
       hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hrR, hfitN⟩
   · show L.memW x R ra t (kOf x t) _ m
     rw [hLM]

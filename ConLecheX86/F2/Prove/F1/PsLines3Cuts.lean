@@ -95,6 +95,17 @@ def LpFn (x : LsArgs V (withTab W)) (n j : Nat) (p : PState) (q : PImg V (withTa
   FnOK P a f ∧ Win (bytesU x.L) (off x.ls j) P ∧ a < p.exprs.size ∧ f < p.exprs.size ∧ s.regs.rsi.toBitVec = (exAt q.ids a).setWidth 64 ∧
     s.regs.rdi.toBitVec = (exAt q.ids f).setWidth 64 ∧ s.regs.rdx.toBitVec + BitVec.ofNat 64 (n + 6) = lpAt x j P.length
 
+def LpPrev (x : LsArgs V (withTab W)) (n j : Nat) (p : PState) (q : PImg V (withTab W)) (P : List UInt8) (a : Nat) (s : MachineData) : Prop :=
+  FnOK P a (p.exprs.size - 1) ∧ Win (bytesU x.L) (off x.ls j) P ∧ a < p.exprs.size ∧ s.regs.rsi.toBitVec = (exAt q.ids a).setWidth 64 ∧
+    s.regs.rdx.toBitVec + BitVec.ofNat 64 (n + 6) = lpAt x j P.length
+
+def LpNum (x : LsArgs V (withTab W)) (j : Nat) (p : PState) (q : PImg V (withTab W)) (d i : Nat) (s : MachineData) : Prop :=
+  d ≤ 8 ∧ NumAt (x.L.drop (off x.ls j + 14)) d i ∧ i < p.exprs.size ∧ s.regs.rdx.toBitVec = BitVec.ofNat 64 d ∧
+    s.regs.rsi.toBitVec = (exAt q.ids i).setWidth 64 ∧ LpRcx p q i s
+
+def LpText (x : LsArgs V (withTab W)) (j : Nat) (s : MachineData) : Prop :=
+  s.regs.rax.toBitVec = win x.L (off x.ls j + 14) ∧ s.regs.rcx.toBitVec = (11400714819323198485#64 * win x.L (off x.ls j + 14)) >>> 52
+
 /-- The marks of the bytes that are no digits in the window that ends where a number of `n` digits at `o` would. -/
 def LpMark (x : LsArgs V (withTab W)) (n o : Nat) (s : MachineData) : Prop :=
   (n = 9 → ConLecheX86.Prove.F1.Swar.IsD ((x.L[o]?).getD 0#8)) ∧ (x.L[o]?).getD 0#8 ≠ 0x30#8 ∧ s.regs.rcx.toBitVec ≠ 0#64 ∧
@@ -228,11 +239,14 @@ inductive XCut (V : Tables2) (W : RestView) where
   | arg (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
   /-- the argument has not as many digits as the ids: asked in the table of number texts -/
   | tab (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
+  | digs (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
+  | tabin (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (d i : Nat)
   /-- the argument `a` is read, `P` is the line up to its end; the function is another id than the last -/
   | fnum2 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
   /-- the argument or (`b`) the function is the last id, both are read; `rdx` as if the function had `n` digits -/
   | ie1 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a f : Nat)
   | ie2 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a f : Nat)
+  | prev (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
   /-- a function of fewer digits: `rcx` marks the bytes that are no digits -/
   | fshort1 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
   | fshort2 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
@@ -241,6 +255,7 @@ inductive XCut (V : Tables2) (W : RestView) where
   | any (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 a f : Nat)
   /-- the younger child is not the last node: the look-up (`PsLines3OldX`, `Z`, with cut tables of their own) -/
   | nold (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 a f : Nat)
+  | look (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 a f : Nat)
   /-- the node of line `j` was made (`p'`, `q'`) as the arena's last, its handle in `r11`; the map does not have it yet -/
   | nmade (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (t0 : Nat) (e : ExprRec) (h : Handle) (p' : PState) (q' : PImg V (withTab W))
   /-- the due id ends in 0: its image has the byte behind `9` for its last digit -/
@@ -266,6 +281,10 @@ def xcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Se
     | .on .. => "ps_lines__x_on"
     | .arg .. => "ps_lines__x_arg"
     | .tab .. => "ps_lines__x_tab"
+    | .digs .. => "ps_lines_more__x_short"
+    | .tabin .. => "ps_lines__x_tab_in"
+    | .prev .. => "ps_lines_more__x_prev"
+    | .look .. => "ps_lines_more__x_look"
     | .fnum2 .. => "ps_lines__x_fnum2"
     | .ie1 .. => "ps_lines__x_ie1"
     | .ie2 .. => "ps_lines__x_ie2"
@@ -289,6 +308,11 @@ def xcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Se
     | .slow .. => "ps_lines__x_slow"
   pre
     | .on j p q g _ _ | .tab j p q g _ _ | .gen j p q g _ _ | .slow j p q g _ _ => LpSt LG room dc x t n j p q g
+    | .digs j p q g _ _ => fun s => LpSt LG room dc x t n j p q g s ∧ LpText x j s
+    | .tabin j p q g _ _ d i => fun s => LpSt LG room dc x t n j p q g s ∧ LpNum x j p q d i s
+    | .prev j p q g _ _ P a => fun s => LpSt LG room dc x t n j p q g s ∧ LpPrev x n j p q P a s ∧ LpRcx p q a s
+    | .look j p q g _ _ a f => fun s => LpLine kApp0 LG room dc x t n j p q g a f s ∧
+        s.regs.rax.toBitVec.toNat = max (exAt q.ids f).toNat (exAt q.ids a).toNat ∧ s.regs.rax.toBitVec.toNat + 3 ≠ q.img.top
     | .arg j p q g _ _ => fun s => LpSt LG room dc x t n j p q g s ∧ s.regs.rdx.toBitVec = lpAt x j (14 + n)
     | .fnum2 j p q g _ _ P a => fun s => LpSt LG room dc x t n j p q g s ∧ LpArg x j p q P a s ∧ LpRcx p q a s
     | .ffar j p q g _ _ P a => fun s => LpSt LG room dc x t n j p q g s ∧ LpArg x j p q P a s ∧ a = p.exprs.size - 1
@@ -325,7 +349,7 @@ def xcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Se
     | .noroom j p q g => fun s => LoopRegs LG room dc x t j p q g s ∧ j < x.ls.length ∧ Win (bytesU x.L) (off x.ls j) kApp0 ∧
         s.regs.r10.toBitVec = g.off.signExtend 64
   mem
-    | .on _ _ q g c0 t0 | .arg _ _ q g c0 t0 | .tab _ _ q g c0 t0 | .fnum2 _ _ q g c0 t0 .. | .ie1 _ _ q g c0 t0 .. | .ie2 _ _ q g c0 t0 ..
+    | .on _ _ q g c0 t0 | .digs _ _ q g c0 t0 | .tabin _ _ q g c0 t0 .. | .prev _ _ q g c0 t0 .. | .look _ _ q g c0 t0 .. | .arg _ _ q g c0 t0 | .tab _ _ q g c0 t0 | .fnum2 _ _ q g c0 t0 .. | .ie1 _ _ q g c0 t0 .. | .ie2 _ _ q g c0 t0 ..
     | .fshort1 _ _ q g c0 t0 .. | .fshort2 _ _ q g c0 t0 .. | .mk _ _ q g c0 t0 .. | .any _ _ q g c0 t0 .. | .nold _ _ q g c0 t0 .. | .wrap _ _ q g c0 t0
     | .carry _ _ q g c0 t0 | .ffar _ _ q g c0 t0 .. | .ffar2 _ _ q g c0 t0 .. | .ffar3 _ _ q g c0 t0 .. | .out _ _ q g c0 t0 .. | .fin _ _ q g c0 t0 .. | .finpi _ _ q g c0 t0 .. | .finold _ _ q g c0 t0 ..
     | .gen _ _ q g c0 t0 | .slow _ _ q g c0 t0 =>
@@ -333,11 +357,15 @@ def xcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Se
     | .nmade _ _ _ g t0 _ _ _ q => fun s => Satisfies (LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t (qSt q q.ids.ne t0) g s.regs.rsp.toBitVec)
     | .noroom _ _ q g => fun s => Satisfies (LoopMem dc x (LpCells t.regs.r14.toBitVec n ∗ R) ra t q g s.regs.rsp.toBitVec)
   meas
-    | .on j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 20
-    | .wrap j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 22
-    | .carry j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 21
-    | .arg j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 19
-    | .tab j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 18
+    | .on j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 22
+    | .wrap j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 24
+    | .carry j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 23
+    | .arg j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 21
+    | .tab j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 20
+    | .digs j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 19
+    | .tabin j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 18
+    | .prev j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 16
+    | .look j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 11
     | .fnum2 j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 17
     | .fshort1 j .. | .fshort2 j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 16
     | .ie1 j .. | .ie2 j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 15
@@ -357,11 +385,14 @@ inductive ZCut (V : Tables2) (W : RestView) where
   | arg (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
   /-- the argument has not as many digits as the ids: asked in the table of number texts -/
   | tab (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
+  | digs (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat)
+  | tabin (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (d i : Nat)
   /-- the argument `a` is read, `P` is the line up to its end; the function is another id than the last -/
   | fnum2 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
   /-- the argument or (`b`) the function is the last id, both are read; `rdx` as if the function had `n` digits -/
   | ie1 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a f : Nat)
   | ie2 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a f : Nat)
+  | prev (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
   /-- a function of fewer digits: `rcx` marks the bytes that are no digits -/
   | fshort1 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
   | fshort2 (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 : Nat) (P : List UInt8) (a : Nat)
@@ -370,6 +401,7 @@ inductive ZCut (V : Tables2) (W : RestView) where
   | any (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 a f : Nat)
   /-- the younger child is not the last node: the look-up (`PsLines3OldX`, `Z`, with cut tables of their own) -/
   | nold (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 a f : Nat)
+  | look (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (c0 t0 a f : Nat)
   /-- the node of line `j` was made (`p'`, `q'`) as the arena's last, its handle in `r11`; the map does not have it yet -/
   | nmade (j : Nat) (p : PState) (q : PImg V (withTab W)) (g : Rd) (t0 : Nat) (e : ExprRec) (h : Handle) (p' : PState) (q' : PImg V (withTab W))
   /-- the due id ends in 0: its image has the byte behind `9` for its last digit -/
@@ -395,6 +427,10 @@ def zcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Se
     | .on .. => "ps_lines__z_on"
     | .arg .. => "ps_lines__z_arg"
     | .tab .. => "ps_lines__z_tab"
+    | .digs .. => "ps_lines_more__z_short"
+    | .tabin .. => "ps_lines__z_tab_in"
+    | .prev .. => "ps_lines_more__z_prev"
+    | .look .. => "ps_lines_more__z_look"
     | .fnum2 .. => "ps_lines__z_fnum2"
     | .ie1 .. => "ps_lines__z_ie1"
     | .ie2 .. => "ps_lines__z_ie2"
@@ -418,6 +454,11 @@ def zcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Se
     | .slow .. => "ps_lines__z_slow"
   pre
     | .on j p q g _ _ | .tab j p q g _ _ | .gen j p q g _ _ | .slow j p q g _ _ => LpSt LG room dc x t 9 j p q g
+    | .digs j p q g _ _ => fun s => LpSt LG room dc x t 9 j p q g s ∧ LpText x j s
+    | .tabin j p q g _ _ d i => fun s => LpSt LG room dc x t 9 j p q g s ∧ LpNum x j p q d i s
+    | .prev j p q g _ _ P a => fun s => LpSt LG room dc x t 9 j p q g s ∧ LpPrev x 9 j p q P a s ∧ LpRcx p q a s
+    | .look j p q g _ _ a f => fun s => LpLine kApp0 LG room dc x t 9 j p q g a f s ∧
+        s.regs.rax.toBitVec.toNat = max (exAt q.ids f).toNat (exAt q.ids a).toNat ∧ s.regs.rax.toBitVec.toNat + 3 ≠ q.img.top
     | .arg j p q g _ _ => fun s => LpSt LG room dc x t 9 j p q g s ∧ s.regs.rdx.toBitVec = lpAt x j (14 + 9)
     | .fnum2 j p q g _ _ P a => fun s => LpSt LG room dc x t 9 j p q g s ∧ LpArg x j p q P a s ∧ LpRcx p q a s
     | .ffar j p q g _ _ P a => fun s => LpSt LG room dc x t 9 j p q g s ∧ LpArg x j p q P a s ∧ a = p.exprs.size - 1
@@ -454,7 +495,7 @@ def zcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Se
     | .noroom j p q g => fun s => LoopRegs LG room dc x t j p q g s ∧ j < x.ls.length ∧ Win (bytesU x.L) (off x.ls j) kApp0 ∧
         s.regs.r10.toBitVec = g.off.signExtend 64
   mem
-    | .on _ _ q g c0 t0 | .arg _ _ q g c0 t0 | .tab _ _ q g c0 t0 | .fnum2 _ _ q g c0 t0 .. | .ie1 _ _ q g c0 t0 .. | .ie2 _ _ q g c0 t0 ..
+    | .on _ _ q g c0 t0 | .digs _ _ q g c0 t0 | .tabin _ _ q g c0 t0 .. | .prev _ _ q g c0 t0 .. | .look _ _ q g c0 t0 .. | .arg _ _ q g c0 t0 | .tab _ _ q g c0 t0 | .fnum2 _ _ q g c0 t0 .. | .ie1 _ _ q g c0 t0 .. | .ie2 _ _ q g c0 t0 ..
     | .fshort1 _ _ q g c0 t0 .. | .fshort2 _ _ q g c0 t0 .. | .mk _ _ q g c0 t0 .. | .any _ _ q g c0 t0 .. | .nold _ _ q g c0 t0 .. | .wrap _ _ q g c0 t0
     | .carry _ _ q g c0 t0 | .ffar _ _ q g c0 t0 .. | .ffar2 _ _ q g c0 t0 .. | .ffar3 _ _ q g c0 t0 .. | .out _ _ q g c0 t0 .. | .fin _ _ q g c0 t0 .. | .finpi _ _ q g c0 t0 .. | .finold _ _ q g c0 t0 ..
     | .gen _ _ q g c0 t0 | .slow _ _ q g c0 t0 =>
@@ -462,11 +503,15 @@ def zcuts (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : Se
     | .nmade _ _ _ g t0 _ _ _ q => fun s => Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t (qSt q q.ids.ne t0) g s.regs.rsp.toBitVec)
     | .noroom _ _ q g => fun s => Satisfies (LoopMem dc x (LpWords t.regs.r14.toBitVec w v ∗ R) ra t q g s.regs.rsp.toBitVec)
   meas
-    | .on j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 20
-    | .wrap j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 22
-    | .carry j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 21
-    | .arg j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 19
-    | .tab j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 18
+    | .on j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 22
+    | .wrap j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 24
+    | .carry j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 23
+    | .arg j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 21
+    | .tab j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 20
+    | .digs j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 19
+    | .tabin j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 18
+    | .prev j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 16
+    | .look j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 11
     | .fnum2 j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 17
     | .fshort1 j .. | .fshort2 j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 16
     | .ie1 j .. | .ie2 j .. => fun _ => (2 ^ 33 + 40) * (x.ls.length - j) + 15

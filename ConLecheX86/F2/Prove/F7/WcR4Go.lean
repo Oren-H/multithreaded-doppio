@@ -40,7 +40,7 @@ theorem c11f_at3 {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.code 
       XInfixAt ConLecheX86.F2.Prove.F7.WhnfCore.c13 (k' + ConLecheX86.F2.Prove.F7.WhnfCore.c11f.length +
         ConLecheX86.F2.Prove.F7.WhnfCore.c12.length) := by
   unfold ConLecheX86.F2.Prove.F7.WhnfCore.code at hk
-  iterate 39 replace hk := X86WP.infix_append_left hk
+  iterate 40 replace hk := X86WP.infix_append_left hk
   have h13 := X86WP.Loop.infix_right_at hk rfl
   have hk' := X86WP.infix_append_left hk
   have h12 := X86WP.Loop.infix_right_at hk' rfl

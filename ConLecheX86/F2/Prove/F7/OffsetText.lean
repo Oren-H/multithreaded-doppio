@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F7.Offset
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -18,15 +18,15 @@ open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
 
 /-- The hand-written blocks are the reader's reading of the pinned text. -/
-theorem ocode_eq_text : ocode = ConLecheX86.Text.Version30.fn.defeq_offset := by rfl
+theorem ocode_eq_text : ocode = ConLecheX86.Text.Version37.fn.defeq_offset := by rfl
 
-theorem lcode_eq_text : lcode = ConLecheX86.Text.Version30.fn.defeq_list := by rfl
+theorem lcode_eq_text : lcode = ConLecheX86.Text.Version37.fn.defeq_list := by rfl
 
 section ListRegion
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
-theorem defeq_list_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.defeq_list k) {n : Nat}
+theorem defeq_list_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.defeq_list k) {n : Nat}
     (hK : KnotMeets V K n) (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ)) :
     (listC V K n).Meets 0 (Kraken.Labels.label! "defeq_list") :=
   defeq_list_meets_code V K (lcode_eq_text ▸ hk) hK hrefl

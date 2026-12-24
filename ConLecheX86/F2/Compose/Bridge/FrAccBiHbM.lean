@@ -1,5 +1,5 @@
 import ConLecheX86.Isa.OutKeep
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.Bridge.FrAccBiM
 import ConLecheX86.F2.Compose.Bridge.FrAccBiRo
 import ConLecheX86Text.F2
@@ -34,7 +34,7 @@ open ConLecheX86.F2.Prove.F10.BiInit (ArgsAcc wholeT)
 namespace ConLecheX86.F2.Compose.Bridge.FrAccBiHbM
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
-open ConLecheX86.Text.Version30 (rodata)
+open ConLecheX86.Text.Version37 (rodata)
 
 /-- **`hbiacc` at the top link's host**, over the map: the binder of `fr_acc_of` at
 `xOf := FrPreGhostM.xg (mapOf a) wholeT FrPreViM.xvi`, for every `code' ro' k0' k1'` in its `GrantAcc`. -/

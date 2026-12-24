@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.F7.Spine
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -17,11 +17,11 @@ open_if_ns ConLecheX86.Prove.F7.Arm
 open_if_ns ConLecheX86.F2.Prove.F7.Arm
 
 /-- The hand-written blocks are the reader's reading of the pinned text's `defeq_spine.s`. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.defeq_spine := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.defeq_spine := by rfl
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
-theorem defeq_spine_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.defeq_spine k) {n : Nat}
+theorem defeq_spine_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.defeq_spine k) {n : Nat}
     (hK : KnotMeets V K n)
     (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
     (hlel : (lelC V).Meets 0 (Kraken.Labels.label! "lvl_equiv_list")) :

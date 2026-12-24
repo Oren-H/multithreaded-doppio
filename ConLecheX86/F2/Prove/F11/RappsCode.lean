@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import Kraken.X64.Parser
 import X86WP.Core
 import AsmRead
@@ -11,37 +12,81 @@ namespace ConLecheX86.F2.Prove.F11.RappsCode
 /-- `ib_replace_apps:` (2 instructions). -/
 def b0 : Program := ⸨prog|
 ib_replace_apps:
-  addl $1, 532(%r14)
+  testb $1, 96(%r14)
+  jne ib_replace_apps_b⸩
+
+def b27 : Program := ⸨prog|
+ib_replace_apps__door:
+  addl $65536, 3640(%r14)
   jb ib_replace_apps__wrap⸩
 
-/-- `ib_replace_apps__run:` (17 instructions). -/
+/-- `ib_replace_apps__run:` (31 instructions). -/
 def b1 : Program := ⸨prog|
 ib_replace_apps__run:
   pushq %rbx
   pushq %rbp
   pushq %r12
   pushq %r13
+  pushq %rdi
+  pushq %rsi
+  pushq %rdx
+  pushq %rcx
+  pushq %r8
+  subq $8, %rsp
   movq %rdi, %rbx
   movq %rsi, %rbp
   movl %edx, %r12d
   movq %rcx, %r13
   movl %r8d, %edi
-  subq $8, %rsp
+  movl 3908(%r14), %eax
+  pushq %rax
+  movl $0, 3908(%r14)
+  leaq -8(%rsp), %rax
+  movq %rax, 3920(%r14)
   callq ib_replace_apps_go
-  addq $8, %rsp
+  cmpq $0, 3920(%r14)
+  je ib_replace_apps__full
+  popq %rcx
+  movl %ecx, 3908(%r14)
+  addq $48, %rsp
   popq %r13
   popq %r12
   popq %rbp
   popq %rbx
   retq⸩
 
+def b1n1 : Program := ⸨prog|
+ib_replace_apps__full:
+  popq %rcx
+  movl %ecx, 3908(%r14)
+  subq $1, 96(%r14)
+  addq $8, %rsp
+  popq %r8
+  popq %rcx
+  popq %rdx
+  popq %rsi
+  popq %rdi
+  popq %r13
+  popq %r12
+  popq %rbp
+  popq %rbx
+  jmp ib_replace_apps_b⸩
+
 /-- `ib_replace_apps__wrap:` (4 instructions). -/
 def b2 : Program := ⸨prog|
 ib_replace_apps__wrap:
   subq $8, %rsp
-  callq walk_wrap
+  callq bw_clear
   addq $8, %rsp
   jmp ib_replace_apps__run⸩
+
+def b2F : Program := ⸨prog|
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  movabsq $0, %rax
+  retq⸩
 
 /-- `ib_replace_apps_go:` (17 instructions). -/
 def b3 : Program := ⸨prog|
@@ -87,27 +132,25 @@ ib_replace_apps_go__cret:
   addq $8, %rsp
   retq⸩
 
-/-- `ib_replace_apps_go__memo:` (13 instructions). -/
+/-- `ib_replace_apps_go__memo:` (11 instructions). -/
 def b7 : Program := ⸨prog|
 ib_replace_apps_go__memo:
-  movabsq $11400714819323198485, %rcx
-  imulq %rdi, %rcx
-  shrq $44, %rcx
-  andq $-16, %rcx
-  addq 928(%r14), %rcx
-  addq $11534336, %rcx
-  cmpq %rdi, 0(%rcx)
-  jne ib_replace_apps_go__miss
-  movl 532(%r14), %edx
-  cmpl %edx, 8(%rcx)
-  jne ib_replace_apps_go__miss
-  movl 12(%rcx), %eax
+  movl 3640(%r14), %edx
+  shlq $32, %rdx
+  addq %rdi, %rdx
+  imulq $-1640531535, %rdx, %rcx
+  shrq $29, %rcx
+  andl $262142, %ecx
+  cmpq %rdx, 278921216(%r14,%rcx,8)
+  jb ib_replace_apps_go__miss
+  ja ib_replace_apps_go__over
+  movl 278921224(%r14,%rcx,8), %eax
   retq⸩
 
 /-- `ib_replace_apps_go__miss:` (10 instructions). -/
 def b8 : Program := ⸨prog|
 ib_replace_apps_go__miss:
-  pushq %rdi
+  pushq %rdx
   pushq %rcx
   subq $8, %rsp
   cmpb $5, %al
@@ -132,7 +175,7 @@ ib_replace_apps_go__app:
 /-- `ib_replace_apps_go__appdesc:` (1 instructions). -/
 def b10 : Program := ⸨prog|
 ib_replace_apps_go__appdesc:
-  movq 16(%rsp), %rdi⸩
+  movl 16(%rsp), %edi⸩
 
 /-- `ib_replace_apps_go__bin:` (16 instructions). -/
 def b11 : Program := ⸨prog|
@@ -140,12 +183,12 @@ ib_replace_apps_go__bin:
   movl 4(%r15,%rdi,4), %edi
   callq ib_replace_apps_go
   movl %eax, (%rsp)
-  movq 16(%rsp), %rdi
+  movl 16(%rsp), %edi
   movl 8(%r15,%rdi,4), %edi
   callq ib_replace_apps_go
   movl %eax, %esi
   movl (%rsp), %edi
-  movq 16(%rsp), %rax
+  movl 16(%rsp), %eax
   movl 0(%r15,%rax,4), %eax
   cmpb $5, %al
   je ib_replace_apps_go__mkapp
@@ -172,11 +215,11 @@ ib_replace_apps_go__let:
   movl 8(%r15,%rdi,4), %edi
   callq ib_replace_apps_go
   movl %eax, (%rsp)
-  movq 16(%rsp), %rdi
+  movl 16(%rsp), %edi
   movl 12(%r15,%rdi,4), %edi
   callq ib_replace_apps_go
   movl %eax, 4(%rsp)
-  movq 16(%rsp), %rdi
+  movl 16(%rsp), %edi
   movl 24(%r15,%rdi,4), %edi
   callq ib_replace_apps_go
   movl %eax, %edx
@@ -191,22 +234,34 @@ ib_replace_apps_go__proj:
   movl 12(%r15,%rdi,4), %edi
   callq ib_replace_apps_go
   movl %eax, %edx
-  movq 16(%rsp), %rax
+  movl 16(%rsp), %eax
   movl 8(%r15,%rax,4), %edi
   movq 24(%r15,%rax,4), %rsi
   callq st_mk_proj⸩
 
-/-- `ib_replace_apps_go__put:` (8 instructions). -/
+/-- `ib_replace_apps_go__put:` (6 instructions). -/
 def b16 : Program := ⸨prog|
 ib_replace_apps_go__put:
   addq $8, %rsp
   popq %rcx
-  popq %rdi
-  movq %rdi, 0(%rcx)
-  movl 532(%r14), %edx
-  movl %edx, 8(%rcx)
-  movl %eax, 12(%rcx)
+  popq %rdx
+  movq %rdx, 278921216(%r14,%rcx,8)
+  movl %eax, 278921224(%r14,%rcx,8)
   retq⸩
+
+def b25 : Program := ⸨prog|
+ib_replace_apps_go__over:
+  callq wk_look
+  testl %eax, %eax
+  je ib_replace_apps_go__again
+  retq⸩
+
+def b26 : Program := ⸨prog|
+ib_replace_apps_go__again:
+  cmpl $-1, 3908(%r14)
+  jae wk_own_full
+  movl 0(%r15,%rdi,4), %eax
+  jmp ib_replace_apps_go__miss⸩
 
 /-- `ib_ph_app:` (1 instructions). -/
 def b17 : Program := ⸨prog|
@@ -285,6 +340,6 @@ ib_canon_sub__hit:
   addq $8, %rsp
   retq⸩
 
-def code : Program := b0 ++ b1 ++ b2 ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24
+def code : Program := b0 ++ b27 ++ b1 ++ b1n1 ++ b2 ++ b2F ++ b3 ++ b4 ++ b5 ++ b6 ++ b7 ++ b8 ++ b9 ++ b10 ++ b11 ++ b12 ++ b13 ++ b14 ++ b15 ++ b16 ++ b25 ++ b26 ++ b17 ++ b18 ++ b19 ++ b20 ++ b21 ++ b22 ++ b23 ++ b24
 
 end ConLecheX86.F2.Prove.F11.RappsCode

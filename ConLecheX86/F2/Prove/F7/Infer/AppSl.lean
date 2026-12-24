@@ -402,7 +402,7 @@ theorem r_st {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.InferBody.code k) 
     have hu : (2#32).ult (BitVec.setWidth 32 (BitVec.setWidth 8 (a.us.getD rd.toNat 0#32)) - 5#32) = false := by assumption
     rw [ConLecheX86.F2.Prove.Kept.TypeGet.tag_ult, hdi] at hu
     have hs' : ConLecheX86.F2.Prove.Kept.smallU a.us a.h = true := by rw [hah]; simpa using hu
-    have hclr := bit_clear hdi hh (by assumption)
+    have hclr := bit_clear (by assumption)
     have hp0 : ConLecheX86.F2.Prove.Kept.TypeGet.plain a = 0 := by
       rw [ConLecheX86.F2.Prove.Kept.TypeGet.plain_small hs', hah, ConLecheX86.F2.Prove.Kept.SideGet.get_none (hsok.miss hclr)]
     obtain ⟨w, hw⟩ : ∃ w, rd * 4#64 + 5120#64 &&& BitVec.ofNat 64 ((a.t1.n - 1) * 8) = w := ⟨_, rfl⟩

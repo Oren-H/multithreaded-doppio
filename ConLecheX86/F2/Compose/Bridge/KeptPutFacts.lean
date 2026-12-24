@@ -39,6 +39,7 @@ theorem fieldsOK_in {us us' : List (BitVec 32)} {h : Nat} {v : Node}
             H (h + 2) (by lia) (by show h + 2 < h + 3; lia)]; exact hf)
         | (rw [hU (h + 2) (by lia) (by show h + 2 + 1 < h + 2 * 4; lia),
             hU (h + 6) (by lia) (by show h + 6 + 1 < h + 2 * 4; lia)]; exact hf)
+        | (rw [hU (h + 2) (by lia) (by show h + 2 + 1 < h + 2 * 3; lia), H (h + 1) (by lia) (by show h + 1 < h + 2 * 3; lia)]; exact hf)
         | (rw [hU (h + 2) (by lia) (by show h + 2 + 1 < h + 2 * 4; lia)]; exact hf)
         | (rw [hU (h + 2) (by lia) (by show h + 2 + 1 < h + 2 * 3; lia)]; exact hf)
         | (intro hv
@@ -90,6 +91,7 @@ theorem fieldsOK_e_w2 {us us' : List (BitVec 32)} {h : Nat} {n : NodeE}
     first
       | (rw [h1, h2]; exact hf)
       | (rw [u2, u6]; exact hf)
+      | (rw [u2, h1]; exact hf)
       | (rw [u2]; exact hf)
       | (intro hv; rw [u2]; exact hf hv)
 

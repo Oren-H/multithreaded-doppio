@@ -1,4 +1,6 @@
 import ConLecheX86.F2.Prove.Walk.WnGDefs
+import ConLecheX86.F2.Prove.Walk.WholeCall
+import ConLecheX86.F2.Prove.Walk.WnBackRuns
 import ConLecheX86.F2.Prove.Walk.WnRule
 import ConLecheX86.Hand.Memo.TagByte
 import ConLecheX86.F2.Prove.Walk.GoMemoLemmas
@@ -23,6 +25,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 namespace ConLecheX86.F2.Prove.Walk.GoN
 open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NInvQ Bnd FitsQ OldOK NumCells numW keyN slotN nPut nKey nRes wnWords wnSlots oWn)
 open ConLecheX86.F2.Prove.Walk.GoM (BvKid In3 In5 binNode frame2 frame3 frame5 mkB)
+open ConLecheX86.F2.Prove.Walk.Whole (OutcomeW MeetsW wpS_callW)
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk ConLecheX86.Prove.Walk.GoM
 
 open_if_ns ConLecheX86.F2.Prove.Walk
@@ -98,6 +101,14 @@ abbrev Run {V : Tables2} (x : GoMArgs V) (t : MachineData) (r : Nat) (st' : Stor
 abbrev Enter {V : Tables2} (x : GoMArgs V) (c : Nat) (d' : Nat) (st : Store) (r : Nat) (st' : Store) : Prop :=
   instRevEnterF2 memoNever x.args x.vs.length x.k c d' { st := st } = some (r, { st := st' })
 
+abbrev LeftAt {V : Tables2} (x : GoMArgs V) (t : MachineData) (stp : Store) : Prop :=
+  Left x.args x.vs.length x.k t.regs.rdi.toBitVec.toNat t.regs.rbp.toBitVec.toNat x.st stp
+
+def Back {V : Tables2} (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData) (s : MachineState) : Prop :=
+  s.pc = Kraken.Labels.label! "wk_back" ∧ s.data.regs.r14 = t.regs.r14 ∧ s.data.regs.r15 = t.regs.r15 ∧ s.data.df = false ∧
+    ∃ c : St V, StOK x t.regs.r14.toBitVec c ∧ LeftAt x t c.st ∧
+      (s.data.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗ (cellsAt x t.regs.r15.toBitVec t.regs.r14.toBitVec c ∗ R))
+
 /-- The state in front of a node's own arm: as at the entry, the key in `rdx`, the slot's address in `rcx`; nothing is pushed yet. -/
 def Head {V : Tables2} (x : GoMArgs V) (t s : MachineData) : Prop :=
   s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧ s.regs.rdi = t.regs.rdi ∧ s.regs.rbp = t.regs.rbp ∧
@@ -115,7 +126,7 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
     | .letB .. => "inst_rev_go_n__let_b" | .proj .. => "inst_rev_go_n__proj" | .out .. => "inst_rev_go_n__out"
   pre
     | .entry => fun s => s.regs.rsp = t.regs.rsp ∧ Kraken.X64.SysV.SavedRegs t s ∧ s.df = false ∧ Kept t s ∧
-        s.regs.rdi = t.regs.rdi ∧ s.regs.rbp = t.regs.rbp
+        s.regs.rdi = t.regs.rdi ∧ s.regs.rbp = t.regs.rbp ∧ x.pl = .own (slotN (keyOf x t))
     | .bvar => fun s => Head x t s ∧
         (BitVec.setWidth 64 (x.img.us.getD t.regs.rdi.toBitVec.toNat 0#32)).setWidth 8 = 1#8
     | .miss => fun s => Head x t s
@@ -175,7 +186,8 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
         (∃ ty v, x.st.viewE? t.regs.rdi.toBitVec.toNat = some (.letE ty v b)) ∧
         (∀ b' st3 r st4, Enter x b (t.regs.rbp.toBitVec.toNat + 1) c.st b' st3 →
           st3.mkLetE2 ty' v' b' = some (r, st4) → Run x t r st4) ∧
-        (c.st.decodeE ty').isSome ∧ (c.st.decodeE v').isSome ∧ StOK x t.regs.r14.toBitVec c
+        (c.st.decodeE ty').isSome ∧ (c.st.decodeE v').isSome ∧
+        (∀ stp, lbrCut c.st b (t.regs.rbp.toBitVec.toNat + 1) = false → Left x.args x.vs.length x.k b (t.regs.rbp.toBitVec.toNat + 1) c.st stp → LeftAt x t stp) ∧ StOK x t.regs.r14.toBitVec c
     | .letB c ty' v' b' => fun s => In5 t s ∧ x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat ∧
         s.regs.r12.toBitVec = pack ty' v' ∧ s.regs.rdi.toBitVec.toNat = b' ∧
         (∀ r st4, c.st.mkLetE2 ty' v' b' = some (r, st4) → Run x t r st4) ∧
@@ -215,9 +227,34 @@ def cuts (V : Tables2) (dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t 
     | .letT .. => fun _ => 16 | .letV .. => fun _ => 15 | .letB .. => fun _ => 14
     | .out3 .. => fun _ => 2 | .out .. => fun _ => 1
 
-/-- The contract's outcome (the post of every region). -/
-abbrev Post (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    MachineState → Prop :=
-  (goMC V dm true dd).Outcome dd x R ra t
+abbrev Post (V : Tables2) (dm dd : Nat) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : MachineState → Prop :=
+  OutcomeW (goMC V dm true dd) (Back dd) dd x R ra t
+
+/-- The walk at every reservation below `dd` (the induction hypothesis of the proof). -/
+def GoBelow (V : Tables2) (dm dd : Nat) : Prop :=
+  ∀ dd', dd' < dd → MeetsW (goRC V dm dd') (Back dd') dd' (Kraken.Labels.label! "inst_rev_go_n")
+
+def GoQBelow (V : Tables2) (dm dd : Nat) : Prop :=
+  ∀ dd', dd' < dd → MeetsW (goRC V dm dd') (Back dd') dd' (Kraken.Labels.label! "inst_rev_go_q")
+
+def SilentQ (V : Tables2) (dm : Nat) : Prop :=
+  ∀ dd, (∀ dd', dd' ≤ dd → MeetsW (goRC V dm dd') (Back dd') dd' (Kraken.Labels.label! "inst_rev_go_n")) → MeetsW (goRC V dm dd) (Back dd) dd (Kraken.Labels.label! "inst_rev_go_q")
+
+theorem SilentQ.below {V : Tables2} {dm dd : Nat} (h : SilentQ V dm) (ih : GoBelow V dm dd) : GoQBelow V dm dd :=
+  fun dd' hd => h dd' fun dd'' h' => ih dd'' (Nat.lt_of_le_of_lt h' hd)
+
+theorem meets_ownW {V : Tables2} {dd : Nat} {C : Contract (GoMArgs V)} {e : Int64} (hpre : ∀ x p t, C.pre { x with pl := p } t = C.pre x t)
+    (hargs : ∀ x p t, C.args x t → C.args { x with pl := p } t) (hacc : ∀ x p t, C.acc x t → C.acc { x with pl := p } t)
+    (hpost : ∀ x p t s, C.post { x with pl := p } t s = C.post x t s) (hres : ∀ x p t s, C.res { x with pl := p } t s → C.res x t s)
+    (hends : ∀ x p t a s, C.ends { x with pl := p } t a s → C.ends x t a s)
+    (h : MeetsW { C with args := fun x t => C.args x t ∧ x.pl = .own (slotN (keyOf x t)) } (Back dd) dd e) : MeetsW C (Back dd) dd e := by
+  refine MeetsW.refine h fun x t m R ha hc _ => ?_
+  obtain ⟨p, hp⟩ : ∃ p, p = Wn.Place.own (slotN (keyOf x t)) := ⟨_, rfl⟩
+  refine ⟨{ x with pl := p }, SepProp.emp, ?_, ⟨hargs _ _ _ ha, hp⟩, hacc _ _ _ hc, fun s => ?_, fun _ h => hres _ _ _ _ h, fun _ _ he => hends _ _ _ _ _ he, fun ra st hb => ?_⟩
+  · rw [sepConj_emp]; exact Entails.of_eq (hpre _ _ _).symm
+  · rw [sepConj_emp]; exact Entails.of_eq (hpost _ _ _ _)
+  · obtain ⟨h1, h2, h3, h4, c, hc', hl, hm⟩ := hb
+    rw [emp_sepConj] at hm
+    exact ⟨h1, h2, h3, h4, c, ⟨hc'.ok, hc'.vok, hc'.vacc, hc'.grow, hc'.wlen, hc'.memo, hc'.stamps, hc'.ext, hc'.args⟩, hl, hm⟩
 
 end ConLecheX86.F2.Prove.Walk.GoN

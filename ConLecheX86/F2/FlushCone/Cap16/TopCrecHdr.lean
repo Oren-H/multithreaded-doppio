@@ -104,7 +104,7 @@ theorem name_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} {h' : BitVec 32}
     (hpw : PromotedW x.st gh.st st' x.sb (hdrW gh 1).toNat h'.toNat) (hok' : StoreImgOK2 st' img')
     (hvok' : V.ok st' img' vi') (hgr' : Grow2 gh.img img') (hlr' : LitResOK st' x.lr)
-    (hsc' : ScratchOK x.st img'.us (scrW x)) (hsa' : SrcAgree x.st st' x.sb)
+    (hsc' : ScratchOK x.st img'.us gh.sc.old) (hsa' : SrcAgree x.st st' x.sb)
     (hdecl' : st'.decl = gh.st.decl)
     (hnw' : ∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → gh.st.node? hh = none →
       F2.Prove.Env.nw img'.us hh = 0)
@@ -134,7 +134,7 @@ theorem name_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     { hinv with
       renamed_below := ?_, renamed_cur := ?_, view_below := ?_,
       grow := ConLecheX86.F2.Prove.Cap16.TopValue.grow_trans hinv.grow hgr', imgok := hok', litres := hlr', arena := hok'.arena,
-      payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', img_top := hok'.top,
+      payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', src_is := hinv.src_is, sc_old := hinv.sc_old, img_top := hok'.top,
       img_limit := ?_, rep := hr1,
       tapp := hgr'.tabs.1.trans hinv.tapp, tlam := hgr'.tabs.2.2.1.trans hinv.tlam,
       tpi := hgr'.tabs.2.2.2.2.1.trans hinv.tpi, tapp_lg := hgr'.tabs.2.1.trans hinv.tapp_lg,
@@ -201,7 +201,7 @@ abbrev rhoT {V : Tables2} (gh : Ghost V) (h' : BitVec 32) : Handle → Handle :=
 def gType {V : Tables2} (gh : Ghost V) (k0 : Nat) (c : CInfoH) (st' : Store) (img' : StoreImg2) (vi' : V.Img)
     (h' : BitVec 32) : Ghost V :=
   { st := st', img := img', vi := vi', e := gh.e.setHalves (ConLecheX86.Prove.Cap16.TopCrec.loJ gh.i 2) [h'],
-    V := ⟨gh.V.consts.setIfInBounds k0 (ConLecheX86.Prove.Cap16.TopCrec.rowT (rhoT gh h') c), gh.V.tables⟩, rho := rhoT gh h', i := gh.i }
+    V := ⟨gh.V.consts.setIfInBounds k0 (ConLecheX86.Prove.Cap16.TopCrec.rowT (rhoT gh h') c), gh.V.tables⟩, rho := rhoT gh h', i := gh.i, sc := gh.sc }
 
 theorem type_word {V : Tables2} {x : PromoArgs2 V} {gh : Ghost V} (hinv : AtName x gh) {k0 : Nat} {c : CInfoH}
     (hc : x.fe.base.consts[k0]? = some c) (ho : x.e.off[k0]? = some gh.i) :
@@ -235,7 +235,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
     {st' : Store} {img' : StoreImg2} {vi' : V.Img} {h' : BitVec 32}
     (hpw : PromotedW x.st gh.st st' x.sb (hdrW gh 2).toNat h'.toNat) (hok' : StoreImgOK2 st' img')
     (hvok' : V.ok st' img' vi') (hgr' : Grow2 gh.img img') (hlr' : LitResOK st' x.lr)
-    (hsc' : ScratchOK x.st img'.us (scrW x)) (hsa' : SrcAgree x.st st' x.sb)
+    (hsc' : ScratchOK x.st img'.us gh.sc.old) (hsa' : SrcAgree x.st st' x.sb)
     (hdecl' : st'.decl = gh.st.decl)
     (hnw' : ∀ (hh : Handle) (v : NodeN), st'.node? hh = some (.n v) → gh.st.node? hh = none →
       F2.Prove.Env.nw img'.us hh = 0)
@@ -387,7 +387,7 @@ theorem type_inv {V : Tables2} (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.
       keeps_low := ?_, entries := hok'.wf.span, index := hok'.wf.index, wf := hok'.wf,
       children := fun h v _ _ hn => kids_live hok'.wf hn,
       grow := ConLecheX86.F2.Prove.Cap16.TopValue.grow_trans hinv.grow hgr', imgok := hok', litres := hlr', thm_low := ?_,
-      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc',
+      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', src_is := hinv.src_is, sc_old := hinv.sc_old,
       img_top := hok'.top, img_limit := ?_, in_zone := ?_, rep := hrep,
       geom := ⟨g1, (ConLecheX86.Prove.Cap16.TopCrec.lo_len hj).trans g2, g3, g4, g5, g6, g7, g8⟩, et := hinv.et, off := hinv.off,
       word0 := ?_, tails := ?_,

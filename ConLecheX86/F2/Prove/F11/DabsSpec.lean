@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Prove.Walk.KeyMemo
+import ConLecheX86.F2.Prove.F11.WalkCells
 import ConLecheX86.F2.Prove.F11.Tier
 import ConLecheX86.Prove.F11.Records
 import ConLecheX86.Prove.F11.Tmaj
@@ -20,6 +22,7 @@ open ConLeche ConLecheX86.Model ConLecheX86.Model.Ind ConLecheX86.Prove.Store Co
 open ConLecheX86.Prove.F7
 open_if_ns ConLecheX86.F2.Prove.F7
 open ConLecheX86.Prove.F9 (pointsToWords32RO)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells)
 
 set_option linter.unusedVariables false
 
@@ -87,11 +90,13 @@ def taw (names : List Handle) (lvls : Handle) (holes : List Handle) (h : Handle)
 termination_by h
 decreasing_by all_goals first | exact hc | exact hc.1 | exact hc.2 | exact hc.2.1 | exact hc.2.2
 
-/-- **What a live slot of kind 13 holds** at the store `st`: its key is the visited handle (zero-extended) and the
-memo-free walk from `st` returns the slot's result and leaves `st` as it is. -/
-def AbsP (names : List Handle) (lvls : Handle) (holes : List Handle) (st : Store) (key : BitVec 64)
-    (res : BitVec 32) : Prop :=
-  ∀ e, e < 2 ^ 32 → key = BitVec.ofNat 64 e → taw names lvls holes e st = some (res.toNat, st)
+def AbsP (names : List Handle) (lvls : Handle) (holes : List Handle) (st : Store) (e _d : Nat) (res : BitVec 32) : Prop :=
+  taw names lvls holes e st = some (res.toNat, st)
+
+abbrev AbsM (names : List Handle) (lvls : Handle) (holes : List Handle) (st : Store) (N : Nat) (c : NumSt) : Prop :=
+  ConLecheX86.F2.Prove.Walk.Wn.Key.Memo (ConLecheX86.F2.Prove.Walk.Wn.Key.Says (2 ^ 32) 65535 N (AbsP names lvls holes st)) N c
+
+def taRoom : Nat := 192
 
 /-! ## The records the walk reads -/
 
@@ -99,10 +104,6 @@ variable [XHost]
 
 /-! ## `ib_target_abs_go` (native) -/
 
-/-- The ghost values of a call of `ib_target_abs_go`: the store, its image, the other tables' image, the walk's
-parameters (`names`, `lvls`, the holes' cells `hv`), the context block's address `ctx` (`r13`), the MS array's
-address and words, the holes' address, the walk words (limit, generation, the area's address and words), the stack
-area's lowest byte. -/
 structure GoArgs (V : Tables2) where
   st : Store
   img : StoreImg2
@@ -115,9 +116,9 @@ structure GoArgs (V : Tables2) where
   hl : BitVec 64
   hv : List (BitVec 32)
   lim : BitVec 64
-  gen : BitVec 32
-  wbase : BitVec 64
-  ws : List (BitVec 64)
+  nst : NumSt
+  num : Nat
+  pl : ConLecheX86.F2.Prove.Walk.Wn.Place
   lo : BitVec 64
 
 /-- The walk's parameters as the model takes them: the members' names, the holes as numbers. -/
@@ -132,34 +133,28 @@ def GoArgs.ctxCells {V : Tables2} (x : GoArgs V) : SepProp :=
 block), the makers' reservation `dm`. Guarded (`cmpq 56(%r14), %rsp; jb cl_exhausted`), reservation 0. -/
 def goC (V : Tables2) (dm : Nat) : Contract (GoArgs V) where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
-    WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.ws ∗ x.ctxCells ∗
+    KWalkCells t.regs.r14.toBitVec x.lim x.nst ∗ x.ctxCells ∗
     memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)
   args x t := t.regs.r13.toBitVec = x.ctx ∧ StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧
     t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome ∧
     MsNames x.p x.msw ∧ x.p.k < 2 ^ 32 ∧ x.lvls < 2 ^ 32 ∧ x.hv.length < 2 ^ 60 ∧
-    (∀ c ∈ x.holes, (x.st.decodeE c).isSome) ∧ x.ws.length = aWords ∧
-    x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧
-    MemoOK (AbsP x.names x.lvls x.holes x.st) ConLecheX86.Prove.F11.TargetAbs.absKind x.gen x.ws ∧ StampsLe x.gen x.ws ∧
+    (∀ c ∈ x.holes, (x.st.decodeE c).isSome) ∧ AbsM x.names x.lvls x.holes x.st x.num x.nst ∧ ConLecheX86.F2.Prove.Walk.Wn.IsPlace x.pl ∧
     x.lo.toNat + 48 + dm ≤ x.lim.toNat
-  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ ws' : List (BitVec 64),
+  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ nst' : NumSt,
     ⌜taw x.names x.lvls x.holes t.regs.rdi.toBitVec.toNat x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      ws'.length = aWords ∧ MemoOK (AbsP x.names x.lvls x.holes st') ConLecheX86.Prove.F11.TargetAbs.absKind x.gen ws' ∧ StampsLe x.gen ws' ∧
-      ∀ k, k < 16 → k ≠ ConLecheX86.Prove.F11.TargetAbs.absKind → LiveFrom k x.gen x.ws x.gen ws'⌝ ∗
+      AbsM x.names x.lvls x.holes st' x.num nst' ∧ nst'.old = x.nst.old ∧ nst'.wk.mark = x.nst.wk.mark⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
-      WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase ws' ∗ x.ctxCells ∗
+      KWalkCells t.regs.r14.toBitVec x.lim nst' ∗ x.ctxCells ∗
       memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat))
   res _ _ s := s.regs.rax.toBitVec.toNat < 2 ^ 32
   ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
-    WrOK x.wbase (8 * aWords) ∧ RdOK x.ctx 40 ∧ RdOK x.ms (8 * x.msw.length) ∧ RdOK x.hl (4 * x.hv.length) ∧
+    ConLecheX86.F2.Prove.Walk.Wn.NumAcc t.regs.r14.toBitVec ∧ RdOK x.ctx 40 ∧ RdOK x.ms (8 * x.msw.length) ∧ RdOK x.hl (4 * x.hv.length) ∧
     StackArea x.lo t.regs.rsp.toBitVec
 
 /-! ## `ib_target_abs` (native) -/
 
-/-- The ghost values of a call of `ib_target_abs`: the store, its images, the walk's parameters, the SHAPE's
-address and header words, the MS array's words, the holes' address and cells, the walk words, the stack area's
-lowest byte. -/
 structure TaArgs (V : Tables2) where
   st : Store
   img : StoreImg2
@@ -172,37 +167,30 @@ structure TaArgs (V : Tables2) where
   hl : BitVec 64
   hv : List (BitVec 32)
   lim : BitVec 64
-  gen : BitVec 32
-  wbase : BitVec 64
-  ws : List (BitVec 64)
+  nst : NumSt
   lo : BitVec 64
 
-/-- **The contract of `ib_target_abs`** (System V: `rdi` = e, a live expression node zero-extended; `rsi` = p, a
-SHAPE; `rdx` = the holes' address; `rcx` = nholes), the makers' reservation `dm`. It bumps the generation (or
-wraps), so no slot of an earlier walk is live for its memo; every other kind keeps its live slots (`LiveFrom`). -/
 def taC (V : Tables2) (dm : Nat) : Contract (TaArgs V) where
   pre x t := StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
-    WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.ws ∗ ConLecheX86.Prove.F11.TargetAbs.ShapeCells x.a x.hdr x.msw x.hl x.hv ∗
+    KWalkCells t.regs.r14.toBitVec x.lim x.nst ∗ memRegion (t.regs.r14.toBitVec + 3920#64) 8 ∗ ConLecheX86.Prove.F11.TargetAbs.ShapeCells x.a x.hdr x.msw x.hl x.hv ∗
     memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)
   args x t := t.regs.rsi.toBitVec = x.a ∧ t.regs.rdx.toBitVec = x.hl ∧
     t.regs.rcx.toBitVec.toNat = x.hv.length ∧ StoreImgOK2 x.st x.img ∧ V.ok x.st x.img x.vi ∧
     t.regs.rdi.toBitVec.toNat < 2 ^ 32 ∧ (x.st.decodeE t.regs.rdi.toBitVec.toNat).isSome ∧
     ConLecheX86.Prove.F11.TargetAbs.ShapeOK x.p x.lvls x.hdr x.msw ∧ x.hv.length < 2 ^ 60 ∧
-    (∀ c ∈ IbList.hs x.hv, (x.st.decodeE c).isSome) ∧ x.ws.length = aWords ∧
-    x.wbase.toNat + 8 * aWords ≤ 2 ^ 64 ∧ StampsLe x.gen x.ws ∧
-    x.lo.toNat + 48 + dm ≤ x.lim.toNat ∧ x.lo.toNat + 64 ≤ t.regs.rsp.toBitVec.toNat
-  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : BitVec 32,
-    ∃∗ ws' : List (BitVec 64),
+    (∀ c ∈ IbList.hs x.hv, (x.st.decodeE c).isSome) ∧ NumOK x.nst ∧
+    x.lo.toNat + 48 + dm ≤ x.lim.toNat ∧ x.lo.toNat + taRoom ≤ t.regs.rsp.toBitVec.toNat
+  post x t s := ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ nst' : NumSt,
     ⌜taw x.p.memberNames x.lvls (IbList.hs x.hv) t.regs.rdi.toBitVec.toNat x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-      ws'.length = aWords ∧ StampsLe gen' ws' ∧ ∀ k, k < 16 → k ≠ ConLecheX86.Prove.F11.TargetAbs.absKind → LiveFrom k x.gen x.ws gen' ws'⌝ ∗
+      NumOK nst'⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
-      WalkCells t.regs.r14.toBitVec x.lim gen' x.wbase ws' ∗ ConLecheX86.Prove.F11.TargetAbs.ShapeCells x.a x.hdr x.msw x.hl x.hv ∗
+      KWalkCells t.regs.r14.toBitVec x.lim nst' ∗ memRegion (t.regs.r14.toBitVec + 3920#64) 8 ∗ ConLecheX86.Prove.F11.TargetAbs.ShapeCells x.a x.hdr x.msw x.hl x.hv ∗
       memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat))
   res _ _ s := s.regs.rax.toBitVec.toNat < 2 ^ 32
   ends _ t a s := ConLecheX86.Prove.Exit.GiveUpAt t a s
   acc x t := StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∧ V.acc t.regs.r14.toBitVec x.vi ∧
-    WrOK x.wbase (8 * aWords) ∧ RdOK x.a (8 * x.hdr.length) ∧ RdOK (shMembers x.hdr) (8 * x.msw.length) ∧
+    ConLecheX86.F2.Prove.Walk.Wn.NumAcc t.regs.r14.toBitVec ∧ RdOK x.a (8 * x.hdr.length) ∧ RdOK (shMembers x.hdr) (8 * x.msw.length) ∧
     RdOK x.hl (4 * x.hv.length) ∧ StackArea x.lo t.regs.rsp.toBitVec
 
 /-! ## The knot form for callers (`rmC` at `fuelTop`) -/

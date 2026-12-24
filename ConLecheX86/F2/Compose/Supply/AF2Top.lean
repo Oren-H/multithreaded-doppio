@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Values.HpaApply
 import ConLeche.Verify.Scan.Proof.Objects
@@ -97,7 +97,7 @@ theorem aDF :
 
 /-- **`hstep` of both tops**: `decl_step` at every call, closed (`DeclStepClosed.hstep_closed`; B's binder `hstep`). -/
 theorem aHstep :
-    ∀ (_ : System.Platform.numBits = 64) (a : CallArgs) [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
+    ∀ (_ : System.Platform.numBits = 64) (a : CallArgs) [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
       (ConLecheX86.Prove.F9.ArmX.stepXC (ConLecheX86.F2.Compose.ValueM.IM a)).Meets 0
         (Kraken.Labels.label! "decl_step") := by
   intro h64 a _ _
@@ -105,7 +105,7 @@ theorem aHstep :
 
 theorem aHflush
     (hpads : ∀ [XHost] a, PadsAt dfOfH a) :
-    ∀ (h64 : System.Platform.numBits = 64) (a : CallArgs) [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata],
+    ∀ (h64 : System.Platform.numBits = 64) (a : CallArgs) [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata],
       (ConLecheX86.F2.Prove.F9.FlushR.flushCR (ConLecheX86.F2.Compose.ValueM.IMc a)
         (ConLecheX86.F2.Compose.ValueM.LMc (fun a => aDF h64 a) a)).Meets 0 (Kraken.Labels.label! "cap_flush") := by
   intro _ a _ _

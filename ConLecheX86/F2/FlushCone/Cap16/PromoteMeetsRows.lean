@@ -1,5 +1,6 @@
-import ConLecheX86Text.Version30
-import ConLecheX86.F2.FlushCone.Cap16.PromoteMeets648
+import ConLecheX86Text.Version37
+import ConLecheX86.F2.FlushCone.Cap16.PromoteMeetsWholeLeaf2
+import ConLecheX86.F2.FlushCone.Cap16.PartCode648Tie
 import ConLecheX86.F2.FlushCone.Cap16.PartCode648PlacedC16
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoBignat
 import ConLecheX86.F2.FlushCone.Cap16.PromoteLListLoop
@@ -64,23 +65,10 @@ open ConLecheX86.F2.Prove.Cap16 ConLecheX86.F2.Prove.Cap16.Top ConLecheX86.F2.Pr
 open ConLecheX86.F2.Prove.Cap16.Top (FromGen)
 open ConLecheX86.F2.Prove.Cap16.GoTable (LoopCuts)
 
-theorem capPromote_whole_648_c16_of_rows (V : Tables2) (Ls : Nat → LoopCuts V) {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
-    (hP : PayloadLaw V) (hmk : Makers V) (hrows : Rows V Ls)
-    (hVA : ConLecheX86.F2.Prove.Cap16.Top.Units.AboveLaw V) :
-    Callees V ∧ FromGen V := by
-  obtain ⟨⟨_, hk⟩, ⟨_, hkg⟩, ⟨_, hkk⟩, ⟨_, hkf⟩, ⟨_, hkl⟩, ⟨_, hkr⟩, ⟨_, hkfi⟩, ⟨_, hkp⟩⟩ :=
-    Code648PlacedC16.placed8 (ro := ro)
-  exact capPromote_whole_648 V Ls hk hkg hkk hkl hkp hkr hkf hkfi hP hmk hrows hVA
-
-theorem capPromote_whole_648_c16_rows (V : Tables2) {ro : Program} [XHost]
-    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ro]
-    (hP : PayloadLaw V) (hmk : Makers V)
-    (htstr : ∀ n, KidB V n → ∀ x R ra t, GoRegion V (goLoops V) n x R ra t (.arm 28))
-    (hVA : ConLecheX86.F2.Prove.Cap16.Top.Units.AboveLaw V) :
-    Callees V ∧ FromGen V := by
-  obtain ⟨-, ⟨_, hkg⟩, -⟩ := Code648PlacedC16.placed8 (ro := ro)
-  exact capPromote_whole_648_c16_of_rows V (goLoops V) (ro := ro) hP hmk
-    (rows_built V (Code648Tie.go_table ▸ hkg) hmk htstr) hVA
+theorem goKid_c16_rows (W : Tables2) {ro : Program} [XHost]
+    [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ro] (hmk : Makers W)
+    (htstr : ∀ n, KidB W n → ∀ x R ra t, GoRegion W (goLoops W) n x R ra t (.arm 28)) : GoM W ∧ KidM W := by
+  obtain ⟨-, ⟨_, hkg⟩, ⟨_, hkk⟩, -⟩ := Code648PlacedC16.placed8 (ro := ro)
+  exact goKid_leaf2 W (goLoops W) (Code648Tie.go_table ▸ hkg) (Code648Tie.kid_code ▸ hkk) hmk (rows_built W (Code648Tie.go_table ▸ hkg) hmk htstr)
 
 end ConLecheX86.F2.Prove.Cap16.Whole648C16

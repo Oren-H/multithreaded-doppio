@@ -18,7 +18,7 @@ variable [XHost]
 set_option maxHeartbeats 4000000 in
 /-- **`kzm4`**: the slot's word 5 zeroed (the key's word 4 is 0 for at most six entries), to `kzm5`. -/
 theorem r_kzm4 : r_kzm4_stmt := by
-  intro V G dm dd k lows hk x R ra t Y ws
+  intro V G en dm dd k lows hk x R ra t Y ws
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk6, hY, hr9, hmiss⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -31,7 +31,7 @@ theorem r_kzm4 : r_kzm4_stmt := by
   have hw40 : WrOK (x.vi.2.base2 + Y + 40#64) 8 := T2.slot_wr hw2 40 (by lia)
   have hlw : ws.length = x.vi.2.ws2.length := hmiss.1
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   have hvl : (vsN x).length = x.vs.length := List.length_map _
   have e40 : (Y.toNat + 40) % 8 = 0 := by lia
   have i40 : (Y.toNat + 40) / 8 = Y.toNat / 8 + 5 := by lia
@@ -42,13 +42,13 @@ theorem r_kzm4 : r_kzm4_stmt := by
   · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl,
       miss2_5 hY hmiss (kv_zero' (vs := vsN x) rfl (by lia) (by lia) (by lia)).symm⟩
   · simp only [e40, i40, putW_W64] at hm
-    simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     xsep hm
 
 set_option maxHeartbeats 4000000 in
 /-- **`kzm5`**: the slot's word 6 zeroed (the key's word 5 is 0 for at most eight entries), to `kzm6`. -/
 theorem r_kzm5 : r_kzm5_stmt := by
-  intro V G dm dd k lows hk x R ra t Y ws
+  intro V G en dm dd k lows hk x R ra t Y ws
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk6, hY, hr9, hmiss⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -61,7 +61,7 @@ theorem r_kzm5 : r_kzm5_stmt := by
   have hw48 : WrOK (x.vi.2.base2 + Y + 48#64) 8 := T2.slot_wr hw2 48 (by lia)
   have hlw : ws.length = x.vi.2.ws2.length := hmiss.1
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   have hvl : (vsN x).length = x.vs.length := List.length_map _
   have e48 : (Y.toNat + 48) % 8 = 0 := by lia
   have i48 : (Y.toNat + 48) / 8 = Y.toNat / 8 + 6 := by lia
@@ -72,12 +72,12 @@ theorem r_kzm5 : r_kzm5_stmt := by
   · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl,
       miss2_6 hY hmiss (kv_zero' (vs := vsN x) rfl (by lia) (by lia) (by lia)).symm⟩
   · simp only [e48, i48, putW_W64] at hm
-    simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     xsep hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_kzm6 : r_kzm6_stmt := by
-  intro V G dm dd k lows hk x R ra t Y ws
+  intro V G en dm dd k lows hk x R ra t Y ws
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk6, hY, hr9, hmiss⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -91,7 +91,7 @@ theorem r_kzm6 : r_kzm6_stmt := by
   have hlw : ws.length = x.vi.2.ws2.length := hmiss.1
   have hvl : (vsN x).length = x.vs.length := List.length_map _
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   have e56 : (Y.toNat + 56) % 8 = 0 := by lia
   have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by lia
   refine wpS_frame (A := (x.vi.2.base2 ↦₆₄* ws)) (by xent) (fun F hF => ?_)
@@ -101,12 +101,12 @@ theorem r_kzm6 : r_kzm6_stmt := by
   · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, by unfold TwoK at hT; lia, rfl, hY,
       miss2_7 hY hmiss (kv_zero' (vs := vsN x) rfl (by lia) (by lia) (by lia)).symm, hT⟩
   · simp only [e56, i56, putW_W64] at hm
-    simp only [MemF, Pend.img, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    simp only [MemF, Pend.img, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     xsep hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_kcm6 : r_kcm6_stmt := by
-  intro V G dm dd k lows hk x R ra t Y ws
+  intro V G en dm dd k lows hk x R ra t Y ws
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk6, hY, hr9, hmiss, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -120,7 +120,7 @@ theorem r_kcm6 : r_kcm6_stmt := by
   have hlw : ws.length = x.vi.2.ws2.length := hmiss.1
   have hvl : (vsN x).length = x.vs.length := List.length_map _
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   have e56 : (Y.toNat + 56) % 8 = 0 := by lia
   have i56 : (Y.toNat + 56) / 8 = Y.toNat / 8 + 7 := by lia
   refine wpS_frame (A := (x.vi.2.base2 ↦₆₄* ws)) (by xent) (fun F hF => ?_)
@@ -130,14 +130,14 @@ theorem r_kcm6 : r_kcm6_stmt := by
   · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, by unfold TwoK at hT; lia, rfl, hY,
       miss2_7 hY hmiss hr8, hT⟩
   · simp only [e56, i56, putW_W64] at hm
-    simp only [MemF, Pend.img, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+    simp only [MemF, Pend.img, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
     xsep hm
 
 set_option maxHeartbeats 4000000 in
 /-- **`kbobs`**: the key's words 0-3 (in `r10`, `r11`, `rax`, `r8`) written into the slot's words 0-3; to `kcobs`
 for more than six entries, else to `kzm4`. -/
 theorem r_kbobs : r_kbobs_stmt := by
-  intro V G dm dd k lows hk x R ra t Y
+  intro V G en dm dd k lows hk x R ra t Y
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hY, hr9, hr10, hr11, hrax, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -155,7 +155,7 @@ theorem r_kbobs : r_kbobs_stmt := by
   have hw16 : WrOK (x.vi.2.base2 + Y + 16#64) 8 := T2.slot_wr hw2 16 (by lia)
   have hw24 : WrOK (x.vi.2.base2 + Y + 24#64) 8 := T2.slot_wr hw2 24 (by lia)
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   have e8 : (Y.toNat + 8) % 8 = 0 := by lia
   have i8 : (Y.toNat + 8) / 8 = Y.toNat / 8 + 1 := by lia
   have e16 : (Y.toNat + 16) % 8 = 0 := by lia
@@ -174,7 +174,7 @@ theorem r_kbobs : r_kbobs_stmt := by
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl,
         miss2_4 hY hr10 hr11 hrax hr8⟩
     · simp only [e8, i8, e16, i16, e24, i24, putW_W64] at hm
-      simp only [MemF, keyed4, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [MemF, keyed4, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
   ·
     have h1 := ult_eq (by assumption : (6#64).ult s.regs.rdx.toBitVec = false)
@@ -185,14 +185,14 @@ theorem r_kbobs : r_kbobs_stmt := by
     · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, by lia, hY, rfl,
         miss2_4 hY hr10 hr11 hrax hr8⟩
     · simp only [e8, i8, e16, i16, e24, i24, putW_W64] at hm
-      simp only [MemF, keyed4, Cells, StoreCells2, HotCellsApp2, HotCells, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+      simp only [MemF, keyed4, Cells, StoreCells2, HotCellsApp2, HotCells, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
       xsep hm
 
 set_option maxHeartbeats 4000000 in
 /-- **`kcobs`**: the key's word 4 loaded into `r8` (the entry `k - 7` alone for seven entries, else the entries
 `k - 7` and `k - 8`), to `kcm4`. -/
 theorem r_kcobs : r_kcobs_stmt := by
-  intro V G dm dd k lows hk x R ra t Y ws
+  intro V G en dm dd k lows hk x R ra t Y ws
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, hr9, hmiss⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -242,7 +242,7 @@ set_option maxHeartbeats 4000000 in
 /-- **`kcm4`**: the slot's word 5 written with the key's word 4; to `kzm5` for at most eight entries, else the
 key's word 5 loaded into `r8`, to `kcm5`. -/
 theorem r_kcm4 : r_kcm4_stmt := by
-  intro V G dm dd k lows hk x R ra t Y ws
+  intro V G en dm dd k lows hk x R ra t Y ws
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, hr9, hmiss, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -264,7 +264,7 @@ theorem r_kcm4 : r_kcm4_stmt := by
   have ec : (Y.toNat + 40) % 8 = 0 := by lia
   have ic : (Y.toNat + 40) / 8 = Y.toNat / 8 + 5 := by lia
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   rw [← hsiv]
   refine wpS_frame (A := (x.vi.2.base2 ↦₆₄* ws) ∗ (X86WP.Heap.pointsToWords32 (s.regs.rsi.toBitVec - BitVec.ofNat 64 (4 * x.vs.length)) x.vs)) (by xent) (fun F hF => ?_)
   by_cases hlo : x.vs.length ≤ 8
@@ -275,7 +275,7 @@ theorem r_kcm4 : r_kcm4_stmt := by
       · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hlo, hY, rfl,
           miss2_5 hY hmiss hr8⟩
       · simp only [ec, ic, putW_W64] at hm
-        simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+        simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
         rw [← hsiv]
         xsep hm
     · exact absurd (ult_true_lt (by assumption) hdxS (by lia)) (by lia)
@@ -291,7 +291,7 @@ theorem r_kcm4 : r_kcm4_stmt := by
           congr 2
           lia
         · simp only [ec, ic, putW_W64] at hm
-          simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+          simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
           rw [← hsiv]
           xsep hm
       · exact (rdx_ne (by assumption) (by rw [hdxS, heq])).elim
@@ -311,7 +311,7 @@ theorem r_kcm4 : r_kcm4_stmt := by
           rw [hj1, hj]
           rfl
         · simp only [ec, ic, putW_W64] at hm
-          simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+          simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
           rw [← hsiv]
           xsep hm
 
@@ -319,7 +319,7 @@ set_option maxHeartbeats 4000000 in
 /-- **`kcm5`**: the slot's word 6 written with the key's word 5; to `kzm6` for at most ten entries, else the
 key's word 6 loaded into `r8`, to `kcm6`. -/
 theorem r_kcm5 : r_kcm5_stmt := by
-  intro V G dm dd k lows hk x R ra t Y ws
+  intro V G en dm dd k lows hk x R ra t Y ws
   xenter hk
   obtain ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hk7, hY, hr9, hmiss, hr8⟩ := hpre
   obtain ⟨hdft, ⟨hok, ⟨hvok, htok, hsame⟩, hargs, hrdx, htop, hrdi, hdec, hlen, hwb, hsl, hlim48, hdd16, hrsp16,
@@ -341,7 +341,7 @@ theorem r_kcm5 : r_kcm5_stmt := by
   have ec : (Y.toNat + 48) % 8 = 0 := by lia
   have ic : (Y.toNat + 48) / 8 = Y.toNat / 8 + 6 := by lia
   refine wpS_r9 hr9 ?_
-  simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+  simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
   rw [← hsiv]
   refine wpS_frame (A := (x.vi.2.base2 ↦₆₄* ws) ∗ (X86WP.Heap.pointsToWords32 (s.regs.rsi.toBitVec - BitVec.ofNat 64 (4 * x.vs.length)) x.vs)) (by xent) (fun F hF => ?_)
   by_cases hlo : x.vs.length ≤ 10
@@ -352,7 +352,7 @@ theorem r_kcm5 : r_kcm5_stmt := by
       · exact ⟨⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hL, hsat⟩, hT, hlo, hY, rfl,
           miss2_6 hY hmiss hr8⟩
       · simp only [ec, ic, putW_W64] at hm
-        simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+        simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
         rw [← hsiv]
         xsep hm
     · exact absurd (ult_true_lt (by assumption) hdxS (by lia)) (by lia)
@@ -368,7 +368,7 @@ theorem r_kcm5 : r_kcm5_stmt := by
           congr 2
           lia
         · simp only [ec, ic, putW_W64] at hm
-          simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+          simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
           rw [← hsiv]
           xsep hm
       · exact (rdx_ne (by assumption) (by rw [hdxS, heq])).elim
@@ -388,7 +388,7 @@ theorem r_kcm5 : r_kcm5_stmt := by
           rw [hj1, hj]
           rfl
         · simp only [ec, ic, putW_W64] at hm
-          simp only [MemF, Cells, ← words32_eq, tblCells0, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
+          simp only [MemF, Cells, ← words32_eq, tblCellsE, tblCellsD, tbl1Cells, tbl2Cells, tbl3Cells, tagCells]
           rw [← hsiv]
           xsep hm
 

@@ -37,7 +37,7 @@ theorem r_bvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hd6
   have hv' : x.st.viewE? s.regs.rdi.toBitVec.toNat = some (.bvar i) := by rw [hrdi]; exact hv
   obtain ⟨hci, hi16⟩ := bvar_lt hok.wf hv' hcut hc0
   obtain ⟨-, hfo, hspan, -⟩ := node_words hok hv'
-  have hfo' : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := hfo
+  have hfo' : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := hfo.1
   have hspan' : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := hspan
   have hge' : x.lim.toNat ≤ s.regs.rsp.toBitVec.toNat := by rw [hsp]; exact hge
   have hdd' := hdd hge'

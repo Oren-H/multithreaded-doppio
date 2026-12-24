@@ -1,5 +1,6 @@
 import ConLecheX86.F2.FlushCone.Cap16.PromoteTopTable
 import ConLecheX86.F2.FlushCone.Cap16.PromoteGoMeets2
+import ConLecheX86.F2.FlushCone.Cap16.MovedCall
 import ConLecheX86.F2.FlushCone.Cap16.PromoteArea
 import ConLecheX86.F2.FlushCone.Cap16.PromoteZero
 import ConLecheX86.F2.FlushCone.Cap16.PartTopValue
@@ -69,22 +70,30 @@ abbrev KidM (V : Tables2) : Prop := (kidC V).Meets 0 (Kraken.Labels.label! "cap_
 /-- The Meets of `cap_promote_fire`. -/
 abbrev FireM (V : Tables2) : Prop := (fireC V).Meets 0 (Kraken.Labels.label! "cap_promote_fire")
 
-/-- **(2) The seven callees.** `go` and `kid` come out of store's strong induction over the go table's regions
-(`GoMeets.goC_meets`, `kidC_meets`); each walker is a step over the callees its text calls. -/
-theorem callees_meets (V : Tables2) (nw : Nat) (L : Nat → LoopCuts V)
-    (hgent : GoMeets.EntryRegion V nw L) (hgout : GoMeets.OutRegion V nw L)
-    (hgarm : GoMeets.ArmRegions V nw L) (hkid : GoMeets.KidStep V)
-    (hfield : GoM V → (fieldC V).Meets 0 (Kraken.Labels.label! "cap_promote_field"))
-    (hlist : GoM V → (listC V).Meets 0 (Kraken.Labels.label! "cap_promote_list"))
-    (hfire : KidM V → FireM V)
-    (hrules : KidM V → FireM V → (rulesC V).Meets 0 (Kraken.Labels.label! "cap_promote_rules"))
-    (hproj : KidM V → (projC V).Meets 0 (Kraken.Labels.label! "cap_promote_proj")) :
-    Callees V := by
-  have hg : GoM V := GoMeets.goC_meets V nw L hgent hgout hgarm hkid
-  have hk : KidM V := GoMeets.kidC_meets V nw L hgent hgout hgarm hkid
-  have hf : FireM V := hfire hk
-  exact ⟨hg, hk, hfield hg, hlist hg, hrules hk hf, hf, hproj hk⟩
+theorem goKid_meets (W : Tables2) (nw : Nat) (L : Nat → LoopCuts W)
+    (hgent : GoMeets.EntryRegion W nw L) (hgout : GoMeets.OutRegion W nw L)
+    (hgarm : GoMeets.ArmRegions W nw L) (hkid : GoMeets.KidStep W) : GoM W ∧ KidM W :=
+  ⟨GoMeets.goC_meets W nw L hgent hgout hgarm hkid, GoMeets.kidC_meets W nw L hgent hgout hgarm hkid⟩
 
-/-! ## 3. The whole -/
+structure Walkers (V : Tables2) : Prop where
+  field : (goCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_go") → (fieldC V).Meets 0 (Kraken.Labels.label! "cap_promote_field")
+  list : (goCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_go") → (listC V).Meets 0 (Kraken.Labels.label! "cap_promote_list")
+  fire : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid") → FireM V
+  rules : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid") → FireM V → (rulesC V).Meets 0 (Kraken.Labels.label! "cap_promote_rules")
+  proj : (kidCallC V).Meets 0 (Kraken.Labels.label! "cap_promote_kid") → (projC V).Meets 0 (Kraken.Labels.label! "cap_promote_proj")
+
+theorem callees_built (V : Tables2) (hwalk : Walkers V) : Callees V :=
+  have hf := hwalk.fire (kidCall_meets V)
+  ⟨goCall_meets V, kidCall_meets V, hwalk.field (goCall_meets V), hwalk.list (goCall_meets V),
+    hwalk.rules (kidCall_meets V) hf, hf, hwalk.proj (kidCall_meets V)⟩
+
+theorem fromGen_callees (V : Tables2) {k k1 k2 k3 : Nat}
+    (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k)
+    (h1 : XInfixAt Code.code_cap_promote_list k1) (h2 : XInfixAt Code.code_cap_promote_proj k2)
+    (h3 : XInfixAt Code.code_cap_promote_rules k3) (hP : PayloadLaw V) (hwalk : Walkers V)
+    (hentry : EntryRegion V) (hcrec : RegionC V .crec) (hind : RegionC V .ind) (hrec : RegionC V .recr)
+    (hnext : RegionC V .next) (hdone : DoneRegion V) : FromGen V :=
+  capPromote_meets_top V hk hP (callees_built V hwalk) (Zero74.callees0 V h1 h2 h3) hentry hcrec
+    (value_regionC V) (induct_regionC V) hind hrec hnext hdone
 
 end ConLecheX86.F2.Prove.Cap16.Top.Meets110

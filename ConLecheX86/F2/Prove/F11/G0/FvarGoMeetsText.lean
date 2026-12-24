@@ -1,3 +1,4 @@
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F11.G0.FvarGoMeets
 import ConLecheX86.F2.Prove.F11.G0.CodeText
 
@@ -13,10 +14,9 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F11 ConLecheX86.Prove.F11.G0
 open ConLecheX86.Prove.F11.G0.Fvar ConLecheX86.Prove.F11.G0.FvarGo
 open ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 open_if_ns ConLecheX86.F2.Prove.F11
+open ConLecheX86.F2.Prove.Walk.Wn.Key (KLookRuns)
 variable [XHost]
 
-theorem fvr_go_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.F2.fn.ib_fvar_range k) (n : Nat) :
-    (fvrGoC n).Meets 0 (Kraken.Labels.label! "ib_fvr_go") :=
-  fvr_go_meets (code_eq_text ▸ hk) n
+theorem fvr_go_met_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.ib_fvar_range k) (look : KLookRuns) (n : Nat) : Met n := fvr_go_met (code_eq_text ▸ hk) look n
 
 end ConLecheX86.F2.Prove.F11.G0.FvarGo

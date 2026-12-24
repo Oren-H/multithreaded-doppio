@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Store.GenChunkMk2
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -16,11 +16,11 @@ variable [XHost]
 namespace BigNat
 
 omit [XHost] in
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.st_mk_bignat := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.st_mk_bignat := by rfl
 
 end BigNat
 
-theorem st_mk_bignat_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.st_mk_bignat k)
+theorem st_mk_bignat_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.st_mk_bignat k)
     (hgv : ConLecheX86.F2.Prove.Store.GenVar.genVarC.Meets 0 (Kraken.Labels.label! "st_gen_var")) :
     ConLecheX86.F2.Prove.Store.MkBigNat.mkBigNatC.Meets 0 (Kraken.Labels.label! "st_mk_bignat") :=
   BigNat.bignat_meets_code (BigNat.code_eq_text ▸ hk) hgv

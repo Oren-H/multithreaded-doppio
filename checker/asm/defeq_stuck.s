@@ -139,6 +139,8 @@ defeq_stuck__dl_next:
 defeq_stuck__dl_call:
     movl (%rbp,%r13,4), %esi
     movq %r12, %rdx
+    cmpq $-1, %r13
+    je defeq_stuck__open
     callq defeq
     testl %eax, %eax
     jne defeq_stuck__dl_next
@@ -178,6 +180,19 @@ defeq_stuck__irrel:
     popq %rbp
     popq %rbx
     retq
+defeq_stuck__open:
+    movq %rbp, %rcx
+    subq %rbx, %rcx
+    leaq 15(,%rcx,2), %rcx
+    andq $-16, %rcx
+    addq %rcx, %rsp
+    movq (%rsp), %r8
+    addq $8, %rsp
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp dq_last
 defeq_stuck__true:
     movl $1, %eax
 defeq_stuck__ret:
@@ -186,5 +201,11 @@ defeq_stuck__ret:
     popq %r12
     popq %rbp
     popq %rbx
+    retq
+    movabsq $0, %rax
+    retq
+    retq
+    retq
+    retq
     retq
 .size defeq_stuck, .-defeq_stuck

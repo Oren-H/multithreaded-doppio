@@ -136,7 +136,7 @@ theorem r_opn {k : Nat} (hk : XInfixAt DoorCode.code_inst_rev_range_m k) {V1 V :
       have hrQ : RdOK (s.regs.rsp.toBitVec - 16#64) 8 := by rw [hsp]; exact hstk.rd hdd (j := 16) (by lia) (by lia)
       xrun hk
       xend
-      refine rng_ret st' img' (D.g x.vi vi' ⟨{ (D.num x.vi).1 with old := (D.num x.vi).1.num }, ⟨hnum.num, Nat.le_refl _, hnum.len, hnum.fresh⟩⟩) t.regs.rsi.toBitVec
+      refine rng_ret st' img' (D.g x.vi vi' ⟨{ (D.num x.vi).1 with old := (D.num x.vi).1.num }, ⟨hnum.num, Nat.le_refl _, hnum.len, hnum.fresh, hnum.wk⟩⟩) t.regs.rsi.toBitVec
         (BitVec.ofNat 64 x.vs.length) gen' ws' c' hdd ?_ rfl ⟨hbx, hbp, h12, h13, h14, h15⟩ hkept
         ⟨hq, hok', D.ok2 _ hvok hok.wf hx hvok', D.acc2 _ hvacc hva2, hgr, hwl', hsl'⟩ ?_
       · show s.regs.rsp.toBitVec + 8#64 = _

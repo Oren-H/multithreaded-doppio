@@ -2,7 +2,8 @@ import ConLecheX86.M3a.LiftLink
 import ConLecheX86.Prove.Walk.LiftModel
 import ConLecheX86.F2.Model2.Copy1
 import ConLecheX86.F2.Model2.Spine
-import ConLecheX86.F2.Prove.F7.LeafGuardC
+import ConLecheX86.F2.Prove.Kept.ResWalkDefs
+import ConLecheX86.F2.Store.Views2
 import ConLecheX86.F2.Store.InternC2Core
 import ConLecheX86.F2.Store.Link2
 import ConLecheX86.F2.Store.Store2

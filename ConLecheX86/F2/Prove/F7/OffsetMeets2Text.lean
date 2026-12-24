@@ -21,7 +21,7 @@ section Region2
 
 variable [XHost] (V : KView) (K : EnvV → Nat → Bool → KnotH)
 
-theorem defeq_offset_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.defeq_offset k) {n : Nat}
+theorem defeq_offset_meets {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.defeq_offset k) {n : Nat}
     (hS : HSlots V) (hK : KnotMeets V K n) {nd : Nat} (hnd : nd + 32 ≤ cStackSlack)
     (hnp : (natPredC V nd).Meets 0 (Kraken.Labels.label! "nat_pred")) :
     (offsetC V K n).Meets 0 (Kraken.Labels.label! "defeq_offset") :=

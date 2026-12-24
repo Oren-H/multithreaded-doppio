@@ -9,7 +9,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 namespace ConLecheX86.F2.Prove.Kept.RangeMF3
 open ConLecheX86.F2.Prove.Walk ConLecheX86.F2.Prove.Walk.Range
 open ConLecheX86.F2.Prove.Kept.MemoTable ConLecheX86.F2.Prove.Walk.InstMemo
-open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells goNC clearC rangeWC)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells clearC rangeWC)
 
 variable [XHost]
 
@@ -25,7 +25,7 @@ theorem rangeMF3_meets_num_of
     (h_kl : r_kl_stmt) (h_klcmp : r_klcmp_stmt) (h_klobs : r_klobs_stmt) (h_klput : r_klput_stmt)
     (h_base : r_base_stmt) (h_run : r_run_stmt) (h_plain : r_plain_stmt) (h_gen : r_gen_stmt) (h_genm : r_genm_stmt) :
     rangeMF3_meets_num_stmt := by
-  intro k kl hk hl V G dm hcl hgn hgp hold hgm dd lows
+  intro k kl hk hl V G en dm hcl hgn hgp hold hgm dd lows
   rcases Nat.lt_or_ge dd (2 ^ 64) with hdd | hdd
   · intro y R ra t hcall hargs hacc hstk
     have hmem := sysv_call_heap (by lia) hcall
@@ -34,21 +34,21 @@ theorem rangeMF3_meets_num_of
     obtain ⟨x, nst, b, B⟩ := y
     obtain ⟨⟨⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14⟩, hnin, hng, -, -⟩, hsh⟩ := hargs
     obtain ⟨hacc, hwT⟩ := hacc
-    have hF : FactsN (imT0 V G) dm dd ⟨lows, nst, b, B⟩ x t :=
+    have hF : FactsN (imT0E V G en) dm dd ⟨lows, nst, b, B⟩ x t :=
       ⟨hdf, ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, ⟨a10, hnin, hng, hwT, hsh⟩, a11, a12, a13, a14⟩, hacc, hstk, hrS, hal, hdd⟩
     have hmem' : t.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 dd) dd ∗
-        ((rangeN (imT0 V G) dm dd ⟨lows, nst, b, B⟩).pre x t.noMem ∗ frameN ⟨lows, nst, b, B⟩ x t R) := by
+        ((rangeN (imT0E V G en) dm dd ⟨lows, nst, b, B⟩).pre x t.noMem ∗ frameN ⟨lows, nst, b, B⟩ x t R) := by
       refine Satisfies.mono (sepConj_mono_right (sepConj_mono_right (Entails.of_eq ?_))) hmem
-      show ((rangeN (imT0 V G) dm dd ⟨lows, nst, b, B⟩).pre x t.noMem ∗ lowCells t.regs.rsi.toBitVec lows x.vs ∗ NumCells t.regs.r14.toBitVec nst) ∗ R =
-        (rangeN (imT0 V G) dm dd ⟨lows, nst, b, B⟩).pre x t.noMem ∗ (NumCells t.regs.r14.toBitVec nst ∗ (lowCells t.regs.rsi.toBitVec lows x.vs ∗ R))
+      show ((rangeN (imT0E V G en) dm dd ⟨lows, nst, b, B⟩).pre x t.noMem ∗ lowCells t.regs.rsi.toBitVec lows x.vs ∗ NumCells t.regs.r14.toBitVec nst) ∗ R =
+        (rangeN (imT0E V G en) dm dd ⟨lows, nst, b, B⟩).pre x t.noMem ∗ (NumCells t.regs.r14.toBitVec nst ∗ (lowCells t.regs.rsi.toBitVec lows x.vs ∗ R))
       ac_rfl
-    have hto : ∀ st, (rangeN (imT0 V G) dm dd ⟨lows, nst, b, B⟩).Outcome dd x (frameN ⟨lows, nst, b, B⟩ x t R) ra t st →
-        (rangeWC (imT0 V G) dm dd lows).Outcome dd ⟨x, nst, b, B⟩ R ra t st := fun st h => rangeWC_same (g := ⟨lows, nst, b, B⟩) a10 h
+    have hto : ∀ st, (rangeN (imT0E V G en) dm dd ⟨lows, nst, b, B⟩).Outcome dd x (frameN ⟨lows, nst, b, B⟩ x t R) ra t st →
+        (rangeWC (imT0E V G en) dm dd lows en).Outcome dd ⟨x, nst, b, B⟩ R ra t st := fun st h => rangeWC_same (g := ⟨lows, nst, b, B⟩) a10 h
     generalize hg : (⟨lows, nst, b, B⟩ : Gh) = g at hF hmem' hto
     generalize hR' : frameN g x t R = R' at hmem'
-    have hto' : ∀ st, (rangeN (imT0 V G) dm dd g).Outcome dd x (frameN g x t R) ra t st → (rangeWC (imT0 V G) dm dd g.lows).Outcome dd (g.args x) R ra t st := by
+    have hto' : ∀ st, (rangeN (imT0E V G en) dm dd g).Outcome dd x (frameN g x t R) ra t st → (rangeWC (imT0E V G en) dm dd g.lows en).Outcome dd (g.args x) R ra t st := by
       subst hg; exact hto
-    have key := (cutsN V G dm dd g x R ra t).runs_label (post := (rangeWC (imT0 V G) dm dd g.lows).Outcome dd (g.args x) R ra t) (fun
+    have key := (cutsN V G dm dd g x R ra t).runs_label (post := (rangeWC (imT0E V G en) dm dd g.lows en).Outcome dd (g.args x) R ra t) (fun
       | .entry => region_lift hto' (h_entry hk hl x (frameN g x t R) ra t) rfl rfl
       | .go => region_lift hto' (h_go hk x (frameN g x t R) ra t) rfl rfl
       | .low => region_lift hto' (h_low (hgp (dd - 16)) hl x (frameN g x t R) ra t) rfl rfl

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.Supply.ZeroWords
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Bridge.WalkWk
 import ConLecheX86.F2.Compose.Placed3.Part2
@@ -32,7 +32,7 @@ namespace ConLecheX86.F2.Compose.Closed.PartLiftGo
 
 open ConLecheX86.Compose (HostOf)
 
-theorem walkCallees_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem walkCallees_c3 {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (i0 : StoreTImg) (st0 : Store) {dm : Nat} (hdm : dm < 2 ^ 32) :
     ConLecheX86.F2.Prove.Walk.Callees
       (ConLecheX86.F2.Compose.Bridge.freshT

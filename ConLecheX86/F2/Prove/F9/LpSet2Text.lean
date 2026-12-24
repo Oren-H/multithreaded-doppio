@@ -12,7 +12,7 @@ namespace ConLecheX86.F2.Prove.F9.Lp
 
 variable [XHost]
 
-theorem lp_go_set_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.all_lparams_defined k)
+theorem lp_go_set_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.all_lparams_defined k)
     (ans : Handle → Option Bool) (Q : LArgs → Prop)
     (ht1 : (t1Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__t1"))
     (hc3 : (c3Q ans Q).Meets 0 (Kraken.Labels.label! "lp_go__c3")) :

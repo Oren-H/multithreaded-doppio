@@ -363,8 +363,7 @@ theorem stable_mono {f : FvMap} {h r : Handle} {st st' : Store} (hs : ConLecheX8
   (rfv_gu f h).2 st r hwf hs st' hx hw
 
 /-- **`RfvP` survives a growth of the store**, at every level. -/
-theorem rfvP_mono {F : FvMap} {st st' : Store} (hwf : st.WF2) (hx : Ext st st') (hw : st'.WF2)
-    {key : BitVec 64} {res : BitVec 32} (h : RfvP F st key res) : RfvP F st' key res :=
-  fun h' n a b c => stable_mono (h h' n a b c) hwf hx hw
+theorem rfvP_mono {F : FvMap} {st st' : Store} (hwf : st.WF2) (hx : Ext st st') (hw : st'.WF2) : ∀ e d r, RfvP F st e d r → RfvP F st' e d r :=
+  fun _ _ _ h => stable_mono h hwf hx hw
 
 end ConLecheX86.F2.Prove.F11.Rfv.FvAtM

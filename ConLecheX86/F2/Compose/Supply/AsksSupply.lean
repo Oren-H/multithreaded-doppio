@@ -17,8 +17,8 @@ open ConLecheX86.F2.Prove.F7.Asks
 
 namespace ConLecheX86.F2.Compose.Supply.AsksSupply
 
-local notation "CODE" => ConLecheX86.Text.Version30.code
-local notation "RO" => ConLecheX86.Text.Version30.rodata
+local notation "CODE" => ConLecheX86.Text.Version37.code
+local notation "RO" => ConLecheX86.Text.Version37.rodata
 
 section Places
 variable [XHost] [HostOf CODE RO]

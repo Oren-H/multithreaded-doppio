@@ -11,7 +11,7 @@ open ConLecheX86.Engine (xhostOf)
 namespace ConLecheX86.F2.Compose.Bridge.FrPreHcellsRo
 
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
-open ConLecheX86.Text.Version30 (rodata)
+open ConLecheX86.Text.Version37 (rodata)
 
 /-- The 120 directives after the label. -/
 abbrev depsRun : Program := (rodata.drop 4893).take 120

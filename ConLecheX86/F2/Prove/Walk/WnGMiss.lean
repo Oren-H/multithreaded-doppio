@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Prove.Walk.WnGMark
 import ConLecheX86.F2.Prove.Walk.WnGDefs
 import ConLecheX86.F2.Prove.Walk.ClassRoom
 import ConLecheX86.F2.Prove.Walk.WnRule
@@ -37,11 +38,13 @@ variable [XHost]
 
 set_option maxHeartbeats 8000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_inst_rev_go_n k) {V : Tables2}
-    {dm dd : Nat} (ih : GoBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
+    {dm dd : Nat} (ih : GoQBelow V dm dd) (x : GoMArgs V) (R : SepProp) (ra : Int64) (t : MachineData)
     (hargs : (goMC V dm true dd).args x t.noMem) (hacc : (goMC V dm true dd).acc x t.noMem) (hstk : StackOK dd t)
     (hdd : dd < 2 ^ 64)
     (hb : ∀ s, (cuts V dd x R ra t).pre .miss s → (cuts V dd x R ra t).mem .miss s s.dmem → cls x.img.us t.regs.rdi.toBitVec.toNat < 15 →
-      Runs (Kraken.Labels.label! "inst_rev_go_b__miss") s (Post V dm dd x R ra t)) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) :
+      Runs (Kraken.Labels.label! "inst_rev_go_b__miss") s (Post V dm dd x R ra t))
+    (hd : ∀ s, (cuts V dd x R ra t).pre .miss s → (cuts V dd x R ra t).mem .miss s s.dmem → Runs (Kraken.Labels.label! "inst_rev_go_d") s (Post V dm dd x R ra t))
+    (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) :
     (cuts V dd x R ra t).Region (Post V dm dd x R ra t) .miss := by
   xenter hk
   obtain ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩ := hpre
@@ -59,25 +62,28 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
   obtain ⟨v, hv, htg, hfl, hspan⟩ := node_at hok hdec
   rw [← hdi] at hdec hv htg hfl hspan hdi32
   rw [← hsi] at hsi1
+  refine wpS_law fun hlaw => ?_
   have hw3 : s.regs.rdi.toBitVec.toNat + 3 ≤ x.img.us.length := by
     have := three_le_unitsM v; (try simp only [Handle] at hspan); lia
   have hw1 : s.regs.rdi.toBitVec.toNat < x.img.us.length := by lia
   simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
-    WalkCells, StateCells]
+    WalkCells, StateCells, oldPart_mark]
   rw [← h14, ← h15, ← hsp]
   xrun hk
   ·
     refine exit_runs (fun m hm => Runs.mono (hb _ ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩ ?_ (cls_of_byte (by rw [← hdi]; assumption))) (fun _ h => Or.inl h))
     rw [hsp, h14, h15] at hm
-    simp only [cuts, cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+    simp only [cuts, cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_mark]
     xsep hm
   ·
-    xend
-    exact go_exh h14 h15 hdf hkept (any_absorb (any_absorb (any_frame hm)))
+    refine exit_runs (fun m hm => Runs.mono (hd _ ⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩ ?_) (fun _ h => Or.inl h))
+    rw [hsp, h14, h15] at hm
+    simp only [cuts, cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_mark]
+    xsep hm
   ·
     rename_i h5 hlt
     have hg : x.lim.toNat ≤ t.regs.rsp.toBitVec.toNat := by
-      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt; rw [← hsp]; exact hlt
+      simp only [BitVec.ult, decide_eq_false_iff_not, Nat.not_lt] at hlt; rw [← hsp]; exact Nat.le_trans hlaw hlt
     have hdd48 : 48 + dm ≤ dd := by have := hrsp hg; lia
     have hr48 : 48 ≤ t.regs.rsp.toBitVec.toNat := by lia
     xrun hk
@@ -102,7 +108,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       · rw [hdx, hcx, hbx, hsp, h14, h15] at hm
         rw [show dd - 8 - 8 - 8 = dd - 24 by lia] at hm
         simp only [frame3, cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells,
-          WalkCellsM, WalkCells, StateCells]
+          WalkCellsM, WalkCells, StateCells, oldPart_mark]
         xsep hm
     ·
       rename_i hlt
@@ -116,9 +122,9 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
           show dm ≤ (s.regs.rsp.toBitVec - 24#64 - 8).toNat
           rw [hsp]
           ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
-        ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+        ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_ ?_
       · simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
-          WalkCells, StateCells]
+          WalkCells, StateCells, oldPart_mark]
         rw [show dd - 8 - 8 - 8 = dd - 24 by lia]
         xent
       · show (s.regs.rsp.toBitVec - 24#64).toNat % 16 = 0
@@ -142,6 +148,17 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
         subst h1
         exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4
           (ConLecheX86.F2.Prove.Walk.GoM.Kept.trans' hkept h5) (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))
+      ·
+        intro s' c' hpc h1 h2 h3 hc' hl hm'
+        refine Runs.done (Or.inl (go_back3 (c := c') (key := keyOf x t) (sa := slotAddr x t) (bx := t.regs.rbx.toBitVec) (by lia) hdd hpc
+          (h1.trans h14) (h2.trans h15) h3 (hc0.of_kid (E := ef) (by rw [← h14]; exact hc')) ?_ ?_))
+        · show Left _ _ _ _ _ _ _
+          rw [← hdi, ← hsi]
+          refine left_app1 hv hfh hah hnc hef ?_
+          rw [← ef32]; exact hl
+        · rw [hdx, hcx, hbx, hsp, h14, h15] at hm'
+          simp only [frame3]
+          xsep hm'
       · intro s2 st' img' vi' gen' ws' hrun hok' hvok' hva' hgr hwl' hm' hsl'
         rw [ef32] at hrun
         obtain ⟨hc1, hen, -, -⟩ := hc0.kid hkn hsi1 hnc hef hrun hok' hvok' (by rw [← h14]; exact hva') hgr
@@ -151,7 +168,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
         · exact ⟨⟨by rw [hsp], hsi, h12, h13, h14, h15, rfl, hkept⟩, hg, hdi, rfl, by rw [← hdi]; exact hv,
             by rw [← hsi]; exact hen, hc1⟩
         · rw [hdx, hcx, hbx, hsp, h14, h15] at hm
-          simp only [frame3, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells]
+          simp only [frame3, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_mark]
             at hm ⊢
           xsep hm
   ·
@@ -161,7 +178,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact hv⟩
     · rw [hsp, h14, h15] at hm
       simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells,
-        WalkCellsM, WalkCells, StateCells]
+        WalkCellsM, WalkCells, StateCells, oldPart_mark]
       xsep hm
   ·
     rename_i h5 h6 h7
@@ -170,7 +187,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact hv⟩
     · rw [hsp, h14, h15] at hm
       simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells,
-        WalkCellsM, WalkCells, StateCells]
+        WalkCellsM, WalkCells, StateCells, oldPart_mark]
       xsep hm
   ·
     rename_i h5 h6 h7 h1
@@ -178,7 +195,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact h1⟩
     · rw [hsp, h14, h15] at hm
       simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells,
-        WalkCellsM, WalkCells, StateCells]
+        WalkCellsM, WalkCells, StateCells, oldPart_mark]
       xsep hm
   ·
     rename_i h5 h6 h7 h1 h8
@@ -187,7 +204,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact hv⟩
     · rw [hsp, h14, h15] at hm
       simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells,
-        WalkCellsM, WalkCells, StateCells]
+        WalkCellsM, WalkCells, StateCells, oldPart_mark]
       xsep hm
   ·
     rename_i h5 h6 h7 h1 h8 h11
@@ -196,7 +213,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     · exact ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx, hcx⟩, by rw [← hdi]; exact hv⟩
     · rw [hsp, h14, h15] at hm
       simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells,
-        WalkCellsM, WalkCells, StateCells]
+        WalkCellsM, WalkCells, StateCells, oldPart_mark]
       xsep hm
   ·
     rename_i h5 h6 h7 h1 h8 h11
@@ -214,7 +231,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       exact hrun
     · rw [hsp, h14, h15] at hm
       simp only [cellsAt, ConLecheX86.F2.Prove.Walk.GoN.St.init, StoreCells2, HotCellsApp2, HotCells, WalkCellsM,
-        WalkCells, StateCells]
+        WalkCells, StateCells, oldPart_mark]
       xsep hm
 
 end ConLecheX86.F2.Prove.Walk.GoN

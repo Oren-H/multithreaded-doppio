@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Placed3.New
 import ConLecheX86.F2.Prove.F0.EntryLayoutX
@@ -15,11 +15,11 @@ open ConLecheX86.Compose (HostOf)
 namespace ConLecheX86.F2.Prove.Kept.X2Ends
 
 set_option maxRecDepth 8192 in
-theorem ends_eq_text : ConLecheX86.Text.Version30.fn.x2_ends =
+theorem ends_eq_text : ConLecheX86.Text.Version37.fn.x2_ends =
     ConLecheX86.F2.Prove.F0.EntryLayoutX.code ++ ConLecheX86.F2.Prove.Kept.SecondX.codeRules ++ ConLecheX86.F2.Again.Restart.zaCode ++ ConLecheX86.F2.Prove.Env.Ends.codePush ++
       ConLecheX86.F2.Prove.Env.Ends.codePop := by rfl
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
 
 include ro
 

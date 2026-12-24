@@ -10,7 +10,7 @@ open ConLecheX86.Model (Store)
 
 namespace ConLecheX86.F2.Prove.Env.Tests
 
-open ConLecheX86.Text.Version30
+open ConLecheX86.Text.Version37
 
 theorem nat_shape_text : ConLecheX86.F2.Prove.F9.PinsC.NatShape.code = fn.nat_shape := by rfl
 

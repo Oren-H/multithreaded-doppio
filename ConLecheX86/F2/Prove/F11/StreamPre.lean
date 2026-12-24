@@ -113,8 +113,6 @@ def cutsP (nd : Nat) (a : IArgs T PreArgs) (R : SepProp) (ra : Int64) (t : Machi
   meas
     | .entry => fun _ => 0
 
-/-- **A run of `unres_class` ends at a give-up**: its model throws, so no return of the call is an outcome of the
-contract. -/
 theorem unres_ends {nu : Nat} {x : KArgs T.V ConLecheX86.Prove.F9.Resolve.EArg} {R : SepProp} {ra : Int64}
     {t : MachineData} {st}
     (h : (ConLecheX86.F2.Prove.F9.Resolve.unresDC T nu).Outcome 0 x R ra t st) :
@@ -136,7 +134,7 @@ theorem p_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.StreamRecTyCod
     (hX : (closedK T nc).Meets 0 (Kraken.Labels.label! "ib_stream_closed"))
     (hA : (allLPK T na).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
     (hC : (constsResolveK T nr).Meets 0 (Kraken.Labels.label! "consts_resolve"))
-    (hU : (ConLecheX86.F2.Prove.F9.Resolve.unresDC T nu).Meets 0 (Kraken.Labels.label! "unres_class"))
+    (hU : (ConLecheX86.F2.Prove.F9.Resolve.unresDC T nu).Meets 0 (Kraken.Labels.label! "unres_walk"))
     (hnd : 32 + nc ≤ nd ∧ 32 + na ≤ nd ∧ 32 + nr ≤ nd ∧ nu ≤ nd)
     (hSorry : ∀ fe x σ, KRep T.V fe x σ → ConLecheX86.Prove.F9.Uc.SorryLive σ.store fe.wk)
     (a : IArgs T PreArgs) (R : SepProp) (ra : Int64) (t : MachineData) :
@@ -266,7 +264,7 @@ theorem p_entry {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.StreamRecTyCod
         have hX3_pk := (ConLecheX86.F2.Prove.F7.KPadsKept.trans hX2 hext3 hX2_pk hext3_pk)
         have hΦ3 : φ3 ≤ a.φ := Nat.le_trans hφ3 hΦ2
         have hM3 : @constsResolveFFastF2 RState T.I a.fe a.a.s σ2 = .ok (v3, σ3) := hm3
-        xrun hk stops ["unres_class"]
+        xrun hk stops ["unres_walk"]
         case ht =>
           have hS3 := hSorry _ _ _ hrep3
           refine X86WP.Loop.exit_runs (fun m hm => ?_)
@@ -319,7 +317,7 @@ theorem stream_pre_meets_code {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F11.
     (hX : (closedK T nc).Meets 0 (Kraken.Labels.label! "ib_stream_closed"))
     (hA : (allLPK T na).Meets 0 (Kraken.Labels.label! "all_lparams_defined"))
     (hC : (constsResolveK T nr).Meets 0 (Kraken.Labels.label! "consts_resolve"))
-    (hU : (ConLecheX86.F2.Prove.F9.Resolve.unresDC T nu).Meets 0 (Kraken.Labels.label! "unres_class"))
+    (hU : (ConLecheX86.F2.Prove.F9.Resolve.unresDC T nu).Meets 0 (Kraken.Labels.label! "unres_walk"))
     (hnd : 32 + nc ≤ nd ∧ 32 + na ≤ nd ∧ 32 + nr ≤ nd ∧ nu ≤ nd)
     (hSorry : ∀ fe x σ, KRep T.V fe x σ → ConLecheX86.Prove.F9.Uc.SorryLive σ.store fe.wk) :
     (streamPreIC T nd).Meets 0 (Kraken.Labels.label! "ib_stream_pre") := by

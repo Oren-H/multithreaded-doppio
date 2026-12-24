@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Compose.ValuePrelude
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F10.HoistRoomC16
 import ConLecheX86.F2.Compose.Supply.PayHcellsStaged
 import ConLecheX86.F2.Compose.FrPost.HcellsAtPrem
@@ -28,7 +28,7 @@ namespace ConLecheX86.F2.Compose.Supply.PayHcellsF2
 
 abbrev HpaccPinHtAtF2 : Prop :=
   ∀ [XHost] {L2 : ConLecheX86.Model.Lim2} {code ro : Program} {k0 k1 : Nat} {a : CallArgs}
-    [HostOf code ConLecheX86.Text.Version30.rodata] (_hok : ElOK a) (g : OutJ a),
+    [HostOf code ConLecheX86.Text.Version37.rodata] (_hok : ElOK a) (g : OutJ a),
     FrCallJ code ro k0 k1 a →
     postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
       (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →
@@ -64,9 +64,9 @@ theorem hpure_pinF2 : HpurePinAtF2 := by
   exact ConLecheX86.F2.Compose.FrPost.HcellsPinPure.hpure_pin
 
 theorem pay_hcells_closed (h64 : System.Platform.numBits = 64) :
-    ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+    ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
       (k0 k1 : Nat), ∀ (a : CallArgs) g,
-      FrCallJ ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata k0 k1 a →
+      FrCallJ ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata k0 k1 a →
       postFactsJ (fun _ _ => true) ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a) →
       postCellsN ConLecheX86.F2.Compose.Value.prelude3 (xgJ5 a) g (Wof a)

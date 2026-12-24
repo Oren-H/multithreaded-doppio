@@ -117,21 +117,23 @@ theorem abs1W_eq_absRangeW (p : MemoPolicy) {st : Store} (hwf : st.WF) {e : Hand
 
 /-! ## The machine: the cut table (one cut) -/
 
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc)
+
 variable [XHost]
 
 /-- The facts of the entry `t` (register-free in `s`). -/
-def abs1Entry (V : Tables2) (m dd : Nat) (x : LooseArgs V) (t : MachineData) : Prop :=
+def abs1Entry (V : Tables2) (m dd : Nat) (x : AbdArgs V) (t : MachineData) : Prop :=
   (walkAbs1C V m dd).args x t ∧ (walkAbs1C V m dd).acc x t ∧ StackOK (dd + 32) t ∧ dd + 32 < 2 ^ 64 ∧
     t.regs.rsp.toBitVec.toNat % 16 = 8
 
 /-- The memory at the entry: the return cell, the whole reservation, the walk's cells, the caller's frame. -/
-def abs1Mem (V : Tables2) (dd : Nat) (x : LooseArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : SepProp :=
+def abs1Mem (V : Tables2) (dd : Nat) (x : AbdArgs V) (R : SepProp) (ra : Int64) (t : MachineData) : SepProp :=
   (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 (dd + 32)) (dd + 32) ∗
     ((StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
-      LiftCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.ws) ∗ R)
+      LiftCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.ws ∗ NumCells t.regs.r14.toBitVec x.nst ∗ memRegion (t.regs.r14.toBitVec + 3920#64) 8) ∗ R)
 
 /-- The cut table of `abs1`. -/
-def abs1Cuts (V : Tables2) (m dd : Nat) (x : LooseArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
+def abs1Cuts (V : Tables2) (m dd : Nat) (x : AbdArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
     Cuts Abs1Cut where
   lab | .entry => "abs1"
   pre | .entry => fun s => abs1Regs t s ∧ abs1Entry V m dd x t
@@ -143,26 +145,25 @@ def abs1Cuts (V : Tables2) (m dd : Nat) (x : LooseArgs V) (R : SepProp) (ra : In
 /-! ## The two ways out -/
 
 /-- **A give-up of `abs1`**: the contract's end. -/
-theorem abs1_end {V : Tables2} {m dd : Nat} {x : LooseArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem abs1_end {V : Tables2} {m dd : Nat} {x : AbdArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
     {a : Int64} (h : GiveUpAt t a st) {P : SepProp} (hm : st.dmem ⊨ P) (hP : P ⊢ anyHeap ∗ R) :
     (walkAbs1C V m dd).Outcome (dd + 32) x R ra t ⟨st, a⟩ :=
   Or.inr ⟨h, SepProp.Satisfies.mono hP hm⟩
 
-/-- **The post of `abs1`** from the five ghost values, the facts and the cells. -/
-theorem abs1_post_of {V : Tables2} {m dd : Nat} {x : LooseArgs V} {t st : MachineData} (st' : Store)
-    (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32) (ws' : List (BitVec 64))
+theorem abs1_post_of {V : Tables2} {m dd : Nat} {x : AbdArgs V} {t st : MachineData} (st' : Store)
+    (img' : StoreImg2) (vi' : V.Img) (gen' : BitVec 32) (ws' : List (BitVec 64)) (nst' : NumSt)
     (hp : abs1WF2 memoAlways x.st t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat t.regs.rdx.toBitVec.toNat =
         some (st.regs.rax.toBitVec.toNat, st') ∧
       StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
       ws'.length = aWords ∧ StampsLe gen' ws' ∧
-      ∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws gen' ws') :
+      (∀ k, k < 16 → k ≠ absWalkKind → LiveFrom k x.gen x.ws gen' ws') ∧ NumOK nst') :
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
-      LiftCells t.regs.r14.toBitVec x.lim gen' x.wbase ws') ⊢ (walkAbs1C V m dd).post x t.noMem st.noMem :=
+      LiftCells t.regs.r14.toBitVec x.lim gen' x.wbase ws' ∗ NumCells t.regs.r14.toBitVec nst' ∗ memRegion (t.regs.r14.toBitVec + 3920#64) 8) ⊢ (walkAbs1C V m dd).post x t.noMem st.noMem :=
   Entails.sepExists_right st' (Entails.sepExists_right img' (Entails.sepExists_right vi'
-    (Entails.sepExists_right gen' (Entails.sepExists_right ws' (SepProp.pure_intro hp)))))
+    (Entails.sepExists_right gen' (Entails.sepExists_right ws' (Entails.sepExists_right nst' (SepProp.pure_intro hp))))))
 
 /-- **A return of `abs1`**: the return cell and the reservation back, the post beside `R`. -/
-theorem abs1_ret {V : Tables2} {m dd : Nat} {x : LooseArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
+theorem abs1_ret {V : Tables2} {m dd : Nat} {x : AbdArgs V} {R : SepProp} {ra : Int64} {t st : MachineData}
     (hrsp : st.regs.rsp.toBitVec = t.regs.rsp.toBitVec + 8#64) (hdf : st.df = false)
     (hsaved : Kraken.X64.SysV.SavedRegs t st) (hkept : Kept t st) (hdd : dd + 32 ≤ 2 ^ 64)
     (hm : st.dmem ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -182,12 +183,12 @@ set_option maxHeartbeats 1000000 in
 `dd + 16`, `addq $8, %rsp`, the return with the model's result (`abs1W_eq_absRangeW`). A give-up of `abs_range`
 ends the region. -/
 theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (m dd : Nat)
-    (hr : (walkAbsRangeC V m dd).Meets (dd + 16) (Kraken.Labels.label! "abs_range")) (x : LooseArgs V)
+    (hr : (walkAbsRangeC V m dd).Meets (dd + 16) (Kraken.Labels.label! "abs_range")) (x : AbdArgs V)
     (R : SepProp) (ra : Int64) (t : MachineData) :
     (abs1Cuts V m dd x R ra t).Region ((walkAbs1C V m dd).Outcome (dd + 32) x R ra t) .entry := by
   xenter hk
   obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi, hsi, hdx⟩, hE⟩ := hpre
-  obtain ⟨⟨hiok, hvok, hrdi, hdec, hlen, hnw, hsl, hlim, hr32, hstkb⟩, ⟨hacc, hvacc, hwA⟩, hstk, hd64, hal⟩ := id hE
+  obtain ⟨⟨hiok, hvok, hrdi, hdec, hlen, hnw, hsl, hlim, hr32, hstkb, hno, h96⟩, ⟨hacc, hvacc, hwA, hwN⟩, hstk, hd64, hal⟩ := id hE
   obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
   have hrS : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact StackOK.ret hstk (by lia)
   simp only [abs1Mem, StoreCells2, HotCellsApp2, HotCells, LiftCells]
@@ -210,7 +211,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (m dd : Nat)
     case hargs =>
       simp only [walkAbsRangeC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       have e : (s.regs.rsp.toBitVec - 8#64 - 8).toNat = t.regs.rsp.toBitVec.toNat - 16 := by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-      refine ⟨hiok, hvok, by rw [hdi]; exact hrdi, by rw [hdi]; exact hdec, hlen, hnw, hsl, hlim, ?_, ?_⟩
+      refine ⟨hiok, hvok, by rw [hdi]; exact hrdi, by rw [hdi]; exact hdec, hlen, hnw, hsl, hlim, ?_, ?_, hno, by lia⟩
       · rw [e]; lia
       · intro hl
         rw [e] at hl ⊢
@@ -219,7 +220,7 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (m dd : Nat)
     case hacc =>
       simp only [walkAbsRangeC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
-      exact ⟨hacc, hvacc, hwA⟩
+      exact ⟨hacc, hvacc, hwA, hwN⟩
     case hstk =>
       show StackAt (dd + 16) (s.regs.rsp.toBitVec - 8#64 - 8)
       rw [hsp, show t.regs.rsp.toBitVec - 8#64 - 8 = t.regs.rsp.toBitVec - BitVec.ofNat 64 16 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
@@ -230,8 +231,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (m dd : Nat)
     case hret =>
       intro s' _
       refine abs1_openE fun st' => abs1_openE fun img' => abs1_openE fun vi' => abs1_openE fun gen' =>
-        abs1_openE fun ws' => abs1_pure fun hφ => ?_
-      obtain ⟨hrun, hok', hvok', hvacc', hgr', hlen', hsg', hlive'⟩ := hφ
+        abs1_openE fun ws' => abs1_openE fun nst' => abs1_pure fun hφ => ?_
+      obtain ⟨hrun, hok', hvok', hvacc', hgr', hlen', hsg', hlive', hno'⟩ := hφ
       simp only [callEntry, afterCall, Reg64s.get64, Reg64s.set64] at hrun hvacc'
       rw [hdi, hsi, hdx, show (1#64).toNat = 1 from rfl] at hrun
       rw [h14] at hvacc'
@@ -240,8 +241,8 @@ theorem r_entry {k : Nat} (hk : XInfixAt code k) (V : Tables2) (m dd : Nat)
       xend
       refine abs1_ret (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) rfl hsaved hkept (by lia) ?_
       refine SepProp.Satisfies.mono (SepProp.sepConj_mono_right (SepProp.sepConj_mono_right
-        (SepProp.sepConj_mono_left (abs1_post_of st' img' vi' gen' ws'
-          ⟨?_, hok', hvok', hvacc', hgr', hlen', hsg', hlive'⟩)))) ?_
+        (SepProp.sepConj_mono_left (abs1_post_of st' img' vi' gen' ws' nst'
+          ⟨?_, hok', hvok', hvacc', hgr', hlen', hsg', hlive', hno'⟩)))) ?_
       · show _ = some (s'.regs.rax.toBitVec.toNat, st')
         rw [abs1W_eq_absRangeW memoAlways hiok.wf hdec]
         exact hrun

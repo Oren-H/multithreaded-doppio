@@ -73,7 +73,7 @@ and `hP`, and every placement of the text. -/
 theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.Cap16.Zero74.Callees0 V)
     (hP : ∀ {st : Store} {img : StoreImg2} {vi : V.Img}, V.ok st img vi → PayloadOK2 st img.us)
     {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Cap16.Code.code_cap_promote k) : CrecRegion V := by
-  intro x hsrc R ra t
+  intro x _ R ra t
   xenter hk
   have hpre' : Regs x t s := hpre
   obtain ⟨h14, h15, hsp, hdf, hal, hkept, hargs, hacc⟩ := hpre'
@@ -169,16 +169,6 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
   have hSA48 : StackArea x.lo (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) :=
     hSA40.below (n := 8) (by rw [h40]; omega)
   have h48 := rsp48 t.regs.rsp.toBitVec (by omega)
-  have hscr : ∀ (img : StoreImg2), img.limit = x.pl → ScratchAcc t.regs.r15.toBitVec img.limit (scrW x) := by
-    intro img hl
-    unfold ScratchAcc; rw [hl]
-    by_cases hpl : x.pl ≤ x.img.us.length
-    · refine hsa.2.1.within ?_
-      rw [BitVec.add_comm, BitVec.add_sub_cancel, BitVec.toNat_ofNat]
-      have := Nat.mod_le (8 * x.pl) (2 ^ 64)
-      simp only [scrW, List.length_drop]; omega
-    · have e : (scrW x).length = 0 := by simp only [scrW, List.length_drop]; omega
-      rw [e]; exact RdOK.zero _
   have hzone : ∀ (img : StoreImg2), Grow2 (zoneImg x) img →
       StoreAcc2 t.regs.r15.toBitVec t.regs.r14.toBitVec img := by
     intro img hg
@@ -217,7 +207,7 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
   case hargs =>
     simp only [fieldC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
-    refine ⟨by rw [hscan]; rfl, by simp [faO], hinv.imgok, hinv.vok, hinv.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv.litres,
+    refine ⟨by rw [hscan]; rfl, by simp [faO], hinv.imgok, hinv.vok, hinv.wf2, ⟨hBR.sb_lt, hinv.src_is⟩, hinv.litres,
       hinv.scratch, hinv.src_agree, ?_, fun hge => absurd hge (Nat.not_le.mpr hlow1), ⟨hfit.1, ?_⟩, hinv.pads⟩
     · show gh.img.limit ≤ x.sb
       rw [hlim]; exact hZ.below_scratch
@@ -228,7 +218,7 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
     simp only [fieldC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     xnormt
     rw [hsp, h14, h15]
-    exact ⟨hzone _ hinv.grow, hvacc, by simpa [faO] using hwfO 2 (by omega), hSA48, hscr _ hlim⟩
+    exact ⟨hzone _ hinv.grow, hvacc, by simpa [faO] using hwfO 2 (by omega), hSA48, hinv.scr_acc hsa⟩
   case hstk =>
     xnormt
     rw [hsp]
@@ -280,7 +270,7 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
     case hargs =>
       simp only [fieldC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       xnormt
-      refine ⟨by rw [hscan]; rfl, by simp [faO], hinv1.imgok, hinv1.vok, hinv1.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv1.litres,
+      refine ⟨by rw [hscan]; rfl, by simp [faO], hinv1.imgok, hinv1.vok, hinv1.wf2, ⟨hBR.sb_lt, hinv1.src_is⟩, hinv1.litres,
         hinv1.scratch, hinv1.src_agree, ?_, type_live hEB hinv1 hc ho, ⟨hfit.1, ?_⟩, hinv1.pads⟩
       · show (gName gh st1 img1 vi1).img.limit ≤ x.sb
         rw [hinv1.img_limit]; exact hZ.below_scratch
@@ -292,7 +282,7 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
       xnormt
       rw [hsp, h14, h15]
       exact ⟨hzone _ hinv1.grow, hva1', by simpa [faO, gName] using hwfO 4 (by omega), hSA48,
-        hscr _ hinv1.img_limit⟩
+        hinv1.scr_acc hsa⟩
     case hstk =>
       xnormt
       rw [hsp]
@@ -378,7 +368,7 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
       case hargs =>
         simp only [ConLecheX86.F2.Prove.Cap16.IndZ.listZ, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         xnormt
-        refine ⟨?_, ?_, ?_, hinv2.imgok, hinv2.vok, hinv2.wf2, ⟨hBR.sb_lt, hsrc⟩, hinv2.litres, hinv2.scratch,
+        refine ⟨?_, ?_, ?_, hinv2.imgok, hinv2.vok, hinv2.wf2, ⟨hBR.sb_lt, hinv2.src_is⟩, hinv2.litres, hinv2.scratch,
           hinv2.src_agree, ?_, ?_, ?_, ⟨hfit.1, ?_⟩, hinv2.pads⟩
         · rw [ConLecheX86.Prove.Cap16.TopCrec.toNat_setWidth64]; exact (lpsOff_half _).symm
         · intro h0
@@ -401,7 +391,7 @@ theorem crec_region {V : Tables2} (hC : Callees V) (hZ0 : ConLecheX86.F2.Prove.C
         simp only [ConLecheX86.F2.Prove.Cap16.IndZ.listZ, listC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
         xnormt
         rw [hsp, h14, h15]
-        refine ⟨hzone _ hinv2.grow, hva2', ?_, hSA48, hscr _ hinv2.img_limit⟩
+        refine ⟨hzone _ hinv2.grow, hva2', ?_, hSA48, hinv2.scr_acc hsa⟩
         have hEA2 : EnvAcc (gType (gName gh st1 img1 vi1) k0 c st2 img2 vi2 h2).e := hea.of_geom hinv2.geom
         show WrOK ((gType (gName gh st1 img1 vi1) k0 c st2 img2 vi2 h2).e.eb + BitVec.ofNat 64 (8 * lpsOff (gType (gName gh st1 img1 vi1) k0 c st2 img2 vi2 h2))) (4 + 4 * (TopInd.listHs (gType (gName gh st1 img1 vi1) k0 c st2 img2 vi2 h2).e.ews (lpsOff (gType (gName gh st1 img1 vi1) k0 c st2 img2 vi2 h2))).length)
         rw [listHs_length _ _ hjL]

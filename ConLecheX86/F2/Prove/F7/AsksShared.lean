@@ -13,8 +13,8 @@ namespace ConLecheX86.F2.Prove.F7.AsksForm
 variable [XHost] {W : KView} (hs : W.Stk) (wm : WMem (KView.withEnv W))
 
 structure CntW : Prop where
-  rest : ∀ (S B : BitVec 64) (x : KImg (KView.withEnv W)), ∃ F : SepProp, wm.rest S B x.kept = (((S + 3768#64) ↦₆₄ (hs.sws x).deepSeen) ∗ F) ∧
-    wm.rest S B (cnt hs x).kept = (((S + 3768#64) ↦₆₄ ((hs.sws x).deepSeen + 1#64)) ∗ F)
+  rest : ∀ (S B : BitVec 64) (x : KImg (KView.withEnv W)), ∃ F : SepProp, wm.rest0 S B x.kept = (((S + 3768#64) ↦₆₄ (hs.sws x).deepSeen) ∗ F) ∧
+    wm.rest0 S B (cnt hs x).kept = (((S + 3768#64) ↦₆₄ ((hs.sws x).deepSeen + 1#64)) ∗ F)
   gen : ∀ x : KImg (KView.withEnv W), wm.gen (cnt hs x).kept = wm.gen x.kept
   walk : ∀ x : KImg (KView.withEnv W), wm.walk (cnt hs x).kept = wm.walk x.kept
 
@@ -33,14 +33,14 @@ theorem count_Sh (hw : CntW hs wm) {l X : Int64} {nd d : Nat} (hj : CountJump l 
     rw [h1']; exact WrOK.within ha.1.1 (by rw [show y.S + 3768#64 - y.S = 3768#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]; decide)
   let G : SepProp := StoreCells2 y.B y.S y.x.img ∗ (KView.withEnv W).T.cells y.S y.x.tv ∗ (KView.withEnv W).envCells y.S y.B y.x.env ∗
     ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs
-  let N : SepProp := ((y.S + 3640#64) ↦₃₂ (wm.gen y.x.kept - 65536#32)) ∗ ((y.S + 3644#64) ↦₃₂ (0#32 : BitVec 32))
+  let N : SepProp := ((y.S + 4020#64) ↦₃₂ (2#32 : BitVec 32)) ∗ ((y.S + 3640#64) ↦₃₂ (wm.gen y.x.kept - 65536#32)) ∗ ((y.S + 3644#64) ↦₃₂ (0#32 : BitVec 32))
   refine hj t (hs.sws y.x).deepSeen ((t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 d) d ∗
     ((F ∗ G ∗ N) ∗ KnotWords y.S y.lim y.φ y.e ∗ y.a.xcells ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ R) _ hW ?_ fun s hr hdf' hk hm => ?_
   · rw [h1']
     refine Satisfies.mono (Entails.of_eq ?_) hmem
     show (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 d) d ∗
       ((((StoreCells2 y.B y.S y.x.img ∗ (KView.withEnv W).T.cells y.S y.x.tv ∗ (KView.withEnv W).envCells y.S y.B y.x.env ∗
-        ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗ wm.rest y.S y.B y.x.kept) ∗ N) ∗ KnotWords y.S y.lim y.φ y.e ∗ y.a.xcells ∗
+        ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗ wm.rest0 y.S y.B y.x.kept) ∗ N) ∗ KnotWords y.S y.lim y.φ y.e ∗ y.a.xcells ∗
           memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ R) = _
     rw [e1]; simp only [G, N]; ac_rfl
   · have er : s.regs.rsp = t.regs.rsp := by rw [hr]
@@ -51,8 +51,8 @@ theorem count_Sh (hw : CntW hs wm) {l X : Int64} {nd d : Nat} (hj : CountJump l 
       refine Satisfies.mono (Entails.of_eq ?_) hm
       show _ = (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 d) d ∗
         ((((StoreCells2 y.B y.S y.x.img ∗ (KView.withEnv W).T.cells y.S y.x.tv ∗ (KView.withEnv W).envCells y.S y.B y.x.env ∗
-          ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗ wm.rest y.S y.B (cnt hs y.x).kept) ∗
-            ((y.S + 3640#64) ↦₃₂ (wm.gen (cnt hs y.x).kept - 65536#32)) ∗ ((y.S + 3644#64) ↦₃₂ (0#32 : BitVec 32))) ∗ KnotWords y.S y.lim y.φ y.e ∗ y.a.xcells ∗
+          ConLecheX86.Prove.Store.pointsToWords32 (y.S + 8192#64) y.x.hs ∗ wm.rest0 y.S y.B (cnt hs y.x).kept) ∗
+            ((y.S + 4020#64) ↦₃₂ (2#32 : BitVec 32)) ∗ ((y.S + 3640#64) ↦₃₂ (wm.gen (cnt hs y.x).kept - 65536#32)) ∗ ((y.S + 3644#64) ↦₃₂ (0#32 : BitVec 32))) ∗ KnotWords y.S y.lim y.φ y.e ∗ y.a.xcells ∗
               memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗ R)
       rw [er, h1', e2, hw.gen]; simp only [G, N]; ac_rfl
     · refine ⟨?_, ?_, ?_, krep_cnt hs h4, h5, h6, ?_, h8, ?_, h10, h11, h12, h13, ?_, h15⟩

@@ -90,38 +90,38 @@ private theorem shape11 {v : NodeE} (hc : IsComp v) (h5 : tagOf (.e v) ≠ 5) (h
 private theorem mem_armApp (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
     (t s : MachineData) (m : DataMem) :
     (cuts V dm n x R ra t).mem .armApp s m =
-      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws) m := rfl
+      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst) m := rfl
 
 private theorem mem_armLam (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
     (t s : MachineData) (m : DataMem) :
     (cuts V dm n x R ra t).mem .armLam s m =
-      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws) m := rfl
+      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst) m := rfl
 
 private theorem mem_armPi (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
     (t s : MachineData) (m : DataMem) :
     (cuts V dm n x R ra t).mem .armPi s m =
-      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws) m := rfl
+      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst) m := rfl
 
 private theorem mem_armLet (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
     (t s : MachineData) (m : DataMem) :
     (cuts V dm n x R ra t).mem .armLet s m =
-      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws) m := rfl
+      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst) m := rfl
 
 private theorem mem_armProj (V : Tables2) (dm n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64)
     (t s : MachineData) (m : DataMem) :
     (cuts V dm n x R ra t).mem .armProj s m =
-      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.ws) m := rfl
+      SepProp.Satisfies (MissMem x R ra t x.img x.vi x.nst) m := rfl
 
 /-! ## The region -/
 
 set_option maxHeartbeats 4000000 in
 theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V dm n x R ra t).Region ((goC V dm).Outcome 0 x R ra t) .miss := by
+    (cuts V dm n x R ra t).Region (AbsOut V dm x R ra t) .miss := by
   xenter hk
   obtain ⟨hE, hlim, ⟨v, hv, hcomp, hrax⟩, hrdx, hrcx⟩ := hpre
   obtain ⟨hsp, hrdi, hsaved, hdf, hkept, hal, hargs, hacc, hrR, hn⟩ := id hE
-  obtain ⟨h13, hio, hvok, h32, hdec, hmsn, hk32, hl32, hhl, hhd, hml, hwb, hmok, hmst, hslack⟩ := id hargs
+  obtain ⟨h13, hio, hvok, h32, hdec, hmsn, hk32, hl32, hhl, hhd, hmem, hpl, hslack⟩ := id hargs
   obtain ⟨hsa, hva, hW, hrc, hrm, hrh, hSA⟩ := id hacc
   obtain ⟨hbx, hbp, h12, h13', h14, h15⟩ := id hsaved
   have hspB : s.regs.rsp.toBitVec = t.regs.rsp.toBitVec := congrArg (·.toBitVec) hsp
@@ -135,7 +135,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
   obtain ⟨hsr6, hsw6⟩ := hSA.guard (slack := 48) h48t
   rw [← hspB] at hsr6 hsw6
   have hX := tag_rax' hrax (tagOf_lt' v)
-  simp only [goC, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+  simp only [goC, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
   rw [← h14, ← h15, ← hr13, ← hspB]
   rw [area_top6 x.lo s.regs.rsp.toBitVec h48]
   xrun hk
@@ -163,7 +163,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       · tn hkept.2.2.1
       · tn hkept.2.2.2
     · rw [mem_armApp]
-      simp only [MissMem, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [MissMem, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       rw [← h14, ← h15, ← hr13, ← hspB, ← hrcx, ← hrdx, ← hbx, ← hbp, ← h12]
       xnormt
       xsep hm
@@ -193,7 +193,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       · tn hkept.2.2.1
       · tn hkept.2.2.2
     · rw [mem_armLam]
-      simp only [MissMem, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [MissMem, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       rw [← h14, ← h15, ← hr13, ← hspB, ← hrcx, ← hrdx, ← hbx, ← hbp, ← h12]
       xnormt
       xsep hm
@@ -223,7 +223,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       · tn hkept.2.2.1
       · tn hkept.2.2.2
     · rw [mem_armPi]
-      simp only [MissMem, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [MissMem, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       rw [← h14, ← h15, ← hr13, ← hspB, ← hrcx, ← hrdx, ← hbx, ← hbp, ← h12]
       xnormt
       xsep hm
@@ -253,7 +253,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       · tn hkept.2.2.1
       · tn hkept.2.2.2
     · rw [mem_armLet]
-      simp only [MissMem, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [MissMem, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       rw [← h14, ← h15, ← hr13, ← hspB, ← hrcx, ← hrdx, ← hbx, ← hbp, ← h12]
       xnormt
       xsep hm
@@ -295,7 +295,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
       · tn hkept.2.2.1
       · tn hkept.2.2.2
     · rw [mem_armProj]
-      simp only [MissMem, WalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
+      simp only [MissMem, KWalkCells, StoreCells2, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, ctxWords]
       rw [← h14, ← h15, ← hr13, ← hspB, ← hrcx, ← hrdx, ← hbx, ← hbp, ← h12]
       xnormt
       xsep hm
@@ -304,7 +304,7 @@ theorem r_miss {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat)
 
 theorem hmiss_of {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm : Nat) :
     ∀ (n : Nat) (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData),
-      (cuts V dm n x R ra t).Region ((goC V dm).Outcome 0 x R ra t) .miss :=
+      (cuts V dm n x R ra t).Region (AbsOut V dm x R ra t) .miss :=
   fun n x R ra t => r_miss hk V dm n x R ra t
 
 end ConLecheX86.F2.Prove.F11.TargetAbs.MissGo152

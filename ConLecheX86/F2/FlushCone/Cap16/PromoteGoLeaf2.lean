@@ -49,16 +49,17 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
     (cuts V (n + 1) nw L x R ra t).Region ((goBelow V (n + 1)).Outcome 0 x R ra t) (.arm 2) := by
   xenter hk
   obtain ⟨⟨hsp, hbp, h12, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hrd, hlim⟩, hbx, harm⟩ := hpre
-  have harm' : ∃ nd, x.src.node? t.regs.rdi.toBitVec.toNat = some nd ∧ tagOf nd = 2 := harm
-  obtain ⟨nd, hnd, htag⟩ := harm'
+  have harm' : ∃ nd, x.src.node? t.regs.rdi.toBitVec.toNat = some nd ∧ tagOf nd = 2 ∧ Moved.Whole x.img.limit x.old x.sus t.regs.rdi.toBitVec.toNat nd := harm
+  obtain ⟨nd, hnd, htag, hwh⟩ := harm'
   obtain ⟨idx, ty, rfl⟩ := shape_fvar htag
-  obtain ⟨⟨hok, hvok, hwf, hsb32, hlr, hsok, hsag, hlimsb, hdi32, hsb, htop, -, hfit, hpads⟩, hlt⟩ := id hargs
+  obtain ⟨⟨hok, hvok, hwf, hsb32, hlr, hsok, hsag, hlimsb, hdi32, hsb, htop, -, hfit, hpads, hma0⟩, hlt⟩ := id hargs
   obtain ⟨hsa, hva, harea, hsca⟩ := id hacc
-  have hwfS : x.src.WF := hsok.1.toWF
+  have hwfS2 : x.src.WF2 := hsok.1
+  have hwfS : x.src.WF := hwfS2.toWF
   have hll : x.img.us.length = x.img.limit := len_limit hok
   have hcs : ConLecheX86.Prove.F7.cStackSlack = 331776 := rfl
   have hfit1 := hfit.1
-  have hlen : (x.img.us ++ x.sus).length = x.src.cap := joined_len hsok
+  have hlen : (x.img.us ++ x.sus).length = x.src.cap := Moved.joined_len hsok hma0
   have htc := hwfS.top_le
   have hbx32 : s.regs.rbx.toBitVec.toNat < 2 ^ 32 := by rw [hbx]; exact hdi32
   have hrsp := t.regs.rsp.toBitVec.isLt
@@ -74,7 +75,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
     exact (harea.below (n := 16) (by lia)).guard (by simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
   have harea16 : StackArea x.lo (s.regs.rsp.toBitVec - 8) := by rw [h16]; exact harea.below (by lia)
   have hfw : u64At (x.img.us ++ x.sus) (t.regs.rdi.toBitVec.toNat + 2) = pack idx ty :=
-    fields_of_src hsok hnd
+    Moved.fields_of_src hsok hnd hwh hll (Nat.le_trans hlimsb hsb)
   have hfw' : u64At (x.img.us ++ x.sus) (s.regs.rbx.toBitVec.toNat + 2) = pack idx ty := by
     rw [hbx]; exact hfw
   have hidx32 : idx < 2 ^ 32 := fvar_idx_lt32 hwfS hnd
@@ -108,7 +109,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   case hal => show s.regs.rsp.toBitVec.toNat % 16 = 0; lia
   case hdf => exact hdf
   case hargs =>
-    refine ⟨⟨hok, hvok, hwf, hsb32, hlr, hsok, hsag, hlimsb, ?_, fun _ => ?_, ?_, hpads⟩, ?_⟩
+    refine ⟨⟨hok, hvok, hwf, hsb32, hlr, hsok, hsag, hlimsb, ?_, fun _ => ?_, ?_, hpads, hma0⟩, ?_⟩
     · show (rdHi8 (x.img.us ++ x.sus) s.regs.rbx.toBitVec).toNat < 2 ^ 32
       rw [hrd12]; exact hc32
     · show (rdHi8 (x.img.us ++ x.sus) s.regs.rbx.toBitVec).toNat < x.src.top ∧
@@ -131,32 +132,35 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
   case hret =>
     intro s1 _
     simp only [kidBelow, kidC]
-    refine wpS_open3 (fun st1 img1 vi1 hφ => ?_)
-    obtain ⟨hpw, hok1, hvok1, hva1, hgr1, hlr1, hsok1, hsag1, hdecl1, hnw1, hcz1, hpz1⟩ := hφ
+    refine Moved.wpS_open4 (fun st1 img1 vi1 sus1 hφ => ?_)
+    obtain ⟨hpw, hok1, hvok1, hva1, hgr1, hlr1, hsok1, hsag1, hdecl1, hnw1, hcz1, hpz1, hma1, hke1⟩ := hφ
     change PromotedW x.src x.st st1 x.sb
       (rdHi8 (x.img.us ++ x.sus) s.regs.rbx.toBitVec).toNat s1.regs.rax.toBitVec.toNat at hpw
     rw [hrd12] at hpw
+    have hL1 : img1.limit = x.img.limit := Moved.kid_limit hok hok1 hpw
+    have hke1' : Moved.KeepFrom x.img.limit t.regs.rdi.toBitVec.toNat x.sus sus1 := Moved.keep_kid hwfS2 hke1 hrd12 (by assumption) (by rw [hnd]; rfl) (by assumption)
+    have hsl1 : sus1.length = x.sus.length := hma1.len.trans hma0.len.symm
     change V.acc s.regs.r14.toBitVec vi1 at hva1
     have hk1 : Promoted x.src x.st st1 x.sb ty s1.regs.rax.toBitVec.toNat :=
       GoLeaf.PromotedW.lift hpw (fun hlo => low_kid hwf hwfS hsag hlo hnc)
     have hlim1 : img1.limit ≤ x.sb := by rw [limit_ext hok hok1 hk1.ext]; exact hlimsb
     have hsa1 : StoreAcc2 s.regs.r15.toBitVec s.regs.r14.toBitVec img1 :=
       StoreAcc2.of_grow (by rw [h15, h14]; exact hsa) hgr1
-    have hlen1 : (img1.us ++ x.sus).length = x.src.cap := joined_len hsok1
-    have hsca1 : ScratchAcc s.regs.r15.toBitVec img1.limit x.sus := by
-      rw [limit_ext hok hok1 hk1.ext, h15]; exact hsca
-    have hB1 : RdOK s.regs.r15.toBitVec (4 * (img1.us ++ x.sus).length) :=
+    have hlen1 : (img1.us ++ sus1).length = x.src.cap := Moved.joined_len hsok1 hma1
+    have hsca1 : ScratchAcc s.regs.r15.toBitVec img1.limit sus1 := by
+      unfold ScratchAcc; rw [limit_ext hok hok1 hk1.ext, h15, hsl1]; exact hsca
+    have hB1 : RdOK s.regs.r15.toBitVec (4 * (img1.us ++ sus1).length) :=
       joinAcc hok1 hsa1 hsca1
-    have hw3' : s.regs.rbx.toBitVec.toNat + 3 < (img1.us ++ x.sus).length := by
+    have hw3' : s.regs.rbx.toBitVec.toNat + 3 < (img1.us ++ sus1).length := by
       rw [hlen1, ← hlen]; exact hw3
     have hdc1 : (st1.decodeE s1.regs.rax.toBitVec.toNat).isSome = true := by
       rw [hk1.agree.1]; exact hdc
-    have hfw1 : u64At (img1.us ++ x.sus) (s.regs.rbx.toBitVec.toNat + 2) = pack idx ty := by
-      rw [hbx]; exact fields_of_src hsok1 hnd
-    have hrd8' : (rdLo8 (img1.us ++ x.sus) s.regs.rbx.toBitVec).toNat = idx := rd8 hbx32 hidx32 hfw1
+    have hfw1 : u64At (img1.us ++ sus1) (s.regs.rbx.toBitVec.toNat + 2) = pack idx ty := by
+      rw [hbx]; exact Moved.fields_of_src hsok1 hnd (hwh.kid (Nat.le_trans hlimsb hsb) hke1') (hgr1.len.trans hll) (Nat.le_trans hlimsb hsb)
+    have hrd8' : (rdLo8 (img1.us ++ sus1) s.regs.rbx.toBitVec).toNat = idx := rd8 hbx32 hidx32 hfw1
     have hlenw1 : img1.us.length = x.img.us.length := hgr1.len
     have hll1 : img1.us.length = x.img.limit := hlenw1.trans hll
-    rw [cells_join x _ _ img1 vi1 _ hll1]
+    rw [cells_join ({ x with sus := sus1 } : GoArgs V) _ _ img1 vi1 _ hll1]
     simp only [StoreRest, GoEntry.StoreRest, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [memRegion_zero, SepProp.emp_sepConj]
     xrun hk
@@ -185,7 +189,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
       simp only [ConLecheX86.F2.Prove.Store.mkFVarVC, mkVC2]
       refine wpS_open3 (fun st2 img2 vi2 hφ => ?_)
       obtain ⟨hmk2, hok2, hvok2, hva2, hgr2, hfw2, hpk2⟩ := hφ
-      change st1.mkFVar2 (rdLo8 (img1.us ++ x.sus) s.regs.rbx.toBitVec).toNat
+      change st1.mkFVar2 (rdLo8 (img1.us ++ sus1) s.regs.rbx.toBitVec).toNat
         s1.regs.rax.toBitVec.toNat = some (s2.regs.rax.toBitVec.toNat, st2) at hmk2
       rw [hrd8'] at hmk2
       change V.acc s.regs.r14.toBitVec vi2 at hva2
@@ -207,7 +211,7 @@ theorem r_fvar {k : Nat} (hk : XInfixAt code k) (V : Tables2) (n nw : Nat) (L : 
             (done4 (v' := .e (.fvar _ _)) hmk2 hok1.wf hok1 hgr2
               (fun _ => hfw2 2 (List.mem_singleton.mpr rfl)) hsok1 hsag1
               hlim1 hdecl1 hnw1 hcz1
-              (fun ⟨_, _, hv⟩ => by cases hv) hpz1 hpk2)⟩)))) ?_
+              (fun ⟨_, _, hv⟩ => by cases hv) hpz1 hpk2 hma1 hke1')⟩)))) ?_
         simp only [GoArgs.cells, StoreCells2]
         rw [hs8, area_split h8, ← h14, ← h15]
         xsep hm

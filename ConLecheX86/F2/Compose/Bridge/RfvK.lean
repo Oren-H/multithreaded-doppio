@@ -119,20 +119,20 @@ def ownF {V : Tables2} (x : ConLecheX86.F2.Prove.F11.Rfv.TA V) (t : MachineData)
 /-- What the caller passes besides: the store's cells, `V`'s, the walk words. -/
 def qF (V : Tables2) (x : ConLecheX86.F2.Prove.F11.Rfv.TA V) (t : MachineData) : SepProp :=
   StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec x.img ∗ V.cells t.regs.r14.toBitVec x.vi ∗
-    ConLecheX86.Prove.F11.WalkCells t.regs.r14.toBitVec x.lim x.gen x.wbase x.ws
+    ConLecheX86.F2.Prove.Walk.TwoWalk t.regs.r14.toBitVec x.lim x.nst
 
 /-- The native's post's facts. -/
 def postP (V : Tables2) (x : ConLecheX86.F2.Prove.F11.Rfv.TA V) (t s : MachineData) (st' : Store) (img' : StoreImg2) (vi' : V.Img)
-    (gen' : BitVec 32) (ws' : List (BitVec 64)) : Prop :=
+    (c' : ConLecheX86.F2.Prove.Walk.TwoSt) : Prop :=
   ConLecheX86.F2.Prove.F11.Replace.rfv x.F t.regs.rsi.toBitVec.toNat x.st = some (s.regs.rax.toBitVec.toNat, st') ∧
     StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ V.acc t.regs.r14.toBitVec vi' ∧ Grow2 x.img img' ∧
-    ws'.length = aWords ∧ StampsLe gen' ws' ∧ ∀ k, k < 16 → k ≠ ConLecheX86.Prove.F11.Rfv.rfvKind → LiveFrom k x.gen x.ws gen' ws'
+    ConLecheX86.F2.Prove.Walk.TwoOK c' ∧ c'.wb = x.nst.wb
 
 def qF' (V : Tables2) (x : ConLecheX86.F2.Prove.F11.Rfv.TA V) (t s : MachineData) : SepProp :=
-  ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ gen' : BitVec 32, ∃∗ ws' : List (BitVec 64),
-    ⌜postP V x t s st' img' vi' gen' ws'⌝ ∗
+  ∃∗ st' : Store, ∃∗ img' : StoreImg2, ∃∗ vi' : V.Img, ∃∗ c' : ConLecheX86.F2.Prove.Walk.TwoSt,
+    ⌜postP V x t s st' img' vi' c'⌝ ∗
     (StoreCells2 t.regs.r15.toBitVec t.regs.r14.toBitVec img' ∗ V.cells t.regs.r14.toBitVec vi' ∗
-      ConLecheX86.Prove.F11.WalkCells t.regs.r14.toBitVec x.lim gen' x.wbase ws')
+      ConLecheX86.F2.Prove.Walk.TwoWalk t.regs.r14.toBitVec x.lim c')
 
 theorem lent_meets {V : Tables2} {dm dd d : Nat} {e : Int64} (h : (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC V dm dd).Meets d e) :
     (lendC (ConLecheX86.F2.Prove.F11.Rfv.rfvTopC V dm dd) ownF (qF V) (qF' V)).Meets d e :=
@@ -144,11 +144,11 @@ theorem lent_meets {V : Tables2} {dm dd d : Nat} {e : Int64} (h : (ConLecheX86.F
       simp only [sepConj_assoc]
       exact entails_refl _)
     (fun _ _ _ => Lend.post_sepExists fun _ => Lend.post_sepExists fun _ => Lend.post_sepExists fun _ =>
-      Lend.post_sepExists fun _ => Lend.post_sepExists fun _ => post_keep3)
+      Lend.post_sepExists fun _ => post_keep3)
     (fun _ _ _ => SepProp.NoRO.sepExists fun _ => SepProp.NoRO.sepExists fun _ => SepProp.NoRO.sepExists fun _ =>
-      SepProp.NoRO.sepExists fun _ => SepProp.NoRO.sepExists fun _ =>
+      SepProp.NoRO.sepExists fun _ =>
       SepProp.NoRO.sepConj (SepProp.NoRO.pure _) (SepProp.NoRO.sepConj (storeCells_noRO _ _ _)
-        (SepProp.NoRO.sepConj (V.noro _ _) (walkCells_noRO _ _ _ _ _))))
+        (SepProp.NoRO.sepConj (V.noro _ _) (SepProp.NoRO.sepConj (SepProp.NoRO.pointsTo64 _ _) (ConLecheX86.F2.Prove.Walk.twoCells_noro _ _)))))
 
 /-! ## Step 3: the union over the entry's view and reservation -/
 

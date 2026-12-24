@@ -1,3 +1,5 @@
+import ConLecheX86.F2.Compose.Bridge.KeptNum
+import ConLecheX86.F2.Prove.F11.ViewK
 import ConLecheX86.Prove.F7.Knot
 import ConLecheX86.Prove.F7.Whnf
 import ConLecheX86.Prove.F7.Infer.Entry
@@ -358,6 +360,7 @@ open ConLecheX86.Prove.View ConLecheX86.Prove.Kept
 open_if_ns ConLecheX86.F2.Prove.View ConLecheX86.F2.Prove.Kept
 
 namespace ConLecheX86.F2.Compose.Bridge.AllF7FieldsM
+open ConLecheX86.F2.Compose.Bridge.KeptNum
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
 
 open ConLecheX86.Prove.F7
@@ -376,106 +379,92 @@ def LFrameM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (S B : BitVec 64) (img 
     HotCellsPi2 S img.tpi ∗
     ConLecheX86.F2.Prove.View.wT.cells S tv ∗ ConLecheX86.F2.Prove.View.wEnvCells S B env ∗
     ConLecheX86.Prove.Store.pointsToWords32 (S + 8192#64) hs ∗
-    ConLecheX86.F2.Prove.View.WholeM.keptRestW M S k ∗ ConLecheX86.Prove.F7.FuelCell S φ ∗
+    othersTwo M S k ∗ ConLecheX86.Prove.F7.FuelCell S φ ∗
     ConLecheX86.Prove.F7.TowerCell S e
 
 theorem leaf_guard_meetsM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {L2 : ConLecheX86.Model.Lim2}
     (L : ConLecheX86.F2.Prove.View.WholeLaws L2) (nd : Nat)
-    (hn : ConLecheX86.F2.Prove.F7.IotaB.Leaf.leafGuardNC.Meets 0 (Kraken.Labels.label! "leaf_guard")) :
+    (hn : ConLecheX86.F2.Prove.F7.IotaB.Leaf.leafGuardNC.Meets 0 (Kraken.Labels.label! "leaf_guard__door")) :
     (ConLecheX86.F2.Prove.F7.IotaB.leafGuardK (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) nd).Meets 0
-      (Kraken.Labels.label! "leaf_guard") := by
+      (Kraken.Labels.label! "leaf_guard__door") := by
   refine Contract.Meets.refine hn ?_
   intro y t _m _R hargs hacc _hm
   obtain ⟨h14, h15, ⟨hdi, hsi, hla, hlb⟩, hrep, _hφn, _hφtop, hslack, _hneed⟩ := hargs
-  obtain ⟨⟨hsacc, _htacc, _henvacc, _hhacc, hkacc⟩, _, hstk⟩ := hacc
+  obtain ⟨hka, _, hstk⟩ := hacc
   have h14' : t.regs.r14.toBitVec = y.S := h14
   have h15' : t.regs.r15.toBitVec = y.B := h15
-  have hk : ConLecheX86.F2.Prove.View.KeptOKW L2 y.fe y.x.img y.x.kept y.σ := hrep.2.2.2.2.1
-  have hm : ConLecheX86.F2.Prove.View.WholeM.KeptMore M y.fe y.x.kept y.σ := hrep.2.2.2.2.2
-  have hwacc : WrOK (ConLecheX86.F2.Prove.View.KeptW.wb y.x.kept)
-      (8 * (ConLecheX86.F2.Prove.View.KeptW.walk y.x.kept).length) := hkacc.2.2.2.2.2.1
-  refine ⟨⟨y.σ.store, y.x.img, y.lim, ConLecheX86.F2.Prove.View.KeptW.gen y.x.kept,
-      ConLecheX86.F2.Prove.View.KeptW.wb y.x.kept, ConLecheX86.F2.Prove.View.KeptW.walk y.x.kept, y.lo⟩,
+  have hna := numAcc_of hka.2.2.2.2
+  have hwa := hka.2.2.2.2.2.2.2.2.2.1
+  have hkl := hrep.2.2.2.2.1.walkLen
+  rw [hkl] at hwa
+  refine ⟨⟨y.σ.store, y.x.img, y.lim, numOf y.x.kept, y.lo, y.x.kept.wb, y.x.kept.walk, y.x.kept.gen⟩,
     LFrameM M y.S y.B y.x.img y.x.tv y.x.env y.x.hs y.x.kept y.φ y.e, ?_, ?_, ?_, ?_, fun _ h => h, fun _ _ h => h⟩
   ·
     show ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.S y.B y.x ∗
         KnotWords y.S y.lim y.φ y.e ∗ emp ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat) ⊢
       ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec y.x.img.us) ∗
-        ConLecheX86.Prove.F7.IotaB.Leaf.WalkCells t.regs.r14.toBitVec y.lim
-          (ConLecheX86.F2.Prove.View.KeptW.gen y.x.kept) (ConLecheX86.F2.Prove.View.KeptW.wb y.x.kept)
-          (ConLecheX86.F2.Prove.View.KeptW.walk y.x.kept) ∗
+        ConLecheX86.F2.Prove.F11.KWalkCells t.regs.r14.toBitVec y.lim (numOf y.x.kept) ∗
+        ConLecheX86.F2.Prove.F7.IotaB.Leaf.QArea t.regs.r14.toBitVec y.x.kept.wb y.x.kept.walk ∗
+        ConLecheX86.F2.Prove.F7.IotaB.Leaf.Aside t.regs.r14.toBitVec y.x.kept.gen ∗
         memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗
       LFrameM M y.S y.B y.x.img y.x.tv y.x.env y.x.hs y.x.kept y.φ y.e
     rw [h14', h15']
     simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2, KnotWords, LimitCell,
-      ConLecheX86.Prove.F7.IotaB.Leaf.WalkCells, LFrameM, ConLecheX86.F2.Prove.View.WholeM.wholeKView,
-      ConLecheX86.F2.Prove.View.WholeM.keptCellsW, ConLecheX86.F2.Prove.View.KeptW.lbvI,
-      ConLecheX86.F2.Prove.View.WholeM.keptRestW]
+      ConLecheX86.F2.Prove.F11.KWalkCells, ConLecheX86.F2.Prove.F7.IotaB.Leaf.QArea, ConLecheX86.F2.Prove.F7.IotaB.Leaf.Aside, LFrameM, ConLecheX86.F2.Prove.View.WholeM.wholeKView, cells_twoOf, ConLecheX86.F2.Prove.Walk.TwoCells,
+      ConLecheX86.F2.Prove.Walk.OldCells]
     xent
   ·
-    refine ⟨hrep.1, ?_, ?_, hk.walkLen, hk.stamps, hm.wfit, ?_⟩
+    refine ⟨hrep.1, ?_, ?_, numOK _, ?_, hkl, hrep.2.2.2.2.2.wfit, hrep.2.2.2.2.1.stamps⟩
     · show (y.σ.store.viewE? t.regs.rdi.toBitVec.toNat).isSome = true
       rw [show t.regs.rdi.toBitVec.toNat = y.a.a from hdi]; exact hla
     · show (y.σ.store.viewE? t.regs.rsi.toBitVec.toNat).isSome = true
       rw [show t.regs.rsi.toBitVec.toNat = y.a.b from hsi]; exact hlb
-    · show y.lo.toNat + 32 ≤ y.lim.toNat
+    · show y.lo.toNat + 80 ≤ y.lim.toNat
       unfold cStackSlack at hslack; lia
   ·
-    show RdOK t.regs.r15.toBitVec (4 * y.x.img.us.length) ∧ RdOK (t.regs.r14.toBitVec + 56#64) 8 ∧
-      WrOK (t.regs.r14.toBitVec + 532#64) 4 ∧ RdOK (t.regs.r14.toBitVec + 928#64) 8 ∧
-      WrOK (ConLecheX86.F2.Prove.View.KeptW.wb y.x.kept) (8 * ConLecheX86.Prove.Walk.aWords) ∧
-      StackArea y.lo t.regs.rsp.toBitVec
+    show RdOK t.regs.r15.toBitVec (4 * y.x.img.us.length) ∧ WrOK t.regs.r14.toBitVec 4096 ∧
+      ConLecheX86.F2.Prove.Walk.Wn.NumAcc t.regs.r14.toBitVec ∧ WrOK y.x.kept.wb (8 * ConLecheX86.Prove.Walk.aWords) ∧ StackArea y.lo t.regs.rsp.toBitVec
     rw [h14', h15']
-    refine ⟨hsacc.2.1, RdOK.of_wr (hsacc.1.sub 56 8 (by decide)),
-      hsacc.1.sub 532 4 (by decide), RdOK.of_wr (hsacc.1.sub 928 8 (by decide)), ?_, hstk⟩
-    rw [← hk.walkLen]; exact hwacc
+    exact ⟨hka.1.2.1, hka.1.1, hna, hwa, hstk⟩
   ·
     intro s
-    show (∃∗ r : Bool × BitVec 32 × List (BitVec 64),
-        ⌜ConLecheX86.F2.Prove.F7.IotaB.Leaf.GuardPost ⟨y.σ.store, y.x.img, y.lim,
-          ConLecheX86.F2.Prove.View.KeptW.gen y.x.kept, ConLecheX86.F2.Prove.View.KeptW.wb y.x.kept,
-          ConLecheX86.F2.Prove.View.KeptW.walk y.x.kept, y.lo⟩ t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat
-          s.regs.rax.toBitVec r.1 r.2.1 r.2.2⌝ ∗
+    show (∃∗ r : Bool × ConLecheX86.F2.Prove.Walk.Wn.NumSt × BitVec 32 × List (BitVec 64),
+        ⌜ConLecheX86.F2.Prove.F7.IotaB.Leaf.GuardPost ⟨y.σ.store, y.x.img, y.lim, numOf y.x.kept, y.lo, y.x.kept.wb, y.x.kept.walk, y.x.kept.gen⟩ t.regs.rdi.toBitVec.toNat t.regs.rsi.toBitVec.toNat
+          s.regs.rax.toBitVec r.1 r.2.1 r.2.2.1 r.2.2.2⌝ ∗
         ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec y.x.img.us) ∗
-          ConLecheX86.Prove.F7.IotaB.Leaf.WalkCells t.regs.r14.toBitVec y.lim r.2.1
-            (ConLecheX86.F2.Prove.View.KeptW.wb y.x.kept) r.2.2 ∗
+          ConLecheX86.F2.Prove.F11.KWalkCells t.regs.r14.toBitVec y.lim r.2.1 ∗
+          ConLecheX86.F2.Prove.F7.IotaB.Leaf.QArea t.regs.r14.toBitVec y.x.kept.wb r.2.2.2 ∗
+          ConLecheX86.F2.Prove.F7.IotaB.Leaf.Aside t.regs.r14.toBitVec r.2.2.1 ∗
           memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat))) ∗
         LFrameM M y.S y.B y.x.img y.x.tv y.x.env y.x.hs y.x.kept y.φ y.e ⊢ _
     rw [sepExists_sepConj_left]
     refine Entails.sepExists_elim fun r => ?_
     rw [sepConj_assoc]
     refine Entails.pure_left fun hg => ?_
-    obtain ⟨hv, hrax, hlen', hst', -, -⟩ := hg
+    obtain ⟨hv, hrax, hc', hlen, hst⟩ := hg
     rw [show t.regs.rdi.toBitVec.toNat = y.a.a from hdi, show t.regs.rsi.toBitVec.toNat = y.a.b from hsi] at hv
+    have htwo : ConLecheX86.F2.Prove.Walk.TwoOK ⟨r.2.1, r.2.2.1, y.x.kept.wb, r.2.2.2⟩ := ⟨hc', hlen, hrep.2.2.2.2.2.wfit, hst⟩
     let x' : ConLecheX86.F2.Prove.F7.KImg (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) :=
-      ⟨y.x.img, y.x.tv, y.x.env, ConLecheX86.F2.Compose.Bridge.AbsKnot.keptOfA y.x.kept r.2.1 r.2.2, y.x.hs⟩
-    have hk' : ConLecheX86.F2.Prove.View.KeptOKW L2 y.fe y.x.img
-        (ConLecheX86.F2.Compose.Bridge.AbsKnot.keptOfA y.x.kept r.2.1 r.2.2) y.σ :=
-      ⟨hk.krel, hk.t89, hk.t11, hk.side, hk.leqvVals, hk.inst, hlen', hst', hk.lrel, hk.lbound, hk.hbound, hk.lbvLen,
-        hk.lbvFit, hk.lbvOK, hk.geom⟩
+      ⟨y.x.img, y.x.tv, y.x.env, setTwo y.x.kept _ htwo, y.x.hs⟩
     refine Entails.sepExists_right r.1 (Entails.sepExists_right y.σ (Entails.sepExists_right x'
       (Entails.sepExists_right y.φ (Entails.pure_right ⟨?_, hrax, ?_, ?_, Store.Ext.refl _, Nat.le_refl _, fun _ _ _ => rfl⟩ ?_))))
     · show Red.readS (fun st => leafGuardS st y.a.a y.a.b) y.σ = .ok (r.1, y.σ)
       simp only [Red.readS, hv, bind, StateT.bind, get, getThe, MonadStateOf.get, StateT.get, Pure.pure,
         StateT.pure, Except.pure, Except.bind]
-    · exact ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, hk', { hm with }⟩
-    · refine ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl,
-        ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ConLecheX86.F2.Prove.Kept.MemoTable.MemSame.refl _⟩⟩
-      show r.2.2.length = (ConLecheX86.F2.Prove.View.KeptW.walk y.x.kept).length
-      rw [hlen', hk.walkLen]
+    · exact ⟨hrep.1, hrep.2.1, hrep.2.2.1, hrep.2.2.2.1, keptOK_setTwo hrep.2.2.2.2 _ htwo⟩
+    · exact ⟨⟨rfl, Nat.le_refl _, ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, rfl, rfl⟩, ⟨rfl, rfl, rfl⟩, rfl, rfl, geom_setTwo _ _ htwo hkl⟩
     · show ((X86WP.Heap.pointsToWords32 t.regs.r15.toBitVec y.x.img.us) ∗
-          ConLecheX86.Prove.F7.IotaB.Leaf.WalkCells t.regs.r14.toBitVec y.lim r.2.1
-            (ConLecheX86.F2.Prove.View.KeptW.wb y.x.kept) r.2.2 ∗
+          ConLecheX86.F2.Prove.F11.KWalkCells t.regs.r14.toBitVec y.lim r.2.1 ∗
+          ConLecheX86.F2.Prove.F7.IotaB.Leaf.QArea t.regs.r14.toBitVec y.x.kept.wb r.2.2.2 ∗
+          ConLecheX86.F2.Prove.F7.IotaB.Leaf.Aside t.regs.r14.toBitVec r.2.2.1 ∗
           memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)) ∗
           LFrameM M y.S y.B y.x.img y.x.tv y.x.env y.x.hs y.x.kept y.φ y.e ⊢
         ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.View.WholeM.wholeKView M L) y.S y.B x' ∗
           KnotWords y.S y.lim y.φ y.e ∗ emp ∗ memRegion y.lo (t.regs.rsp.toBitVec.toNat - y.lo.toNat)
       rw [h14', h15']
       simp only [ConLecheX86.F2.Prove.F7.KCells, StoreCells2, KnotWords, LimitCell,
-        ConLecheX86.Prove.F7.IotaB.Leaf.WalkCells, LFrameM, ConLecheX86.F2.Prove.View.WholeM.wholeKView,
-        ConLecheX86.F2.Prove.View.WholeM.keptCellsW, ConLecheX86.F2.Prove.View.KeptW.lbvI,
-        ConLecheX86.F2.Prove.View.WholeM.keptRestW, ConLecheX86.F2.Prove.View.irTailW,
-        ConLecheX86.F2.Compose.Bridge.AbsKnot.keptOfA, x']
+        ConLecheX86.F2.Prove.F11.KWalkCells, ConLecheX86.F2.Prove.F7.IotaB.Leaf.QArea, ConLecheX86.F2.Prove.F7.IotaB.Leaf.Aside, LFrameM, ConLecheX86.F2.Prove.View.WholeM.wholeKView, x',
+        cells_setTwo M y.S y.B y.x.kept _ htwo rfl, ConLecheX86.F2.Prove.Walk.TwoCells, ConLecheX86.F2.Prove.Walk.OldCells]
       xent
 
 /-! ## 2. `whnf` and `defeq`: the two `KnotWc` entries at the map -/

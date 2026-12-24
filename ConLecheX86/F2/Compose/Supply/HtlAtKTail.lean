@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.Prove.F11.Drv.PassRecG
@@ -73,7 +73,7 @@ open ConLecheX86.F2.Compose.ValueM (MapAt)
 namespace ConLecheX86.F2.Compose.Supply.HtlAtKTail
 
 theorem tailField_K :
-    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+    ∀ {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
       (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) (V : ConLecheX86.F2.Compose.Views),
       (∀ {k : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_check_ctors k →
         ∀ nd : Nat, ConLecheX86.F2.Prove.F9.Arms.ccvNeed ≤ nd →
@@ -114,6 +114,7 @@ theorem tailField_K :
         (ConLecheX86.F2.Prove.F11.Drv.tailEC W K I hI hN (PassRecG FAp) TailPL TabsQV BK nd).Meets 0
           (Kraken.Labels.label! "ib_check_block_tail") := by
   intro ro _ _ M V f_ib_check_ctors hfs F h_gen
+  haveI : ConLecheX86.F2.Compose.Supply.ZeroWords.ZeroOK := ConLecheX86.F2.Compose.Supply.ZeroWords.zeroOK_of ro
   haveI : ConLecheX86.F2.Prove.Store.MkApp.FarOK := ConLecheX86.F2.Prove.Store.MkApp.farOK_of ro
   have pay_dw : ConLecheX86.F2.Compose.Supply.IdxMDis.InstListDwF := by
     intro X f1 f2 f3 f4 f5 f6 f7 f8

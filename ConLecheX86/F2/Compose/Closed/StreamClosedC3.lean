@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Prove.F11.StreamClosedK
@@ -18,7 +18,7 @@ namespace ConLecheX86.F2.Compose.Closed.StreamClosedC3
 
 open ConLecheX86.Compose (HostOf)
 
-theorem ib_stream_closed_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+theorem ib_stream_closed_closed_c3 {ro : Program} : ∀ [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
     (T : ConLecheX86.F2.Prove.F11.TierI) {L2 : ConLecheX86.Model.Lim2}
     {K : ConLecheX86.F2.Compose.Bridge.Kept.KeptKRel L2 T.V}
     (L : ConLecheX86.F2.Compose.Bridge.Kept.KeptLbv L2 T.V K) (nd : Nat), 32 ≤ nd →

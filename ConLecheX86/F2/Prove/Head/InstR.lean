@@ -59,6 +59,20 @@ def InMem (y : KArgs V (ArA InA)) (R : SepProp) (ra : Int64) (t : MachineData) (
     (KCells V y.S y.B x1 ∗ KnotWords y.S y.lim φ1 y.e ∗ (AreaC y.a.b A1 ∗ ((y.a.b + 56#64) ↦₆₄ nt1)) ∗
       memRegion y.lo ((t.regs.rsp.toBitVec - 24#64).toNat - y.lo.toNat)) ∗ R
 
+def InMemG (wm : WMem V) (y : KArgs V (ArA InA)) (R : SepProp) (ra : Int64) (t : MachineData) (A1 : Area) (nt1 : BitVec 64) (x1 : KImg V) (φ1 : Nat) : SepProp :=
+  ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
+    ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+    ((KNoGen0 wm y.S y.B x1 ∗ ((y.S + 3640#64) ↦₃₂ wm.gen x1.kept) ∗ ((y.S + 3644#64) ↦₃₂ wm.old x1.kept)) ∗ KnotWords y.S y.lim φ1 y.e ∗ (AreaC y.a.b A1 ∗ ((y.a.b + 56#64) ↦₆₄ nt1)) ∗
+      memRegion y.lo ((t.regs.rsp.toBitVec - 24#64).toNat - y.lo.toNat)) ∗ R
+
+omit [XHost] in
+theorem inMem_opener (wm : WMem V) (y : KArgs V (ArA InA)) (R : SepProp) (ra : Int64) (t : MachineData) (A1 : Area) (nt1 : BitVec 64) (x1 : KImg V) (φ1 : Nat) :
+    InMem y R ra t A1 nt1 x1 φ1 = (memRegion (y.S + 4020#64) 4 ∗ InMemG wm y R ra t A1 nt1 x1 φ1) := by
+  unfold InMem InMemG
+  rw [kcells_opener wm]
+  generalize KNoGen0 wm y.S y.B x1 ∗ _ = K
+  ac_rfl
+
 /-- The number of slots asked for. -/
 def InN (y : KArgs V (ArA InA)) : Nat := y.σ.store.lbr y.a.a.t
 
@@ -653,8 +667,10 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
   have hbb : s.regs.rbp.toBitVec = y.a.b := by rw [hs.rbp]; exact hy.hbp
   have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [hb14]; exact (KAcc.of_geom hy.acc hs.geom).1.1
   have hW0 : WrOK s.regs.rbp.toBitVec 24880 := by rw [hbb]; exact hy.aacc.1
-  simp only [InMem, kcells_gen wm] at hmem ⊢
-  rw [← hb14, ← hbb] at hmem ⊢
+  rw [inMem_opener wm]
+  refine wpS_word fun op => ?_
+  simp only [InMemG]
+  rw [← hb14, ← hbb]
   xstep 9
   ·
     have he1024 : y.a.a.e ≤ 1024 := hy.e1024 hs
@@ -663,7 +679,10 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
           hdi, hsi, hdx, hcx, by
             show BitVec.setWidth 64 (wm.gen x1.kept) + (s.regs.r12.toBitVec - s.regs.rbp.toBitVec) <<< 32 = _
             rw [hs.r12, hbb, BitVec.add_comm]; exact noteW_eq he1024 _, hsm⟩
-    · simp only [InMem, kcells_gen wm]
+    · show SepProp.Satisfies (InMem y R ra t A1 nt1 x1 φ1) _
+      rw [inMem_opener wm]
+      refine SepProp.Satisfies.mono (sepConj_mono_left (ConLecheX86.Hand.Kept.WkTab.word_bytes _ op)) ?_
+      simp only [InMemG]
       rw [← hb14, ← hbb]
       xsep hm
   ·
@@ -717,7 +736,7 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
     have happ := csOf_app (A := A1) (e := y.a.a.e) hnN (show N' ≤ y.a.a.e by lia)
     have hlen := csOf_length hs.awf he1024 (show N' ≤ y.a.a.e by lia)
     have hsplitN := hp_range y.a.b hs.awf (e := y.a.a.e) (n := N') he1024 (by lia) (by lia)
-    xstep 1
+    xstep 2
     refine wpS_callSh (y := ⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, ⟨⟨y.a.a.t, y.a.b + BitVec.ofNat 64 (Area.off y.a.a.e), csOf A1 y.a.a.e (InN y), 0⟩,
         (csOf A1 y.a.a.e N').take (N' - InN y)⟩⟩)
       (F := ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
@@ -725,7 +744,7 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
         (X86WP.Heap.pointsToWords32 (y.a.b + 128#64) (A1.hp.take (y.a.a.e - N')) ∗ X86WP.Heap.pointsToWords32 (y.a.b + BitVec.ofNat 64 (Area.off y.a.a.e)) (A1.hp.drop y.a.a.e) ∗
           X86WP.Heap.pointsToWords32 (y.a.b + 8320#64) A1.rc ∗ ((y.a.b + 56#64) ↦₆₄ nt1)) ∗ R)
       (by xtgt) hSh ?_ ?_ ⟨hacc1, ?_, ?_⟩ ?_ ?_ (by first | rfl | exact hs.df) ?_ ?_
-    · simp only [KAtS, KSet, AreaC, ShA.xcells, ShA.all]
+    · simp only [KAtE, KSetE, AreaC, ShA.xcells, ShA.all]
       rw [hbb, hsplitN, happ, ← hb14]
       show _ ⊢ _ ∗ _ ∗ _ ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ _
       rw [hs.rsp]
@@ -770,7 +789,9 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
       have hts : t.regs.rsp.toBitVec = s.regs.rsp.toBitVec + 24#64 := by rw [hs.rsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
       obtain ⟨hsr, hsw⟩ : StackAt 24 t.regs.rsp.toBitVec := StackArea.guard hy.area (show y.lo.toNat + 24 ≤ t.regs.rsp.toBitVec.toNat by lia)
       have hspl := memRegion_split_below (lo := y.lo) (r := t.regs.rsp.toBitVec) (n := 24) (by lia)
-      simp only [KAtS, KSet]
+      rw [kAtS_opener]
+      refine wpS_word fun op' => ?_
+      simp only [KAtG]
       rw [← hb14, ← hbb]
       rw [hts] at hsr hsw ⊢
       xrun hk
@@ -799,7 +820,7 @@ theorem inst_big {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
             show s.regs.rsp.toBitVec + BitVec.ofNat 64 8 + BitVec.ofNat 64 8 = s.regs.rsp.toBitVec + 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
         have hlow : t.regs.rsp.toBitVec.toNat - 24 = s.regs.rsp.toBitVec.toNat := by rw [hs.rsp, hrs]
         simp only [AreaC, ShA.xcells, ShA.all]
-        rw [kcells_gen wm, hsplitN, happ, hspl, hlow, hts, h24, ← hb14, ← hbb, hgen]
+        rw [kcells_opener wm, hsplitN, happ, hspl, hlow, hts, h24, ← hb14, ← hbb, hgen]
         xent
     · intro ra' a' s' hg' hm'
       exact Runs.done (Or.inl (arC.out_end_of hg' hs.r14 hs.r15 Kept.intro (ConLecheX86.Prove.F7.Whnf.end_any hm' (by xent))))
@@ -853,8 +874,12 @@ theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
       rw [h2]; congr 1; lia
     rw [e1]; exact hbc _ (by lia)
   have hloe : y.a.lo + InN y ≤ y.a.a.e := by have := (dV1.get (List.getElem?_eq_getElem (show InN y - 1 < Vs.length by lia))).2.1; lia
-  simp only [InMem] at hmem ⊢
-  xstep 1
+  have hS0 : WrOK s.regs.r14.toBitVec 4096 := by rw [hb14]; exact hacc1.1.1
+  rw [inMem_opener wm]
+  refine wpS_word fun op => ?_
+  simp only [InMemG]
+  rw [← hb14]
+  xstep 2
   refine wpS_callQ V (y := ⟨y.S, y.B, y.fe, x1, σ1, φ1, y.e, y.lo, y.lim, ⟨y.a.a.t, y.a.b + BitVec.ofNat 64 (Area.off y.a.a.e), csOf A1 y.a.a.e (InN y), 0⟩⟩)
     (F := ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((t.regs.rsp.toBitVec - 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
       ((t.regs.rsp.toBitVec - 24#64) ↦₆₄ t.regs.r13.toBitVec) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
@@ -863,7 +888,7 @@ theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
     (by xtgt) hW ?_ hb14 hb15 ⟨hdi, hsi, ?_, hcx, ?_, ?_, ?_⟩ ⟨fun v hv' => ⟨by obtain ⟨X, hX⟩ := (hdec v hv').1; rw [hX]; rfl, (hdec v hv').2⟩, ?_, rfl, hy.covers hs (csOf_length hs.awf he1024 hje)⟩ hs.rep
     (Nat.le_trans hs.fuel hy.top) (Nat.le_trans hs.fuel hy.top) hy.slack ?_ hacc1 ?_ ?_ ?_ (by first | rfl | exact hs.df) ?_ ?_
   · simp only [KAt, AreaC, RangeA.xcells]
-    rw [hsplit]
+    rw [hsplit, kcells_opener wm, ← hb14]
     show _ ⊢ _ ∗ _ ∗ _ ∗ memRegion y.lo (s.regs.rsp.toBitVec.toNat - y.lo.toNat) ∗ _
     rw [hs.rsp]
     xent
@@ -897,7 +922,9 @@ theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
     have hS : WrOK s.regs.r14.toBitVec 4096 := by rw [hb14]; exact hacc1.1.1
     have hW0 : WrOK s.regs.rbp.toBitVec 24880 := by rw [hbb]; exact hy.aacc.1
     simp only [KAt]
-    rw [kcells_gen wm, ← hb14, ← hbb]
+    rw [kcells_opener wm, sepConj_assoc]
+    refine wpS_word fun op' => ?_
+    rw [← hb14, ← hbb]
     rw [hts] at hsr hsw ⊢
     have pk : Aside (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _) := ⟨⟨hrs, hje, he1024, hoff, hn16, hln, hloe, hroom⟩⟩
     clear hrs hje he1024 hoff hn16 hln hloe hroom hrspN hf3 hflen hflt hf32 dsat hnV hdi hdx hcx
@@ -928,7 +955,7 @@ theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
           hs.note.step (fun _ _ _ => rfl) hsame.1 hsame.2 hs.rep.1.wf2 hrep2.1.wf2 hext2⟩ ?_
       refine SepProp.Satisfies.mono ?_ hm
       simp only [AreaC, RangeA.xcells]
-      rw [kcells_gen wm, hsplit, hspl, hlow, hts, h24, ← hb14, ← hbb]
+      rw [kcells_opener wm, hsplit, hspl, hlow, hts, h24, ← hb14, ← hbb]
       xent
     ·
       rename_i he
@@ -955,7 +982,7 @@ theorem inst_new {k : Nat} (hk : XInfixAt code_wm_inst k) (hR : ∀ fe, RelOK Gd
           exact e
       · refine SepProp.Satisfies.mono ?_ hm
         simp only [AreaC, RangeA.xcells]
-        rw [kcells_gen wm, hsplit, hspl, hlow, hts, h24, hnw, ← hb14, ← hbb]
+        rw [kcells_opener wm, hsplit, hspl, hlow, hts, h24, hnw, ← hb14, ← hbb]
         xent
   · intro ra' a' s' hg' hm'
     exact Runs.done (Or.inl (arC.out_end_of hg' hs.r14 hs.r15 Kept.intro (ConLecheX86.Prove.F7.Whnf.end_any hm' (by xent))))

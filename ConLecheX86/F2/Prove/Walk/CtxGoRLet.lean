@@ -184,7 +184,7 @@ theorem r_letB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
             (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec)) ∗
           ((((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen) ∗
             ((s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase) ∗ (x.wbase ↦₆₄* ls.ws)) ∗
-            (((s.regs.r14.toBitVec + 3680#64) ↦₃₂ x.low) ∗ (X86WP.Heap.pointsToWords32 (s.regs.r14.toBitVec + 277872640#64) x.cw ∗ PwCells s.regs.r14.toBitVec ls.pw) ∗ R)))
+            (((s.regs.r14.toBitVec + 3680#64) ↦₃₂ x.low) ∗ (X86WP.Heap.pointsToWords32 (s.regs.r14.toBitVec + 277872640#64) x.cw ∗ PwCells s.regs.r14.toBitVec x.lim ls.pw) ∗ R)))
       case hd => lia
       case hmem =>
         simp only [ConLecheX86.F2.Prove.Store.mkLetVC, ConLecheX86.Prove.Store.mkVC2, callEntry, MachineData.noMem,
@@ -268,7 +268,7 @@ theorem r_letB {k : Nat} (hk : XInfixAt code k) (V : Tables2) (mk dd : Nat) (hc 
             (s.regs.rsp.toBitVec ↦₆₄ t.regs.r12.toBitVec)) ∗
           ((((s.regs.r14.toBitVec + 56#64) ↦₆₄ x.lim) ∗ ((s.regs.r14.toBitVec + 532#64) ↦₃₂ x.gen) ∗
             ((s.regs.r14.toBitVec + 928#64) ↦₆₄ x.wbase) ∗ (x.wbase ↦₆₄* ls.ws)) ∗
-            (((s.regs.r14.toBitVec + 3680#64) ↦₃₂ x.low) ∗ (X86WP.Heap.pointsToWords32 (s.regs.r14.toBitVec + 277872640#64) x.cw ∗ PwCells s.regs.r14.toBitVec ls.pw) ∗ R)))
+            (((s.regs.r14.toBitVec + 3680#64) ↦₃₂ x.low) ∗ (X86WP.Heap.pointsToWords32 (s.regs.r14.toBitVec + 277872640#64) x.cw ∗ PwCells s.regs.r14.toBitVec x.lim ls.pw) ∗ R)))
       case hd => lia
       case hmem =>
         simp only [ConLecheX86.F2.Prove.Store.mkLetVC, ConLecheX86.Prove.Store.mkVC2, callEntry, MachineData.noMem,

@@ -1,6 +1,6 @@
 import ConLecheX86.F2.Prove.F1.Gap.PsPickText
 import ConLecheX86.F2.Prove.F1.Gap.PsPlainText
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Compose.HostOf
 import ConLecheX86.F2.Compose.Placed3.Part3
 import ConLecheX86.F2.Compose.Placed3.Part4
@@ -30,6 +30,7 @@ import ConLecheX86.F2.Prove.Store.MkNNum2
 import ConLecheX86.F2.Prove.Store.MkPi
 import ConLecheX86.F2.Prove.Store.MkProj2
 import ConLecheX86.F2.Prove.F1.Gap.PsMeetsText
+import ConLecheX86.F2.Prove.F1.PsLines3MoreText
 import ConLecheX86.F2.Prove.F1.Gap.FrParseText
 import ConLecheX86.F2.Prove.Store.MkLamText
 import ConLecheX86.F2.Prove.Store.MkProj2Text
@@ -49,14 +50,14 @@ local notation "TB[" M ", " i0 "]" =>
 
 /-- **`pg_line`'s contract at the composition's views**, at every map a call is read at, every image `i0` of the front's tables and every prefix of records. -/
 def HpgV : Prop :=
-  ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+  ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
     (mp : ConLecheX86.F2.Compose.ValueM.MapAt) (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M).V.Img) pre,
     (ConLecheX86.F2.Prove.F1.Gap.pgLineG (ConLecheX86.F2.Prove.F10.FrMainC16.frV TB[mp.M, i0])
       ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB mp.M.cStrbuf).view pre) (fun _ _ => true)).Meets 424 (Kraken.Labels.label! "pg_line")
 
 /-- **`fr_parse` in the text's host**, given `pg_line`. -/
 theorem hpa_of_line (hpg : HpgV) :
-    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version30.code ConLecheX86.Text.Version30.rodata]
+    ∀ [XHost] [ConLecheX86.Compose.HostOf ConLecheX86.Text.Version37.code ConLecheX86.Text.Version37.rodata]
       (mp : ConLecheX86.F2.Compose.ValueM.MapAt)
       (i0 : (ConLecheX86.F2.Compose.Bridge.FrontTM.frontT mp.M).V.Img) pre,
       (ConLecheX86.F2.Prove.F1.PsLines2.withRd (ConLecheX86.F2.Prove.F1.Gap.frParseF
@@ -66,43 +67,43 @@ theorem hpa_of_line (hpg : HpgV) :
         ((ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB mp.M.cStrbuf).view pre) (fun _ _ => true))).Meets 552
         (Kraken.Labels.label! "fr_parse") := by
   intro _ _ mp i0 pre
-  obtain ⟨_, hkfix⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkfix⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_gen_fix
-  obtain ⟨_, hkvar⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkvar⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_gen_var
-  obtain ⟨_, hkis⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkis⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_intern_str
-  obtain ⟨_, hknanon⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hknanon⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nanon
-  obtain ⟨_, hkmnstr⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmnstr⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nstr
-  obtain ⟨_, hklzero⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hklzero⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lzero
-  obtain ⟨_, hkmlsucc⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmlsucc⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lsucc
-  obtain ⟨_, hkmlmax⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmlmax⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lmax
-  obtain ⟨_, hkmlparam⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmlparam⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lparam
-  obtain ⟨_, hkmllist⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmllist⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_llist
-  obtain ⟨_, hkmsort⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmsort⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_sort
-  obtain ⟨_, hkmconst⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmconst⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_const
-  obtain ⟨_, hkmbvar⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmbvar⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_bvar
-  obtain ⟨_, hkmfvar⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmfvar⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_fvar
-  obtain ⟨_, hkmapp⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmapp⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_app
-  obtain ⟨_, hkmlam⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmlam⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_lam
-  obtain ⟨_, hkmpi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmpi⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_pi
-  obtain ⟨_, hkmproj⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmproj⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_proj
-  obtain ⟨_, hkmnnum⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkmnnum⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_st_mk_nnum
   have hstr := ConLecheX86.F2.Prove.Store.GenChunkMk.st_intern_str_meets_full_f2 hkis hkvar
   have hnanon := ConLecheX86.F2.Prove.F10.Mk0.st_mk_nanon_meets_full_f2 hknanon hkfix
@@ -136,14 +137,17 @@ theorem hpa_of_line (hpg : HpgV) :
   have hd : (424 : Nat) < 2 ^ 64 := by decide
   have hz3 : (0 : Nat) ≤ 424 := Nat.zero_le _
   have hdw : (256 : Nat) ≤ 424 := by decide
-  obtain ⟨_, hkf⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkf⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Values.HpaApply.inf_fr_parse_c16
-  obtain ⟨_, hks⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hks⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Values.HpaApply.inf_ps_lines_c16
-  obtain ⟨_, hkpl⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkpl⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_ps_plain
-  obtain ⟨_, hkpk⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version30.rodata)
+  obtain ⟨_, hkpk⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
     ConLecheX86.F2.Compose.Placed3.inf3_ps_pick
+  obtain ⟨_, hkm⟩ := ConLecheX86.Compose.HostOf.placed (ro := ConLecheX86.Text.Version37.rodata)
+    ConLecheX86.F2.Compose.Placed3.inf3_ps_lines_more
+  haveI : ConLecheX86.F2.Prove.F1.PsLines2.LinesMore := ConLecheX86.F2.Prove.F1.PsLines2.linesMore_of hkm
   have hl := hpg mp i0 pre
   have hpl := ConLecheX86.F2.Prove.F1.Gap.ps_plain_meets (W := (ConLecheX86.F2.Prove.F10.FrMainC16.TwinB.lineFcB mp.M.cStrbuf).view pre) hkpl (fun _ _ => true) (dc := 424)
     (by decide) hl (hTK i0) ConLecheX86.F2.Compose.Supply.FrVMakers.declOK_frV

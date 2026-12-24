@@ -7,7 +7,7 @@ open Kraken.X64.Parser
 
 namespace ConLecheX86.F2.Prove.Walk.LrTopCode
 
-/-- `inst_lr:` (40 instructions). -/
+/-- `inst_lr:` (43 instructions). -/
 def t0 : Program := ⸨prog|
 inst_lr:
   testl $512, (%r15,%rdi,4)
@@ -218,14 +218,14 @@ inst_lr__pin:
   movq %rsp, %r12
   addl $65536, 3640(%r14)
   jae inst_lr__num
-  callq inst_rev_n_clear⸩
+  callq wk_clear⸩
 
 /-- `inst_lr__num:` (22 instructions). -/
 def t11 : Program := ⸨prog|
 inst_lr__num:
   movl 3640(%r14), %r13d
   shlq $32, %r13
-  callq inst_lr_go
+  callq wk_walk_l
   movq 64(%rsp), %rcx
   testq %rcx, %rcx
   je inst_lr__out

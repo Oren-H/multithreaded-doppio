@@ -157,7 +157,7 @@ theorem projStep_of_rep (V : Tables2) (hR : ProjRep V) : ProjStep V := by
       keeps_low := ?_, entries := hok'.wf.span, index := hok'.wf.index, wf := hok'.wf,
       children := fun h w _ _ hn => TopValue.kids_live hok'.wf hn,
       grow := ConLecheX86.F2.Prove.Cap16.TopValue.grow_trans hinv.grow hgr', imgok := hok', litres := hlr', thm_low := ?_,
-      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc',
+      arena := hok'.arena, payload := hP hvok', pads := hpz', vok := hvok', src_agree := hsa', scratch := hsc', src_is := hinv.src_is, sc_old := hinv.sc_old,
       img_top := hok'.top, img_limit := ?_, in_zone := ?_, rep := hR'.1,
       geom := ⟨g1, (length_setHalves _ _ _ hj).trans g2, g3, g4, g5, g6, g7, g8⟩, et := hinv.et,
       off := hinv.off, word0 := ?_, tails := ?_,

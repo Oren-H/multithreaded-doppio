@@ -48,7 +48,7 @@ theorem r_binBv {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnBCode.code_
   have hd1' : s.regs.rbp.toBitVec.toNat < satLbr := by rw [hrbp]; exact hd1
   have hnb : lbrCut c.st b s.regs.rbp.toBitVec.toNat = false := by rw [hrbp]; exact hcutB
   obtain ⟨hdi', hi16⟩ := bvar_facts hc.ok.wf hvi hnb hd1'
-  have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hflb
+  have hfl' : u64At c.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hdi]; exact hflb.1
   have hw2 : s.regs.rdi.toBitVec.toNat + 6 ≤ c.img.us.length := by
     have := hspanb; simp only [Node.units, Node.small, Node.words, Bool.false_eq_true, ↓reduceIte] at this; lia
   have hw3 : s.regs.rdi.toBitVec.toNat + 2 + 1 < c.img.us.length := by lia

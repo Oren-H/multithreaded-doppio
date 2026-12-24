@@ -63,6 +63,7 @@ import ConLecheX86.Hand.F2.Compose.Bridge.KeptMark
 import ConLecheX86.Hand.F2.Prove.F9.ArmsIface2R
 import ConLecheX86.Hand.F2.Prove.F9.IfaceWholeR
 import ConLecheX86.Hand.F2.Prove.F9.UcTopSpecR
+import ConLecheX86.F2.Compose.Bridge.IrTailNum
 
 open Kraken.X64
 
@@ -73,6 +74,8 @@ open ConLecheX86.F2.Prove.F9.IfaceWhole
 open ConLecheX86.Prove.F1.Decl (DeclImg DeclCells DeclRd)
 open ConLecheX86.F2.Prove.F0.LayoutMap (LMap full)
 open ConLecheX86.F2.Compose.Bridge.KeptLit (keptRestLM keptRestW_lit)
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells)
+open ConLecheX86.F2.Compose.Bridge.KeptNum (numOf numOK setNum)
 
 namespace ConLecheX86.F2.Compose.Bridge.CcvArmsB.ResolveM
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Bridge
@@ -132,16 +135,33 @@ theorem pureW_updM {S B : BitVec 64} {σ : St L2} {g : DG O} {gen : BitVec 32} {
   · show f ≤ ConLecheX86.Prove.F7.fuelTop
     exact Nat.le_trans hf hphi
 
-/-- **The frame of the call**: DECL, the store's other tables, the kept tables but the walk's cells and the literal
-word, the tower word and the outer areas. -/
-def frameLM (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) : SepProp :=
-  DeclCells S d ∗ ConLecheX86.F2.Prove.View.wT.cells S g.w.tv ∗ keptRestLM M S g.w.kept ∗ restXM O S B σ g
+def keptRestNM (M : LMap) (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) : SepProp :=
+  ConLecheX86.Prove.Kept.XCells S k.x ∗ ConLecheX86.Prove.Kept.PairCells S k.p ∗
+    ConLecheX86.Prove.Kept.LGCells S k.l ∗
+    ConLecheX86.Prove.Kept.DCells S ConLecheX86.Prove.View.oRuleB ConLecheX86.Prove.View.oRuleM
+      ConLecheX86.Prove.View.oRuleS k.rule ∗
+    ConLecheX86.Prove.Kept.DCells S ConLecheX86.Prove.View.oLeqvB ConLecheX86.Prove.View.oLeqvM
+      ConLecheX86.Prove.View.oLeqvS k.leqv ∗
+    ((S + 448#64) ↦₆₄ k.irTop) ∗ ((S + 456#64) ↦₆₄ k.irK) ∗ ((S + 464#64) ↦₃₂ k.irOne) ∗
+    ((S + 472#64) ↦₆₄ k.ilTop) ∗ ((S + 480#64) ↦₆₄ k.ilK) ∗
+    ConLecheX86.Prove.Nat.Node.LimbCells S (ConLecheX86.Prove.View.WholeM.limbW M.toLMap S) k.lsp ∗
+    ConLecheX86.Prove.Nat.Node.BoolCells S k.bt k.bf ∗
+    k.lbvI.cells S ∗ ConLecheX86.Prove.Store.T1MCells S k.t1m ∗ ConLecheX86.Prove.Store.T2MCells S k.t2m ∗
+    ConLecheX86.F2.Compose.Bridge.IrTailNum.irTailD S k
 
-/-- The layout after the marking call: the image the walk left, the walk's generation and words, the fuel word
-and the outer areas. -/
+theorem keptRestLM_num (S : BitVec 64) (k : ConLecheX86.F2.Prove.View.KeptW) : keptRestLM M S k = (keptRestNM M S k ∗ (NumCells S (numOf k) ∗ memRegion (S + 3920#64) 8)) := by
+  unfold keptRestLM keptRestNM
+  rw [ConLecheX86.F2.Compose.Bridge.IrTailNum.irTail_num, ConLecheX86.F2.Compose.Bridge.IrTailNum.irTail0_slot]
+  generalize NumCells S (numOf k) = N
+  simp only [sepConj_assoc]
+  rw [sepConj_comm N]
+
+def frameLM (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) : SepProp :=
+  DeclCells S d ∗ ConLecheX86.F2.Prove.View.wT.cells S g.w.tv ∗ keptRestNM M S g.w.kept ∗ restXM O S B σ g
+
 def updM (g : DG O) (img : ConLecheX86.Prove.Store.StoreImg2) (gen : BitVec 32) (aws : List (BitVec 64))
-    (f : Nat) (o : O.O) : DG O :=
-  { g with w := { g.w with img := img, kept := { g.w.kept with gen := gen, walk := aws } }, phi := f, o := o }
+    (f : Nat) (c : NumSt) (h : NumOK c) (o : O.O) : DG O :=
+  { g with w := { g.w with img := img, kept := setNum { g.w.kept with gen := gen, walk := aws } c h }, phi := f, o := o }
 
 end
 
@@ -153,6 +173,9 @@ variable [XHost] {L2 : ConLecheX86.Model.Lim2} (O : Outer L2) (M : LMap) {rd : P
 open ConLecheX86.F2.Compose.Bridge.CcvArmsB.Resolve (gx resolve_ok upd growsW_upd)
 open ConLecheX86.Compose.Bridge.CcvArmsB.Resolve (rs_ent_of_eq node_e_of_dec hsorry_of)
 
+abbrev gxN (S B : BitVec 64) (σ : St L2) (g : DG O) (lo : BitVec 64) (h : Handle) : ConLecheX86.F2.Prove.F9.Uc.CrForm.GArgs :=
+  { gx O S B σ g lo h with nst := numOf g.w.kept }
+
 /-- The arms' call's ghost from its fields, over the map. -/
 abbrev AYM (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (lo : BitVec 64) (h : Handle) :
     ConLecheX86.F2.Prove.F9.Arms.AArgsR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L) Handle :=
@@ -163,15 +186,17 @@ theorem split_topM (S B : BitVec 64) (d : DeclImg) (σ : St L2) (g : DG O) (lo r
     (ConLecheX86.F2.Prove.F9.Arms.ACellsR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L) S B d σ g ∗
         memRegion lo (r.toNat - lo.toNat)) =
       (⌜ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g⌝ ∗
-        (ConLecheX86.F2.Prove.F9.Cr.TopCells (gx O S B σ g lo h) g.w.kept.gen g.w.kept.walk g.phi r ∗
+        (ConLecheX86.F2.Prove.F9.Uc.CvCells (gxN O S B σ g lo h) g.w.kept.gen g.w.kept.walk g.phi (numOf g.w.kept) r ∗
           frameLM O M S B d σ g)) := by
   show (DeclCells S d ∗ ConLecheX86.F2.Prove.F9.IfaceWholeM.VW O M S B σ g) ∗
     memRegion lo (r.toNat - lo.toNat) = _
   rw [ConLecheX86.F2.Prove.F9.IfaceWholeM.v_whole O M S B σ g, restW_splitM O M S B σ g]
   simp only [ConLecheX86.F2.Prove.View.WholeM.WholeCells,
-    ConLecheX86.F2.Prove.View.WholeM.keptCellsW_split, keptRestW_lit, ConLecheX86.F2.Prove.View.wEnvCells,
-    ConLecheX86.F2.Prove.View.walkCellsW, ConLecheX86.F2.Prove.F9.Cr.TopCells, gx, frameLM, restXM,
+    ConLecheX86.F2.Prove.View.WholeM.keptCellsW_split, keptRestW_lit, keptRestLM_num, ConLecheX86.F2.Prove.View.wEnvCells,
+    ConLecheX86.F2.Prove.View.walkCellsW, ConLecheX86.F2.Prove.F9.Uc.CvCells, ConLecheX86.F2.Prove.F9.Cr.TopCells, gx, frameLM, restXM,
     ConLecheX86.Prove.Env.FuelCell]
+  generalize NumCells S (numOf g.w.kept) = N0
+  generalize keptRestNM M S g.w.kept = K0
   ac_rfl
 
 set_option maxRecDepth 8192 in
@@ -186,7 +211,7 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
       (AYM O M L S B d σ g lo h) t.noMem)
     (hm : m ⊨ (ConLecheX86.F2.Prove.F9.Arms.resolveCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).pre
       (AYM O M L S B d σ g lo h) t.noMem ∗ R) :
-    ∃ (x : ConLecheX86.F2.Prove.F9.Uc.CrForm.CArgs) (F : SepProp),
+    ∃ (x : ConLecheX86.F2.Prove.F9.Uc.CrForm.GArgs) (F : SepProp),
       ((ConLecheX86.F2.Prove.F9.Arms.resolveCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).pre
         (AYM O M L S B d σ g lo h) t.noMem ⊢ ConLecheX86.F2.Prove.F9.Uc.cvCR.pre x t.noMem ∗ F) ∧
       ConLecheX86.F2.Prove.F9.Uc.cvCR.args x t.noMem ∧ ConLecheX86.F2.Prove.F9.Uc.cvCR.acc x t.noMem ∧
@@ -206,7 +231,7 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
   have e : (ConLecheX86.F2.Prove.F9.Arms.resolveCR (ConLecheX86.F2.Prove.F9.Arms.WholeM.armsWhole M O L)).pre
       (AYM O M L S B d σ g lo h) t.noMem =
       (⌜ConLecheX86.F2.Prove.F9.IfaceWholeM.PureW O M S B σ g⌝ ∗
-        (ConLecheX86.F2.Prove.F9.Cr.TopCells (gx O S B σ g lo h) g.w.kept.gen g.w.kept.walk g.phi
+        (ConLecheX86.F2.Prove.F9.Uc.CvCells (gxN O S B σ g lo h) g.w.kept.gen g.w.kept.walk g.phi (numOf g.w.kept)
           t.noMem.regs.rsp.toBitVec ∗ frameLM O M S B d σ g)) :=
     split_topM O M L S B d σ g lo t.noMem.regs.rsp.toBitVec h
   rw [e] at hm
@@ -217,7 +242,7 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
   have henv' : ConLecheX86.F2.Prove.F7.EnvOKW (fvW σ) σ.rs.store g.w.img g.w.env := henv
   have hwf : σ.rs.store.WF := himg.wf
   have hd' : (σ.rs.store.decodeE h).isSome := hdec
-  refine ⟨gx O S B σ g lo h, frameLM O M S B d σ g, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨gxN O S B σ g lo h, frameLM O M S B d σ g, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     rw [e]
     exact pure_elim fun _ => entails_refl _
@@ -230,12 +255,15 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
       ConLecheX86.F2.Prove.F9.Uc.hwk_of_hOKW hH, hsorry_of hH, ConLecheX86.Prove.View.sorryLive_of_wkOK hwf hH.wkOK, hK.walkLen, hK.stamps,
       (show lo.toNat + 64 ≤ g.lim.toNat by lia),
       (show lo.toNat + 96 ≤ t.noMem.regs.rsp.toBitVec.toNat by lia), hM.wfit,
-      Nat.lt_of_le_of_lt hphi ConLecheX86.Prove.F9.IfaceWhole.fuelTop_lt⟩, hM.res⟩
+      Nat.lt_of_le_of_lt hphi ConLecheX86.Prove.F9.IfaceWhole.fuelTop_lt⟩, hM.res, numOK g.w.kept,
+      (show lo.toNat + 112 ≤ t.noMem.regs.rsp.toBitVec.toNat by lia)⟩
   · obtain ⟨hsa, -, hea, hka⟩ := hAW hA'
+    have hnum := ConLecheX86.F2.Compose.Bridge.KeptNum.numAcc_of hka
     obtain ⟨-, -, -, -, -, k6, -⟩ := hka
     have hW : RdOK S M.endB := hA'.1.1
     have hWs : WrOK S 4096 := hA'.1.2.1
     have hbig : 8192 ≤ M.endB := Nat.le_trans (Nat.le_add_right 8192 _) hH8
+    refine ⟨?_, hnum⟩
     show ConLecheX86.F2.Prove.F9.Uc.TopAcc (gx O S B σ g lo h) t.noMem
     unfold ConLecheX86.F2.Prove.F9.Uc.TopAcc
     refine ⟨hsa, hea, hW.sub 8192 _ hH8, hW.sub 56 8 (by lia),
@@ -250,8 +278,9 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
     refine entails_trans (rs_ent_of_eq (sepExists_sepConj _ _)) (sepExists_elim fun gen' => ?_)
     refine entails_trans (rs_ent_of_eq (sepExists_sepConj _ _)) (sepExists_elim fun aws' => ?_)
     refine entails_trans (rs_ent_of_eq (sepExists_sepConj _ _)) (sepExists_elim fun f' => ?_)
+    refine entails_trans (rs_ent_of_eq (sepExists_sepConj _ _)) (sepExists_elim fun c' => ?_)
     refine entails_trans (rs_ent_of_eq (sepConj_assoc _ _ _)) (pure_elim fun hφ => ?_)
-    obtain ⟨hrun0, hok', hfw0, hl', hs', hf0⟩ := hφ
+    obtain ⟨hrun0, hok', hfw0, hl', hs', hf0, hc'⟩ := hφ
     have hrun : resMarkH σ.rs.store (fvW σ) (natLitH σ.rs.store (fvW σ) (fvW σ).wk)
         (litFlagsH σ.rs.store (fvW σ) (fvW σ).wk) h = some (true, st') := hrun0
     have hfw : ConLecheX86.F2.Prove.Kept.Fresh.FreshWords σ.rs.store g.w.img img' := hfw0
@@ -264,7 +293,7 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
       hO S B σ { σ with core := (CW L2).withStore σ.core st' } g.o ⟨hext, rfl, rfl, rfl⟩
     obtain ⟨-, hT1, hE1, hH1, hK1, hM1⟩ :=
       ConLecheX86.F2.Compose.Bridge.KeptMark.wholeRepM_mark M WL hP.1 hd' hrun hok' hfw
-    let g' := updM O g img' gen' aws' f' o'
+    let g' := updM O g img' gen' aws' f' c' hc' o'
     let σ' : St L2 := { σ with core := (CW L2).withStore σ.core st' }
     have hgu := growsW_upd O σ g gen' aws' f' (hl'.trans hK.walkLen.symm)
     obtain ⟨-, c2, c3, c4, c5, c6, c7, c8, c9, c10, -, c12, c13, -, -, -, -, -⟩ := hgu
@@ -281,7 +310,7 @@ theorem resolve_preM (WL : ConLecheX86.F2.Prove.View.WholeLaws L2)
           { krel := hK1.krel, t89 := hK1.t89, t11 := hK1.t11, side := hK1.side, leqvVals := hK1.leqvVals,
             inst := hK1.inst, walkLen := hl', stamps := hs', lrel := hK1.lrel, lbound := hK1.lbound, hbound := hK1.hbound,
             lbvLen := hK1.lbvLen, lbvFit := hK1.lbvFit, lbvOK := hK1.lbvOK, geom := hK1.geom }
-      · exact { hM1 with }
+      · exact { hM1 with mem := hM1.mem }
       · intro hacc
         obtain ⟨hsa, hta, hea, hka⟩ := hAU hacc
         exact ⟨ConLecheX86.Prove.Store.StoreAcc2.of_geom hsa hfw.2.1 hhot.1 hhot.2, hta, hea, hka⟩

@@ -495,7 +495,7 @@ theorem call_rec {α' β' : Type} {ι : Type} {C : Cuts ι} {n0 : Nat} {sig0 : A
   have h15y : s.regs.r15.toBitVec = y.B := by rw [h15, h15t, hB]
   obtain ⟨X, hX⟩ : ∃ X, X = T.cells y.S y.tv ∗ ConLecheX86.Prove.F9.PinsC.LimitCell y.S y.lim ∗
       ConLecheX86.Prove.F9.PinsC.HCells y.S y.hs ∗ ConLecheX86.Prove.F9.PinsC.WalkArea y.S y.gen y.wb y.ws ∗
-      ConLecheX86.Prove.Store.LitCell y.S y.lr := ⟨_, rfl⟩
+      ConLecheX86.Prove.Store.LitCell y.S y.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells y.S y.num := ⟨_, rfl⟩
   have hQ : ∀ f : Nat, QCells (DivModPin.qf y f) =
       (StoreCells2 y.B y.S y.img ∗ EnvCells y.S y.e ∗ FuelCell y.S f) ∗ X := by
     intro f; rw [hX]; simp only [QCells]; ac_rfl

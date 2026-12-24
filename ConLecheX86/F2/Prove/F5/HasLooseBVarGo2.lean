@@ -494,7 +494,7 @@ theorem g_walk {k : Nat} (hk : XInfixAt codeG k) (n : Nat)
     have hX : BitVec.setWidth 32 (BitVec.setWidth 8 (x.img.us.getD s.regs.rbx.toBitVec.toNat 0#32)) =
         1#32 := tagXu htag'
     have n5 := tagNe hX 5; have n6 := tagNe hX 6; have n7 := tagNe hX 7; have n8 := tagNe hX 8; have n11 := tagNe hX 11
-    have hw1' : u64At x.img.us (s.regs.rbx.toBitVec.toNat + 2) = BitVec.ofNat 64 j := hfl
+    have hw1' : u64At x.img.us (s.regs.rbx.toBitVec.toNat + 2) = BitVec.ofNat 64 j := hfl.1
     have hj16 := bvar_fits hok hv
     have a8 := acc_unit (i := s.regs.rbx.toBitVec) 8 8 hrB (by lia) (by lia)
     refine wpS_rd (rd_pair (B := s.regs.r15.toBitVec) (i := s.regs.rbx.toBitVec) (us := x.img.us) 8 2 (by xent) rfl (by lia)) (fun g8 => ?_)

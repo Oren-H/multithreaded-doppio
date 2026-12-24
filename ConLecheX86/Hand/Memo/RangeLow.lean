@@ -1,4 +1,4 @@
-import ConLecheX86.Hand.Memo.RangeCalls
+import ConLecheX86.Hand.Memo.RangeBound
 
 open Kraken.X64
 
@@ -14,10 +14,10 @@ open ConLecheX86.F2.Prove.Kept.MemoTable ConLecheX86.F2.Prove.Walk.InstMemo
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} {k : Nat}
-    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_c k) (x : Args (imT0 V G)) (R : SepProp)
+theorem r_go {V : Tables2} {G : TblImg} {en : BitVec 32} {dm dd : Nat} {lows : Gh} {k : Nat}
+    (hk : XInfixAt ConLecheX86.F2.Prove.Kept.RangeCodeF3.code_inst_rev_range_c k) (x : Args (imT0E V G en)) (R : SepProp)
     (ra : Int64) (t : MachineData) :
-    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) .go := by
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0E V G en) dm dd lows).Outcome dd x R ra t) .go := by
   xenter hk
   have hflat := hpre
   obtain ⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcx'⟩ := hpre
@@ -45,11 +45,11 @@ theorem r_go {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh} {k : Nat}
       xsep hm
 
 set_option maxHeartbeats 4000000 in
-theorem MB.r_low {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh}
+theorem MB.r_low {V : Tables2} {G : TblImg} {en : BitVec 32} {dm dd : Nat} {lows : Gh}
     (hgo : (ConLecheX86.F2.Prove.Walk.GoP.goPC V dm (dd - 16)).Meets (dd - 16) (Kraken.Labels.label! "inst_rev_go_p")) {kl : Nat}
-    (hl : XInfixAt ConLecheX86.F2.Prove.Kept.LowCode.code_inst_low kl) (x : Args (imT0 V G))
+    (hl : XInfixAt ConLecheX86.F2.Prove.Kept.LowCode.code_inst_low kl) (x : Args (imT0E V G en))
     (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0 V G) dm dd lows).Outcome dd x R ra t) .low := by
+    (cutsF V G dm dd lows x R ra t).Region ((rangeN (imT0E V G en) dm dd lows).Outcome dd x R ra t) .low := by
   xenter hl
   obtain ⟨hflat, hmk⟩ := hpre
   obtain ⟨hsp, hdi, hsi, hdx, hcx, hsaved, hdf, hkept, hF, hcut, hcx'⟩ := id hflat
@@ -92,31 +92,31 @@ theorem MB.r_low {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh}
     have hroom := hlimr hlook
     have hroot : RootIn x t := rootIn_low (dx := s.regs.rdx.toBitVec) (cx := s.regs.rcx.toBitVec) hok hdec hcx' hcut hdxS (by have h1 := x.size_args; lia) (by rw [hcx]) (by rw [← hdi]; with_reducible assumption)
     have hk0 : x.vs.length ≠ 0 := by have h1 := lbr_above hcx' hcut; have h2 := hroot.2; lia
-    xcallHe hgo with (gArgsI x t x.gen x.ws false x.c0) (frame := Fp)
+    xcallHe hgo with (gArgsP x t) (frame := Fp)
     case Fp =>
       exact (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ (((s.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbp.toBitVec) ∗
-        (tblCells0 s.regs.r14.toBitVec x.vi.2 ∗ R))
+        (tblCellsE s.regs.r14.toBitVec x.vi.2 en ∗ R))
     case hd => lia
     case hmem =>
-      simp only [ConLecheX86.F2.Prove.Walk.GoP.goPC, goMC, gArgsI, WalkCellsM, WalkCells, StateCells, Cells, StoreCells2, HotCellsApp2, HotCells,
+      simp only [ConLecheX86.F2.Prove.Walk.GoP.goPC, goMC, gArgsP, gArgsI, ConLecheX86.F2.Prove.Walk.GoP.PlainCells, Cells, StoreCells2, HotCellsApp2, HotCells,
         callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      rw [← hdxv, ← hsi, ← hbp, e16]
+      rw [← h12, ← hsi, ← hbp, e16]
       xent
     case hal => show (s.regs.rsp.toBitVec - 8#64).toNat % 16 = 0; rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
     case hdf => exact hdf
     case hargs =>
-      simp only [ConLecheX86.F2.Prove.Walk.GoP.goPC, goMC, gArgsI, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [ConLecheX86.F2.Prove.Walk.GoP.goPC, goMC, gArgsP, gArgsI, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ⟨⟨hok, hvok1, hargs, Nat.le_refl _, nofun, nofun, htop, by rw [hdi]; exact hrdi, by rw [hdi]; exact hdec,
         by rw [hcx]; exact hcx', by rw [hdi, hcx]; exact hcut, hlen, hwb, nofun, nofun, hsl.1, by show 48 + dm ≤ x.lim.toNat; lia, ?_, nofun,
         ConLecheX86.F2.Prove.Walk.RestOK.none _ _ _ _⟩, ⟨_, hroot.2, by rw [hcx]; exact (hroot.bound hF).1, (hroot.bound hF).2.2⟩,
         ConLecheX86.F2.Prove.Walk.ClassRoom.of_entry (cls_of_mark (by rw [hdi]; exact hmk)) (by unfold ConLecheX86.F2.Prove.Walk.classRoom; lia)
-          (by unfold ConLecheX86.F2.Prove.Walk.classRoom; rw [hr']; lia)⟩
+          (by unfold ConLecheX86.F2.Prove.Walk.classRoom; rw [hr']; lia), by rw [← hsi]⟩
       intro hl
       rw [hr'] at hl ⊢
       have := hlimr (by lia)
       lia
     case hacc =>
-      simp only [ConLecheX86.F2.Prove.Walk.GoP.goPC, goMC, gArgsI, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+      simp only [ConLecheX86.F2.Prove.Walk.GoP.goPC, goMC, gArgsP, gArgsI, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       rw [h14, h15]
       exact ⟨hacc, hvacc1, hwacc, hracc⟩
     case hstk =>
@@ -135,20 +135,21 @@ theorem MB.r_low {V : Tables2} {G : TblImg} {dm dd : Nat} {lows : Gh}
       obtain ⟨hrun, hok', hvok', hvacc', hgr, hlen', -, hsl', -, -, hstill⟩ := hφ
       have hrR : RdOK s.regs.rsp.toBitVec 8 := by rw [hsp]; exact hrS
       have hrP : RdOK (s.regs.rsp.toBitVec - 8#64) 8 := by rw [hsp]; exact hstk.rd hdd (j := 8) (by lia) (by lia)
+      simp only [gArgsP, gArgsI, ConLecheX86.F2.Prove.Walk.GoP.PlainCells, callEntry, Reg64s.get64, Reg64s.set64]
       xrun hl
       xend
-      simp only [gArgsI, callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hrun hvacc' hgr
+      simp only [gArgsP, gArgsI, callEntry, Reg64s.get64, Reg64s.set64, afterCall] at hrun hvacc' hgr
       rw [hdi, hcx] at hrun
       have hq := range_go x.size_args hk0 hcut hcx' hrun
       have hx : Ext x.st st' := range_ext hok.wf hdec hargs hq
-      refine rng_retN st' img' ((vi', x.vi.2) : V.Img × TblImg) t.regs.rsi.toBitVec (BitVec.ofNat 64 x.vs.length)
-        gen' ws' c' hdd ?_ rfl ⟨hbx, rfl, h12, h13, h14, h15⟩ hkept
+      refine rng_retN st' img' ((vi', x.vi.2) : V.Img × TblImg) t.regs.r12.toBitVec x.k0
+        gen' ws' c' hdd ?_ rfl ⟨hbx, rfl, rfl, h13, h14, h15⟩ hkept
         ⟨hq, hok', ⟨hvok', htok.ext hok.wf hx, hsame⟩, ⟨by rw [← h14]; exact hvacc', htacc⟩, hgr, hlen', fun _ => hsl'⟩ ?_
       · show s.regs.rsp.toBitVec + 8#64 = t.regs.rsp.toBitVec + 8#64
         rw [hsp]
       · rw [← hsp, grant3 _ (by lia) hdd, ← h14, ← h15, imT0_cells]
         simp only [Cells, StoreCells2, HotCellsApp2, HotCells]
-        simp only [gArgsI, WalkCellsM, WalkCells, StateCells, StoreCells2, HotCellsApp2, HotCells] at hm
+        simp only [gArgsP, gArgsI, ConLecheX86.F2.Prove.Walk.GoP.PlainCells, StoreCells2, HotCellsApp2, HotCells] at hm
         rw [sub8_8]
         xsep hm
 

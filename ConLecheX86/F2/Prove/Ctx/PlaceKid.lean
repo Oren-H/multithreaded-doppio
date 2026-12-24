@@ -6,6 +6,10 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Link
 open ConLecheX86.F2.Prove.Lvl.Nf (Proc KeepB wpS_callP afterP)
 
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells)
+open ConLecheX86.F2.Prove.Walk.Wn.Look (setWk)
+open ConLecheX86.Hand.Kept.WkTab (WkSt WkOK WkAcc WkPlace wkOff)
+
 namespace ConLecheX86.F2.Prove.Ctx.Place
 
 /-- A part of a term: a term before it. -/
@@ -89,7 +93,7 @@ theorem kind_of {x : PlaceArgs} (hok : StoreImgOK2 x.st x.img) (hlive : (x.st.de
 variable [XHost]
 
 /-- The child's call values. -/
-def kidArgs (x : PlaceArgs) (y : PlaceRes) (c r : Nat) : PlaceArgs := { x with e := c, ser := y.ser, sers := y.sers, tab := y.tab, room := x.room - r }
+def kidArgs (x : PlaceArgs) (y : PlaceRes) (c r : Nat) : PlaceArgs := { x with e := c, ser := y.ser, sers := y.sers, tab := y.tab, room := x.room - r, c := setWk x.c y.w }
 
 /-- What a child's call asks. -/
 theorem kid_args {x : PlaceArgs} {y : PlaceRes} {lo : BitVec 64} {t s : MachineData} {c r : Nat} (E : Env x lo t) (K : Kp x y t s) (hk : Kid x c) (hc : fvCut x.st c = false)
@@ -101,8 +105,9 @@ theorem kid_args {x : PlaceArgs} {y : PlaceRes} {lo : BitVec 64} {t s : MachineD
   have hsp' : ((callEntry s 0).regs.rsp.toBitVec).toNat = t.regs.rsp.toBitVec.toNat - r := by
     rw [show (callEntry s 0).regs.rsp.toBitVec = s.regs.rsp.toBitVec - 8#64 from callEntry_rsp _ _, BitVec.toNat_sub, BitVec.toNat_ofNat]
     lia
-  refine ⟨⟨K.keep.2.2.1 ▸ E.r14, K.keep.2.2.2 ▸ E.r15, hdi, E.ok, hk.live, hc, E.ctab, E.cplc, K.tab, E.wrS, E.rdB, E.rdE, E.acc, fun h => ?_⟩, hk.lt⟩
-  show ((callEntry s 0).regs.rsp.toBitVec).toNat + 32 ≤ (x.room - r) + x.lim.toNat
+  refine ⟨⟨K.keep.2.2.1 ▸ E.r14, K.keep.2.2.2 ▸ E.r15, hdi, E.ok, hk.live, hc, E.ctab, E.cplc, ⟨K.tab.tab, K.tab.ok, K.tab.inv, rfl⟩, E.wrS, E.rdB, E.rdE, E.acc, E.wacc,
+    ⟨E.num.num, E.num.old, E.num.len, E.num.fresh, K.tab.ok⟩, E.pos, E.says, by show 24 ≤ x.room - r; lia, fun h => ?_⟩, hk.lt⟩
+  show ((callEntry s 0).regs.rsp.toBitVec).toNat + 56 ≤ (x.room - r) + x.lim.toNat
   rw [hsp']
   lia
 
@@ -142,7 +147,7 @@ theorem wpS_kid {rest : Program} {Q : MachineData → Prop} {Ex : Int64 → Mach
   · show lo.toNat + (x.room - r) + 8 ≤ _
     lia
   · rintro y' s' ⟨h1, h2, h3, h4⟩
-    refine hret y' s' ⟨K.keep, h2.trans K.r12, h3.trans K.r13, rfl, h1⟩ (h4.imp id (fun ⟨h5, h6⟩ => ⟨h5, h6⟩))
+    refine hret y' s' ⟨K.keep, h2.trans K.r12, h3.trans K.r13, rfl, ⟨h1.tab, h1.ok, h1.inv, h1.mark.trans K.tab.mark⟩⟩ (h4.imp id (fun ⟨h5, h6⟩ => ⟨h5, h6⟩))
 
 /-- The frame's words back in the stack area. -/
 theorem fr_close {lo T a b : BitVec 64} {C : SepProp} (h : lo.toNat + 16 ≤ T.toNat) :
@@ -163,5 +168,18 @@ theorem fr_close1 {lo T a : BitVec 64} {C : SepProp} (h : lo.toNat + 8 ≤ T.toN
 theorem area16 {lo T : BitVec 64} (h : lo.toNat + 16 ≤ T.toNat) :
     memRegion lo (T.toNat - lo.toNat) = memRegion (T - 8#64) 8 ∗ memRegion (T - 16#64) 8 ∗ memRegion lo ((T - 16#64).toNat - lo.toNat) := by
   rw [area8 (by lia), area8 (T := T - 8#64) (by rw [sub8 (by lia)]; lia), show T - 8#64 - 8#64 = T - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+
+theorem wpS_spent {p : Program} {Q : MachineData → Prop} {T : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {S : BitVec 64} (hP : P ⊢ placeSpent S ∗ F)
+    (h : ∀ v : BitVec 64, wpS p Q T s (Satisfies (((S + 3976#64) ↦₆₄ v) ∗ F))) : wpS p Q T s (Satisfies P) := by
+  intro m hm
+  have h1 := Satisfies.mono hP hm
+  unfold placeSpent at h1
+  rw [memRegion_cells _ 1 (by decide)] at h1
+  obtain ⟨g, ⟨h2, h3, hd, e, ⟨v, hv⟩, h5⟩, hg⟩ := h1
+  exact h v m ⟨g, ⟨h2, h3, hd, e, (Entails.of_eq (sepConj_emp _) : _ ⊢ (S + 3976#64) ↦₆₄ v) _ hv, h5⟩, hg⟩
+
+theorem wpS_spent_in {p : Program} {Q : MachineData → Prop} {T : Int64 → MachineData → Prop} {s : MachineData} {P F : SepProp} {S v : BitVec 64} (hP : P ⊢ ((S + 3976#64) ↦₆₄ v) ∗ F)
+    (h : wpS p Q T s (Satisfies (placeSpent S ∗ F))) : wpS p Q T s (Satisfies P) :=
+  fun m hm => h m (Satisfies.mono (entails_trans hP (sepConj_mono_left (pointsTo64_memRegion _ _))) hm)
 
 end ConLecheX86.F2.Prove.Ctx.Place

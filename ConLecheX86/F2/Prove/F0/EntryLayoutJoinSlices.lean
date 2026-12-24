@@ -118,7 +118,7 @@ theorem satC_old (S : BitVec 64) (g : BitVec 32) :
     satC S g 0#64 = ((S + 2360#64) ↦₃₂ g) ∗ ((S + 3648#64) ↦₃₂ 0#32) ∗ ((S + 3652#64) ↦₃₂ 0#32) := satC_halves S g _
 
 theorem satC_new (S : BitVec 64) (g : BitVec 32) :
-    satC S g 4294967296#64 = ((S + 2360#64) ↦₃₂ g) ∗ ((S + 3648#64) ↦₃₂ 0#32) ∗ ((S + 3652#64) ↦₃₂ 1#32) := satC_halves S g _
+    satC S g ConLecheX86.Hand.Kept.wnStep = ((S + 2360#64) ↦₃₂ g) ∗ ((S + 3648#64) ↦₃₂ 4294926793#32) ∗ ((S + 3652#64) ↦₃₂ 4294967294#32) := satC_halves S g _
 
 /-! ## The room and the number of the pairs' second home, stored one after the other -/
 

@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Lvl.SplitAll
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Part1
 import ConLecheX86.F2.Compose.Placed3.Part2
@@ -40,56 +40,56 @@ open Kraken.X64.Parser
 namespace ConLecheX86.F2.Compose.Closed.PartIotaRec
 
 structure IotaRecPlaced (code : Program) : Prop where
-  ct : ConLecheX86.Text.Version30.fn.const_ty_at <:+: code
+  ct : ConLecheX86.Text.Version37.fn.const_ty_at <:+: code
   ef : ConLecheX86.Text.F2.fn.env_find <:+: code
   cg : ConLecheX86.Text.F2.fn.kr_ctty_get <:+: code
   vg : ConLecheX86.Text.F2.fn.kr_ctval_get <:+: code
   cp : ConLecheX86.Text.F2.fn.kr_ctty_put <:+: code
   vp : ConLecheX86.Text.F2.fn.kr_ctval_put <:+: code
-  ilp : ConLecheX86.Text.Version30.fn.inst_lparams <:+: code
-  ap : ConLecheX86.Text.Version30.fn.st_mk_app <:+: code
-  la : ConLecheX86.Text.Version30.fn.st_mk_lam <:+: code
-  pi : ConLecheX86.Text.Version30.fn.st_mk_pi <:+: code
-  bv : ConLecheX86.Text.F2.fn.st_mk_bvar <:+: code
-  le : ConLecheX86.Text.Version30.fn.st_mk_let <:+: code
-  pr : ConLecheX86.Text.Version30.fn.st_mk_proj <:+: code
+  ilp : ConLecheX86.Text.Version37.fn.inst_lparams <:+: code
+  ap : ConLecheX86.Text.Version37.fn.st_mk_app <:+: code
+  la : ConLecheX86.Text.Version37.fn.st_mk_lam <:+: code
+  pi : ConLecheX86.Text.Version37.fn.st_mk_pi <:+: code
+  bv : ConLecheX86.Text.Version37.fn.st_mk_bvar <:+: code
+  le : ConLecheX86.Text.Version37.fn.st_mk_let <:+: code
+  pr : ConLecheX86.Text.Version37.fn.st_mk_proj <:+: code
   wr : ConLecheX86.Text.F2.fn.walk_wrap <:+: code
-  so : ConLecheX86.Text.Version30.fn.st_mk_sort <:+: code
-  co : ConLecheX86.Text.Version30.fn.st_mk_const <:+: code
-  fv : ConLecheX86.Text.Version30.fn.st_mk_fvar <:+: code
-  gf : ConLecheX86.Text.Version30.fn.st_gen_fix <:+: code
-  ll : ConLecheX86.Text.Version30.fn.st_mk_llist <:+: code
-  su : ConLecheX86.Text.Version30.fn.lvl_subst <:+: code
-  ls : ConLecheX86.Text.Version30.fn.st_mk_lsucc <:+: code
-  lm : ConLecheX86.Text.Version30.fn.st_mk_lmax <:+: code
-  li : ConLecheX86.Text.Version30.fn.st_mk_limax <:+: code
-  lz : ConLecheX86.Text.Version30.fn.st_mk_lzero <:+: code
+  so : ConLecheX86.Text.Version37.fn.st_mk_sort <:+: code
+  co : ConLecheX86.Text.Version37.fn.st_mk_const <:+: code
+  fv : ConLecheX86.Text.Version37.fn.st_mk_fvar <:+: code
+  gf : ConLecheX86.Text.Version37.fn.st_gen_fix <:+: code
+  ll : ConLecheX86.Text.Version37.fn.st_mk_llist <:+: code
+  su : ConLecheX86.Text.Version37.fn.lvl_subst <:+: code
+  ls : ConLecheX86.Text.Version37.fn.st_mk_lsucc <:+: code
+  lm : ConLecheX86.Text.Version37.fn.st_mk_lmax <:+: code
+  li : ConLecheX86.Text.Version37.fn.st_mk_limax <:+: code
+  lz : ConLecheX86.Text.Version37.fn.st_mk_lzero <:+: code
   lp : ConLecheX86.Text.F2.fn.st_mk_lparam <:+: code
-  eqv : ConLecheX86.Text.Version30.fn.lvl_equiv <:+: code
+  eqv : ConLecheX86.Text.Version37.fn.lvl_equiv <:+: code
   lsimp : ConLecheX86.Text.F2.fn.lvl_simplify <:+: code
   lleq : ConLecheX86.F2.Prove.Lvl.Leq.leqText <:+: code
-  zero : ConLecheX86.Text.Version30.fn.lvl_zeroness <:+: code
+  zero : ConLecheX86.Text.Version37.fn.lvl_zeroness <:+: code
   get : ConLecheX86.Text.F2.fn.leqv_get <:+: code
   put : ConLecheX86.Text.F2.fn.leqv_put <:+: code
-  im : ConLecheX86.Text.Version30.fn.inst_rev_m <:+: code
-  im5 : ConLecheX86.Text.Version30.fn.inst_rev_m <:+: code
+  im : ConLecheX86.Text.Version37.fn.inst_rev_m <:+: code
+  im5 : ConLecheX86.Text.Version37.fn.inst_rev_m <:+: code
   hlb : ConLecheX86.Text.F2.fn.has_loose_bvar <:+: code
-  wsc : ConLecheX86.Text.Version30.fn.wscoped <:+: code
+  wsc : ConLecheX86.Text.Version37.fn.wscoped <:+: code
   rba : ConLecheX86.Text.F2.fn.rule_body_at <:+: code
-  rg : ConLecheX86.Text.Version30.fn.rule_get <:+: code
-  rp : ConLecheX86.Text.Version30.fn.rule_put <:+: code
+  rg : ConLecheX86.Text.Version37.fn.rule_get <:+: code
+  rp : ConLecheX86.Text.Version37.fn.rule_put <:+: code
   ins : ConLecheX86.Text.F2.fn.inst_spine <:+: code
-  ca : ConLecheX86.Text.Version30.fn.iota_case_at <:+: code
+  ca : ConLecheX86.Text.Version37.fn.iota_case_at <:+: code
   cf : ConLecheX86.Text.F2.fn.iota_certs_full <:+: code
   io : ConLecheX86.Text.F2.fn.iota_index_ok <:+: code
   pres : ConLecheX86.Text.F2.fn.pi_residual <:+: code
   il : ConLecheX86.Text.F2.fn.inst_list <:+: code
   sp : ConLecheX86.Text.F2.fn.spine <:+: code
-  dl : ConLecheX86.Text.Version30.fn.defeq_list <:+: code
-  fnz : ConLecheX86.Text.Version30.fn.former_never_zero <:+: code
-  fsl : ConLecheX86.Text.Version30.fn.former_sort_loop <:+: code
+  dl : ConLecheX86.Text.Version37.fn.defeq_list <:+: code
+  fnz : ConLecheX86.Text.Version37.fn.former_never_zero <:+: code
+  fsl : ConLecheX86.Text.Version37.fn.former_sort_loop <:+: code
 
-theorem iotaRecPlaced_c3 : IotaRecPlaced ConLecheX86.Text.Version30.code where
+theorem iotaRecPlaced_c3 : IotaRecPlaced ConLecheX86.Text.Version37.code where
   ct := ConLecheX86.F2.Compose.Placed3.inf3_const_ty_at
   ef := ConLecheX86.F2.Compose.Placed3.inf3_env_find
   cg := ConLecheX86.F2.Compose.Placed3.inf3_kr_ctty_get
@@ -141,24 +141,24 @@ theorem iotaRecPlaced_c3 : IotaRecPlaced ConLecheX86.Text.Version30.code where
 
 /-- **The further texts `prepare_major` and `iota_rec` read** (beyond `IotaRecPlaced`). -/
 structure IotaRecMore (code : Program) : Prop where
-  m2c : ConLecheX86.Text.Version30.fn.major_to_ctor <:+: code
-  lmc : ConLecheX86.Text.Version30.fn.lit_major_to_ctor <:+: code
-  lg : ConLecheX86.Text.Version30.fn.leaf_guard <:+: code
+  m2c : ConLecheX86.Text.Version37.fn.major_to_ctor <:+: code
+  lmc : ConLecheX86.Text.Version37.fn.lit_major_to_ctor <:+: code
+  lg : ConLecheX86.Text.Version37.fn.leaf_guard <:+: code
   pi : ConLecheX86.Text.F2.fn.proof_irrel <:+: code
-  mkn : ConLecheX86.Text.Version30.fn.mk_app_n <:+: code
-  nl : ConLecheX86.Text.Version30.fn.st_mk_natlit <:+: code
-  bn : ConLecheX86.Text.Version30.fn.st_mk_bignat <:+: code
-  lit : ConLecheX86.Text.Version30.fn.lit_ok <:+: code
+  mkn : ConLecheX86.Text.Version37.fn.mk_app_n <:+: code
+  nl : ConLecheX86.Text.Version37.fn.st_mk_natlit <:+: code
+  bn : ConLecheX86.Text.Version37.fn.st_mk_bignat <:+: code
+  lit : ConLecheX86.Text.Version37.fn.lit_ok <:+: code
   slc : ConLecheX86.Text.F2.fn.str_lit_to_ctor <:+: code
-  mip : ConLecheX86.Text.Version30.fn.major_is_proof <:+: code
-  pw : ConLecheX86.Text.Version30.fn.prop_pw <:+: code
+  mip : ConLecheX86.Text.Version37.fn.major_is_proof <:+: code
+  pw : ConLecheX86.Text.Version37.fn.prop_pw <:+: code
   ipt : ConLecheX86.Text.F2.fn.is_prop_type <:+: code
   eft : ConLecheX86.Text.F2.fn.env_find_table <:+: code
-  ir : ConLecheX86.Text.Version30.fn.iota_rec <:+: code
-  pm : ConLecheX86.Text.Version30.fn.prepare_major <:+: code
+  ir : ConLecheX86.Text.Version37.fn.iota_rec <:+: code
+  pm : ConLecheX86.Text.Version37.fn.prepare_major <:+: code
 
 /-- The further texts at the whole text. -/
-theorem iotaRecMore_c3 : IotaRecMore ConLecheX86.Text.Version30.code where
+theorem iotaRecMore_c3 : IotaRecMore ConLecheX86.Text.Version37.code where
   m2c := ConLecheX86.F2.Compose.Placed3.inf3_major_to_ctor
   lmc := ConLecheX86.F2.Compose.Placed3.inf3_lit_major_to_ctor
   lg := ConLecheX86.F2.Compose.Placed3.inf3_leaf_guard

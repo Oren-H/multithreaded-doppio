@@ -34,13 +34,13 @@ attribute [local irreducible] ConLecheX86.F2.Prove.F9.ClCheck.Gaps
 
 omit [XHost] in
 theorem boot_split (w : BitVec 64) :
-    zbytes (w + 4096#64) 2093048 ⊢ zbytes (w + 4096#64) 2093032 ∗ memRegion (w + 2097128#64) 16 := by
-  rw [show (2093048 : Nat) = 2093032 + 16 from rfl, ConLecheX86.Prove.F9.ClCheck.zbytes_split,
-    show w + 4096#64 + BitVec.ofNat 64 2093032 = w + 2097128#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
-  exact sepConj_mono_right (zb_region _ 16)
+    zbytes (w + 4096#64) 2093048 ⊢ zbytes (w + 4096#64) 2093016 ∗ memRegion (w + 2097112#64) 32 := by
+  rw [show (2093048 : Nat) = 2093016 + 32 from rfl, ConLecheX86.Prove.F9.ClCheck.zbytes_split,
+    show w + 4096#64 + BitVec.ofNat 64 2093016 = w + 2097112#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
+  exact sepConj_mono_right (zb_region _ 32)
 
 omit [XHost] in
-theorem addr_boot16 (a : BitVec 64) : a + 2097152#64 - 8 - BitVec.ofNat 64 16 = a + BitVec.ofNat 64 2097128 := by
+theorem addr_boot32 (a : BitVec 64) : a + 2097152#64 - 8 - BitVec.ofNat 64 32 = a + BitVec.ofNat 64 2097112 := by
   ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
 
 omit [XHost] in
@@ -135,8 +135,8 @@ theorem r_parse {k : Nat} (hk : XInfixAt codeP k) {code' ro : Program} {k0 k1 : 
           ((s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 1416#64) ↦₆₄ 0#64) ∗
           ((s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 1424#64) ↦₆₄ 0#64) ∗
           (((s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 4088#64) ↦₆₄ 0#64) ∗ GR ∗
-          zbytes (s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 4096#64) 2093032 ∗
-          memRegion (s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 2097128#64) 16 ∗
+          zbytes (s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 4096#64) 2093016 ∗
+          memRegion (s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 2097112#64) 32 ∗
           memRegion (s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 2097144#64) 8 ∗
           zbytes (s.regs.r8.toBitVec + padOf s.regs.r8.toBitVec + 2097152#64)
             (x.wlen - (padOf s.regs.r8.toBitVec).toNat - 2097152) ∗
@@ -176,7 +176,7 @@ theorem r_parse {k : Nat} (hk : XInfixAt codeP k) {code' ro : Program} {k0 k1 : 
     let wS : Saved := ⟨s.regs.rsp.toBitVec, s.regs.rbx.toBitVec, s.regs.rbp.toBitVec, s.regs.r12.toBitVec,
       s.regs.r13.toBitVec, s.regs.r14.toBitVec, s.regs.r15.toBitVec⟩
     let Z2 : SepProp := zbytes (s.regs.r8.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (-s.regs.r8.toBitVec) &&& 2097151#32) + 2097152#64) (x.wlen - (BitVec.setWidth 64 (BitVec.setWidth 32 (-s.regs.r8.toBitVec) &&& 2097151#32)).toNat - 2097152)
-    let Junk : SepProp := zbytes (s.regs.r8.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (-s.regs.r8.toBitVec) &&& 2097151#32) + 4096#64) 2093032 ∗ zbytes s.regs.r8.toBitVec (BitVec.setWidth 64 (BitVec.setWidth 32 (-s.regs.r8.toBitVec) &&& 2097151#32)).toNat
+    let Junk : SepProp := zbytes (s.regs.r8.toBitVec + BitVec.setWidth 64 (BitVec.setWidth 32 (-s.regs.r8.toBitVec) &&& 2097151#32) + 4096#64) 2093016 ∗ zbytes s.regs.r8.toBitVec (BitVec.setWidth 64 (BitVec.setWidth 32 (-s.regs.r8.toBitVec) &&& 2097151#32)).toNat
     let Junk2 : SepProp := zbytes s.regs.r8.toBitVec (BitVec.setWidth 64 (BitVec.setWidth 32 (-s.regs.r8.toBitVec) &&& 2097151#32)).toNat
     have hLz : Lof x - 2097152 = x.wlen - (BitVec.setWidth 64 (BitVec.setWidth 32 (-s.regs.r8.toBitVec) &&& 2097151#32)).toNat - 2097152 := by
       unfold Lof; rw [← hw8]
@@ -212,7 +212,7 @@ theorem r_parse {k : Nat} (hk : XInfixAt codeP k) {code' ro : Program} {k0 k1 : 
       exact P.el_args x _ (by rw [hWofE]; rfl) hboot hsW (by rw [← hsi]; exact s.regs.rsi.toBitVec.isLt) hwl
     case hacc => exact P.el_acc x _ (by rw [hWofE]; rfl) hboot hwL
     case hstk =>
-      have hw := wr_at hwF 2097128 24 (by lia) (addr_boot16 _)
+      have hw := wr_at hwF 2097112 40 (by lia) (addr_boot32 _)
       exact ⟨RdOK.of_wr hw, hw⟩
     case hend =>
       intro ra' a' s' hends hm'

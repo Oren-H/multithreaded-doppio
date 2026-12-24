@@ -12,6 +12,9 @@ open Kraken.X64.Parser
 open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store ConLecheX86.Prove.Walk ConLecheX86.Prove.Exit
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc Place IsPlace oWn wnWords wnSlots keyP)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Same SeenLE KeepA ParS putK Has)
+open ConLecheX86.F2.Prove.F11 (KWalkCells)
 
 set_option linter.unusedVariables false
 
@@ -24,11 +27,11 @@ open ConLecheX86.F2.Prove.F7.IotaB.Leaf
 variable [XHost]
 
 theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
-    (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_go"))
-    (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) (ty w b : Nat) :
-    (cuts2 (N + 1) x R ra t).Region ((leafGoC (N + 1)).Outcome 0 x R ra t) (.lt ty w b) := by
+    (ih : GoMet N)
+    (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) (c1 : NumSt) (ty w b : Nat) :
+    (cuts2 (N + 1) x R ra t).Region (GoFin (N + 1) x R ra t) (.lt c1 ty w b) := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, hv, h1, h2, h3, d1, d2, d3, hfld1, hfld3⟩ :=
+  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hpi0, hv, h1, h2, h3, d1, d2, d3, hfld1, hfld3⟩ :=
     hpre
   try simp only [Handle] at h1 h2 h3
   arm_setup
@@ -38,47 +41,39 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
       | (simp only [Node.units, Node.small, Node.words, Handle] at this; lia)
       | (simp [Node.units, Node.small, Node.words] at this; lia)
   try simp only [Handle] at hix4
-  simp only [AMem, GoMem, WalkCells]
+  simp only [AMem, GoMem]
   xrun hk
-  refine call_go ih (c := ty) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
-    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by lia) himg d1 hbok hl0 hwb hs0
-    hd0 (hpi0.pre h1) hlim (by xn h10x) (by xn hG11) hB h56 h532 h928 hW hWs ?_
+  refine call_go ih (q := ty) (by unfold AMem GoMem; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
+    (by xstf) (by rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm) (by rw [hbp]) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by lia) (hpi0.pre hgp hbok h1 d1) hpi0.same hB hT4 hna hWs hQd hWq ?_
   · uread (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).1 8 2
-  intro σ1 b1 ws1 hq10 hq11 hp1
-  have hq10 : σ1.regs.r10 = s.regs.r10 := hq10
-  have hq11 : σ1.regs.r11 = s.regs.r11 := hq11
-  obtain ⟨hb1, hg1, hd1, hl1, hs1, hde1, hm1, hk1⟩ := hp1
-  have hpi1 := hpi0.step h1 hg1 hm1 hk1
-  simp only [AMem, GoMem, WalkCells]
+  intro σ1 b1 c2 hp1
+  have hpi1 := hpi0.step h1 hp1
+  obtain ⟨hb1, hg1, hd1, -⟩ := hp1
+  simp only [AMem, GoMem]
   xrun hk
-  refine call_go ih (c := w) (by unfold AMem GoMem WalkCells; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
-    (by xstf) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by lia) himg d2 hb1 hl1 hwb hs1
-    hde1 (hpi1.pre h2) hlim (by xnormt; rw [hq10]; exact h10x) (by xnormt; rw [hq11]; exact hG11) hB h56 h532 h928 hW hWs ?_
+  refine call_go ih (q := w) (by unfold AMem GoMem; xent) (by xtgt) (by xstf) (by xstf) (by xstf)
+    (by xstf) (by rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm) (by rw [hbp]) ?_ (by xstf) (by xstf) (by xstf) (by arm_kept) hal' hlo' hSA' hmd (by lia) (hpi1.pre hgp hb1 h2 d2) hpi1.same hB hT4 hna hWs hQd hWq ?_
   · uread (show x.img.us.getD (x.e + 3) 0 = BitVec.ofNat 32 w from (ConLecheX86.Prove.Store.u64At_pack hfld1 (by lia) (by lia)).2) 12 3
-  intro σ2 b2 ws2 hr10' hr11' hp2
-  have hr10' : σ2.regs.r10 = σ1.regs.r10 := hr10'
-  have hr11' : σ2.regs.r11 = σ1.regs.r11 := hr11'
-  obtain ⟨hb2, hg2, hd2, hl2, hs2, hde2, hm2, hk2⟩ := hp2
-  have hpi2 := hpi1.step h2 hg2 hm2 hk2
-  have hpost : ∀ b3 ws3, GoPost { x with e := b, mws := ws2, b := b2 } b3 ws3 → GoPost x b3 ws3 := by
-    intro b3 ws3 hp3
-    obtain ⟨hb3, hg3, hd3, hl3, hs3, hde3, hm3, hk3⟩ := hp3
-    have hpi3 := hpi2.step h3 hg3 hm3 hk3
+  intro σ2 b2 c3 hp2
+  have hpi2 := hpi1.step h2 hp2
+  obtain ⟨hb2, hg2, hd2, -⟩ := hp2
+  have hpost : ∀ b3 c4, GoPost { x with e := b, c := c3, b := b2 } b3 c4 → GoPost x b3 c4 := by
+    intro b3 c4 hp3
+    have hpi3 := hpi2.step h3 hp3
+    obtain ⟨hb3, hg3, hd3, -⟩ := hp3
     have hLf : Lf x.st x.e = Lf x.st ty ++ Lf x.st w ++ Lf x.st b := Lf_let_eq hfvT hv h1 h2 h3
-    refine post_of_par hpi3 hb3 ?_ ?_ hl3 hs3 hde3
+    refine hpi3.post hb3 ?_ ?_
     · rw [hLf]
       exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.trans (ConLecheX86.Prove.F7.IotaB.Leaf.Grows.trans (hg1.monoL fun l h => by simp [h]) (hg2.monoL fun l h => by simp [h]))
         (hg3.monoL fun l h => by simp [h])
     · rw [hLf]
       exact Done.append (Done.append (Done.mono hg3 (Done.mono hg2 hd1)) (Done.mono hg3 hd2)) hd3
-  simp only [AMem, GoMem, WalkCells]
+  simp only [AMem, GoMem]
   xrun hk
-  refine tail_go ih (c := b) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by lia) himg d3 hb2 hl2 hwb hs2
-    hde2 (hpi2.pre h3) hlim (by xn ((hr10'.trans hq10).trans h10)) (by xn ((hr11'.trans hq11).trans h11)) hr10 hr11 (by rw [← h15]; exact hB)
-    (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
-    (by rw [← hbp]; exact hWs) hpost
+  refine tail_go ih (q := b) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by lia) (hpi2.pre hgp hb2 h3 d3) hpi2.same (by rw [← h15]; exact hB)
+    (by rw [← h14]; exact hT4) (by rw [← h14]; exact hna) (by rw [← hbp]; exact hWs) hQd hWq hpost
   · rw [armMem_eq hsp, ← h14, ← h15, ← hbp]
-    unfold AMem GoMem WalkCells
+    unfold AMem GoMem
     xent
   · xnormt; rw [hsp]
     first
@@ -93,11 +88,11 @@ theorem r_let {k : Nat} (hk : XInfixAt code k) (N : Nat)
   · first | (xnormt; rfl) | xn hdf
 
 theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
-    (ih : (leafGoC N).Meets 0 (Kraken.Labels.label! "leaf_go"))
-    (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) (i ty : Nat) (b1 : Blk) :
-    (cuts2 (N + 1) x R ra t).Region ((leafGoC (N + 1)).Outcome 0 x R ra t) (.type i ty b1) := by
+    (ih : GoMet N)
+    (x : GoArgs) (R : SepProp) (ra : Int64) (t : MachineData) (c1 : NumSt) (i ty : Nat) (b1 : Blk) :
+    (cuts2 (N + 1) x R ra t).Region (GoFin (N + 1) x R ra t) (.type c1 i ty b1) := by
   xenter hk
-  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, h10, h11, hdf, hkept⟩, hstatic, ⟨hv, hty, hdt, hfld, hi⟩, hb1, hg1, hd1⟩ :=
+  obtain ⟨⟨hsp, hbx, hbp, h12, h13, h14, h15, hdf, hkept⟩, hstatic, hpi0, ⟨hv, hty, hdt, hfld, hi⟩, hb1, hg1, hd1⟩ :=
     hpre
   try simp only [Handle] at hty
   arm_setup
@@ -108,24 +103,21 @@ theorem r_type {k : Nat} (hk : XInfixAt code k) (N : Nat)
     simp only [Handle] at h1 h3 ⊢
     lia
   try simp only [Handle] at hix6
-  have hpiG := hpi0.grow hg1
-  simp only [AMem, GoMem, WalkCells]
+  simp only [AMem, GoMem]
   xrun hk
-  have hpost : ∀ b2 ws2, GoPost { x with e := ty, mws := wsP x, b := b1 } b2 ws2 → GoPost x b2 ws2 := by
-    intro b2 ws2 hp2
-    obtain ⟨hb2, hg2, hd2, hl2, hs2, hde2, hm2, hk2⟩ := hp2
-    have hpi2 := hpiG.step hty hg2 hm2 hk2
+  have hpost : ∀ b2 c2, GoPost { x with e := ty, c := c1, b := b1 } b2 c2 → GoPost x b2 c2 := by
+    intro b2 c2 hp2
+    have hpi2 := hpi0.step hty hp2
+    obtain ⟨hb2, hg2, hd2, -⟩ := hp2
     have hLf : Lf x.st x.e = x.e :: Lf x.st ty := Lf_fvar_eq hfvT hv hty
-    refine post_of_par hpi2 hb2 ?_ ?_ hl2 hs2 hde2
+    refine hpi2.post hb2 ?_ ?_
     · rw [hLf]
       exact ConLecheX86.Prove.F7.IotaB.Leaf.Grows.trans (hg1.monoL fun l h => by simp at h; simp [h]) (hg2.monoL fun l h => by simp [h])
     · rw [hLf]; exact Done.cons (Done.mono hg2 hd1) hd2
-  refine tail_go ih (c := ty) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by lia) himg hdt hb1 hl0 hwb hs0
-    hd0 (hpiG.pre hty) hlim (by xn h10) (by xn h11) hr10 hr11 (by rw [← h15]; exact hB)
-    (by rw [← h14]; exact h56) (by rw [← h14]; exact h532) (by rw [← h14]; exact h928) hW
-    (by rw [← hbp]; exact hWs) hpost
+  refine tail_go ih (q := ty) ?_ ?_ ?_ ?_ ?_ (by arm_kept) hal hSA hlo16 hmd (by lia) (hpi0.pre hgp hb1 hty hdt) hpi0.same (by rw [← h15]; exact hB)
+    (by rw [← h14]; exact hT4) (by rw [← h14]; exact hna) (by rw [← hbp]; exact hWs) hQd hWq hpost
   · rw [armMem_eq hsp, ← h14, ← h15, ← hbp]
-    unfold AMem GoMem WalkCells
+    unfold AMem GoMem
     xent
   · xnormt; rw [hsp]
     first

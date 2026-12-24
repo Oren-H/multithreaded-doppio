@@ -89,7 +89,7 @@ def OutMem (T : Tables2) (x : QArgs T NSArgs) (R : SepProp) (ra : Int64) (t : Ma
         ((t.regs.rsp.toBitVec - 8#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
           ((T.cells t.regs.r14.toBitVec x.x.tv ∗ LimitCell t.regs.r14.toBitVec x.x.lim ∗
               HCells t.regs.r14.toBitVec x.x.hs ∗ WalkArea t.regs.r14.toBitVec x.x.gen x.x.wb x.x.ws ∗
-              ConLecheX86.Prove.Store.LitCell t.regs.r14.toBitVec x.x.lr) ∗
+              ConLecheX86.Prove.Store.LitCell t.regs.r14.toBitVec x.x.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells t.regs.r14.toBitVec x.x.num) ∗
             memRegion x.x.lo ((t.regs.rsp.toBitVec - 32#64).toNat - x.x.lo.toNat)) ∗ R)
 
 /-- `OutMem` with the stack cells named from the state `s` at `nat_shape__out` (`rsp` 24 below the entry's). -/
@@ -101,7 +101,7 @@ def OutMemS (T : Tables2) (x : QArgs T NSArgs) (R : SepProp) (ra : Int64) (t s :
         ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ t.regs.rbx.toBitVec) ∗ ((s.regs.rsp.toBitVec + 24#64) ↦₆₄ ra.toBitVec) ∗
           ((T.cells t.regs.r14.toBitVec x.x.tv ∗ LimitCell t.regs.r14.toBitVec x.x.lim ∗
               HCells t.regs.r14.toBitVec x.x.hs ∗ WalkArea t.regs.r14.toBitVec x.x.gen x.x.wb x.x.ws ∗
-              ConLecheX86.Prove.Store.LitCell t.regs.r14.toBitVec x.x.lr) ∗
+              ConLecheX86.Prove.Store.LitCell t.regs.r14.toBitVec x.x.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells t.regs.r14.toBitVec x.x.num) ∗
             memRegion x.x.lo ((s.regs.rsp.toBitVec - 8#64).toNat - x.x.lo.toNat)) ∗ R)
 
 /-- The memory fact of the cut `nat_shape__out`: `OutMem` for some fuel `f'` not above the entry's. -/
@@ -176,7 +176,7 @@ theorem ns_ret {T : Tables2} {x : QArgs T NSArgs} {R : SepProp} {ra : Int64} {t 
             ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ v3) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
               ((T.cells s.regs.r14.toBitVec x.x.tv ∗ LimitCell s.regs.r14.toBitVec x.x.lim ∗
                   HCells s.regs.r14.toBitVec x.x.hs ∗ WalkArea s.regs.r14.toBitVec x.x.gen x.x.wb x.x.ws ∗
-                  ConLecheX86.Prove.Store.LitCell s.regs.r14.toBitVec x.x.lr) ∗
+                  ConLecheX86.Prove.Store.LitCell s.regs.r14.toBitVec x.x.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells s.regs.r14.toBitVec x.x.num) ∗
                 memRegion x.x.lo ((s.regs.rsp.toBitVec - 32#64).toNat - x.x.lo.toNat)) ∗ R)) :
     (natShapeC T).Outcome 0 x R ra t ⟨st, ra⟩ := by
   refine Or.inl ⟨rfl, ⟨by show st.regs.rsp.toBitVec = _; rw [hrsp, hsp]; rfl, hdf, hsaved, ?_⟩, hkept, ?_⟩
@@ -243,7 +243,7 @@ theorem out_obl {T : Tables2} {x : QArgs T NSArgs} {R : SepProp} {ra : Int64} {t
             ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rbx.toBitVec) ∗ (s.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
               ((T.cells s.regs.r14.toBitVec x.x.tv ∗ LimitCell s.regs.r14.toBitVec x.x.lim ∗
                   HCells s.regs.r14.toBitVec x.x.hs ∗ WalkArea s.regs.r14.toBitVec x.x.gen x.x.wb x.x.ws ∗
-                  ConLecheX86.Prove.Store.LitCell s.regs.r14.toBitVec x.x.lr) ∗
+                  ConLecheX86.Prove.Store.LitCell s.regs.r14.toBitVec x.x.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells s.regs.r14.toBitVec x.x.num) ∗
                 memRegion x.x.lo ((s.regs.rsp.toBitVec - 32#64).toNat - x.x.lo.toNat)) ∗ R)) :
     OutMemP T x R ra t m := by
   refine ⟨f', hf', ?_⟩
@@ -452,7 +452,7 @@ def FoundGoal (k : Nat) (T : Tables2) (x : QArgs T NSArgs) (R : SepProp) (ra : I
                       ((T.cells s.regs.r14.toBitVec x.x.tv ∗
                             LimitCell s.regs.r14.toBitVec x.x.lim ∗
                               HCells s.regs.r14.toBitVec x.x.hs ∗ WalkArea s.regs.r14.toBitVec x.x.gen x.x.wb x.x.ws ∗
-                  ConLecheX86.Prove.Store.LitCell s.regs.r14.toBitVec x.x.lr) ∗
+                  ConLecheX86.Prove.Store.LitCell s.regs.r14.toBitVec x.x.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells s.regs.r14.toBitVec x.x.num) ∗
                           memRegion x.x.lo ((s.regs.rsp.toBitVec - 32#64).toNat - x.x.lo.toNat)) ∗
                         R).Satisfies
 

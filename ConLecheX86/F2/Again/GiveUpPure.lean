@@ -273,7 +273,7 @@ theorem GaveUp.small (h : GaveUp a E q ws w v W hF m0 mg) : mapOf a = small (Lof
     Satisfies.mono (sepConj_mono_left (pure_elim fun _ => entails_refl _)) h1
   have e := words_getD h.block (i := 273) (by rw [h.len]; decide) h2
   have hv : ConLecheX86.Compose.OuterCap.smallBit (Lof a) ≠ 0#64 := by
-    rw [← show (mapAtOf a).Lw = Lof a by rw [mapAtOf_ok h.el], ← ht.2.1, ← e, ← h.vEq]; exact h.vne
+    rw [← show (mapAtOf a).Lw = Lof a by rw [mapAtOf_ok h.el], ← ht.2.1, ← e]; exact h.vne
   show (if ConLecheX86.F2.Model.Layout.W_END ≤ Lof a then _ else _) = _
   exact ite_eq_right fun hle => hv (ConLecheX86.Compose.OuterCap.smallBit_full hle)
 

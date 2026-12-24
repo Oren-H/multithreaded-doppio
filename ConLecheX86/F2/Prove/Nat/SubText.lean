@@ -1,5 +1,5 @@
 import ConLecheX86.F2.Prove.Nat.Sub
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 
 open Kraken.X64
 
@@ -13,11 +13,11 @@ namespace ConLecheX86.F2.Prove.Nat.Sub
 
 set_option maxRecDepth 1000000 in
 /-- The blocks are the text of the file. -/
-theorem code_eq_text : code = ConLecheX86.Text.Version30.fn.nat_sub := by rfl
+theorem code_eq_text : code = ConLecheX86.Text.Version37.fn.nat_sub := by rfl
 
 variable [XHost]
 
-theorem nat_sub_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.nat_sub k) : natSubC.Meets 0 (Kraken.Labels.label! "nat_sub") :=
+theorem nat_sub_meets_f2 {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.nat_sub k) : natSubC.Meets 0 (Kraken.Labels.label! "nat_sub") :=
   nat_sub_meets_code (code_eq_text ▸ hk)
 
 end ConLecheX86.F2.Prove.Nat.Sub

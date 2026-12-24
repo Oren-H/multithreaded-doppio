@@ -6,18 +6,17 @@ import ConLecheX86.Prove.Store.WordsAt
 import X86WP.Heap.Words
 import ConLecheX86.F2.Prove.Ctx.CtxRel
 import ConLecheX86.F2.Prove.Ctx.PlaceTab
+import ConLecheX86.F2.Prove.Ctx.FrontPlace
 import ConLecheX86.Hand.WscTab
 
 open Kraken.X64
 
 open X86WP X86WP.Heap SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store
-open ConLecheX86.F2.Prove.Ctx (CtxTab PlaceTab VarOf Stands)
+open ConLecheX86.F2.Prove.Ctx (CtxTab PlaceTab VarOf Stands FvOK FvCells FvAcc)
 
 namespace ConLecheX86.Hand.Kept.FrCtx
 
-/-- The tenant's image: the number of entries in use, the closing walk's word, the table's words; the two words of the asking, the last number given, the places' numbers, the words
-of the largest places' table. -/
 structure Img where
   top : BitVec 64
   low : BitVec 32
@@ -27,6 +26,7 @@ structure Img where
   ser : BitVec 64
   sers : List (BitVec 64)
   tab : List (BitVec 64)
+  fv : List (BitVec 32)
   deriving Inhabited
 
 /-- The table's words: four for each of the 65,536 entries. -/
@@ -44,8 +44,7 @@ def placeCells (S : BitVec 64) (f : Img) : SepProp := ConLecheX86.F2.Prove.Ctx.P
 def tabCells (S : BitVec 64) (f : Img) : SepProp :=
   ((S + 3680#64) ↦₃₂ f.low) ∗ X86WP.Heap.pointsToWords32 (S + 277872640#64) f.ws ∗ placeCells S f
 
-/-- The tenant's cells at the state block `S`: the number of entries first. -/
-def cells (S : BitVec 64) (f : Img) : SepProp := ((S + 3672#64) ↦₆₄ f.top) ∗ tabCells S f
+def cells (S : BitVec 64) (f : Img) : SepProp := ((S + 3672#64) ↦₆₄ f.top) ∗ tabCells S f ∗ FvCells S f.fv
 
 theorem words32_noro : ∀ (a : BitVec 64) (vs : List (BitVec 32)), (X86WP.Heap.pointsToWords32 a vs).NoRO
   | _, [] => NoRO.emp
@@ -53,23 +52,22 @@ theorem words32_noro : ∀ (a : BitVec 64) (vs : List (BitVec 32)), (X86WP.Heap.
 
 theorem placeCells_noro (S : BitVec 64) (f : Img) : (placeCells S f).NoRO :=
   NoRO.sepConj (NoRO.sepConj (NoRO.pointsTo32 _ _) (NoRO.sepConj (NoRO.pointsTo32 _ _) (NoRO.sepConj (NoRO.pointsTo64 _ _)
-    (NoRO.sepConj (NoRO.pointsToWords64 _ _) (NoRO.pointsToWords64 _ _))))) (NoRO.memRegion _ _)
+    (NoRO.sepConj (NoRO.pointsToWords64 _ _) (NoRO.sepConj (NoRO.pointsToWords64 _ _) (NoRO.sepConj (NoRO.memRegion _ _) (NoRO.memRegion _ _))))))) (NoRO.memRegion _ _)
 
 theorem cells_noro (S : BitVec 64) (f : Img) : (cells S f).NoRO :=
-  NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.sepConj (NoRO.pointsTo32 _ _) (NoRO.sepConj (words32_noro _ _) (placeCells_noro S f)))
+  NoRO.sepConj (NoRO.pointsTo64 _ _) (NoRO.sepConj (NoRO.sepConj (NoRO.pointsTo32 _ _) (NoRO.sepConj (words32_noro _ _) (placeCells_noro S f))) (words32_noro _ _))
 
 /-- What a knot call keeps: the table's length. -/
 def Same (a b : Img) : Prop := a.ws.length = b.ws.length
 
 /-- **The clause.** -/
 def OK (_fe : EnvV) (σ : RState) (f : Img) : Prop :=
-  σ.strict = false ∧ CtxTab σ.store σ.opened σ.lows f.top f.ws ∧ PlaceTab σ.store σ.opened f.ser f.sers f.tab
+  σ.strict = false ∧ CtxTab σ.store σ.opened σ.lows f.top f.ws ∧ PlaceTab σ.store σ.opened f.ser f.sers f.tab ∧ FvOK σ.store f.fv
 
-/-- The image the flush's zero side leaves: no entry in use, the words as they are. -/
-def zero (f : Img) : Img := { f with top := 0#64 }
+def zero (f : Img) : Img := { f with top := 0#64, fv := List.replicate 1024 0#32 }
 
 /-- The image at the entry: every word 0. -/
-def entry : Img := ⟨0#64, 0#32, List.replicate CTX_WORDS 0#32, 0#32, 0#32, 0#64, List.replicate 65536 0#64, List.replicate 131072 0#64⟩
+def entry : Img := ⟨0#64, 0#32, List.replicate CTX_WORDS 0#32, 0#32, 0#32, 0#64, List.replicate 65536 0#64, List.replicate 131072 0#64, List.replicate 1024 0#32⟩
 
 theorem entry_len : FrCtx.entry.ws.length = 262144 := by rw [FrCtx.entry, List.length_replicate, CTX_WORDS_eq]
 
@@ -109,7 +107,7 @@ theorem _root_.ConLecheX86.F2.Prove.Ctx.PlaceTab.congr {st st' : Store} {l : Lis
 theorem OK.of_state {fe fe' : EnvV} {σ σ' : RState} {f : Img} (h : OK fe σ f) (hs : σ'.strict = σ.strict) (ho : σ'.opened = σ.opened)
     (hl : σ'.lows = σ.lows) (hn : ∀ v w, σ.store.viewE? v = some w → σ'.store.viewE? v = some w)
     (hb : ∀ v w, σ'.store.viewE? v = some w → σ.store.viewE? v = some w) (hd : ∀ v, (σ.store.decodeE v).isSome → (σ'.store.decodeE v).isSome) : OK fe' σ' f :=
-  ⟨hs.trans h.1, by rw [ho, hl]; exact h.2.1.congr fun v w _ _ hv => hn v w hv, by rw [ho]; exact h.2.2.congr hn hb hd⟩
+  ⟨hs.trans h.1, by rw [ho, hl]; exact h.2.1.congr fun v w _ _ hv => hn v w hv, by rw [ho]; exact h.2.2.1.congr hn hb hd, h.2.2.2.mono hn⟩
 
 /-- The clause says nothing of what is open now. -/
 theorem OK.withCtx {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) (G : List Handle) :
@@ -119,7 +117,7 @@ theorem OK.withCtx {fe : EnvV} {σ : RState} {f : Img} (h : OK fe σ f) (G : Lis
 /-- A store step of the knot keeps the clause. -/
 theorem OK.ext {fe : EnvV} {σ : RState} {st' : Store} {f : Img} (h : OK fe σ f) (hwf : σ.store.WF)
     (hx : Ext σ.store st') (_hd : st'.decl = σ.store.decl) : OK fe { σ with store := st' } f :=
-  ⟨h.1, h.2.1.congr fun _ _ _ _ hv => hx.viewE? hv, h.2.2.ext hwf hx⟩
+  ⟨h.1, h.2.1.congr fun _ _ _ _ hv => hx.viewE? hv, h.2.2.1.ext hwf hx, h.2.2.2.ext hx⟩
 
 /-- An install of one constant keeps the clause: the name word's write keeps every node. -/
 theorem OK.install {fe : EnvV} {σ : RState} {f : Img} {c : CInfoH} (h : OK fe σ f)
@@ -163,26 +161,24 @@ theorem OK.retop {fe : EnvV} {σ : RState} {f : Img} (t c : Nat) (hwf : σ.store
 /-- **No name is given**: the clause for the zero side's image, at every such state. -/
 theorem OK.zero {fe : EnvV} {σ : RState} {f : Img} (hl : f.ws.length = 262144) (hp : PlaceTab σ.store [] f.ser f.sers f.tab) (hs : σ.strict = false)
     (ho : σ.opened = []) (hw : σ.lows = []) : OK fe σ (FrCtx.zero f) :=
-  ⟨hs, by rw [ho, hw]; exact CtxTab.empty _ hl, by rw [ho]; exact hp⟩
+  ⟨hs, by rw [ho, hw]; exact CtxTab.empty _ hl, by rw [ho]; exact hp, FvOK.zero _⟩
 
 /-- The flush: the zero image holds the clause at the new state, which has no names. -/
 theorem OK.flush {fe fe' : EnvV} {σ σ' : RState} {f : Img} (h : OK fe σ f) (hs : σ'.strict = σ.strict) (ho : σ'.opened = [])
-    (hw : σ'.lows = []) : OK fe' σ' (FrCtx.zero f) := .zero h.len (h.2.2.flush _) (hs.trans h.1) ho hw
+    (hw : σ'.lows = []) : OK fe' σ' (FrCtx.zero f) := .zero h.len (h.2.2.1.flush _) (hs.trans h.1) ho hw
 
 /-- The entry's image holds the clause at a state without names whose flag is down. -/
 theorem OK.entry (fe : EnvV) {σ : RState} (hs : σ.strict = false) (ho : σ.opened = []) (hw : σ.lows = []) : OK fe σ FrCtx.entry :=
-  ⟨hs, by rw [ho, hw]; exact CtxTab.empty _ entry_len, PlaceTab.zero _ _ _⟩
+  ⟨hs, by rw [ho, hw]; exact CtxTab.empty _ entry_len, PlaceTab.zero _ _ _, FvOK.zero _⟩
 
 /-! ## The entry's cells -/
 
-/-- The zero words that the entry gives beside the first table's: five of the state block, the places' numbers, the largest places' table. -/
 def entryExtra (S : BitVec 64) : SepProp :=
   ((S + 3672#64) ↦₆₄ 0#64) ∗ ((S + 3680#64) ↦₆₄ 0#64) ∗ ((S + 3656#64) ↦₆₄ 0#64) ∗ ((S + 3664#64) ↦₆₄ 0#64) ∗ ((S + 3712#64) ↦₆₄ 0#64) ∗
-    ((S + 54525952#64) ↦₆₄* List.replicate 65536 0#64) ∗ ((S + 55050240#64) ↦₆₄* List.replicate 131072 0#64)
+    ((S + 54525952#64) ↦₆₄* List.replicate 65536 0#64) ∗ ((S + 55050240#64) ↦₆₄* List.replicate 131072 0#64) ∗ ((S + 4000#64) ↦₆₄ 0#64) ∗ ConLecheX86.F2.Prove.Ctx.placeSpent S
 
-/-- **The entry image's cells** from the first table's zero words and the other zero words. -/
 theorem cells_entry (S : BitVec 64) :
-    X86WP.Heap.pointsToWords32 (S + 277872640#64) (List.replicate CTX_WORDS 0#32) ∗ entryExtra S ⊢ cells S FrCtx.entry ∗ anyHeap := by
+    (X86WP.Heap.pointsToWords32 (S + 277872640#64) (List.replicate CTX_WORDS 0#32) ∗ FvCells S (List.replicate 1024 0#32)) ∗ entryExtra S ⊢ cells S FrCtx.entry ∗ anyHeap := by
   have e1 : S + 3680#64 + 4#64 = S + 3684#64 := by rw [BitVec.add_assoc]; rfl
   have e2 : S + 3656#64 + 4#64 = S + 3660#64 := by rw [BitVec.add_assoc]; rfl
   have e3 : BitVec.extractLsb' 0 32 (0#64) = 0#32 := by decide
@@ -190,8 +186,10 @@ theorem cells_entry (S : BitVec 64) :
   rw [entryExtra, pointsTo64_halves (S + 3680#64), pointsTo64_halves (S + 3656#64), e1, e2, e3, e4]
   refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
     (sepConj_mono_left (pointsTo64_memRegion (S + 3712#64) 0#64))))))) ?_
+  refine entails_trans (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right
+    (sepConj_mono_right (sepConj_mono_right (sepConj_mono_right (sepConj_mono_left (pointsTo64_memRegion (S + 4000#64) 0#64)))))))))) ?_
   refine entails_trans (Entails.of_eq (show _ = cells S FrCtx.entry ∗ ((S + 3656#64) ↦₃₂ 0#32) by
-    unfold cells tabCells placeCells scr ConLecheX86.F2.Prove.Ctx.PlaceCells FrCtx.entry; ac_rfl)) ?_
+    unfold cells tabCells placeCells scr ConLecheX86.F2.Prove.Ctx.PlaceCells ConLecheX86.F2.Prove.Ctx.placeDeep FrCtx.entry; ac_rfl)) ?_
   exact sepConj_mono_right (entails_anyHeap _)
 
 /-! ## Access facts -/
@@ -200,7 +198,7 @@ variable [XHost]
 
 /-- The tenant's access facts at `S`: the tables are writable, and the first one does not wrap past `2 ^ 64`. -/
 def Acc (S : BitVec 64) (f : Img) : Prop :=
-  WrOK (S + 277872640#64) (4 * f.ws.length) ∧ S.toNat + 278921216 ≤ 2 ^ 64 ∧ ConLecheX86.F2.Prove.Ctx.PlaceAcc S
+  WrOK (S + 277872640#64) (4 * f.ws.length) ∧ S.toNat + 278921216 ≤ 2 ^ 64 ∧ ConLecheX86.F2.Prove.Ctx.PlaceAcc S ∧ FvAcc S
 
 theorem Acc.same {S : BitVec 64} {a b : Img} (hs : Same a b) (h : Acc S a) : Acc S b := ⟨by rw [← hs]; exact h.1, h.2⟩
 
@@ -211,7 +209,7 @@ theorem Acc.of_len {S : BitVec 64} {f : Img} (hl : f.ws.length = 262144) (hw : W
   have h : WrOK (S + 277872640#64) 1048576 := WrOK.sub hw 277872640 1048576 (by decide)
   have h1 : WrOK (S + 54525952#64) 524288 := WrOK.sub hw 54525952 524288 (by decide)
   have h2 : WrOK (S + 55050240#64) 1048576 := WrOK.sub hw 55050240 1048576 (by decide)
-  exact ⟨by rw [e]; exact h, hb, h1, h2⟩
+  exact ⟨by rw [e]; exact h, hb, ⟨h1, h2⟩, WrOK.sub hw 2637824 4096 (by decide)⟩
 
 /-- The entry's access facts, from the work region's. -/
 theorem Acc.entry {S : BitVec 64} (hw : WrOK S 278921216) (hb : S.toNat + 278921216 ≤ 2 ^ 64) : Acc S FrCtx.entry :=

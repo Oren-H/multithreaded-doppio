@@ -150,6 +150,9 @@ theorem r_notapp {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat
       rw [← h14, ← h15]
       first | exact hm | xsep hm
   ·
+    xend
+    exact lr_exh ConLecheX86.Prove.Exit.GiveUp.exhausted h14 h15 hdf (any_absorb (any_frame hm))
+  ·
     rename_i h11 hed h8
     obtain ⟨u, w, b, rfl⟩ := view_tag8 (tag_of_eq (by lia) htg (byte32_eq (by lia) h8))
     xcut (.letE u w b w0 w1)
@@ -158,10 +161,6 @@ theorem r_notapp {k : Nat} (hk : XInfixAt LrCode.code_inst_lr_go k) {dm dd : Nat
       simp only [lrCells, LSt.init, StoreCells2, HotCellsApp2, HotCells, GoN.WalkCellsM, GoN.WalkCells, GoN.StateCells]
       rw [← h14, ← h15]
       first | exact hm | xsep hm
-  rotate_left
-  ·
-    xend
-    exact lr_exh ConLecheX86.Prove.Exit.GiveUp.exhausted h14 h15 hdf (any_absorb (any_frame hm))
   rename_i h11 hed h8
   have hd1 : dOf t + 1 < satLbr := below_edge hbp hed
   obtain ⟨lam, ty, b, rfl⟩ : ∃ (lam : Bool) (ty b : Nat), v = binNode lam ty b := by

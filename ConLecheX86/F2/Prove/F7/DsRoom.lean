@@ -30,6 +30,8 @@ import ConLecheX86.F2.Prove.F7.KPadsKeptLaws
 import ConLecheX86.Hand.Prove.F7.U79.FillK
 import ConLecheX86.Hand.Prove.F7.U79.FillR
 import ConLecheX86.F2.Prove.F7.Offset
+import ConLecheX86.F2.Prove.F7.DqLastC
+import ConLecheX86.F2.Prove.F7.ByteLit.TailAt
 
 open Kraken.X64
 
@@ -498,6 +500,7 @@ theorem dl_getD_mem {l : List (BitVec 32)} {i : Nat} (hi : i < l.length) : l.get
 inductive DlCut (V : KView) where
   | loop (i : Nat) (σ : RState) (y : KImg V) (φ : Nat)
   | next (i : Nat) (σ : RState) (y : KImg V) (φ : Nat)
+  | last (i : Nat) (σ : RState) (y : KImg V) (φ : Nat)
 
 /-- The model's run of the pairs from `i` on, at the state `σ`, leads to the two tails. -/
 def DlGoal (n : Nat) (x : KArgs V HHD) (A B : List (BitVec 32)) (i : Nat) (σ : RState) : Prop :=
@@ -528,16 +531,21 @@ def dlcuts (n : Nat) (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineDa
   lab
     | .loop .. => "defeq_stuck__dl_loop"
     | .next .. => "defeq_stuck__dl_next"
+    | .last .. => "defeq_stuck__open"
   pre
     | .loop i σ y φ => fun s => DlRegs V x t p A.length i s ∧ i < A.length ∧ DsState V K n x t σ y φ ∧
         (∀ c ∈ A, LiveE σ.store c.toNat) ∧ (∀ c ∈ B, LiveE σ.store c.toNat) ∧ DlGoal V K n x A B i σ
     | .next i σ y φ => fun s => DlRegs V x t p A.length i s ∧ i < A.length ∧ DsState V K n x t σ y φ ∧
         (∀ c ∈ A, LiveE σ.store c.toNat) ∧ (∀ c ∈ B, LiveE σ.store c.toNat) ∧ DlGoal V K n x A B (i + 1) σ
+    | .last i σ y φ => fun s => DlRegs V x t p A.length i s ∧ i + 1 = A.length ∧ DsState V K n x t σ y φ ∧
+        (∀ c ∈ A, LiveE σ.store c.toNat) ∧ (∀ c ∈ B, LiveE σ.store c.toNat) ∧ DlGoal V K n x A B i σ ∧ (A.getD i 0#32).toNat ≠ (B.getD i 0#32).toNat ∧
+        s.regs.rdi.toBitVec.toNat = (A.getD i 0#32).toNat ∧ s.regs.rsi.toBitVec.toNat = (B.getD i 0#32).toNat ∧ s.regs.rdx.toBitVec.toNat = x.a.d
   mem
-    | .loop _ _ y φ | .next _ _ y φ => fun _ => SepProp.Satisfies (DlMem V x R ra t sp p A B y φ)
+    | .loop _ _ y φ | .next _ _ y φ | .last _ _ y φ => fun _ => SepProp.Satisfies (DlMem V x R ra t sp p A B y φ)
   meas
     | .loop i .. => fun _ => 2 * (A.length - i) + 1
     | .next i .. => fun _ => 2 * (A.length - i)
+    | .last .. => fun _ => 0
 
 theorem dlGoal_true {n : Nat} {x : KArgs V HHD} {A B : List (BitVec 32)} {i : Nat} {σ σ' : RState}
     (hi : i < A.length) (hib : i < B.length)
@@ -560,6 +568,55 @@ theorem dlGoal_false {n : Nat} {x : KArgs V HHD} {A B : List (BitVec 32)} {i : N
 theorem dlGoal_end {n : Nat} {x : KArgs V HHD} {A B : List (BitVec 32)} {i : Nat} {σ : RState}
     (hia : A.length ≤ i) (hib : B.length ≤ i) (h : DlGoal V K n x A B i σ) : TrueTail V K n x σ :=
   h.1 σ (ConLecheX86.F2.Prove.F7.Offset.dl_end hia hib)
+
+theorem dlGoal_last {n : Nat} {x : KArgs V HHD} {A B : List (BitVec 32)} {i : Nat} {σ σ' : RState} {v : Bool}
+    (hi : i + 1 = A.length) (hbl : B.length = A.length) (h : DlGoal V K n x A B i σ)
+    (hr : DqLast.lastH x.e (K x.fe n x.e) x.fe ⟨(A.getD i 0#32).toNat, (B.getD i 0#32).toNat, x.a.d, x.a.a, x.a.b⟩ σ = .ok (v, σ')) :
+    MRun V K n x x.σ = .ok (v, σ') := by
+  unfold DqLast.lastH at hr
+  obtain ⟨q, σ1, hq, hr⟩ : ∃ q σ1, (K x.fe n x.e).defeq x.a.d (A.getD i 0#32).toNat (B.getD i 0#32).toNat σ = .ok (q, σ1) ∧
+      (fun q : Bool => (if q then pure true else M3c.stuckIrrelHF2 x.e (K x.fe n x.e) x.fe x.a.d x.a.a x.a.b : RM Bool)) q σ1 = .ok (v, σ') := by
+    generalize (fun q : Bool => (if q then pure true else M3c.stuckIrrelHF2 x.e (K x.fe n x.e) x.fe x.a.d x.a.a x.a.b : RM Bool)) = f at hr ⊢
+    have e : ((K x.fe n x.e).defeq x.a.d (A.getD i 0#32).toNat (B.getD i 0#32).toNat >>= f) σ =
+        (do let p ← (K x.fe n x.e).defeq x.a.d (A.getD i 0#32).toNat (B.getD i 0#32).toNat σ; f p.1 p.2 : Except Stop (Bool × RState)) := rfl
+    rw [e] at hr
+    cases hq : (K x.fe n x.e).defeq x.a.d (A.getD i 0#32).toNat (B.getD i 0#32).toNat σ with
+    | error e => rw [hq] at hr; cases hr
+    | ok r => rw [hq] at hr; exact ⟨r.1, r.2, rfl, hr⟩
+  cases q with
+  | true =>
+    cases hr
+    exact dlGoal_end V K (Nat.le_of_eq hi.symm) (by lia) (dlGoal_true V K (by lia) (by lia) hq h)
+  | false => exact dlGoal_false V K (by lia) (by lia) hq h v σ' hr
+
+omit [XHost] in
+theorem slot_join (r : BitVec 64) {a b : Nat} (ha : a < 2 ^ 32) (hb : b < 2 ^ 32) :
+    ((r ↦₃₂ BitVec.ofNat 32 a) ∗ ((r + 4#64) ↦₃₂ BitVec.ofNat 32 b) : SepProp) = (r ↦₆₄ ConLecheX86.Prove.Kept.PairImg.key a b) := by
+  rw [X86WP.Heap.pointsTo64_halves]
+  have e : (ConLecheX86.Prove.Kept.PairImg.key a b).toNat = a + 2 ^ 32 * b := by
+    unfold ConLecheX86.Prove.Kept.PairImg.key; rw [BitVec.toNat_ofNat]; exact Nat.mod_eq_of_lt (by lia)
+  have e1 : (ConLecheX86.Prove.Kept.PairImg.key a b).extractLsb' 0 32 = BitVec.ofNat 32 a := by
+    apply BitVec.eq_of_toNat_eq
+    rw [BitVec.extractLsb'_toNat, e, Nat.shiftRight_zero, BitVec.toNat_ofNat]; lia
+  have e2 : (ConLecheX86.Prove.Kept.PairImg.key a b).extractLsb' 32 32 = BitVec.ofNat 32 b := by
+    apply BitVec.eq_of_toNat_eq
+    rw [BitVec.extractLsb'_toNat, e, Nat.shiftRight_eq_div_pow, BitVec.toNat_ofNat]; lia
+  rw [e1, e2]
+
+omit [XHost] in
+theorem ds_back {x : KArgs V HHD} {R : SepProp} {ra : Int64} {t : MachineData} {sp : BitVec 64} {xi : KImg V} {φ : Nat} {w0 : BitVec 64}
+    (hsp : sp = t.regs.rsp.toBitVec - 40#64) (hlo : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat) {m : DataMem} (hm : m ⊨ DsMem V x R ra t sp xi φ w0) :
+    m ⊨ (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗ ((KCells V x.S x.B xi ∗ KnotWords x.S x.lim φ x.e ∗ memRegion x.lo (t.regs.rsp.toBitVec.toNat - x.lo.toNat)) ∗ R) := by
+  rw [frame5 hlo]
+  have hm' := Satisfies.mono (sepConj_mono (pointsTo64_memRegion _ _)
+    (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono (pointsTo64_memRegion _ _)
+      (sepConj_mono (pointsTo64_memRegion _ _) (sepConj_mono_left (pointsTo64_memRegion _ _)))))) hm
+  rw [hsp] at hm'
+  rw [show t.regs.rsp.toBitVec - 40#64 + 8#64 = t.regs.rsp.toBitVec - 32#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 40#64 + 16#64 = t.regs.rsp.toBitVec - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 40#64 + 24#64 = t.regs.rsp.toBitVec - 16#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia),
+    show t.regs.rsp.toBitVec - 40#64 + 32#64 = t.regs.rsp.toBitVec - 8#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)] at hm'
+  xsep hm'
 
 /-- Where the comparison's blocks sit. -/
 theorem dl_place {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) :
@@ -635,6 +692,80 @@ theorem dl_r_next {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
     rw [hR0]; exact hal
   · exact dl_back_sat V hp hroomlo hbl hR0 hm3
   · exact (by decide : (5 : Nat) < 20)
+
+set_option maxHeartbeats 4000000 in
+theorem dl_r_last {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) (n : Nat)
+    (hlast : (DqLast.lastC V K n).Meets 0 (Kraken.Labels.label! "dq_last"))
+    (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t : MachineData) (sp p : BitVec 64)
+    (A B : List (BitVec 32)) (hfix : DlFix V x t sp p A B) (i : Nat) (σ : RState) (y : KImg V) (φ : Nat) :
+    (dlcuts V K n x R ra t sp p A B).Region
+      ((cuts V K n x R ra t).Tgt ((armC V K M3c.defeqStuckHF2 n).Outcome 0 x R ra t) 20) (.last i σ y φ) := by
+  obtain ⟨hspt, hp, hal, hslk, hbl, hk1, hkb, -, hsr, -, -⟩ := hfix
+  have hb : ∃ j, XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.b10o j := ⟨_, (X86WP.infix_append_left (X86WP.infix_append_left hk)).append_right.append_right⟩
+  obtain ⟨j, hb⟩ := hb
+  intro s hpre m hmem
+  obtain ⟨⟨hsp, hbx, hbp, h13, hr12, h14, h15, hdf, hkept⟩, hi, hst, hlA, hlB, hG, hne, hdi, hsi, hdx⟩ := hpre
+  obtain ⟨hS, hB, ⟨-, -, -, hla, hlb⟩, hrep0, hφn, hφt, hlim, -⟩ := hst.1
+  obtain ⟨hacc0, -, harea0⟩ := hst.2.1
+  have hrep : KRep V x.fe y σ := hst.2.2.1
+  have hgeo : KGeom V x.x y := hst.2.2.2.1
+  have hext : x.σ.store.Ext σ.store := hst.2.2.2.2.1
+  have hφ : φ ≤ x.φ := hst.2.2.2.2.2.1
+  have hpk := hst.2.2.2.2.2.2.1
+  have ha32 : x.a.a < 2 ^ 32 := hla.lt32 hrep0.1.wf
+  have hb32 : x.a.b < 2 ^ 32 := hlb.lt32 hrep0.1.wf
+  have hroomlo : x.lo.toNat + roomSize A.length ≤ sp.toNat := by unfold cStackSlack at hslk; lia
+  have hspN : sp.toNat = t.regs.rsp.toBitVec.toNat - 40 := by
+    have h := hst.2.2.2.2.2.2.2
+    rw [hspt]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; unfold cStackSlack at h; lia
+  have hlo40 : x.lo.toNat + 40 ≤ t.regs.rsp.toBitVec.toNat := by
+    have h := hst.2.2.2.2.2.2.2
+    unfold cStackSlack at h; lia
+  obtain ⟨r0, hr0⟩ : ∃ r0, ((s.regs.rbp.toBitVec - s.regs.rbx.toBitVec) * 2#64 + 15#64 &&& 18446744073709551600#64) + s.regs.rsp.toBitVec = r0 := ⟨_, rfl⟩
+  have hR0 : r0 = sp := hr0.symm.trans (dl_back_eq hp hbx hbp hsp hkb (by lia))
+  have hrd : RdOK r0 48 := by rw [hR0]; exact hsr
+  have hm : SepProp.Satisfies ((r0 ↦₆₄ ConLecheX86.Prove.Kept.PairImg.key x.a.a x.a.b) ∗
+      ((r0 + 8#64) ↦₆₄ t.regs.r13.toBitVec) ∗ ((r0 + 16#64) ↦₆₄ t.regs.r12.toBitVec) ∗
+      ((r0 + 24#64) ↦₆₄ t.regs.rbp.toBitVec) ∗ ((r0 + 32#64) ↦₆₄ t.regs.rbx.toBitVec) ∗
+      (t.regs.rsp.toBitVec ↦₆₄ ra.toBitVec) ∗
+      (KCells V x.S x.B y ∗ KnotWords x.S x.lim φ x.e ∗ memRegion x.lo (p.toNat - x.lo.toNat)) ∗
+      ConLecheX86.Prove.Store.pointsToWords32 p A ∗
+      ConLecheX86.Prove.Store.pointsToWords32 (p + BitVec.ofNat 64 (4 * A.length)) B ∗
+      memRegion (p + BitVec.ofNat 64 (8 * A.length)) (roomSize A.length - 8 * A.length) ∗ R) m := by
+    rw [← slot_join r0 ha32 hb32, sepConj_assoc, hR0]; exact hmem
+  refine X86WP.Loop.region_enter_at (b := ConLecheX86.F2.Prove.F7.DefeqStuck.b10o) (l := "defeq_stuck__open")
+    (M := SepProp.Satisfies _) hb (X86WP.Loop.label_head hb rfl) (X86WP.Loop.fall_key _ _) hm ?_
+  have hrd' : RdOK (((s.regs.rbp.toBitVec - s.regs.rbx.toBitVec) * 2#64 + 15#64 &&& 18446744073709551600#64) + s.regs.rsp.toBitVec) 48 := by rw [hr0]; exact hrd
+  rw [← hr0]
+  xrun hk stops (cuts V K n x R ra t)
+  rw [hr0]
+  have hrt : r0 + 40#64 = t.regs.rsp.toBitVec := by rw [hR0, hspt]; exact BitVec.sub_add_cancel _ _
+  refine ConLecheX86.F2.Prove.F7.tail_exit_at V hlast x y σ φ
+    (⟨(A.getD i 0#32).toNat, (B.getD i 0#32).toNat, x.a.d, x.a.a, x.a.b⟩ : DqLast.LQ) id hgeo hext hφ hpk (fun st h => Or.inl (Or.inl h)) ?_
+    ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    (fun v σ2 h => dlGoal_last V K hi hbl hG h) rfl rfl (fun _ _ _ h => h)
+  · intro mm hmm
+    show mm ⊨ ((r0 + 40#64) ↦₆₄ ra.toBitVec) ∗ ((KCells V x.S x.B y ∗ KnotWords x.S x.lim φ x.e ∗ memRegion x.lo ((r0 + 40#64).toNat - x.lo.toNat)) ∗ R)
+    rw [hrt]
+    obtain ⟨w, hw⟩ := dl_back_sat V (x := x) (R := R) (ra := ra) (t := t) (y := y) (φ := φ) (r0 := r0) hp hroomlo hbl hR0 (m := mm) (by
+      simp only [DlMemS]
+      rw [← sepConj_assoc, slot_join r0 ha32 hb32, ← hR0]
+      xsep hmm)
+    exact ds_back V (hR0.trans hspt) hlo40 hw
+  · exact UInt64.toBitVec_inj.mp hrt
+  · exact ⟨rfl, rfl, rfl, rfl, h14, h15⟩
+  · exact hkept
+  · first | rfl | exact hdf
+  · show (r0 + 40#64).toNat % 16 = 8
+    rw [hrt]; lia
+  · refine ⟨?_, ?_, ⟨hdi, hsi, hdx, rfl, ?_, ?_, hla.ext hext, hlb.ext hext, hne⟩, hrep, Nat.le_trans hφ hφn, Nat.le_trans hφ hφt, hlim, ?_⟩
+    · show s.regs.r14.toBitVec = x.S; rw [h14]; exact hS
+    · show s.regs.r15.toBitVec = x.B; rw [h15]; exact hB
+    · exact hlA _ (dl_getD_mem (by lia))
+    · exact hlB _ (dl_getD_mem (by lia))
+    · show x.lo.toNat + 0 ≤ (r0 + 40#64).toNat; rw [hrt]; lia
+  · refine ⟨hacc0.of_geom hgeo, trivial, ?_⟩
+    show StackArea x.lo (r0 + 40#64); rw [hrt]; exact harea0
 
 set_option maxHeartbeats 4000000 in
 theorem dl_r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) (n : Nat)
@@ -734,6 +865,24 @@ theorem dl_r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
       rw [← hS']
       xsep hm
     case meas => first | lia | (simp only [dlcuts]; lia) | (dsimp only [dlcuts]; lia)
+  · have hne : (A.getD i 0#32 == B.getD i 0#32) = false := by assumption
+    have h1 : s.regs.r13.toBitVec = 18446744073709551615#64 := by assumption
+    have hik : i + 1 = A.length := by
+      have e := congrArg BitVec.toNat h1
+      rw [h13] at e
+      simp only [BitVec.toNat_sub, BitVec.toNat_ofNat] at e
+      lia
+    xcut (.last i σ y φ)
+    case pre =>
+      exact ⟨⟨hsp, hbx, hbp, h13, hr12, h14, h15, hdf, hkept⟩, hik, hst, hlA, hlB, hG, fun e => absurd (BitVec.eq_of_toNat_eq e) (by simpa using hne),
+        ConLecheX86.F2.Prove.F7.Offset.zx3264 _, ConLecheX86.F2.Prove.F7.Offset.zx3264 _, hr12⟩
+    case mem =>
+      show SepProp.Satisfies (DlMem V x R ra t sp p A B y φ) _
+      rw [dlMem_eq_S V hR0, dlMemS_eq_X V hi hib hea heb]
+      simp only [DlMemX, KnotWords, LimitCell, FuelCell, TowerCell]
+      rw [← hS']
+      xsep hm
+    case meas => first | lia | (simp only [dlcuts]; lia) | (dsimp only [dlcuts]; lia)
   · have hmr : memRegion x.lo (s.regs.rsp.toBitVec.toNat - x.lo.toNat) = memRegion x.lo (p.toNat - x.lo.toNat) := by
       rw [hsp]
     refine ConLecheX86.F2.Prove.F7.wpS_callK V (by xtgt) hK.defeq
@@ -812,6 +961,7 @@ theorem dl_r_loop {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
 set_option maxHeartbeats 1000000 in
 theorem room_tail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.code k) (n : Nat)
     (hK : KnotMeets V K n)
+    (hlast : (DqLast.lastC V K n).Meets 0 (Kraken.Labels.label! "dq_last"))
     (hrefl : ∀ fe f e d a σ, (K fe (f + 1) e).defeq d a a σ = .ok (true, σ))
     (x : KArgs V HHD) (R : SepProp) (ra : Int64) (t s : MachineData)
     (σ : RState) (xi : KImg V) (φ : Nat) (as₁ as₂ : List Handle)
@@ -1014,7 +1164,8 @@ theorem room_tail {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F7.DefeqStuck.co
           (args1.map (BitVec.ofNat 32)) (args2.map (BitVec.ofNat 32))).runs_label
         (fun j => match j with
           | .loop i σ' y φ' => dl_r_loop V K hk n hK hrefl x R ra t _ _ _ _ hfix i σ' y φ'
-          | .next i σ' y φ' => dl_r_next V K hk n x R ra t _ _ _ _ hfix i σ' y φ')
+          | .next i σ' y φ' => dl_r_next V K hk n x R ra t _ _ _ _ hfix i σ' y φ'
+          | .last i σ' y φ' => dl_r_last V K hk n hlast x R ra t _ _ _ _ hfix i σ' y φ')
         (.loop 0 σ xi φ) rfl ?pre ?mem
       case pre =>
         refine ⟨⟨?rsp, ?rbx, ?rbp, ?r13, ?r12, ?r14, ?r15, ?df, ?kept⟩, by rw [List.length_map]; lia, hst,

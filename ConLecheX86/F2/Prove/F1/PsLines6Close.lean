@@ -13,7 +13,7 @@ open ConLecheX86.Prove.F1.Canon
 namespace ConLecheX86.F2.Prove.F1.PsLines2
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F1
 
-variable {V : Tables2} {W : RestView} [XHost]
+variable {V : Tables2} {W : RestView} [XHost] [LinesMore]
 
 section
 variable (LG : LGT) (room : Room) (dc : Nat) (x : LsArgs V (withTab W)) (R : SepProp)
@@ -100,10 +100,10 @@ theorem loops_close {k : Nat} (hk : XInfixAt lcode k) (hLG : LGKeep LG) (hV : Ta
   have hj := hF.lt
   refine re_runs hk LG room dc x (KtCells t.regs.r14.toBitVec ∗ R) ra t j0 p q hA.1 (hO.gen j0 p q (Nat.le_refl _) hj) (hO.on j0 p q (Nat.le_refl _) hj)
     (fun n h6 h8 g c0 t0 s hP => ?_) (fun n h6 h8 g s hP => ?_) (fun w v hwv g c0 t0 s hP => ?_) (fun w v hwv g s hP => ?_) g s hF hlive hm
-  · exact x_runs hk hLG hV hA.1 hA.2.1 hO n h6 h8 j0 20 (Nat.le_refl _) (by decide) (Or.inr (Nat.le_refl _)) (hX n h6 h8) (.on j0 p q g c0 t0) s hP (Nat.le_refl _)
-  · exact x_runs hk hLG hV hA.1 hA.2.1 hO n h6 h8 j0 20 (Nat.le_refl _) (by decide) (Or.inr (Nat.le_refl _)) (hX n h6 h8) (.noroom j0 p q g) s hP (Nat.add_le_add_left (by decide) _)
-  · exact z_runs hk hLG hV hA.1 hA.2.1 hO w v hwv j0 20 (Nat.le_refl _) (by decide) (Or.inr (Nat.le_refl _)) (hZ w v hwv) (.on j0 p q g c0 t0) s hP (Nat.le_refl _)
-  · exact z_runs hk hLG hV hA.1 hA.2.1 hO w v hwv j0 20 (Nat.le_refl _) (by decide) (Or.inr (Nat.le_refl _)) (hZ w v hwv) (.noroom j0 p q g) s hP (Nat.add_le_add_left (by decide) _)
+  · exact x_runs hk hLG hV hA.1 hA.2.1 hO n h6 h8 j0 22 (Nat.le_refl _) (by decide) (Or.inr (Nat.le_refl _)) (hX n h6 h8) (.on j0 p q g c0 t0) s hP (Nat.le_refl _)
+  · exact x_runs hk hLG hV hA.1 hA.2.1 hO n h6 h8 j0 22 (Nat.le_refl _) (by decide) (Or.inr (Nat.le_refl _)) (hX n h6 h8) (.noroom j0 p q g) s hP (Nat.add_le_add_left (by decide) _)
+  · exact z_runs hk hLG hV hA.1 hA.2.1 hO w v hwv j0 22 (Nat.le_refl _) (by decide) (Or.inr (Nat.le_refl _)) (hZ w v hwv) (.on j0 p q g c0 t0) s hP (Nat.le_refl _)
+  · exact z_runs hk hLG hV hA.1 hA.2.1 hO w v hwv j0 22 (Nat.le_refl _) (by decide) (Or.inr (Nat.le_refl _)) (hZ w v hwv) (.noroom j0 p q g) s hP (Nat.add_le_add_left (by decide) _)
 
 end
 

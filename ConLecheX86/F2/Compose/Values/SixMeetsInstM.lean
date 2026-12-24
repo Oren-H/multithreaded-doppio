@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86Text.F2
 import ConLecheX86.F2.Compose.Placed3.Tied
 import ConLecheX86.F2.Compose.Views
@@ -32,11 +32,11 @@ theorem inst_meets_cM [XHost] {ro : Program} (M : ConLecheX86.F2.Prove.F0.Layout
     (hI : I = ConLecheX86.F2.Prove.F11.indCtxK Kn I.checkConstantVal false)
     (hN : ∀ S B x, SepProp.NoRO (ConLecheX86.F2.Prove.F7.KCells (ConLecheX86.F2.Prove.F7.KView.withEnv
       (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL)) S B x))
-    [HostOf ConLecheX86.Text.Version30.code ro]
-    (hEdge : (∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version30.fn.ovl_push k →
+    [HostOf ConLecheX86.Text.Version37.code ro]
+    (hEdge : (∀ {k : Nat}, XInfixAt ConLecheX86.Text.Version37.fn.ovl_push k →
         ConLecheX86.F2.Prove.Env.ovlPushC.Meets 0 (Kraken.Labels.label! "ovl_push")) →
       ∀ {k k_op : Nat}, XInfixAt ConLecheX86.Text.F2.fn.ib_install k →
-      XInfixAt ConLecheX86.Text.Version30.fn.ovl_push k_op →
+      XInfixAt ConLecheX86.Text.Version37.fn.ovl_push k_op →
       (ConLecheX86.F2.Prove.F11.G2.allocIC (ConLecheX86.F2.Prove.F11.Blk.envTier
         (ConLecheX86.F2.Prove.View.WholeM.wholeKView M V.WL) Kn I hI hN) 3904).Meets 0
           (Kraken.Labels.label! "ib_alloc") →

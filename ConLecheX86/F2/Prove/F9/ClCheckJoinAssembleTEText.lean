@@ -22,9 +22,9 @@ variable [XHost]
 
 variable [ConLecheX86.F2.Flush.Tiers.SecondRun]
 
-def partsJ_ofTE {code ro : Program} {k0 k1 : Nat} {k k2 : Nat}
-    (hEL : EntryLayoutJoinMeets) (hk : XInfixAt ConLecheX86.Text.Version30.fn.entry_layout k)
-    (hk2 : XInfixAt ConLecheX86.F2.Prove.F0.EntryLayoutX.code k2)
+def partsJ_ofTE {code ro : Program} {k0 k1 : Nat} {k k2 k3 : Nat}
+    (hEL : EntryLayoutJoinMeets) (hk : XInfixAt ConLecheX86.Text.Version37.fn.entry_layout k)
+    (hk2 : XInfixAt ConLecheX86.F2.Prove.F0.EntryLayoutX.code k2) (hk3 : XInfixAt ConLecheX86.F2.Prove.F0.WkEntry.code k3)
     (M : CallArgs → TopModel) (L : ∀ a, FlushI (M a).I) (E : ∀ a, (M a).I.G → Prop)
     (fold : ∀ a, (ConLecheX86.Prove.F9.Decl.Tbl30C16.foldXFC (M a).I (L a)).Meets 0
       (Kraken.Labels.label! "drv_fold"))
@@ -53,7 +53,7 @@ def partsJ_ofTE {code ro : Program} {k0 k1 : Nat} {k k2 : Nat}
       frontPure (M a).I a.b a.pb (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a)
         (ConLecheX86.F2.Prove.F9.ClCheck.ELM.lo a) q → E a q.g0 → (TL a).Fp q.σ0 q.g0) :
     ConLecheX86.F2.Prove.F9.ClCheckCap.PartsCE code ro k0 k1 :=
-  ConLecheX86.F2.Prove.F9.ClCheck.ELJ.mkPartsE hEL hk hk2 M L E fold F.side.FA F.side.frC F.side.fr F.side.frx F.side.FrF
+  ConLecheX86.F2.Prove.F9.ClCheck.ELJ.mkPartsE hEL hk hk2 hk3 M L E fold F.side.FA F.side.frC F.side.fr F.side.frx F.side.FrF
     F.side.fr_pre F.side.fr_args F.side.fr_acc F.side.fr_ends
     (fun a => Xt a (Wof a) (ConLecheX86.F2.Prove.F9.ClCheck.ELM.B a))
     (fun a e e' h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 =>

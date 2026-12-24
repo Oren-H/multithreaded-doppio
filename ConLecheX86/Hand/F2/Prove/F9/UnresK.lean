@@ -1,7 +1,5 @@
-import ConLecheX86.F2.Prove.F9.UcBridge
-import ConLecheX86.F2.Prove.F9.F9ResolveM
-import ConLecheX86.Hand.F2.Prove.F9.R2.UcTop
-import ConLecheX86.Hand.F2.Prove.F9.R2.UcGoMeets
+import ConLecheX86.Hand.F2.Prove.F9.UcLinkWholeR
+import ConLecheX86.F2.Prove.F9.UnTopC
 
 open Kraken.X64
 
@@ -10,27 +8,35 @@ open X86WP (XHost XInfixAt)
 open ConLecheX86.Model ConLecheX86.Prove.Store
 open ConLecheX86.Prove.F9.Resolve (EArg unresClass stopLabel)
 open ConLecheX86.F2.Prove.F9.Resolve (unresDC)
+open ConLecheX86.F2.Prove.F9.Un (ucTopN)
+open ConLecheX86.F2.Prove.Walk.Wn (NumCells)
 
 namespace ConLecheX86.F2.Prove.F9.Uc
 
 variable [XHost] (T : ConLecheX86.F2.Prove.F11.TierI)
 
-/-- **`unres_class` in the knot form.** The function never returns, so the entry facts, the cells and the exit class are
-all there is to carry over; `96 ≤ nd` is the stack that `ucTopC` asks for. -/
-theorem unresDC_of_ucTopC {nd : Nat} (L : UcLink T.V) (hnd : 96 ≤ nd)
-    (hU : ucTopC.Meets 0 (Kraken.Labels.label! "unres_class")) :
-    (unresDC T nd).Meets 0 (Kraken.Labels.label! "unres_class") := by
+theorem pre_eq_ucN (L : CvLink T.V) (nd : Nat) (a : ConLecheX86.F2.Prove.F7.KArgs T.V EArg) (t : MachineData) :
+    (unresDC T nd).pre a t = (ucTopN.pre (gOf T L a) t ∗ (restV T L a ∗ memRegion (a.S + 3920#64) 8)) := by
+  rw [pre_eq T L.toUcLink nd a t]
+  simp only [ucTopN, ucTopC, gOf, cOf, restU, restV, L.rest_num]
+  generalize NumCells a.S (L.num a.x.kept) = N0
+  ac_rfl
+
+theorem unresDC_of_ucTopN {nd : Nat} (L : CvLink T.V) (hnd : 112 ≤ nd)
+    (hU : ucTopN.Meets 0 (Kraken.Labels.label! "unres_walk")) :
+    (unresDC T nd).Meets 0 (Kraken.Labels.label! "unres_walk") := by
   refine Contract.Meets.refine hU ?_
   intro a t m R hargs hacc _
   obtain ⟨⟨h14, h15, ⟨hdi, hlive⟩, hrep, hφ, -, hslack, hneed⟩, hsorry⟩ := hargs
   obtain ⟨hka, -, harea⟩ := hacc
   have hlen := (L.memo a.fe a.x.img a.x.kept a.σ hrep.2.2.2.2).1
-  refine ⟨cOf T L a, restU T L a, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [pre_eq T L nd a t.noMem]; exact entails_refl _
-  · exact args_of T L hnd a t.noMem h14 h15 hdi hlive hrep hφ hslack hneed hsorry
-  · exact acc_of T L a t.noMem hka harea hlen
+  refine ⟨gOf T L a, restV T L a ∗ memRegion (a.S + 3920#64) 8, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [pre_eq_ucN T L nd a t.noMem]; exact entails_refl _
+  · exact ⟨args_of T L.toUcLink (Nat.le_trans (by decide) hnd) a t.noMem h14 h15 hdi hlive hrep hφ hslack hneed hsorry, L.num_ok _,
+      Nat.le_trans (Nat.add_le_add_left hnd _) hneed⟩
+  · exact ⟨acc_of T L.toUcLink a t.noMem hka harea hlen, L.accN a.S a.B a.x.kept hka.2.2.2.2⟩
   · intro s h hh
-    simp only [ucTopC, pure_sepConj] at hh
+    simp only [ucTopN, pure_sepConj] at hh
     exact hh.1.elim
   · intro s h
     exact h.elim
@@ -48,19 +54,13 @@ theorem unresDC_of_ucTopC {nd : Nat} (L : UcLink T.V) (hnd : 96 ≤ nd)
       rw [hl, hcl]
       cases ex <;> rfl
 
-/-- **`unres_class` meets `unresDC` at the map's whole view**, from the placement of its code and the contracts of
-`lit_ok` at the string mask and of `walk_wrap`. -/
-theorem unres_class_meets_viewM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {k nd : Nat} (hnd : 96 ≤ nd)
+theorem unres_walk_meets_viewM (M : ConLecheX86.F2.Prove.F0.LayoutMap.LMap) {nd : Nat} (hnd : 112 ≤ nd)
     {L2 : ConLecheX86.Model.Lim2} (LW : ConLecheX86.F2.Prove.View.WholeLaws L2)
     (hV : T.V = ConLecheX86.F2.Prove.View.WholeM.wholeKView M LW)
-    (hk : XInfixAt ConLecheX86.F2.Prove.F9.UcCodeR.code k)
-    (hL : (ConLecheX86.F2.Prove.F7.LitC.litOkX 2).Meets 16 (Kraken.Labels.label! "lit_ok"))
-    (hw : ConLecheX86.Prove.Walk.Wrap.wrapC.Meets 0 (Kraken.Labels.label! "walk_wrap")) :
-    (unresDC T nd).Meets 0 (Kraken.Labels.label! "unres_class") := by
+    (hU : ucTopN.Meets 0 (Kraken.Labels.label! "unres_walk")) :
+    (unresDC T nd).Meets 0 (Kraken.Labels.label! "unres_walk") := by
   obtain ⟨V, K, I, I_eq, cn⟩ := T
   subst hV
-  exact unresDC_of_ucTopC ⟨_, K, I, I_eq, cn⟩ (ConLecheX86.F2.Prove.F9.UcM.ucLinkOfWholeM M LW) hnd
-    (ConLecheX86.F2.Prove.F9.Uc.R2.unres_class_meets_of hk hL hw
-      (fun ans => ConLecheX86.F2.Prove.F9.Uc.R2.uc_go_meets_of_six hk ans))
+  exact unresDC_of_ucTopN ⟨_, K, I, I_eq, cn⟩ (cvLinkOfWholeM M LW) hnd hU
 
 end ConLecheX86.F2.Prove.F9.Uc

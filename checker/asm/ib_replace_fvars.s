@@ -3,32 +3,66 @@
 .globl ib_replace_fvars
 .type ib_replace_fvars, @function
 ib_replace_fvars:
-    addl $1, 532(%r14)
+    testb $1, 96(%r14)
+    jne ib_replace_fvars_b
+ib_replace_fvars__door:
+    addl $65536, 3640(%r14)
     jb ib_replace_fvars__wrap
 ib_replace_fvars__run:
     pushq %rbx
+    pushq %rbp
     pushq %r12
+    pushq %r13
+    pushq %rdi
+    pushq %rsi
     movq %rdi, %rbx
     xorl %r12d, %r12d
     cmpq $0, 0(%rbx)
     jne ib_replace_fvars__go
     movq 24(%rbx), %r12
-    movq %r12, %rax
-    shrq $32, %rax
-    jne cl_exhausted
+    cmpq $65534, %r12
+    ja cl_exhausted
 ib_replace_fvars__go:
     movl %esi, %edi
-    subq $8, %rsp
+    movl 3908(%r14), %eax
+    pushq %rax
+    movl $0, 3908(%r14)
+    leaq -8(%rsp), %rax
+    movq %rax, 3920(%r14)
     callq ib_replace_fvars_go
-    addq $8, %rsp
+    cmpq $0, 3920(%r14)
+    je ib_replace_fvars__full
+    popq %rcx
+    movl %ecx, 3908(%r14)
+    addq $16, %rsp
+    popq %r13
     popq %r12
+    popq %rbp
     popq %rbx
     retq
+ib_replace_fvars__full:
+    popq %rcx
+    movl %ecx, 3908(%r14)
+    subq $1, 96(%r14)
+    popq %rsi
+    popq %rdi
+    popq %r13
+    popq %r12
+    popq %rbp
+    popq %rbx
+    jmp ib_replace_fvars_b
 ib_replace_fvars__wrap:
     subq $8, %rsp
-    callq walk_wrap
+    callq bw_clear
     addq $8, %rsp
     jmp ib_replace_fvars__run
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
 .size ib_replace_fvars, .-ib_replace_fvars
 .globl ib_replace_fvars_go
 .type ib_replace_fvars_go, @function
@@ -63,21 +97,17 @@ ib_replace_fvars_go__fvar:
 ib_replace_fvars_go__ret:
     retq
 ib_replace_fvars_go__memo:
-    movq %r12, %rdx
+    movl 3640(%r14), %edx
+    leal -65534(%rdx,%r12), %edx
     shlq $32, %rdx
-    orq %rdi, %rdx
-    movabsq $11400714819323198485, %rcx
-    imulq %rdx, %rcx
-    shrq $44, %rcx
-    andq $-16, %rcx
-    addq 928(%r14), %rcx
-    addq $10485760, %rcx
-    cmpq %rdx, 0(%rcx)
-    jne ib_replace_fvars_go__miss
-    movl 532(%r14), %esi
-    cmpl %esi, 8(%rcx)
-    jne ib_replace_fvars_go__miss
-    movl 12(%rcx), %eax
+    addq %rdi, %rdx
+    imulq $-1640531535, %rdx, %rcx
+    shrq $29, %rcx
+    andl $262142, %ecx
+    cmpq %rdx, 278921216(%r14,%rcx,8)
+    jb ib_replace_fvars_go__miss
+    ja ib_replace_fvars_go__over
+    movl 278921224(%r14,%rcx,8), %eax
     retq
 ib_replace_fvars_go__miss:
     pushq %rdi
@@ -141,11 +171,19 @@ ib_replace_fvars_go__put:
     popq %rdx
     popq %rcx
     popq %rdi
-    movq %rdx, 0(%rcx)
-    movl 532(%r14), %esi
-    movl %esi, 8(%rcx)
-    movl %eax, 12(%rcx)
+    movq %rdx, 278921216(%r14,%rcx,8)
+    movl %eax, 278921224(%r14,%rcx,8)
     retq
+ib_replace_fvars_go__over:
+    callq wk_look
+    testl %eax, %eax
+    je ib_replace_fvars_go__again
+    retq
+ib_replace_fvars_go__again:
+    cmpl $-1, 3908(%r14)
+    jae wk_own_full
+    movl 0(%r15,%rdi,4), %eax
+    jmp ib_replace_fvars_go__miss
 .size ib_replace_fvars_go, .-ib_replace_fvars_go
 .globl ib_fv_map_at
 .type ib_fv_map_at, @function

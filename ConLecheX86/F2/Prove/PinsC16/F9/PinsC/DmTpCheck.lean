@@ -376,7 +376,7 @@ theorem pcall_ef [XHost] {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : 
     (hacc : QAcc y) (harea : StackArea y.lo r)
     (hend : ∀ (a' : Int64) (s' : MachineData), GiveUpAt t a' s'.noMem →
       (s'.dmem ⊨ anyHeap ∗ ((T.cells y.S y.tv ∗ LimitCell y.S y.lim ∗ HCells y.S y.hs ∗ WalkArea y.S y.gen y.wb y.ws ∗
-        ConLecheX86.Prove.Store.LitCell y.S y.lr) ∗
+        ConLecheX86.Prove.Store.LitCell y.S y.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells y.S y.num) ∗
         memRegion y.lo ((r - 8#64).toNat - y.lo.toNat) ∗ F)) → E a' s')
     (hk : ∀ (s2 : MachineData) (f' : Nat), f' ≤ y.f →
       s2.regs.rsp.toBitVec = r → s2.regs.rbx = vbx → s2.regs.rbp = vbp → s2.regs.r12 = v12 →
@@ -394,7 +394,7 @@ theorem pcall_ef [XHost] {T : Tables2} {aw : Width} {tgt : RelRegOrMem} {rest : 
     simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
   refine wpS_callHe (x := ({ st := y.st, V := y.V, img := y.img, e := y.e, n := n, f := y.f } : Env.FindArgs))
     (F := (T.cells y.S y.tv ∗ LimitCell y.S y.lim ∗ HCells y.S y.hs ∗ WalkArea y.S y.gen y.wb y.ws ∗
-        ConLecheX86.Prove.Store.LitCell y.S y.lr) ∗
+        ConLecheX86.Prove.Store.LitCell y.S y.lr ∗ ConLecheX86.F2.Prove.F9.PinsC.MemoCells y.S y.num) ∗
       memRegion y.lo ((s.regs.rsp.toBitVec - 8#64).toNat - y.lo.toNat) ∗ F)
     htgt hef (by lia) ?_ hal hdf ?_ ?_ ?_ ?_ ?_
   · simp only [Env.envFindC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64,

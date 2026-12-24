@@ -1,4 +1,5 @@
 import ConLecheX86.F2.Prove.Walk.LrBase
+import ConLecheX86.F2.Prove.Walk.LrBackKid
 import ConLecheX86.F2.Prove.Walk.GoMAppLem
 import ConLecheX86.F2.Prove.Walk.GoMAppFc
 import ConLecheX86.F2.Prove.Walk.GoMAppFv
@@ -15,6 +16,7 @@ open_if_ns ConLecheX86.F2.Prove.Store
 open ConLecheX86.F2.Prove.Walk.GoM (frame3 frame5 stack_kid any_absorb grow_trans)
 
 open ConLecheX86.F2.Prove.Walk.Wn (keyN slotN)
+open ConLecheX86.F2.Prove.Walk.Whole (MeetsW)
 
 namespace ConLecheX86.F2.Prove.Walk.Lr
 open_if_ns ConLecheX86.Prove ConLecheX86.Prove.Walk
@@ -40,7 +42,7 @@ theorem frameL_room (x : LrArgs V Λ) (t : MachineData) (ra : Int64) {dd : Nat} 
 theorem lr_exh {dm dd : Nat} {x : LrArgs V Λ} {R : SepProp} {ra : Int64} {t st : MachineData} {A : SepProp} {a : Int64}
     (hg : ConLecheX86.Prove.Exit.GiveUp a) (h14 : st.regs.r14 = t.regs.r14) (h15 : st.regs.r15 = t.regs.r15) (hdf : st.df = false) (hm : st.dmem ⊨ A ∗ R) :
     PostL V Λ dm dd x R ra t ⟨st, a⟩ :=
-  Or.inr ⟨⟨hg, h14, h15, hdf, Kept.intro⟩, Satisfies.mono (sepConj_mono_left (entails_anyHeap _)) hm⟩
+  Or.inl (Or.inr ⟨⟨hg, h14, h15, hdf, Kept.intro⟩, Satisfies.mono (sepConj_mono_left (entails_anyHeap _)) hm⟩)
 
 /-- What every region of the walk is given. -/
 structure Given (V : Tables2) (Λ : LvSide) (dm dd : Nat) (x : LrArgs V Λ) (t : MachineData) : Prop where
@@ -50,10 +52,11 @@ structure Given (V : Tables2) (Λ : LvSide) (dm dd : Nat) (x : LrArgs V Λ) (t :
   dd64 : dd < 2 ^ 64
   al : t.regs.rsp.toBitVec.toNat % 16 = 8
   slack : ConLecheX86.Prove.F7.cStackSlack ≤ 48 + dm
+  pl : Wn.IsPlace x.pl
 
 /-- The callees of the walk at every reservation. -/
 structure CalleesL (V : Tables2) (Λ : LvSide) (dm : Nat) : Prop extends CalleesM V dm where
-  rev : ∀ dd, (GoN.goRC V dm dd).Meets dd (Kraken.Labels.label! "inst_rev_go_n")
+  rev : ∀ dd, MeetsW (GoN.goRC V dm dd) (GoN.Back dd) dd (Kraken.Labels.label! "inst_rev_go_n")
   lc : ∀ dd, (lcC V Λ dm dd).Meets dd (Kraken.Labels.label! "inst_lr_lc")
 
 /-- The answer of `inst_lr_lc` on a closed child with level names is the child's. -/
@@ -135,7 +138,7 @@ theorem lc_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepP
       rw [h14, h15]; exact hsa.of_grow hc.grow
     · show V.acc s.regs.r14.toBitVec c.vi
       rw [h14]; exact hc.vacc
-    · show WrOK (s.regs.r14.toBitVec + _) _
+    · show WrOK (s.regs.r14.toBitVec + Wn.oWn) (8 * Wn.wnWords) ∧ ConLecheX86.Hand.Kept.WkTab.WkAcc s.regs.r14.toBitVec
       rw [h14]; exact hwt
     · show Λ.acc s.regs.r15.toBitVec s.regs.r14.toBitVec c.li
       rw [h14, h15]; exact hc.lacc
@@ -160,11 +163,11 @@ theorem lc_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : SepP
     exact entails_refl _
 
 /-- **The call of the walk itself at a place**, up to the state behind it. -/
-theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : SepProp} {ra : Int64} {t s : MachineData}
+theorem go_at {dm dd : Nat} {e : Int64} (ih : ∀ dd', dd' < dd → MeetsW (lrGoC V Λ dm dd') (lrX dd') dd' e) {x : LrArgs V Λ} {R : SepProp} {ra : Int64} {t s : MachineData}
     (G : Given V Λ dm dd x t) (σ : Site) {κ : Kd} {c : LSt V Λ}
     {aw : Width} {tgt : RelRegOrMem} {rest : Program} {Q : MachineData → Prop} {Ex : Int64 → MachineData → Prop} {P : SepProp}
     (htgt : ∀ m, Satisfies P m → ∀ pr, @TargetIs _ (.mk aw) tgt { s with dmem := m } pr
-      (Kraken.Labels.label! "inst_lr_go").toBitVec)
+      e.toBitVec)
     (hin : InL x t s σ.depth κ.rb κ.d) (hdi : s.regs.rdi.toBitVec.toNat = κ.c)
     (hc : LOK x t.regs.r15.toBitVec t.regs.r14.toBitVec c) (hdec : c.st.decodeE κ.c = some κ.E)
     (hlp : c.st.hasLP κ.c = true) (hcut : lbrCut c.st κ.c κ.d = false) (hD : Done x t c.st κ σ) (hdl : κ.d < satLbr)
@@ -189,8 +192,8 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
   obtain ⟨W, hW⟩ := frameL_room x t ra κ σ hdd (by lia)
   have hrs : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - σ.depth - 8 := by
     rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-  refine own_call (co := lrGoC V Λ dm (dd - σ.depth - 8)) (f := go Λ.ks Λ.us x.args x.vs.length x.k κ.c κ.d) (x := x) (c := c) (κ := κ) (F := W ∗ R)
-    (ih _ (by lia)) ?_ ?_ ?_ ?_ ?_ htgt (by lia) hdd ?_ ?_ hdf ?_ (kid_of_go hdec hlp hcut).1 (kid_of_go hdec hlp hcut).2 ?_ ?_ ?_
+  refine own_callW (co := lrGoC V Λ dm (dd - σ.depth - 8)) (x := x) (c := c) (κ := κ) (F := W ∗ R)
+    (ih _ (by lia)) ?_ ?_ ?_ ?_ ?_ htgt (by lia) hdd ?_ ?_ hdf ?_ hdi hbp hdec hlp hcut (kid_of_go hdec hlp hcut).1 (kid_of_go hdec hlp hcut).2 ?_ ?_ ?_ ?_
   · rfl
   · intro s'
     show LPost _ (go Λ.ks Λ.us x.args x.vs.length x.k s.regs.rdi.toBitVec.toNat s.regs.rbp.toBitVec.toNat) _ _ = _
@@ -219,7 +222,7 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
       rw [h14, h15]; exact hsa.of_grow hc.grow
     · show V.acc s.regs.r14.toBitVec c.vi
       rw [h14]; exact hc.vacc
-    · show WrOK (s.regs.r14.toBitVec + _) _
+    · show WrOK (s.regs.r14.toBitVec + Wn.oWn) (8 * Wn.wnWords) ∧ ConLecheX86.Hand.Kept.WkTab.WkAcc s.regs.r14.toBitVec
       rw [h14]; exact hwt
     · show Λ.acc s.regs.r15.toBitVec s.regs.r14.toBitVec c.li
       rw [h14, h15]; exact hc.lacc
@@ -235,6 +238,15 @@ theorem go_at {dm dd : Nat} (ih : LrBelow V Λ dm dd) {x : LrArgs V Λ} {R : Sep
   · intro ra' a' s' h1 h2 h3 h4 hm'
     refine hex ⟨s', a'⟩ (lr_exh h1 (h2.trans h14) (h3.trans h15) h4 (A := anyHeap ∗ W) ?_)
     rw [sepConj_assoc]; exact hm'
+  · intro st c' hpc h14' h15' hdf' hc' hx hk hm'
+    rw [h14, h15] at hc'
+    refine hex st (Or.inr (back_kid hdd (by lia) (by rw [show x.st.decodeE (hOf t) = _ from hEx]; rfl) hD hc hpc (h14'.trans h14) (h15'.trans h15) hdf' hc' hx hk ?_))
+    rw [hW, sepConj_assoc]
+    refine Satisfies.mono ?_ hm'
+    rw [hsp, h14, h15]
+    refine sepConj_mono_right ?_
+    rw [sepConj_left_comm]
+    exact entails_refl _
   · intro s' c' hA
     refine wpS_conseq (fun m hm => Satisfies.mono ?_ hm)
       (hret s' c' ⟨hsp, hbx, hbp, h12, h13, h14, h15, rfl, hg⟩ (by rw [← h14, ← h15]; exact hA))
@@ -300,7 +312,7 @@ theorem rev_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : Sep
   have hrs : (s.regs.rsp.toBitVec - 8#64).toNat = t.regs.rsp.toBitVec.toNat - σ.depth - 8 := by
     rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
   refine rev_call (j := σ.depth) (x := x) (c := c) (κ := κ) (t := t.noMem) (F := W ∗ R) (cal.rev _) htgt (by lia) hdd ?_ ?_ hdf hP ?_ ?_ hdi hbp hdl
-    h13 hdec hlp hcut hbd hlim ?_ ?_ ?_ ?_ ?_
+    h13 hdec hlp hcut hbd hlim ?_ ?_ ?_ ?_ ?_ ?_
   · refine entails_trans hmem ?_
     rw [hW, hsp, h14, h15, sepConj_assoc]
     refine sepConj_mono_right ?_
@@ -322,6 +334,15 @@ theorem rev_at {dm dd : Nat} (cal : CalleesL V Λ dm) {x : LrArgs V Λ} {R : Sep
     subst h1
     refine hex ⟨s', _⟩ (lr_exh ConLecheX86.Prove.Exit.GiveUp.exhausted (h2.trans h14) (h3.trans h15) h4 (A := anyHeap ∗ W) ?_)
     rw [sepConj_assoc]; exact hm'
+  · intro st c' hpc h14' h15' hdf' hc' hx hk hm'
+    rw [h14, h15] at hc'
+    refine hex st (Or.inr (back_kid hdd (by lia) (by rw [show x.st.decodeE (hOf t) = _ from hEx]; rfl) hD hc hpc (h14'.trans h14) (h15'.trans h15) hdf' hc' hx hk ?_))
+    rw [hW, sepConj_assoc]
+    refine Satisfies.mono ?_ hm'
+    rw [hsp, h14, h15]
+    refine sepConj_mono_right ?_
+    rw [sepConj_left_comm]
+    exact entails_refl _
   · intro s' c' hA
     refine wpS_conseq (fun m hm => Satisfies.mono ?_ hm)
       (hret s' c' ⟨hsp, hbx, hbp, h12, h13, h14, h15, rfl, hg⟩ (by rw [← h14, ← h15]; exact hA))

@@ -1,0 +1,147 @@
+import ConLecheX86.F2.Prove.Walk.LnECuts
+import ConLecheX86.F2.Prove.Walk.LiftGoERApp
+import ConLecheX86.F2.Gen.OpenIf
+
+open Kraken.X64
+
+open Kraken.X64.Parser
+open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
+open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Link ConLecheX86.Prove.Store ConLecheX86.Prove.Exit
+open_if_ns ConLecheX86.F2.Prove.Store
+
+namespace ConLecheX86.F2.Prove.Walk.Ln.E
+export ConLecheX86.F2.Prove.Walk.LiftGoE (unit_val)
+open ConLecheX86.Prove.Walk ConLecheX86.Prove.Walk.LiftGo ConLecheX86.F2.Prove.Walk ConLecheX86.F2.Prove.Walk.Ln
+open ConLecheX86.F2.Prove.Walk.LnCode
+
+variable [XHost]
+
+set_option maxHeartbeats 1000000 in
+theorem r_bvar {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LnEArgs) (R : SepProp) (ra : Int64)
+    (t : MachineData) (hx : Ctx dd x t) (hw : WOK x x.nst) (i : Nat) :
+    (cuts dd x R ra t).Region (LnEPost dd x R ra t) (.bvar i) := by
+  xenter hk
+  obtain ⟨⟨hsp, hsaved, hdf, hkept, hdi⟩, hv⟩ := hpre
+  obtain ⟨hbx, hbp, h12, h13, h14, h15⟩ := id hsaved
+  obtain ⟨hwS, hwB, -, -, -⟩ := id hx.acc
+  rw [← h14] at hwS
+  rw [← h15] at hwB
+  have hrdi : s.regs.rdi.toBitVec.toNat = ConLecheX86.Prove.Walk.LiftGo.hOf t := by rw [hdi]
+  obtain ⟨-, hfo, hspan, -⟩ := node_words hx.img hv
+  have hfo' : u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2) = BitVec.ofNat 64 i := by rw [hrdi]; exact hfo.1
+  have hspan' : s.regs.rdi.toBitVec.toNat + 6 ≤ x.img.us.length := by rw [hrdi]; exact hspan
+  have hi16 : i < 2 ^ 16 := by
+    have hn := node?_of_viewE hv
+    unfold Store.node? at hn
+    obtain ⟨ent, he, hen⟩ := Option.map_eq_some_iff.mp hn
+    have hfit := hx.img.wf.fits _ _ he
+    rw [hen] at hfit
+    simpa only [Node.fits, decide_eq_true_eq] using hfit
+  have hrs0 : RdOK s.regs.rsp.toBitVec 8 := by
+    have := (stack_top hx.stk (n := 0) (Nat.zero_le _)).1
+    rw [show BitVec.ofNat 64 0 = 0#64 from rfl, BitVec.sub_zero] at this
+    rw [hsp]; exact this
+  have h32 : s.regs.rdi.toBitVec.toNat < 2 ^ 32 := by rw [hdi]; exact hx.h32
+  simp only [Mem0, Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+  rw [← h14, ← h15, ← hsp]
+  as_aux_lemma =>
+    xrun hk
+    ·
+      xend
+      exact e_end ⟨GiveUp.exhausted, h14, h15, hdf, hkept⟩ (Satisfies.mono (by xaf) hm)
+    ·
+      xend
+      have hlt : i < satLbr := by
+        have h1 : (u64At x.img.us (s.regs.rdi.toBitVec.toNat + 2)).ult 65535#64 = true := by assumption
+        rw [hfo'] at h1
+        simp only [BitVec.ult, decide_eq_true_eq, BitVec.toNat_ofNat] at h1
+        simp only [satLbr]
+        lia
+      refine e_ret (nst := x.nst) (by show s.regs.rsp.toBitVec + 8#64 = _; rw [hsp]) hdf hsaved hkept
+        (Nat.le_of_lt hx.d64) ?_ (edge_bvar hv hlt) hw ?_
+      · show BitVec.setWidth 64 (BitVec.setWidth 32 s.regs.rdi.toBitVec) = _
+        rw [← hdi]
+        apply BitVec.eq_of_toNat_eq
+        simp only [BitVec.toNat_setWidth]
+        lia
+      · simp only [Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+        rw [← h14, ← h15, ← hsp]
+        xsep hm
+
+set_option maxHeartbeats 1000000 in
+theorem r_app {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LnEArgs) (R : SepProp) (ra : Int64)
+    (t : MachineData) (hx : Ctx dd x t) (hw : WOK x x.nst) (ih : Below dd) (f a : Nat) :
+    (cuts dd x R ra t).Region (LnEPost dd x R ra t) (.app f a) := by
+  xenter hk
+  obtain ⟨h3, hv⟩ := hpre
+  obtain ⟨hwS, hwB, -, -, -⟩ := id hx.acc
+  rw [← h3.r14] at hwS
+  rw [← h3.r15] at hwB
+  have hrbx : s.regs.rbx.toBitVec.toNat = ConLecheX86.Prove.Walk.LiftGo.hOf t := by rw [h3.rbx]
+  obtain ⟨hdf, -⟩ := ConLecheX86.F2.Prove.Walk.kids_app hx.img.wf hv
+  obtain ⟨-, hff, hf32⟩ := ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hdf
+  obtain ⟨-, hfo, hspan, -⟩ := node_words hx.img hv
+  have hspan' : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [hrbx]; exact hspan
+  have hwj : s.regs.rbx.toBitVec.toNat + 1 < x.img.us.length := by lia
+  have hhi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32)).toNat = f :=
+    unit_val (by rw [hrbx]; exact hfo.1) hf32
+  have hfw : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 1) 0#32)).toNat < x.img.us.length := by
+    rw [hhi]; lia
+  simp only [Mem3, Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+  rw [← h3.r14, ← h3.r15]
+  as_aux_lemma =>
+    xrun hk
+    ·
+      have he : Edge x f := edge_of_ne hx.img hdf (by rw [← hhi]; assumption)
+      xcut (.appA f a x.nst)
+      · exact ⟨⟨h3.rsp, h3.rbp, h3.r12, h3.r13, h3.r14, h3.r15, h3.df, h3.kept, h3.lim, h3.rbx⟩, hv, he, hw⟩
+      · simp only [Mem3, Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+        rw [← h3.r14, ← h3.r15]
+        xsep hm
+    ·
+      refine ask_kid (x := x) (t := t) (R := R) (ra := ra) (nst := x.nst) (c := f) ih hx
+        ⟨h3.rsp, h3.rbp, h3.r12, h3.r13, h3.r14, h3.r15, h3.df, h3.kept, h3.lim, h3.rbx⟩ hw hhi hdf (by xtgt) ?_ ?_ ?_ ?_
+      · simp only [Mem3, Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+        rw [← h3.r14, ← h3.r15]
+        xent
+      · intro a' s' hends hm'
+        exact Runs.done (Or.inl (e_end hends hm'))
+      · intro st h
+        exact Runs.done (Or.inl (Or.inr h))
+      · intro s' nst' he hw'
+        simp only [Mem3, Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+        xrun hk
+        xcut (.appA f a nst')
+        · exact ⟨⟨h3.rsp, h3.rbp, h3.r12, h3.r13, h3.r14, h3.r15, rfl, h3.kept, h3.lim, h3.rbx⟩, hv, he, hw'⟩
+        · simp only [Mem3, Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+          xsep hm
+
+set_option maxHeartbeats 1000000 in
+theorem r_appA {k : Nat} (hk : XInfixAt code k) {dd : Nat} (x : LnEArgs) (R : SepProp) (ra : Int64)
+    (t : MachineData) (hx : Ctx dd x t) (f a : Nat) (nst : Wn.NumSt) :
+    (cuts dd x R ra t).Region (LnEPost dd x R ra t) (.appA f a nst) := by
+  xenter hk
+  obtain ⟨h3, hv, hef, hw⟩ := hpre
+  obtain ⟨hwS, hwB, -, -, -⟩ := id hx.acc
+  rw [← h3.r14] at hwS
+  rw [← h3.r15] at hwB
+  have hrbx : s.regs.rbx.toBitVec.toNat = ConLecheX86.Prove.Walk.LiftGo.hOf t := by rw [h3.rbx]
+  obtain ⟨-, hda⟩ := ConLecheX86.F2.Prove.Walk.kids_app hx.img.wf hv
+  have ha32 := (ConLecheX86.F2.Prove.Store.MkApp.kid_facts2 hx.img hda).2.2
+  obtain ⟨-, hfo, hspan, -⟩ := node_words hx.img hv
+  have hspan' : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [hrbx]; exact hspan
+  have hwj : s.regs.rbx.toBitVec.toNat + 2 < x.img.us.length := by lia
+  have hhi : (BitVec.setWidth 64 (x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32)).toNat = a :=
+    unit_val (by rw [hrbx]; exact hfo.2) ha32
+  simp only [Mem3, Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+  rw [← h3.r14, ← h3.r15]
+  as_aux_lemma =>
+    xrun hk
+    xcut (.last a nst)
+    · exact ⟨⟨h3.rsp, h3.rbp, h3.r12, h3.r13, h3.r14, h3.r15, h3.df, h3.kept, h3.lim, h3.rbx⟩, hhi, hda,
+        fun ha => edge_app hx.img.wf hv hef ha, hw⟩
+    · simp only [Mem3, Cells, LnCells, StoreCells2, HotCellsApp2, HotCells]
+      rw [← h3.r14, ← h3.r15]
+      xsep hm
+
+end ConLecheX86.F2.Prove.Walk.Ln.E

@@ -99,7 +99,7 @@ set_option maxHeartbeats 4000000 in
 /-- **The region of the field-domain loop's head.** -/
 theorem r_fd2 {k : Nat} (hk : XInfixAt PartsOfT.code k) (nd : Nat) (hnd : nd + 64 ≤ cStackSlack)
     (hallo : ibAllocC.Meets 0 (Kraken.Labels.label! "ib_alloc"))
-    (hll : (liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_loose"))
+    (hll : (liftLooseCK T nd).Meets 0 (Kraken.Labels.label! "lift_ln"))
     (hpt : (piTeleC T).Meets 0 (Kraken.Labels.label! "ib_pi_tele"))
     (hsl : (spineLenK T nd).Meets 0 (Kraken.Labels.label! "spine_len"))
     (hsf : ConLecheX86.F2.Prove.F5.Spine.spineFillC2.Meets 0 (Kraken.Labels.label! "spine_fill"))

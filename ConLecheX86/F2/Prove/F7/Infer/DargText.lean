@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F7.Infer.Text
 import ConLecheX86.F2.Prove.F7.Infer.Darg
 
@@ -16,7 +16,7 @@ open_if_ns ConLecheX86.Prove ConLecheX86.Prove.F7 ConLecheX86.Prove.F7.Infer
 open_if_ns ConLecheX86.F2.Prove.F7 ConLecheX86.F2.Prove.F7.Infer
 
 /-- `darg_meets_code` at the pinned text: a placement of the pinned text's whole `infer.s` places `infer_darg`'s blocks (`hk_darg`). -/
-theorem darg_meets_f2 [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.infer k) (V : KView)
+theorem darg_meets_f2 [XHost] {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.infer k) (V : KView)
     (K : EnvV → Nat → Bool → KnotH)
     (hH : ∀ fe x σ, KRep V fe x σ → InferH fe σ.store x.hs)
     (hL : ∀ fe x σ, KRep V fe x σ → 46 ≤ x.hs.length) (n : Nat) (hKM : KnotMeets V K n) :

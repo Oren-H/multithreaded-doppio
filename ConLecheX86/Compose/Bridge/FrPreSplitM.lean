@@ -1,3 +1,4 @@
+import ConLecheX86.F2.Model.Layout
 import ConLecheX86.Hand.Prove.F0.CellsLayout
 import ConLecheX86.Compose.Bridge.FrPreSplit
 import ConLecheX86.Prove.F9.FrPreLCells
@@ -41,20 +42,18 @@ open ConLecheX86.Compose.Bridge.FrPreSplit (inT T3 T6 takenZ taken2Z bootA fitB 
 namespace ConLecheX86.Compose.Bridge.FrPreSplitM
 
 def loA (M : LMap) : List (Nat × Nat) :=
-  [(2490368, 147456), (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
-   (W_STACK_LO, M.stackHi - 8 - W_STACK_LO)]
+  [(2490368, 151552), (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES),
+   (ConLecheX86.F2.Model.Layout.W_STACK_LO, M.stackHi - 8 - ConLecheX86.F2.Model.Layout.W_STACK_LO)]
 
 /-! ## The address order at L -/
 
-/-- Hole's first run of the SMALL map in address order: the low areas, the buffers, the side tables, WALK, XSTK,
-DECL, BLOCK, ORDER, ENV, IB (which ends at `W_STACK_LO`), then the stack range without the call slot. -/
 def loAS (M : LMap) : List (Nat × Nat) :=
-  [(2490368, 147456), (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256),
+  [(2490368, 151552), (W_BVAR, 4 * 65536), (W_OVL, 16 * C_OVL), (W_OVLMAP, 8 * 2 ^ C_OVLMAP_LOG), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_WSC, ConLecheX86.Hand.Prove.F0.CellsLayout.C_WSC_BYTES), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_CTX_SER, ConLecheX86.Hand.Prove.F0.CellsLayout.C_PLACES_BYTES), (W_OVLREC, C_OVLREC), (W_PN, C_PN),(276824064, 58720256),
    (M.tail, M.cPbuf), (M.indbuf, M.cPbuf), (M.rulebuf, M.cPbuf), (M.listbuf, M.cPbuf), (M.strbuf, M.cStrbuf),
    (M.ord, M.cOrd), (ConLecheX86.Hand.Prove.F0.CellsLayout.W_LLQ, ConLecheX86.Hand.Prove.F0.CellsLayout.C_LLQ_BYTES), (M.rulet, 16 * 2 ^ M.sideMaxLog), (M.leqv, 16 * 2 ^ M.sideMaxLog),
    (M.inst, 16 * 2 ^ M.sideMaxLog), (M.walk, C_WALK_KINDS * C_WALK_BYTES), (M.xstk, M.cXstk),
-   (M.decl, 32 * M.cDecl), (M.block, 8 * M.cBlock), (M.order, 4 * M.cDecl), (M.env, M.cEnv), (M.ib, M.cIb),
-   (W_STACK_LO, M.stackHi - 8 - W_STACK_LO)]
+   (M.decl, 32 * M.cDecl), (M.block, 8 * M.cBlock), (M.order, 4 * M.cDecl), (M.env, M.cEnv),
+   (ConLecheX86.F2.Model.Layout.W_STACK_LO, M.stackHi - 8 - ConLecheX86.F2.Model.Layout.W_STACK_LO)]
 
 def loAt (L : Nat) (M : LMap) : List (Nat × Nat) := if W_END ≤ L then loA M else loAS M
 
@@ -97,7 +96,7 @@ def takenW (M : LMap) (W : BitVec 64) (cap : Nat) : List (Nat × BitVec 64) :=
    (S_RULE_BASE, at' W M.rulebuf), (S_RULE_TOP, at' W M.rulebuf), (S_RULE_LIMIT, at' W (M.rulebuf + M.cPbuf)),
    (S_ORD_BASE, at' W M.ord), (S_ORD_LIMIT, at' W (M.ord + M.cOrd)), (S_STRBUF_BASE, at' W M.strbuf),
    (S_NMAP_BASE, at' W M.nmap), (S_LMAP_BASE, at' W M.lmap), (S_EMAP_BASE, at' W M.emap), (S_IDMAP_CAP, nb cap),
-   (S_HOISTIX_BASE, at' W M.hoistix), (S_STACK_LIMIT, at' W (W_STACK_LO + C_STACK_SLACK)),
+   (S_HOISTIX_BASE, at' W M.hoistix), (S_STACK_LIMIT, at' W (ConLecheX86.F2.Model.Layout.W_STACK_LO + C_STACK_SLACK)),
    (64, 4611686018427387904#64)]
 
 def takenA (M : LMap) : List (Nat × Nat × Nat) :=

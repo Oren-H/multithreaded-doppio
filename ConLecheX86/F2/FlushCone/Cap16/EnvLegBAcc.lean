@@ -38,7 +38,7 @@ theorem acc_at_promoted (scan : BitVec 64 → BitVec 64 → St L2 → DG (theOut
     ConLecheX86.Prove.F9.IfaceWholeM.AccW M.toLMap S B →
       ConLecheX86.F2.Prove.View.wEnvAcc S B g'.w.env := by
   intro hA
-  obtain ⟨-, hafter, -, -, -, hPost, hVQ⟩ := h
+  obtain ⟨-, hafter, -, -, -, hPost, hVQ, -⟩ := h
   have hg' := congrArg Prod.snd hafter
   simp only at hg'
   subst hg'

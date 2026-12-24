@@ -12,6 +12,8 @@ open ConLecheX86.Hand.Prove.F0.MemoLayout (lgInstM S_IM_MASK S_IM_MASK2 S_IM_IDX
 
 namespace ConLecheX86.Hand.KeptTblEntry
 
+def softMark (M : LMap) (W : BitVec 64) : BitVec 64 := ConLecheX86.F2.Prove.F0.LayoutJoinM.markOf M W
+
 /-- **The kept memo tables' image at the entry** over the map `M`, the state block `W` and input length `inl`: the
 first table at the INST area's base, the second right after it, both of `2 ^ lgInstM` zero words, the slot word
 zero, the masks and the second base as the entry layout writes them, and the free range's tenants at their
@@ -27,7 +29,7 @@ def tblEntry (M : LMap) (W : BitVec 64) (inl : Nat) : TblImg where
   ws2 := List.replicate (2 ^ lgInstM M inl) 0#64
   ws3 := List.replicate ConLecheX86.F2.Prove.Kept.MemoTable.LONG_WORDS 0
   fr := ConLecheX86.F2.Prove.Kept.MemoTable.frEntry (at' W M.pwm) (at' W M.xstk) (at' W (M.xstk + M.cXstk)) (at' W M.ask) (at' W M.pair2)
-  num := ConLecheX86.F2.Prove.Walk.Wn.numEntry
+  num := ConLecheX86.F2.Prove.Walk.Wn.numEntry (softMark M W)
 
 /-- **The tables' place at the entry**: at either map the layout chooses, an 8-aligned state block whose map does not
 wrap gives `tblEntry` its place (`EntryNeed.geom`). The INST log is at least `C_SIDE_MINLOG` (10) and at most

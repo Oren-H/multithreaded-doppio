@@ -1,5 +1,5 @@
 import ConLecheX86.Prove.F5.InstLiftGoRNotapp
-import ConLecheX86.F2.Prove.F5.InstLiftGoROut
+import ConLecheX86.F2.Prove.F5.InstLiftGoEnds
 
 open Kraken.X64
 
@@ -46,9 +46,9 @@ theorem il_tag_not {st : Store} {img : StoreImg2} (hok : StoreImgOK2 st img) {h 
 variable [XHost]
 
 set_option maxHeartbeats 2000000 in
-theorem r_notapp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go k) (V : Tables2) (mk dd : Nat) (x : GoArgs V)
+theorem r_notapp {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.F5.InstLiftCode.code_go k) (V : Tables2) (mk dd : Nat) (x : GoArgs V) (pl : BitVec 64)
     (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V mk dd x R ra t).Region ((instLiftGoC V mk dd).Outcome dd x R ra t) .notapp := by
+    (cuts V mk dd x pl R ra t).Region (OutW V mk dd x R ra t) .notapp := by
   xenter hk
   obtain ⟨hF, hdi, hsi, hbx, hbp, h12, hrax, v, hv, hn1, hn5⟩ := hpre
   obtain ⟨hsp, h13, h14, h15, hdf, hkept, hal, hlim1, hlimr, hlim48, hh32, hc, hhd, hcut, hacc, hwA, hnw,

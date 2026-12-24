@@ -79,7 +79,7 @@ theorem run_sA {rest : Program} {Q : MachineData → Prop} {E : Int64 → Machin
     (hS : WrOK s.regs.r14.toBitVec 4096) (h10 : s.regs.r10.toBitVec = x.W)
     (h11 : s.regs.r11.toBitVec = nb (xOf x.inl))
     (h : ∀ s', Keeps s s' → wpS rest Q E s' (cellsAt s.regs.r14.toBitVec (slS 16 9 x.W x.inl x.L) ∗
-      (satC s.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) 4294967296#64 ∗ F)).Satisfies) :
+      (satC s.regs.r14.toBitVec (BitVec.ofNat 32 HEIGHT_FIELD) ConLecheX86.Hand.Kept.wnStep ∗ F)).Satisfies) :
     wpS (sA ++ rest) Q E s (cellsAt s.regs.r14.toBitVec (olS 16 9 x.old) ∗
       (satC s.regs.r14.toBitVec g 0#64 ∗ F)).Satisfies := by
   simp only [sA, List.cons_append, List.nil_append]

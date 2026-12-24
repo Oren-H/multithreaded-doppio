@@ -41,7 +41,7 @@ structure HdGeo (n : Nat) (y : KArgs (ConLecheX86.F2.Prove.F7.KView.withEnv W) H
   ent : EntryOK W n y t
   nd16 : g.nd % 16 = 0
   ndk : 4 * g.args.length + 48 ≤ g.nd
-  lim : y.lim.toNat ≤ q.regs.rsp.toBitVec.toNat + 48
+  lim : y.lim.toNat ≤ q.regs.rsp.toBitVec.toNat + 152
   live : ArgsOK g.σ.store g.args
   rep : KRep (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.fe g.x g.σ
   geo : KGeom (ConLecheX86.F2.Prove.F7.KView.withEnv W) y.x g.x

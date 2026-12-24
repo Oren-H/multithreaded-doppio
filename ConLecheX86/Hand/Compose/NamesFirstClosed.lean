@@ -15,7 +15,7 @@ open ConLecheX86.Compose (HostOf)
 
 namespace ConLecheX86.Hand.Compose.NamesFirstClosed
 
-variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version30.code ro]
+variable {ro : Program} [XHost] [HostOf ConLecheX86.Text.Version37.code ro]
 
 include ro
 

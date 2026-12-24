@@ -19,7 +19,14 @@ cv_resolve__test:
 cv_resolve__fail:
     movq %rbx, %rdi
     popq %rbx
-    jmp unres_class
+    jmp unres_walk
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    movabsq $0, %rax
+    retq
 .size cv_resolve, .-cv_resolve
 .globl unres_class
 .type unres_class, @function

@@ -17,6 +17,8 @@ open ConLecheX86.Prove.F11.G0.Fvar ConLecheX86.Prove.F11.G0.FvarGo
 
 open ConLecheX86.F2.Prove.F11.G0.FvarRangeCode
 open_if_ns ConLecheX86.F2.Prove.F11
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells NumAcc Place IsPlace oWn wnWords wnSlots keyP nKey nRes numW wpS_nload)
+open ConLecheX86.F2.Prove.Walk.Wn.Key (Says Memo KLookRuns putK wpS_ask0 wpS_putK wpS_lookK)
 
 variable [XHost]
 
@@ -27,27 +29,17 @@ theorem sw_ofNat {y : Nat} (hy : y < 2 ^ 32) : BitVec.setWidth 64 (BitVec.ofNat 
   rw [BitVec.toNat_setWidth, BitVec.toNat_ofNat, BitVec.toNat_ofNat]
   lia
 
-theorem cuts_pre_write (n : Nat) (x : WalkArgs) (R : SepProp) (ra : Int64) (t : MachineData) (r : Nat)
-    (mws' : List (BitVec 64)) (s : MachineData) :
-    (cuts n x R ra t).pre (.write r mws') s = (Frame n x t s ∧ s.regs.r12.toBitVec.toNat = r ∧
-      r = fvP x.st t.regs.rdi.toBitVec.toNat ∧ AreaOK x mws' ∧
-      (∃ v, x.st.viewE? t.regs.rdi.toBitVec.toNat = some v ∧ IsComp v)) := rfl
-
-theorem cuts_mem_write (n : Nat) (x : WalkArgs) (R : SepProp) (ra : Int64) (t : MachineData) (r : Nat)
-    (mws' : List (BitVec 64)) (s : MachineData) (m : DataMem) :
-    (cuts n x R ra t).mem (.write r mws') s m = SepProp.Satisfies (FrameMem x R ra t mws') m := rfl
-
 set_option maxHeartbeats 4000000 in
 theorem r_proj {k : Nat} (hk : XInfixAt code k) (n : Nat)
-    (ih : (fvrGoC n).Meets 0 (Kraken.Labels.label! "ib_fvr_go"))
-    (x : WalkArgs) (R : SepProp) (ra : Int64) (t : MachineData) (sn i y : Nat) :
-    (cuts (n + 1) x R ra t).Region ((fvrGoC (n + 1)).Outcome 0 x R ra t) (.proj sn i y) := by
+    (ih : Met n)
+    (x : KWalk) (R : SepProp) (ra : Int64) (t : MachineData) (w : NumSt) (pl : Place) (sn i y : Nat) :
+    (cuts (n + 1) x R ra t).Region (Fin (n + 1) x R ra t) (.proj w pl sn i y) := by
   xenter hk
   unfold Frame EntryOK at hpre
-  obtain ⟨⟨hsp, hbp, hbx, h13, h14, h15, hdf, hkept, ⟨hal, hargs, hacc, hg⟩, hfv⟩, hv⟩ := hpre
-  obtain ⟨hwf, har, hn, h32, hve, hwk, hrbx⟩ := id hargs
-  obtain ⟨hB, h56, h532, h928, hW, hSA⟩ := id hacc
-  obtain ⟨hml0, hmok0, hmst0, hslack, hwb⟩ := id hwk
+  obtain ⟨⟨hsp, hbp, hbx, h13, h14, h15, hdf, hkept, ⟨hal, hargs, hacc, hg⟩, hfv⟩, hv, haf, hpl⟩ := hpre
+  obtain ⟨hwf, har, hn, h32, hve, hwk⟩ := id hargs
+  obtain ⟨hB, hS4, hNA, hSA⟩ := id hacc
+  obtain ⟨hmm, hslack⟩ := id hwk
   have hlo32 : x.lo.toNat + 32 ≤ t.regs.rsp.toBitVec.toNat := by lia
   have hr8 := t.regs.rsp.toBitVec.isLt
   have hvb : x.st.viewE? s.regs.rbp.toBitVec.toNat = some (.proj sn i y) := by rw [hbp]; exact hv
@@ -73,23 +65,24 @@ theorem r_proj {k : Nat} (hk : XInfixAt code k) (n : Nat)
   rw [hfd, sw_ofNat (by lia)]
   have hS24 : s.regs.rsp.toBitVec.toNat = t.regs.rsp.toBitVec.toNat - 24 := by
     rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia
-  refine wpS_conseq (M' := Satisfies (CallMem s.regs.rsp.toBitVec t.regs.r12.toBitVec t.regs.rbp.toBitVec
-    s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra x.mws)) (fun m hm => by unfold CallMem; xsep hm) ?_
-  refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxs hdf) (hrdi := by xnormt; try rfl)
-    (hbx := by xnormt; rw [hbx]; exact hrbx) (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
+  refine wpS_conseq (M' := Satisfies (CallMem s.regs.rsp.toBitVec t.regs.r12.toBitVec t.regs.rbp.toBitVec pl.off
+    s.regs.r15.toBitVec t.regs.r14.toBitVec x R ra w)) (fun m hm => by unfold CallMem; xsep hm) ?_
+  refine call_go ih (by xtgt) (hS := by xnormt; try rfl) (hdf := by fxs hdf) (hrdi := by xnormt; try rfl) (ht := by rw [hsp]; exact (BitVec.sub_add_cancel _ _).symm)
+          (htn := by rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia) (hlo := by rw [hsp]; simp only [BitVec.toNat_sub, BitVec.toNat_ofNat]; lia)
+    (hB15 := by xnormt; try rfl) (hT14 := by xnormt; rw [h14])
     (h14 := by fxs h14) (h15 := by fxs h15)
     (hkept := ⟨by fxs hkept.1, by fxs hkept.2.1, by fxs hkept.2.2.1, by fxs hkept.2.2.2⟩)
     (hal := by lia)
     (hSA := by
       rw [hsp, show t.regs.rsp.toBitVec - 24#64 - 8#64 = t.regs.rsp.toBitVec - BitVec.ofNat 64 32 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
       exact hSA.below (by lia))
-    hwf har (by lia) (by lia) hys hwk hB h56 h532 h928 hW ?_
-  intro σ' mws1 hwa hres
+    hwf har (by lia) (by lia) hys hwk haf hB hS4 hNA ?_
+  intro σ' w1 hwa hres
   xrun hk
-  fcutm (Cut.write (fvP x.st t.regs.rdi.toBitVec.toNat) mws1)
+  fcutm (Cut.write (fvP x.st t.regs.rdi.toBitVec.toNat) w1 pl)
   · rw [cuts_pre_write]
     unfold Frame EntryOK
-    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨hal, hargs, hacc, hg⟩, hfv⟩, ?_, rfl, hwa, ⟨_, hv, trivial⟩⟩
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ⟨hal, hargs, hacc, hg⟩, hfv⟩, ?_, rfl, hwa, hpl⟩
     · xnormt; exact hsp
     · xnormt; exact hbp
     · fxs hbx

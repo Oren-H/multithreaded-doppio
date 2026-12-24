@@ -81,7 +81,7 @@ theorem call_memL {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t
     (hlim : gh.img.limit = x.pl) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat) :
     ConLecheX86.F2.Prove.Cap16.TopValue.Spat x R ra t gh ⊢
       memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗
-        ((ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).toRunArgs.toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec
+        ((ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).toRunArgs.toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec
             gh.img gh.vi (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ (ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).eb) ∗
           (((ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).eb + BitVec.ofNat 64 (8 * (ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).off)) ↦₃₂
@@ -95,7 +95,7 @@ theorem call_memL {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t
   have hn := ConLecheX86.Prove.Cap16.TopCrec.listHs_length gh.e.ews off hj
   simp only [ConLecheX86.F2.Prove.Cap16.TopInd.listArgs]
   rw [hn, ConLecheX86.Prove.Cap16.TopCrec.count_half]
-  simp only [ConLecheX86.F2.Prove.Cap16.TopValue.Spat, FrL, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim,
+  simp only [ConLecheX86.F2.Prove.Cap16.TopValue.Spat, FrL, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim,
     TopInd.listHs, O_ENV_BASE]
   rw [env_carve_list _ gh.e off (u32At gh.e.ews off 0) hj]
   unfold EnvHole
@@ -111,9 +111,10 @@ theorem ret_memL {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
     (hj : 2 * off + 1 + u32At gh.e.ews off 0 ≤ 2 * gh.e.ews.length)
     (hlen' : hs'.length = u32At gh.e.ews off 0)
     (hlim : gh.img.limit = x.pl) (hT : x.lo.toNat + 48 ≤ t.regs.rsp.toBitVec.toNat)
-    (himg : gh'.img = img') (hvi : gh'.vi = vi') (he : gh'.e = gh.e.setHalves (2 * off + 1) hs') :
+    (himg : gh'.img = img') (hvi : gh'.vi = vi') (he : gh'.e = gh.e.setHalves (2 * off + 1) hs')
+    (hsc : gh'.sc = gh.sc := by rfl) :
     memRegion (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) 8 ∗
-        ((ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).toRunArgs.toGoArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec
+        ((ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).toRunArgs.toCallArgs.cells t.regs.r15.toBitVec t.regs.r14.toBitVec
             img' vi' (t.regs.rsp.toBitVec - BitVec.ofNat 64 frame - 8#64) ∗
           ((t.regs.r14.toBitVec + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ (ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).eb) ∗
           (((ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).eb + BitVec.ofNat 64 (8 * (ConLecheX86.F2.Prove.Cap16.TopInd.listArgs x gh off).off)) ↦₃₂
@@ -127,7 +128,7 @@ theorem ret_memL {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t 
   have hn := ConLecheX86.Prove.Cap16.TopCrec.listHs_length gh.e.ews off hj
   simp only [ConLecheX86.F2.Prove.Cap16.TopInd.listArgs]
   rw [hn, ConLecheX86.Prove.Cap16.TopCrec.count_half]
-  simp only [ConLecheX86.F2.Prove.Cap16.TopValue.Spat, FrL, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, himg, hvi, he,
+  simp only [ConLecheX86.F2.Prove.Cap16.TopValue.Spat, FrL, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells, ConLecheX86.Prove.F5c.StackCells, hlim, himg, hvi, hsc, he,
     O_ENV_BASE]
   rw [← ConLecheX86.Prove.Cap16.TopCrec.envImg_setHalves_cons_self _ _ _ (by lia), ← env_fill_list _ gh.e off hs' (by lia)]
   unfold EnvHole

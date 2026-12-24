@@ -64,7 +64,7 @@ variable {V : Tables2}
 
 /-- The ghost values of the call. -/
 def projArgs (x : PromoArgs2 V) (gh : Ghost V) (p : Nat) : ProjArgs V :=
-  { src := x.st, sus := scrW x, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
+  { src := x.st, sus := gh.sc, st := gh.st, img := gh.img, vi := gh.vi, sb := x.sb, lim := x.lim,
     lo := x.lo, lr := x.lr, eb := gh.e.eb, off := p, tab := ConLecheX86.Prove.Cap16.TopInd.tabOf gh.e.ews p }
 
 /-- The renaming after the table: along its constructor and bodies, as `cap_promote_proj` walks them. -/
@@ -80,7 +80,7 @@ def afterProj (x : PromoArgs2 V) (gh : Ghost V) (k0 : Nat) (c : CInfoH) (p : Nat
     V := ⟨pConsts gh k0 c p tab', ((List.range (pConsts gh k0 c p tab').size).filterMap
       (tableOfK ⟨⟨pConsts gh k0 c p tab', gh.V.tables⟩, [], x.fe.wk⟩
         (setHalves gh.e.ews (2 * p) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab')) gh.e.off)).toArray⟩,
-    rho := rhoP gh p tab', i := gh.i }
+    rho := rhoP gh p tab', i := gh.i, sc := gh.sc }
 
 /-- What `projC`'s post says, at the call's ghost, without the access fact (which `BodyMem` carries). -/
 def ProjPost (x : PromoArgs2 V) (gh : Ghost V) (p : Nat) (st' : Store) (img' : StoreImg2) (vi' : V.Img)
@@ -89,7 +89,7 @@ def ProjPost (x : PromoArgs2 V) (gh : Ghost V) (p : Nat) (st' : Store) (img' : S
     tab'.nparams = (ConLecheX86.Prove.Cap16.TopInd.tabOf gh.e.ews p).nparams ∧ tab'.w3 = (ConLecheX86.Prove.Cap16.TopInd.tabOf gh.e.ews p).w3 ∧
     tab'.bodies.length = (ConLecheX86.Prove.Cap16.TopInd.tabOf gh.e.ews p).bodies.length ∧
     StoreImgOK2 st' img' ∧ V.ok st' img' vi' ∧ Grow2 gh.img img' ∧ LitResOK st' x.lr ∧
-    ScratchOK x.st img'.us (scrW x) ∧ SrcAgree x.st st' x.sb ∧ st'.decl = gh.st.decl ∧
+    ScratchOK x.st img'.us gh.sc.old ∧ SrcAgree x.st st' x.sb ∧ st'.decl = gh.st.decl ∧
     (∀ (hh : Handle) (w : NodeN), st'.node? hh = some (.n w) → gh.st.node? hh = none →
       F2.Prove.Env.nw img'.us hh = 0) ∧
     F2.Flush.Promote.CacheZero2 st' img'.us gh.st.top ∧
@@ -131,7 +131,7 @@ def FrP {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64) (t : Machine
 /-- The cells of `projC`'s `pre` (at `tab`) or `post` (at `tab'`, `img'`, `vi'`), at the arm's ghost. -/
 abbrev PCells {V : Tables2} (x : PromoArgs2 V) (gh : Ghost V) (p : Nat) (B S r : BitVec 64) (img : StoreImg2)
     (vi : V.Img) (tab : ProjTab) : SepProp :=
-  (projArgs x gh p).toGoArgs.cells B S img vi r ∗
+  (projArgs x gh p).toCallArgs.cells B S img vi r ∗
     ((S + BitVec.ofNat 64 O_ENV_BASE) ↦₆₄ (projArgs x gh p).eb) ∗
     ProjCells ((projArgs x gh p).eb + BitVec.ofNat 64 (8 * (projArgs x gh p).off)) tab
 
@@ -146,7 +146,7 @@ theorem call_mem_proj {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64
           FrP x R ra t gh p) := by
   have h40 := rsp40 t.regs.rsp.toBitVec (by lia)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
-  simp only [Spat, FrP, PCells, projArgs, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
+  simp only [Spat, FrP, PCells, projArgs, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
     ConLecheX86.Prove.F5c.StackCells, hlim, O_ENV_BASE]
   rw [env_carve _ gh.e (2 * p) (4 + ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews p) (by lia), ConLecheX86.Prove.Cap16.TopInd.halves_proj gh.e.ews p hb,
     ConLecheX86.Prove.Cap16.TopInd.projCells_halves, addr_list, ConLecheX86.Prove.Cap16.TopInd.hole_proj,
@@ -171,7 +171,7 @@ theorem ret_mem_proj {V : Tables2} (x : PromoArgs2 V) (R : SepProp) (ra : Int64)
   have h48 := rsp48 t.regs.rsp.toBitVec (by lia)
   have hpl : (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length = 4 + ConLecheX86.Prove.Cap16.TopInd.tabNF gh.e.ews p := by rw [ConLecheX86.Prove.Cap16.TopInd.projHalves_length, hlen]
   have hb' : 2 * p + (ConLecheX86.Prove.Cap16.TopInd.projHalves tab').length ≤ 2 * gh.e.ews.length := by rw [hpl]; lia
-  simp only [Spat, FrP, PCells, afterProj, projArgs, ConLecheX86.F2.Prove.Cap16.GoArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
+  simp only [Spat, FrP, PCells, afterProj, projArgs, ConLecheX86.F2.Prove.Cap16.CallArgs.cells, ConLecheX86.F2.Prove.Cap16.Top.Mem, ZoneCells,
     ConLecheX86.Prove.F5c.StackCells, hlim, O_ENV_BASE]
   rw [← env_fill _ gh.e (2 * p) (ConLecheX86.Prove.Cap16.TopInd.projHalves tab') hb', hpl, ConLecheX86.Prove.Cap16.TopInd.projCells_halves, addr_list, ConLecheX86.Prove.Cap16.TopInd.hole_proj,
     memRegion_split_below (n := 8) (lo := x.lo) (r := t.regs.rsp.toBitVec - BitVec.ofNat 64 frame)

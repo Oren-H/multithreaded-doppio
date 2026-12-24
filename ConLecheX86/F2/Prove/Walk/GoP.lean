@@ -2,6 +2,7 @@ import ConLecheX86.F2.Prove.Walk.GoPEntry
 import ConLecheX86.F2.Prove.Walk.GoPApp
 import ConLecheX86.F2.Prove.Walk.GoPAppA
 import ConLecheX86.F2.Prove.Walk.GoPAppE
+import ConLecheX86.F2.Prove.Walk.GoPAppEn
 import ConLecheX86.F2.Prove.Walk.GoPAppT
 import ConLecheX86.F2.Prove.Walk.GoPBin
 import ConLecheX86.F2.Prove.Walk.GoPLet
@@ -31,7 +32,8 @@ theorem goP_meets_below {V : Tables2} {dm dd : Nat} (cal : CalleesM V dm) (ih : 
     | entry => exact r_entry hk x R ra t hargs hacc hstk hal hdf hdd
     | app_g f a => exact r_app_g hk ih x R ra t hargs hacc hstk hal hdd f a
     | app_gc f a => exact r_app_gc hk ih x R ra t hargs hacc hstk hal hdd f a
-    | app_e f a w => exact r_app_e hk cal x R ra t hargs hacc hstk hal hdd f a w
+    | app_e f a w => exact r_app_e hk x R ra t hargs hacc hstk hal hdd f a w
+    | app_en f a w => exact r_app_en hk cal x R ra t hargs hacc hstk hal hdd f a w
     | app_et f a w => exact r_app_et hk cal x R ra t hargs hacc hstk hal hdd f a w
     | app_fw f a y => exact r_app_f hk ih x R ra t hargs hacc hstk hal hdd f a y
     | app_av f a f' y => exact r_app_av hk x R ra t hargs hacc f a f' y

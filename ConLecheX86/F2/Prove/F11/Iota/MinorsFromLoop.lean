@@ -296,7 +296,7 @@ theorem r_loop {k : Nat} (hk : XInfixAt code k) (nd : Nat)
             have hu : (Node.e (.bvar m)).units = 2 * (Node.e (.bvar m)).words := by unfold Node.units; rfl
             simp only [Handle] at hsA; lia
           have hF : u64At x1.img.us (s2.regs.rdx.toBitVec.toNat + 2) = BitVec.ofNat 64 m := by
-            rw [hd2]; exact F2.Prove.F11.Iota.RecOf.fields_v har hvh'
+            rw [hd2]; exact (F2.Prove.F11.Iota.RecOf.fields_v har hvh').1
           have hm16 : m < 2 ^ 16 := ConLecheX86.Prove.F11.Iota.MinorsFrom.bvar_fits hwf1 hvh'
           have hr1 : s1.regs.rax.toBitVec.toNat = t1 := hrax1
           have ht4 : t1 ≤ 4000000000 := ht1F

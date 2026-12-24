@@ -222,7 +222,7 @@ theorem pull_rest (A B C D E : SepProp) : A ∗ (B ∗ (C ∗ (D ∗ E))) = E �
 variable [XHost]
 
 theorem atGo_same : AtGoSame := by
-  intro x p m0 mg hF ra s st hargs h hg hk hgo
+  intro x p m0 mg hF ra v' s st hargs h hg hk hgo
   obtain ⟨-, -, -, -, -, hm1⟩ := hgo
   generalize st.data.dmem = m1 at hk hm1 ⊢
   obtain ⟨-, -, hlen, -, -, hw, -, hS, -, -, hn64, -, -, -, himg, -, -, htl, hus, -, -, -, -, -, -, -, -, -⟩ := hargs
@@ -234,7 +234,7 @@ theorem atGo_same : AtGoSame := by
   obtain ⟨⟨-, hgr, -, s1, s2, s3, s4, etop, elim, -⟩, hp⟩ := hp
   have H : m1 ⊨ ((StateW x.S x.B img' g' x.tb x.p0 x.s0 x.ib x.im ∗ x.Rst) ∗ ((x.S + 57737216#64) ↦₆₄* x.ws) ∗ zeroWords x.S (restartAreas.filter fun p => p.1 ≠ bvarOff) ∗
       (ConLecheX86.Prove.Store.pointsToWords32 x.tb bv) ∗ (x.ib ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ StoreArrays x.B img' ∗ (g'.base ↦₆₄* g'.slots)) ∗
-      (Flag x.S 0#64 ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF))) := ⟨_, ⟨k1, k2, hd, rfl, hp, hq⟩, hm⟩
+      (Flag x.S v' ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF))) := ⟨_, ⟨k1, k2, hd, rfl, hp, hq⟩, hm⟩
   rcases not_outside1_cases ha with hu | ⟨q, hq', hx⟩ | ⟨q, hq', hx⟩ | hx | hx
   ·
     by_cases hmem : a ∈ mg
@@ -259,13 +259,13 @@ theorem atGo_same : AtGoSame := by
     exact agree_area h8 hq' (h.areas q hq') (Satisfies.mono (Entails.of_eq (by ac_rfl : _ = zeroWords x.S (restartAreas.filter fun p => p.1 ≠ bvarOff) ∗
       (((StateW x.S x.B img' g' x.tb x.p0 x.s0 x.ib x.im ∗ x.Rst) ∗ ((x.S + 57737216#64) ↦₆₄* x.ws) ∗
       (ConLecheX86.Prove.Store.pointsToWords32 x.tb bv) ∗ (x.ib ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ StoreArrays x.B img' ∗ (g'.base ↦₆₄* g'.slots)) ∗
-      (Flag x.S 0#64 ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF)))))) H) hx
+      (Flag x.S v' ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF)))))) H) hx
   ·
     rw [h.ib, h.n] at hx
     refine agree_words64 h.memo (Satisfies.mono (Entails.of_eq (by ac_rfl : _ = (x.ib ↦₆₄* List.replicate (x.n / 8) 0#64) ∗
       (((StateW x.S x.B img' g' x.tb x.p0 x.s0 x.ib x.im ∗ x.Rst) ∗ ((x.S + 57737216#64) ↦₆₄* x.ws) ∗ zeroWords x.S (restartAreas.filter fun p => p.1 ≠ bvarOff) ∗
       (ConLecheX86.Prove.Store.pointsToWords32 x.tb bv) ∗ StoreArrays x.B img' ∗ (g'.base ↦₆₄* g'.slots)) ∗
-      (Flag x.S 0#64 ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF)))))) H) ?_
+      (Flag x.S v' ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF)))))) H) ?_
     rw [List.length_replicate, show 8 * (x.n / 8) = x.n by lia]; exact hx
   ·
     rw [h.B, h.top] at hx
@@ -274,6 +274,6 @@ theorem atGo_same : AtGoSame := by
       (((StateW x.S x.B img' g' x.tb x.p0 x.s0 x.ib x.im ∗ x.Rst) ∗ ((x.S + 57737216#64) ↦₆₄* x.ws) ∗ zeroWords x.S (restartAreas.filter fun p => p.1 ≠ bvarOff) ∗
       (ConLecheX86.Prove.Store.pointsToWords32 x.tb bv) ∗ (x.ib ↦₆₄* List.replicate (x.n / 8) 0#64) ∗ ((ConLecheX86.Prove.Store.pointsToWords32 img'.tapp.base img'.tapp.slots) ∗
       (ConLecheX86.Prove.Store.pointsToWords32 img'.tlam.base img'.tlam.slots) ∗ (ConLecheX86.Prove.Store.pointsToWords32 img'.tpi.base img'.tpi.slots)) ∗ (g'.base ↦₆₄* g'.slots)) ∗
-      (Flag x.S 0#64 ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF)))))) H) hgr.len htl hus (fun j hj => hgr.old j (by rw [himg.1.top]; exact hj)) hx
+      (Flag x.S v' ∗ (memRegion (x.top - 40#64) 40 ∗ ((x.w.ersp ↦₆₄ ra) ∗ exactly hF)))))) H) hgr.len htl hus (fun j hj => hgr.old j (by rw [himg.1.top]; exact hj)) hx
 
 end ConLecheX86.F2.Again

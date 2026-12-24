@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Compose.F11Edges.Part208
 import ConLecheX86.Hand.Prove.Lvl.LlqLiftLeq
 

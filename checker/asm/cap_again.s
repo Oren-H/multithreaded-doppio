@@ -30,16 +30,42 @@ cl_mark__w:
 .globl cl_again
 .type cl_again, @function
 cl_again:
-    movq $0, 57741312(%r14)
-    cmpq $0, 64(%r14)
-    jl cl_leave
-    cmpq 56(%r14), %rsp
-    jb cl_leave
-    movq 57738432(%r14), %rsp
-    jmp cl_again_more
+    jmp cl_first
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
 cl_again__go:
     callq cap_tiers_2
     callq drv_fold
+cl_again__out:
     movl $0, %eax
     movq 8(%r14), %rbx
     movq 16(%r14), %rbp
@@ -62,7 +88,7 @@ cap_restart__w:
     cmpq $4096, %rcx
     jne cap_restart__w
     leaq 2490368(%r14), %rdi
-    movl $147456, %esi
+    movl $151552, %esi
     callq cap_zero_seen
     leaq 2785280(%r14), %rdi
     movl $65536, %esi
@@ -118,9 +144,6 @@ cap_restart__w:
     leaq 922746880(%r14), %rdi
     movl $134217728, %esi
     callq cap_zero_seen
-    leaq 1056964608(%r14), %rdi
-    movl $16777216, %esi
-    callq cap_zero_seen
     movabsq $2751463424, %rdi
     addq %r14, %rdi
     movl $134217728, %esi
@@ -146,7 +169,7 @@ cap_restart__w:
     movl $268435456, %esi
     callq cap_zero_seen
     leaq 58265664(%r14), %rdi
-    movl $64, %esi
+    movl $262208, %esi
     callq cap_zero_seen
     movabsq $8589934592, %rdi
     addq %r14, %rdi
@@ -179,6 +202,23 @@ cap_restart__w:
     movq 57739264(%r14), %rax
     movq %rax, 2048(%r14)
     addq $8, %rsp
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
+    retq
     retq
 .size cap_restart, .-cap_restart
 .globl cap_unresolve

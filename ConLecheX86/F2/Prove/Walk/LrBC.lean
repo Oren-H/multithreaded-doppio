@@ -1,6 +1,7 @@
 import ConLecheX86.F2.Prove.Walk.LrC
 import ConLecheX86.F2.Prove.Walk.ClassRoom
 import ConLecheX86.F2.Prove.Walk.WnBC
+import ConLecheX86.F2.Prove.Walk.WholeCall
 
 open Kraken.X64
 
@@ -32,8 +33,17 @@ noncomputable def lrGoBC (V : Tables2) (Λ : LvSide) (dm dd : Nat) : Contract (L
       lbrCut x.st t.regs.rdi.toBitVec.toNat t.regs.rbp.toBitVec.toNat = false ∧
       t.regs.r13.toBitVec = keyN 0 t.regs.rbp.toBitVec.toNat x.gen.toNat ∧ 48 + dm ≤ x.lim.toNat ∧ LRoom dm dd x t }
 
-/-- The walk at every smaller reservation (the induction hypothesis). -/
 def LrBelow (V : Tables2) (Λ : LvSide) (dm dd : Nat) : Prop :=
-  ∀ dd', dd' < dd → (lrGoBC V Λ dm dd').Meets dd' (Kraken.Labels.label! "inst_lr_go_b")
+  ∀ dd', dd' < dd → Whole.MeetsW (lrGoBC V Λ dm dd') (lrX dd') dd' (Kraken.Labels.label! "inst_lr_go_b")
+
+def LrSBelow (V : Tables2) (Λ : LvSide) (dm dd : Nat) : Prop :=
+  ∀ dd', dd' < dd → Whole.MeetsW (lrGoBC V Λ dm dd') (lrX dd') dd' (Kraken.Labels.label! "inst_lr_go_s")
+
+def SilentS (V : Tables2) (Λ : LvSide) (dm : Nat) : Prop :=
+  ∀ dd, (∀ dd', dd' ≤ dd → Whole.MeetsW (lrGoBC V Λ dm dd') (lrX dd') dd' (Kraken.Labels.label! "inst_lr_go_b")) →
+    Whole.MeetsW (lrGoBC V Λ dm dd) (lrX dd) dd (Kraken.Labels.label! "inst_lr_go_s")
+
+theorem SilentS.below {V : Tables2} {Λ : LvSide} {dm dd : Nat} (h : SilentS V Λ dm) (ih : LrBelow V Λ dm dd) : LrSBelow V Λ dm dd :=
+  fun dd' hd => h dd' fun dd'' h' => ih dd'' (Nat.lt_of_le_of_lt h' hd)
 
 end ConLecheX86.F2.Prove.Walk.Lr.B

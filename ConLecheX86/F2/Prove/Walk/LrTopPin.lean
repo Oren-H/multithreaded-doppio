@@ -43,7 +43,7 @@ theorem pin2 {B r10 : BitVec 64} {us n : Nat} (hu : us < 2 ^ 32) (hn : n < 2 ^ 3
 section regions
 
 variable {k : Nat} (hk : XInfixAt LrTopCode.code_inst_lr k) (K : KeepSide V fe) (N : NumSide V V0) {dm dd : Nat}
-  (hcl : clearC.Meets 16 (Kraken.Labels.label! "inst_rev_n_clear")) (x : TopArgs V) (R : SepProp)
+  (hcl : clearC.Meets 16 (Kraken.Labels.label! "wk_clear")) (x : TopArgs V) (R : SepProp)
   (ra : Int64) (t : MachineData) (G : TopG V dm dd x t) (hw : WalkCase fe x t)
 include hk hcl G hw
 
@@ -73,7 +73,7 @@ theorem r_pin (kp : Kp) (pooled : Bool) (pa : Nat) : (pcuts K N dd x R ra t).Reg
   have hrdx' : t.regs.rdx.toBitVec = BitVec.ofNat 64 x.vs.length := by rw [← hrdx, BitVec.ofNat_toNat, BitVec.setWidth_eq]
   have hsav : fp t = s.regs.rsp.toBitVec := hsp.symm
   have hno := N.numOK x.vi
-  obtain ⟨hwT, hng⟩ := (N.acc hva).2
+  obtain ⟨hwT, hng, -⟩ := (N.acc hva).2
   rw [show t.noMem.regs.r14 = t.regs.r14 from rfl, ← h14] at hwT hng
   simp only [pinMem, args4]
   rw [topMem_dn N]
@@ -120,8 +120,8 @@ theorem r_pin (kp : Kp) (pooled : Bool) (pa : Nat) : (pcuts K N dd x R ra t).Reg
       rw [← hN0, ConLecheX86.F2.Prove.Walk.Wn.numW_toNat hno.num] at h4
       simp only [decide_eq_false_iff_not] at h4; lia
     xcut (.gen kp pooled pa { nst with num := nst.num + 1 })
-    · exact ⟨hInF _ rfl rfl rfl hdf, hdi, trivial, hsp, hpin, hkp, hno.next hnc, trivial, Nat.lt_succ_of_le hno.old,
-        fun _ _ => hno.fresh.startQ hnc⟩
+    · exact ⟨hInF _ rfl rfl rfl hdf, hdi, trivial, hsp, hbx', hpin, hkp, hno.next hnc, trivial, Nat.lt_succ_of_le hno.old,
+        fun _ _ => ⟨hno.fresh.startQ hnc, ConLecheX86.F2.Prove.Walk.Wn.WkInv.start hno.wk hnc⟩⟩
     · rw [hmemG, ← h2]
       simp only [NumCells]
       rw [← numW_succ hnc, hN0, hO0]
@@ -133,7 +133,7 @@ theorem r_pin (kp : Kp) (pooled : Bool) (pa : Nat) : (pcuts K N dd x R ra t).Reg
       simp only [decide_eq_true_eq] at h4; lia
     have h0 : n0 + 65536#32 = numW 0 := by rw [← hN0]; exact numW_last hno.num hc
     rw [h0]
-    xcallHe hcl with (⟨0, nst.old, nst.wn⟩ : NumSt) (frame := Fw)
+    xcallHe hcl with (⟨0, nst.old, nst.wn, nst.wk⟩ : NumSt) (frame := Fw)
     case Fw =>
       exact (((s.regs.r14.toBitVec + 456#64) ↦₆₄ t.regs.rdx.toBitVec) ∗
         (((s.regs.r14.toBitVec + 448#64) ↦₆₄ s.regs.rsi.toBitVec) ∗ (((s.regs.rsp.toBitVec + 16#64) ↦₆₄
@@ -160,19 +160,25 @@ theorem r_pin (kp : Kp) (pooled : Bool) (pa : Nat) : (pcuts K N dd x R ra t).Reg
     case hstk =>
       show StackAt 16 (s.regs.rsp.toBitVec - 8)
       exact (ConLecheX86.F2.Prove.Walk.GoM.stack_kid G.stk (j := 176) (by lia) hdd (by rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia))).mono (by lia) (by lia)
-    case hend => intro _ _ _ h; exact h.elim
+    case hend =>
+      intro ra' a' s' hends hm'
+      obtain ⟨rfl, h14', h15', hdf', -⟩ := hends
+      have hR : ∀ {P F : SepProp}, (P ⊢ R ∗ F) → (P ⊢ SepProp.anyHeap ∗ R) := fun h =>
+        entails_trans h (entails_trans (Entails.of_eq (sepConj_comm _ _)) (sepConj_mono_left (SepProp.entails_anyHeap _)))
+      exact Runs.done (Or.inl (Or.inl (Or.inr ⟨⟨ConLecheX86.Prove.Exit.GiveUp.exhausted, h14'.trans h14, h15'.trans h15, hdf', Kept.intro⟩,
+        SepProp.Satisfies.mono (hR (by xent)) hm'⟩)))
     case hret =>
       intro s' _
       simp only [clearC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
       refine ConLecheX86.F2.Prove.Walk.Range.wpS_pure fun hφ => ?_
       rw [show s.regs.rsp.toBitVec - 8 - 16#64 = s.regs.rsp.toBitVec - 24#64 by ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)]
-      obtain ⟨hdi', -, -, -, -⟩ := hφ
+      obtain ⟨hdi', -, -, -, -, htn⟩ := hφ
       xrun hk stops ["inst_lr__num"]
-      xcut (.gen kp pooled pa ⟨1, 0, List.replicate wnWords 0#64⟩)
-      · exact ⟨hInF _ rfl rfl rfl rfl, hdi'.trans hdi, trivial, hsp, hpin, hkp, ConLecheX86.F2.Prove.Walk.Wn.NumOK.clear, trivial, trivial,
-          fun _ _ => (NFresh.clear 0).startQ (N := 0) (by decide)⟩
+      xcut (.gen kp pooled pa nst.cleared)
+      · exact ⟨hInF _ rfl rfl rfl rfl, hdi'.trans hdi, trivial, hsp, hbx', hpin, hkp, ConLecheX86.F2.Prove.Walk.Wn.NumOK.cleared hno.wk htn, Nat.le_refl _, Nat.zero_lt_one,
+          fun _ _ => ⟨(NFresh.clear 0).startQ (N := 0) (by decide), ConLecheX86.F2.Prove.Walk.Wn.WkInv.start (N := 0) (ConLecheX86.F2.Prove.Walk.Wn.wk_cleared hno.wk htn 0) (by decide)⟩⟩
       · rw [hmemG, ← h2]
-        simp only [NumCells] at hm ⊢
+        simp only [NumCells, ConLecheX86.F2.Prove.Walk.Wn.NumSt.cleared] at hm ⊢
         xsep hm
 
 end regions

@@ -24,7 +24,7 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
     (hdd : dd < 2 ^ 64) (hal : t.regs.rsp.toBitVec.toNat % 16 = 8) (b : Nat) (c : St V) (ty' v' : Nat) :
     (cuts V dd x R ra t).Region (Post V dm dd x R ra t) (.letV b c ty' v') := by
   xenter hk
-  obtain ⟨⟨hsp, h13, h14, h15, hdf, hkept⟩, hg, hbx, hbp, h12', hdi', ⟨ty, w, hv⟩, hcont, hdt, hdv, hc⟩ := hpre
+  obtain ⟨⟨hsp, h13, h14, h15, hdf, hkept⟩, hg, hbx, hbp, h12', hdi', ⟨ty, w, hv⟩, hcont, hdt, hdv, hlb, hc⟩ := hpre
   obtain ⟨hsa, hva, hwW, hrA, -⟩ := id hacc
   obtain ⟨hok, hvok, hAD, hkn, hk16, hc48, htop, hdi32, hdec, hsi1, hcut, hwl, hwb, hmi1, hmi2, hsl, hlim, hrsp, -⟩ :=
     id hargs
@@ -102,13 +102,13 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
         show dm ≤ (s.regs.rsp.toBitVec - 8).toNat
         rw [hsp]
         ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)⟩
-      ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_
+      ?_ ?_ hdf ?_ ?_ ?_ ?_ ?_ ?_
     · simp only [afterCall, cellsAtW, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_open]
       rw [hsp]
       xent
     · show s.regs.rsp.toBitVec.toNat % 16 = 0
       rw [hsp]; ((try simp -implicitDefEqProofs only [bitvec_to_nat] at *) <;> lia)
-    · refine kid_argsB hargs hc (by have h := hc.noLPb hargs hv (Or.inr (Or.inr rfl)) heb hdecb; exact (congrArg (fun n => Bnd x.r (n + x.b) eb) hrp1).mpr h) ?_ ?_ ?_ ?_ ?_ (key13B hargs (a := s.regs.r13.toBitVec) (by rw [h13]) hrp1)
+    · refine kid_argsB hargs hc (by have h := hc.noLPb hargs hv (Or.inr (Or.inr rfl)) heb hdecb; exact (congrArg (fun n => Bnd x.r (n + x.b) eb) hrp1).mpr h) ?_ ?_ ?_ ?_ ?_ (key13B hargs (a := s.regs.r13.toBitVec) (by rw [h13]) hrp1 hsiP)
       · show (BitVec.setWidth 64 (c.img.us.getD (s.regs.rbx.toBitVec.toNat + 6) 0#32)).toNat < 2 ^ 32
         rw [hhi]; exact hb32
       · exact hdecb'
@@ -127,6 +127,16 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       subst h1
       exact Runs.done (Or.inl (go_exh (h2.trans h14) (h3.trans h15) h4 (ConLecheX86.F2.Prove.Walk.GoM.Kept.trans' hkept h5)
         (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb (any_absorb hm'))))))))
+    ·
+      intro s' c' hpc h1 h2 h3 hc' hl hm'
+      refine Runs.done (Or.inl (go_back5 (c := c') (key := keyOf x t) (sa := slotAddr x t) (bx := t.regs.rbx.toBitVec) (bp := t.regs.rbp.toBitVec) (r12 := t.regs.r12.toBitVec) (by lia) hdd hpc
+        (h1.trans h14) (h2.trans h15) h3 (hc.of_kid (E := eb) (by rw [← h14]; exact hc')) ?_ ?_))
+      · refine hlb _ (by rw [← hrp1]; exact hnc) ?_
+        rw [← hhi, ← hrp1]; exact hl
+      · simp only [cellsAtW] at hm'
+        rw [hsp, h14, h15] at hm'
+        simp only [frame5]
+        xsep hm'
     · intro s2 st' img' vi' gen' ws' hrun hok' hvok' hva' hgr hwl' hm' hsl'
       simp only [afterCall, cellsAtW, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_open]
       rw [hhi] at hrun
@@ -216,7 +226,7 @@ theorem r_letV {k : Nat} (hk : XInfixAt ConLecheX86.F2.Prove.Walk.WnCode.code_in
       have hr32 : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := handle_lt32 hc1.ok.wf hE'
       obtain ⟨E1, hE1⟩ := Option.isSome_iff_exists.1 hdt
       obtain ⟨E2, hE2⟩ := Option.isSome_iff_exists.1 hdv
-      have hr13 := r13_edge (rbp := s.regs.rbp.toBitVec + 1#64) hc1 (d := t.regs.rbp.toBitVec.toNat) (by unfold satLbr at hsi1; lia) hrp1
+      have hr13 := r13_edge (rbp := s.regs.rbp.toBitVec + 1#64) hc1 (d := t.regs.rbp.toBitVec.toNat) (by unfold satLbr at hsi1; lia) hrp1 (by rw [hrp1, hsat]; exact Nat.le_refl _)
       have hrt := key13 hargs (a := t.regs.r13) (b := t.regs.rbp) rfl rfl
       simp only [afterWay, cellsAt, StoreCells2, HotCellsApp2, HotCells, WalkCellsM, WalkCells, StateCells, oldPart_open]
       xrun hk

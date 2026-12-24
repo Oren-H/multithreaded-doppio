@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.F2.Prove.F7.Lazy
 import ConLecheX86.Hand.Prove.F7.LazyInCode
 import ConLecheX86.Hand.Prove.F7.LazyInHead
@@ -86,7 +86,7 @@ theorem lazy_delta_meets_code (W : KView) {k : Nat} (hk : XInfixAt code k) {nu n
 unfolding `UW`, in the knot form at rank `n`, relative to `defeq`, `defeq_offset` and `reduce_nat` at rank `n` and the step's callees (`whnf_core`,
 `defeq_spine`, `quick_defeq` and `proj_field` at rank `n`, `env_find`, `str_of_list_expand`, `unfold_whnf_c` with a limit and `nu` bytes of stack), the view's
 handle slots (`HSlots`) and its name slots and flag bytes (`RnView`). -/
-theorem lazy_delta_meets (W : KView) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version30.fn.lazy_delta k) {nu n : Nat}
+theorem lazy_delta_meets (W : KView) {k : Nat} (hk : XInfixAt ConLecheX86.Text.Version37.fn.lazy_delta k) {nu n : Nat}
     (hnu : nu + 112 ≤ cStackSlack) (hc : Callees (ConLecheX86.F2.Prove.F7.KView.withEnv W) K UW nu n)
     (hS : ConLecheX86.F2.Prove.F7.Arm.HSlots (ConLecheX86.F2.Prove.F7.KView.withEnv W))
     (hRn : ConLecheX86.F2.Prove.F7.ReduceNat.RnView (ConLecheX86.F2.Prove.F7.KView.withEnv W)) :

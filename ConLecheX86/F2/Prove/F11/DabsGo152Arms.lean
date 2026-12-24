@@ -20,6 +20,7 @@ namespace Go152
 
 open_if_ns ConLecheX86.F2.Prove.F11
 open ConLecheX86.F2.Prove.F11.Code.IbTargetAbs (code)
+open ConLecheX86.F2.Prove.Walk.Whole (MeetsW)
 
 variable {names : List Handle} {lvls : Handle} {holes : List Handle}
 
@@ -36,18 +37,18 @@ theorem g2_widen {f : Nat} (hf : f < 2 ^ 32) :
 `r12`), then `st_mk_app` builds the node; the memo area of the second walk is the one the put writes into. -/
 theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep : TablesKeep2 V)
     (happ : MkApp.mkAppC2.Meets 0 (Kraken.Labels.label! "st_mk_app"))
-    (ih : (goCn V dm n).Meets 0 (Kraken.Labels.label! "ib_target_abs_go"))
+    (ih : MeetsW (goCn V dm n) AbsFull 0 (Kraken.Labels.label! "ib_target_abs_go"))
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V dm (n + 1) x R ra t).Region ((goC V dm).Outcome 0 x R ra t) .armApp := by
+    (cuts V dm (n + 1) x R ra t).Region (AbsOut V dm x R ra t) .armApp := by
   xenter hk
   obtain ⟨⟨hsp, hbx, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hlim, hn1⟩, f, a, hv⟩ := hpre
-  obtain ⟨hctx, hok, hvok, hn32, hve, hmsn, hpk32, hlv32, hhv60, hhl, hwl, hwb, hmok, hmst, hslack⟩ :=
+  obtain ⟨hctx, hok, hvok, hn32, hve, hmsn, hpk32, hlv32, hhv60, hhl, hmem, hpl, hslack⟩ :=
     id hargs
   obtain ⟨hsa, hva, hW, hrctx, hrms, hrhl, hSA⟩ := id hacc
   have hwf := hok.wf
   have har := hok.arena
   rw [← h14, ← h15] at hsa
-  rw [← h14] at hva
+  rw [← h14] at hva hW
   have hAW : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hS : WrOK s.regs.r14.toBitVec 4096 := hsa.1
   have hr8 := t.regs.rsp.toBitVec.isLt
@@ -82,14 +83,13 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
   have hw2' : x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 a := by rw [hbxN]; exact hw2
   have hbx3 : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [hbxN]; exact hs2'
   have hbxtop : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.top := by rw [hbxN]; exact htop
-  simp only [MissMem, StoreCells2, WalkCells]
+  simp only [MissMem, StoreCells2, KWalkCells]
   rw [← h14, ← h15]
   xrun hk
   rw [hw1', g2_widen (by lia)]
-  xcallHe ih with x (frame := F)
-  case hd => lia
+  refine wpS_callGo (x := x) (F := ?F) (by xtgt) ih ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
   case hmem =>
-    simp only [goCn, goC, StoreCells2, WalkCells, callEntry, MachineData.noMem, Reg64s.get64,
+    simp only [goCn, goC, StoreCells2, KWalkCells, callEntry, MachineData.noMem, Reg64s.get64,
       Reg64s.set64]
     rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
     xent
@@ -97,8 +97,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
   case hdf => xn hdf
   case hargs =>
     simp only [goCn, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨⟨by rw [h13]; exact hctx, hok, hvok, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl, hwl, hwb,
-      hmok, hmst, hslack⟩, ?_⟩
+    refine ⟨⟨by rw [h13]; exact hctx, hok, hvok, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl, hmem, hpl, hslack⟩, ?_⟩
     · rw [hfN]; lia
     · rw [hfN]; exact hfd
     · rw [hfN]; lia
@@ -117,11 +116,16 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
     refine Runs.done (Or.inl (go_end hg ?_))
     repeat (replace hm' := any_absorb hm')
     exact hm'
+  case hway =>
+    intro m' ra' st' h
+    exact Runs.done (Or.inl (Or.inr (abs_left_up (st1 := x.st) (img1 := x.img) (vi1 := x.vi) (ws1 := x.nst) (by lia) (by rw [callEntry_rsp]; exact hsp8')
+      (by simp only [callEntry, Reg64s.set64]; exact h14) (by simp only [callEntry, Reg64s.set64]; exact h15) (by simp only [callEntry, Reg64s.set64]; exact hfN)
+      (fun stp hl => hl.app1 hv) (Grow2.refl _) rfl rfl (by xent) h)))
   case hret =>
     intro s' hres
     refine wpS_open4 (fun st1 img1 vi1 ws1 hφ => ?_)
-    obtain ⟨hrun1, hok1, hvok1, hva1, hgr1, hl1, hmok1, hmst1, hlive1⟩ := hφ
-    simp only [StoreCells2, WalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    obtain ⟨hrun1, hok1, hvok1, hva1, hgr1, hmem1, hold1, hmark1⟩ := hφ
+    simp only [StoreCells2, KWalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
     have hres1 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := by
       have h := hres; simp only [goCn, goC] at h; xnorm_at h; exact h
@@ -139,10 +143,9 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
       StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     xrun hk
     rw [hfv1, g2_widen (by lia)]
-    xcallHe ih with ({ x with st := st1, img := img1, vi := vi1, ws := ws1 } : GoArgs V) (frame := F2)
-    case hd => lia
+    refine wpS_callGo (x := ({ x with st := st1, img := img1, vi := vi1, nst := ws1 } : GoArgs V)) (F := ?F2) (by xtgt) ih ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
     case hmem =>
-      simp only [goCn, goC, StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem,
+      simp only [goCn, goC, StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
       rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
       xent
@@ -150,8 +153,7 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
     case hdf => xnormt; try rfl
     case hargs =>
       simp only [goCn, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      refine ⟨⟨by rw [h13]; exact hctx, hok1, hvok1, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl1, hl1, hwb,
-        hmok1, hmst1, hslack⟩, ?_⟩
+      refine ⟨⟨by rw [h13]; exact hctx, hok1, hvok1, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl1, hmem1, hpl, hslack⟩, ?_⟩
       · rw [haN]; lia
       · rw [haN]; exact had1
       · rw [haN]; lia
@@ -170,11 +172,16 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
       refine Runs.done (Or.inl (go_end hg ?_))
       repeat (replace hm' := any_absorb hm')
       exact hm'
+    case hway =>
+      intro m' ra' st' h
+      exact Runs.done (Or.inl (Or.inr (abs_left_up (st1 := st1) (img1 := img1) (vi1 := vi1) (ws1 := ws1) (by lia) (by rw [callEntry_rsp]; exact hsp8')
+        (by simp only [callEntry, Reg64s.set64]; exact h14) (by simp only [callEntry, Reg64s.set64]; exact h15) (by simp only [callEntry, Reg64s.set64]; exact haN)
+        (fun stp hl => hl.app2 hwf hhl hv hrun1') hgr1 hold1 hmark1 (by xent) h)))
     case hret =>
       intro s2 hres2
       refine wpS_open4 (fun st2 img2 vi2 ws2 hφ2 => ?_)
-      obtain ⟨hrun2, hok2, hvok2, hva2, hgr2, hl2, hmok2, hmst2, hlive2⟩ := hφ2
-      simp only [StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem, Reg64s.get64,
+      obtain ⟨hrun2, hok2, hvok2, hva2, hgr2, hmem2, hold2, hmark2⟩ := hφ2
+      simp only [StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
       have hres2' : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := by
@@ -262,11 +269,10 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
           · xnormt; lia
           · exact hkeep.app hmk' hok2 hok3 hgr3' hvok2
           · rw [← h14]; exact hva2
-          · exact AfterW.ext ⟨hl2, hmok2, hmst2,
-              fun kk hk16 hkk => LiveFrom.trans (hlive1 kk hk16 hkk) (hlive2 kk hk16 hkk)⟩
+          · exact AfterW.ext ⟨hmem2, hold2.trans hold1, hmark2.trans hmark1⟩
               hgt2.1 (HolesLive.ext hhl1 hgt2.2.1) hX3 hwf3
         · rw [cuts_mem_out]
-          simp only [MissMem, StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells]
+          simp only [MissMem, StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells]
           rw [← h14, ← h15]
           xsep hm
         · show 0 < 1
@@ -275,18 +281,18 @@ theorem r_app {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
 /-- **The lam arm** (`ib_target_abs_go__lam`): the app arm's proof with `st_mk_lam` and `taw_lam`. -/
 theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep : TablesKeep2 V)
     (hlam : ConLecheX86.F2.Prove.Store.mkLamC.Meets 0 (Kraken.Labels.label! "st_mk_lam"))
-    (ih : (goCn V dm n).Meets 0 (Kraken.Labels.label! "ib_target_abs_go"))
+    (ih : MeetsW (goCn V dm n) AbsFull 0 (Kraken.Labels.label! "ib_target_abs_go"))
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V dm (n + 1) x R ra t).Region ((goC V dm).Outcome 0 x R ra t) .armLam := by
+    (cuts V dm (n + 1) x R ra t).Region (AbsOut V dm x R ra t) .armLam := by
   xenter hk
   obtain ⟨⟨hsp, hbx, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hlim, hn1⟩, f, a, hv⟩ := hpre
-  obtain ⟨hctx, hok, hvok, hn32, hve, hmsn, hpk32, hlv32, hhv60, hhl, hwl, hwb, hmok, hmst, hslack⟩ :=
+  obtain ⟨hctx, hok, hvok, hn32, hve, hmsn, hpk32, hlv32, hhv60, hhl, hmem, hpl, hslack⟩ :=
     id hargs
   obtain ⟨hsa, hva, hW, hrctx, hrms, hrhl, hSA⟩ := id hacc
   have hwf := hok.wf
   have har := hok.arena
   rw [← h14, ← h15] at hsa
-  rw [← h14] at hva
+  rw [← h14] at hva hW
   have hAW : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hS : WrOK s.regs.r14.toBitVec 4096 := hsa.1
   have hr8 := t.regs.rsp.toBitVec.isLt
@@ -321,14 +327,13 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
   have hw2' : x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 a := by rw [hbxN]; exact hw2
   have hbx3 : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [hbxN]; exact hs2'
   have hbxtop : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.top := by rw [hbxN]; exact htop
-  simp only [MissMem, StoreCells2, WalkCells]
+  simp only [MissMem, StoreCells2, KWalkCells]
   rw [← h14, ← h15]
   xrun hk
   rw [hw1', g2_widen (by lia)]
-  xcallHe ih with x (frame := F)
-  case hd => lia
+  refine wpS_callGo (x := x) (F := ?F) (by xtgt) ih ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
   case hmem =>
-    simp only [goCn, goC, StoreCells2, WalkCells, callEntry, MachineData.noMem, Reg64s.get64,
+    simp only [goCn, goC, StoreCells2, KWalkCells, callEntry, MachineData.noMem, Reg64s.get64,
       Reg64s.set64]
     rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
     xent
@@ -336,8 +341,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
   case hdf => xn hdf
   case hargs =>
     simp only [goCn, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨⟨by rw [h13]; exact hctx, hok, hvok, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl, hwl, hwb,
-      hmok, hmst, hslack⟩, ?_⟩
+    refine ⟨⟨by rw [h13]; exact hctx, hok, hvok, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl, hmem, hpl, hslack⟩, ?_⟩
     · rw [hfN]; lia
     · rw [hfN]; exact hfd
     · rw [hfN]; lia
@@ -356,11 +360,16 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
     refine Runs.done (Or.inl (go_end hg ?_))
     repeat (replace hm' := any_absorb hm')
     exact hm'
+  case hway =>
+    intro m' ra' st' h
+    exact Runs.done (Or.inl (Or.inr (abs_left_up (st1 := x.st) (img1 := x.img) (vi1 := x.vi) (ws1 := x.nst) (by lia) (by rw [callEntry_rsp]; exact hsp8')
+      (by simp only [callEntry, Reg64s.set64]; exact h14) (by simp only [callEntry, Reg64s.set64]; exact h15) (by simp only [callEntry, Reg64s.set64]; exact hfN)
+      (fun stp hl => hl.lam1 hv) (Grow2.refl _) rfl rfl (by xent) h)))
   case hret =>
     intro s' hres
     refine wpS_open4 (fun st1 img1 vi1 ws1 hφ => ?_)
-    obtain ⟨hrun1, hok1, hvok1, hva1, hgr1, hl1, hmok1, hmst1, hlive1⟩ := hφ
-    simp only [StoreCells2, WalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    obtain ⟨hrun1, hok1, hvok1, hva1, hgr1, hmem1, hold1, hmark1⟩ := hφ
+    simp only [StoreCells2, KWalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
     have hres1 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := by
       have h := hres; simp only [goCn, goC] at h; xnorm_at h; exact h
@@ -378,10 +387,9 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
       StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     xrun hk
     rw [hfv1, g2_widen (by lia)]
-    xcallHe ih with ({ x with st := st1, img := img1, vi := vi1, ws := ws1 } : GoArgs V) (frame := F2)
-    case hd => lia
+    refine wpS_callGo (x := ({ x with st := st1, img := img1, vi := vi1, nst := ws1 } : GoArgs V)) (F := ?F2) (by xtgt) ih ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
     case hmem =>
-      simp only [goCn, goC, StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem,
+      simp only [goCn, goC, StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
       rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
       xent
@@ -389,8 +397,7 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
     case hdf => xnormt; try rfl
     case hargs =>
       simp only [goCn, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      refine ⟨⟨by rw [h13]; exact hctx, hok1, hvok1, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl1, hl1, hwb,
-        hmok1, hmst1, hslack⟩, ?_⟩
+      refine ⟨⟨by rw [h13]; exact hctx, hok1, hvok1, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl1, hmem1, hpl, hslack⟩, ?_⟩
       · rw [haN]; lia
       · rw [haN]; exact had1
       · rw [haN]; lia
@@ -409,11 +416,16 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
       refine Runs.done (Or.inl (go_end hg ?_))
       repeat (replace hm' := any_absorb hm')
       exact hm'
+    case hway =>
+      intro m' ra' st' h
+      exact Runs.done (Or.inl (Or.inr (abs_left_up (st1 := st1) (img1 := img1) (vi1 := vi1) (ws1 := ws1) (by lia) (by rw [callEntry_rsp]; exact hsp8')
+        (by simp only [callEntry, Reg64s.set64]; exact h14) (by simp only [callEntry, Reg64s.set64]; exact h15) (by simp only [callEntry, Reg64s.set64]; exact haN)
+        (fun stp hl => hl.lam2 hwf hhl hv hrun1') hgr1 hold1 hmark1 (by xent) h)))
     case hret =>
       intro s2 hres2
       refine wpS_open4 (fun st2 img2 vi2 ws2 hφ2 => ?_)
-      obtain ⟨hrun2, hok2, hvok2, hva2, hgr2, hl2, hmok2, hmst2, hlive2⟩ := hφ2
-      simp only [StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem, Reg64s.get64,
+      obtain ⟨hrun2, hok2, hvok2, hva2, hgr2, hmem2, hold2, hmark2⟩ := hφ2
+      simp only [StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
       have hres2' : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := by
@@ -501,11 +513,10 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
           · xnormt; lia
           · exact hkeep.lam hmk' hok2 hok3 hgr3' hvok2
           · rw [← h14]; exact hva2
-          · exact AfterW.ext ⟨hl2, hmok2, hmst2,
-              fun kk hk16 hkk => LiveFrom.trans (hlive1 kk hk16 hkk) (hlive2 kk hk16 hkk)⟩
+          · exact AfterW.ext ⟨hmem2, hold2.trans hold1, hmark2.trans hmark1⟩
               hgt2.1 (HolesLive.ext hhl1 hgt2.2.1) hX3 hwf3
         · rw [cuts_mem_out]
-          simp only [MissMem, StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells]
+          simp only [MissMem, StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells]
           rw [← h14, ← h15]
           xsep hm
         · show 0 < 1
@@ -514,18 +525,18 @@ theorem r_lam {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep
 /-- **The pi arm** (`ib_target_abs_go__pi`): the app arm's proof with `st_mk_pi` and `taw_pi`. -/
 theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep : TablesKeep2 V)
     (hpi : ConLecheX86.F2.Prove.Store.mkPiC.Meets 0 (Kraken.Labels.label! "st_mk_pi"))
-    (ih : (goCn V dm n).Meets 0 (Kraken.Labels.label! "ib_target_abs_go"))
+    (ih : MeetsW (goCn V dm n) AbsFull 0 (Kraken.Labels.label! "ib_target_abs_go"))
     (x : GoArgs V) (R : SepProp) (ra : Int64) (t : MachineData) :
-    (cuts V dm (n + 1) x R ra t).Region ((goC V dm).Outcome 0 x R ra t) .armPi := by
+    (cuts V dm (n + 1) x R ra t).Region (AbsOut V dm x R ra t) .armPi := by
   xenter hk
   obtain ⟨⟨hsp, hbx, h13, h14, h15, hdf, hkept, hal, hargs, hacc, hlim, hn1⟩, f, a, hv⟩ := hpre
-  obtain ⟨hctx, hok, hvok, hn32, hve, hmsn, hpk32, hlv32, hhv60, hhl, hwl, hwb, hmok, hmst, hslack⟩ :=
+  obtain ⟨hctx, hok, hvok, hn32, hve, hmsn, hpk32, hlv32, hhv60, hhl, hmem, hpl, hslack⟩ :=
     id hargs
   obtain ⟨hsa, hva, hW, hrctx, hrms, hrhl, hSA⟩ := id hacc
   have hwf := hok.wf
   have har := hok.arena
   rw [← h14, ← h15] at hsa
-  rw [← h14] at hva
+  rw [← h14] at hva hW
   have hAW : RdOK s.regs.r15.toBitVec (4 * x.img.us.length) := hsa.2.1
   have hS : WrOK s.regs.r14.toBitVec 4096 := hsa.1
   have hr8 := t.regs.rsp.toBitVec.isLt
@@ -560,14 +571,13 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep 
   have hw2' : x.img.us.getD (s.regs.rbx.toBitVec.toNat + 2) 0#32 = BitVec.ofNat 32 a := by rw [hbxN]; exact hw2
   have hbx3 : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.us.length := by rw [hbxN]; exact hs2'
   have hbxtop : s.regs.rbx.toBitVec.toNat + 3 ≤ x.img.top := by rw [hbxN]; exact htop
-  simp only [MissMem, StoreCells2, WalkCells]
+  simp only [MissMem, StoreCells2, KWalkCells]
   rw [← h14, ← h15]
   xrun hk
   rw [hw1', g2_widen (by lia)]
-  xcallHe ih with x (frame := F)
-  case hd => lia
+  refine wpS_callGo (x := x) (F := ?F) (by xtgt) ih ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
   case hmem =>
-    simp only [goCn, goC, StoreCells2, WalkCells, callEntry, MachineData.noMem, Reg64s.get64,
+    simp only [goCn, goC, StoreCells2, KWalkCells, callEntry, MachineData.noMem, Reg64s.get64,
       Reg64s.set64]
     rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
     xent
@@ -575,8 +585,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep 
   case hdf => xn hdf
   case hargs =>
     simp only [goCn, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-    refine ⟨⟨by rw [h13]; exact hctx, hok, hvok, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl, hwl, hwb,
-      hmok, hmst, hslack⟩, ?_⟩
+    refine ⟨⟨by rw [h13]; exact hctx, hok, hvok, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl, hmem, hpl, hslack⟩, ?_⟩
     · rw [hfN]; lia
     · rw [hfN]; exact hfd
     · rw [hfN]; lia
@@ -595,11 +604,16 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep 
     refine Runs.done (Or.inl (go_end hg ?_))
     repeat (replace hm' := any_absorb hm')
     exact hm'
+  case hway =>
+    intro m' ra' st' h
+    exact Runs.done (Or.inl (Or.inr (abs_left_up (st1 := x.st) (img1 := x.img) (vi1 := x.vi) (ws1 := x.nst) (by lia) (by rw [callEntry_rsp]; exact hsp8')
+      (by simp only [callEntry, Reg64s.set64]; exact h14) (by simp only [callEntry, Reg64s.set64]; exact h15) (by simp only [callEntry, Reg64s.set64]; exact hfN)
+      (fun stp hl => hl.pi1 hv) (Grow2.refl _) rfl rfl (by xent) h)))
   case hret =>
     intro s' hres
     refine wpS_open4 (fun st1 img1 vi1 ws1 hφ => ?_)
-    obtain ⟨hrun1, hok1, hvok1, hva1, hgr1, hl1, hmok1, hmst1, hlive1⟩ := hφ
-    simp only [StoreCells2, WalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
+    obtain ⟨hrun1, hok1, hvok1, hva1, hgr1, hmem1, hold1, hmark1⟩ := hφ
+    simp only [StoreCells2, KWalkCells, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
     rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
     have hres1 : s'.regs.rax.toBitVec.toNat < 2 ^ 32 := by
       have h := hres; simp only [goCn, goC] at h; xnorm_at h; exact h
@@ -617,10 +631,9 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep 
       StoreAcc2.of_geom hsa hlen1 hgr1.tabs hgr1.keep
     xrun hk
     rw [hfv1, g2_widen (by lia)]
-    xcallHe ih with ({ x with st := st1, img := img1, vi := vi1, ws := ws1 } : GoArgs V) (frame := F2)
-    case hd => lia
+    refine wpS_callGo (x := ({ x with st := st1, img := img1, vi := vi1, nst := ws1 } : GoArgs V)) (F := ?F2) (by xtgt) ih ?hmem ?hal ?hdf ?hargs ?hret ?hend ?hway ?hacc ?hstk
     case hmem =>
-      simp only [goCn, goC, StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem,
+      simp only [goCn, goC, StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem,
         Reg64s.get64, Reg64s.set64]
       rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
       xent
@@ -628,8 +641,7 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep 
     case hdf => xnormt; try rfl
     case hargs =>
       simp only [goCn, goC, callEntry, MachineData.noMem, Reg64s.get64, Reg64s.set64]
-      refine ⟨⟨by rw [h13]; exact hctx, hok1, hvok1, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl1, hl1, hwb,
-        hmok1, hmst1, hslack⟩, ?_⟩
+      refine ⟨⟨by rw [h13]; exact hctx, hok1, hvok1, ?_, ?_, hmsn, hpk32, hlv32, hhv60, hhl1, hmem1, hpl, hslack⟩, ?_⟩
       · rw [haN]; lia
       · rw [haN]; exact had1
       · rw [haN]; lia
@@ -648,11 +660,16 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep 
       refine Runs.done (Or.inl (go_end hg ?_))
       repeat (replace hm' := any_absorb hm')
       exact hm'
+    case hway =>
+      intro m' ra' st' h
+      exact Runs.done (Or.inl (Or.inr (abs_left_up (st1 := st1) (img1 := img1) (vi1 := vi1) (ws1 := ws1) (by lia) (by rw [callEntry_rsp]; exact hsp8')
+        (by simp only [callEntry, Reg64s.set64]; exact h14) (by simp only [callEntry, Reg64s.set64]; exact h15) (by simp only [callEntry, Reg64s.set64]; exact haN)
+        (fun stp hl => hl.pi2 hwf hhl hv hrun1') hgr1 hold1 hmark1 (by xent) h)))
     case hret =>
       intro s2 hres2
       refine wpS_open4 (fun st2 img2 vi2 ws2 hφ2 => ?_)
-      obtain ⟨hrun2, hok2, hvok2, hva2, hgr2, hl2, hmok2, hmst2, hlive2⟩ := hφ2
-      simp only [StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem, Reg64s.get64,
+      obtain ⟨hrun2, hok2, hvok2, hva2, hgr2, hmem2, hold2, hmark2⟩ := hφ2
+      simp only [StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells, callEntry, MachineData.noMem, Reg64s.get64,
         Reg64s.set64]
       rw [hsp8', memRegion_zero, SepProp.emp_sepConj]
       have hres2' : s2.regs.rax.toBitVec.toNat < 2 ^ 32 := by
@@ -740,11 +757,10 @@ theorem r_pi {k : Nat} (hk : XInfixAt code k) (V : Tables2) (dm n : Nat) (hkeep 
           · xnormt; lia
           · exact hkeep.pi hmk' hok2 hok3 hgr3' hvok2
           · rw [← h14]; exact hva2
-          · exact AfterW.ext ⟨hl2, hmok2, hmst2,
-              fun kk hk16 hkk => LiveFrom.trans (hlive1 kk hk16 hkk) (hlive2 kk hk16 hkk)⟩
+          · exact AfterW.ext ⟨hmem2, hold2.trans hold1, hmark2.trans hmark1⟩
               hgt2.1 (HolesLive.ext hhl1 hgt2.2.1) hX3 hwf3
         · rw [cuts_mem_out]
-          simp only [MissMem, StoreCells2, WalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells]
+          simp only [MissMem, StoreCells2, KWalkCells, ConLecheX86.F2.Prove.F11.TargetAbs.GoArgs.ctxCells]
           rw [← h14, ← h15]
           xsep hm
         · show 0 < 1

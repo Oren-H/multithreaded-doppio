@@ -6,6 +6,10 @@ open X86WP X86WP.Heap X86WP.Mech X86WP.Loop SepProp
 open ConLeche ConLecheX86.Model ConLecheX86.Model.Store ConLecheX86.Prove.Store ConLecheX86.Link
 open ConLecheX86.F2.Prove.Lvl.Nf (Proc KeepB wpS_callP afterP)
 
+open ConLecheX86.F2.Prove.Walk.Wn (NumSt NumOK NumCells)
+open ConLecheX86.F2.Prove.Walk.Wn.Look (setWk)
+open ConLecheX86.Hand.Kept.WkTab (WkSt WkOK WkAcc WkPlace wkOff)
+
 namespace ConLecheX86.F2.Prove.Ctx.Place
 
 /-- What the image says of a let: its three parts, with the units where they stand. -/
@@ -29,8 +33,8 @@ theorem letParts {x : PlaceArgs} (hok : StoreImgOK2 x.st x.img) {T v b : Nat} (h
 variable [XHost]
 
 set_option maxHeartbeats 4000000 in
-theorem r_letB {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (q : Nat) (y : PlaceRes) :
-    (cuts x lo R ra t).Region (ctxPlaceP.Out x lo R ra t) (.letB q y) := by
+theorem r_letB {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (z : BitVec 64) (q : Nat) (y : PlaceRes) :
+    (cuts x lo R ra t).Region (ctxPlaceP.Out x lo R ra t) (.letB z q y) := by
   xenter hk
   obtain ⟨E, Fm, hax, hq, T, v, b, hv, hpT, hpv⟩ := hpre
   have K := Fm.toKp
@@ -63,20 +67,20 @@ theorem r_letB {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (lo : 
   have hub : (BitVec.setWidth 64 (x.img.us.getD ((BitVec.ofNat 64 x.e).toNat + 6) 0#32)).toNat = b := by rw [hen]; exact unit64 L.ub (Nat.lt_trans L.kb.lt he32)
   simp only [FrMem]
   rw [hT8, show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec from hrsp.symm, hT]
-  have hCe : Cells x y = (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ CtxCells x.S x.top x.low x.ws ∗ PlaceCells x.S x.first x.left y.ser y.sers y.tab)) := by
+  have hCe : Cells x y = (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ CtxCells x.S x.top x.low x.ws ∗ PlaceFl x.S x.lim x.first x.left y.ser y.sers y.tab ∗ NumCells x.S (setWk x.c y.w))) := by
     rw [h15]; rfl
   rw [hCe]
   xrun hk
-  xcut (.last b q y)
-  · exact ⟨E, ⟨⟨K.keep, K.r12, K.r13, K.df, K.tab⟩, hrsp, hl⟩, hax, hq, hub, L.kb.lt, L.kb.live, fun q' h h' => Part.letE hok.wf hv (hpT.mono h) (hpv.mono h) h'⟩
+  xcut (.last z b q y)
+  · exact ⟨E, ⟨⟨K.keep, K.r12, K.r13, K.df, K.tab⟩, hrsp, hl, Fm.slot⟩, hax, hq, hub, L.kb.lt, L.kb.live, fun q' h h' => Part.letE hok.wf hv (hpT.mono h) (hpv.mono h) h'⟩
   · simp only [FrMem]
     rw [hT8, show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec from hrsp.symm, hT, hCe]
     xsep hm
 
 set_option maxHeartbeats 4000000 in
 theorem r_letV {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (hrec : (placeBelow x.e).Meets (Kraken.Labels.label! "ctx_place"))
-    (lo : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (q : Nat) (y : PlaceRes) :
-    (cuts x lo R ra t).Region (ctxPlaceP.Out x lo R ra t) (.letV q y) := by
+    (lo : BitVec 64) (R : SepProp) (ra : Int64) (t : MachineData) (z : BitVec 64) (q : Nat) (y : PlaceRes) :
+    (cuts x lo R ra t).Region (ctxPlaceP.Out x lo R ra t) (.letV z q y) := by
   xenter hk
   obtain ⟨E, Fm, hax, hq, T, v, b, hv, hpT⟩ := hpre
   have K := Fm.toKp
@@ -111,7 +115,7 @@ theorem r_letV {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (hrec 
   obtain ⟨vn, hvn⟩ := ConLecheX86.Prove.Walk.view_of_isSome L.kv.live
   simp only [FrMem]
   rw [hT8, show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec from hrsp.symm, hT, area8 (T := s.regs.rsp.toBitVec) (by lia)]
-  have hCe : Cells x y = (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ CtxCells x.S x.top x.low x.ws ∗ PlaceCells x.S x.first x.left y.ser y.sers y.tab)) := by
+  have hCe : Cells x y = (X86WP.Heap.pointsToWords32 s.regs.r15.toBitVec x.img.us ∗ (((x.S + 56#64) ↦₆₄ x.lim) ∗ CtxCells x.S x.top x.low x.ws ∗ PlaceFl x.S x.lim x.first x.left y.ser y.sers y.tab ∗ NumCells x.S (setWk x.c y.w))) := by
     rw [h15]; rfl
   rw [hCe]
   xstep 3
@@ -124,8 +128,8 @@ theorem r_letV {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (hrec 
     have hbit : x.img.us.getD V.toNat 0#32 &&& 256#32 = 0#32 := by with_reducible assumption
     rw [huv] at hbit
     have hcut := (ConLecheX86.F2.Prove.Walk.AbsGo.rbin_cut_iff hok hvn).mp hbit
-    xcut (.letB q y)
-    · exact ⟨E, ⟨⟨K.keep, K.r12, K.r13, K.df, K.tab⟩, hrsp, hl⟩, hax, hq, T, v, b, hv, hpT, Part.of_cut hok.wf L.kv.live hcut q⟩
+    xcut (.letB z q y)
+    · exact ⟨E, ⟨⟨K.keep, K.r12, K.r13, K.df, K.tab⟩, hrsp, hl, Fm.slot⟩, hax, hq, T, v, b, hv, hpT, Part.of_cut hok.wf L.kv.live hcut q⟩
     · simp only [FrMem]
       rw [hT8, show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec from hrsp.symm, hT, area8 (T := s.regs.rsp.toBitVec) (by lia), hCe]
       xsep hm
@@ -134,7 +138,7 @@ theorem r_letV {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (hrec 
     rw [huv] at hbit
     have hcut := ConLecheX86.F2.Prove.Walk.AbsGo.rbin_cutF hok hvn hbit
     xstep 1
-    refine wpS_kid (y := y) (r := 32) (c := v) (F := ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ slotAd x.S x.e) ∗
+    refine wpS_kid (y := y) (r := 32) (c := v) (F := ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗ ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ z) ∗
         (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.e) ∗ ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rax.toBitVec) ∗ R)
       hrec E ⟨K.keep, K.r12, K.r13, K.df, K.tab⟩ L.kv hcut huv ?_ hl (by lia) (by lia) ?_ ?_
     · show (s.regs.rsp.toBitVec - 8#64).toNat + 32 = _
@@ -144,8 +148,8 @@ theorem r_letV {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (hrec 
     · intro y' s' K' hans
       show wpS _ _ _ _ (Satisfies (memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) ∗ _))
       have hback : (memRegion lo ((s.regs.rsp.toBitVec - 8#64).toNat - lo.toNat) ∗ Cells x y' ∗ ((s.regs.rsp.toBitVec + 16#64) ↦₆₄ ra.toBitVec) ∗
-          ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ slotAd x.S x.e) ∗ (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.e) ∗ ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rax.toBitVec) ∗ R) ⊢
-          FrMem x y' lo R ra t.regs.rsp.toBitVec := by
+          ((s.regs.rsp.toBitVec + 8#64) ↦₆₄ z) ∗ (s.regs.rsp.toBitVec ↦₆₄ BitVec.ofNat 64 x.e) ∗ ((s.regs.rsp.toBitVec - 8#64) ↦₆₄ s.regs.rax.toBitVec) ∗ R) ⊢
+          FrMem x z y' lo R ra t.regs.rsp.toBitVec := by
         unfold FrMem
         rw [hT8, show t.regs.rsp.toBitVec - 16#64 = s.regs.rsp.toBitVec from hrsp.symm, hT]
         exact join_lo (by rw [area8 (T := s.regs.rsp.toBitVec) (by lia)]; exact sepConj_mono_left (pointsTo64_memRegion _ _))
@@ -160,8 +164,8 @@ theorem r_letV {k : Nat} (hk : XInfixAt PlaceCode.code k) (x : PlaceArgs) (hrec 
         · rw [sign_none h] at hs; cases hs
         have hmx := max_eq h1 (show s.regs.rax.toBitVec.toNat < 65536 by rw [hax]; exact hq)
         rw [hax] at hmx
-        xcut (.letB (max q s'.regs.rax.toBitVec.toNat) y')
-        · exact ⟨E, ⟨⟨K1, K2, K3, rfl, K5⟩, hrsp, hl⟩, hmx, by lia, T, v, b, hv, hpT.mono (Nat.le_max_left _ _), h2.mono (Nat.le_max_right _ _)⟩
+        xcut (.letB z (max q s'.regs.rax.toBitVec.toNat) y')
+        · exact ⟨E, ⟨⟨K1, K2, K3, rfl, K5⟩, hrsp, hl, Fm.slot⟩, hmx, by lia, T, v, b, hv, hpT.mono (Nat.le_max_left _ _), h2.mono (Nat.le_max_right _ _)⟩
         · exact Satisfies.mono hback hm
       ·
         obtain ⟨K1, K2, K3, K4, K5⟩ := K'' ()

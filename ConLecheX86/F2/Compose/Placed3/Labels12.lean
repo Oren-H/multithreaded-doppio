@@ -1,4 +1,4 @@
-import ConLecheX86Text.Version30
+import ConLecheX86Text.Version37
 import ConLecheX86.Check.Final
 import ConLecheX86Text.Checker5
 import ConLecheX86.Prove.Store.GenMk
@@ -36,7 +36,7 @@ namespace ConLecheX86.F2.Compose.Placed3
 open_if_ns ConLecheX86.Compose ConLecheX86.Compose.Placed3
 
 set_option maxRecDepth 1000000 in
-theorem inf3l_Walk_LiftCode_code : ConLecheX86.F2.Prove.Walk.LiftCode.code <:+: ConLecheX86.Text.Version30.code :=
-  List.IsInfix.trans (⟨(ConLecheX86.Text.Version30.fn.lift_loose).take 0, (ConLecheX86.Text.Version30.fn.lift_loose).drop 292, rfl⟩ : ConLecheX86.F2.Prove.Walk.LiftCode.code <:+: ConLecheX86.Text.Version30.fn.lift_loose) inf3_lift_loose
+theorem inf3l_Walk_LiftCode_code : ConLecheX86.F2.Prove.Walk.LiftCode.code <:+: ConLecheX86.Text.Version37.code :=
+  List.IsInfix.trans (⟨(ConLecheX86.Text.Version37.fn.lift_loose).take 0, (ConLecheX86.Text.Version37.fn.lift_loose).drop 292, rfl⟩ : ConLecheX86.F2.Prove.Walk.LiftCode.code <:+: ConLecheX86.Text.Version37.fn.lift_loose) inf3_lift_loose
 
 end ConLecheX86.F2.Compose.Placed3
