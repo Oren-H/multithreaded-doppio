@@ -104,8 +104,8 @@ arguments and bytes) there is a state that fits our description of how Linux sta
 empty statement. "Every run" (`Eventually`) means every answer that Linux may give, a short read or an error at any
 point, and every value that the processor leaves undefined.
 
-All of the proof is Lean source: this repository, with a copy of Kraken (below) in `kraken/`, and con-leche, which
-Lake fetches at a fixed commit. Kraken and con-leche are as their authors publish them. The proof uses the axioms
+The proof is written in Lean. Lake fetches Kraken and con-leche at the upstream commits pinned in
+`lake-manifest.json`. The proof uses the axioms
 `propext`, `Quot.sound` and `Classical.choice` and no other.
 
 ## What you trust
@@ -253,7 +253,7 @@ Four parts, each a Lean theorem of its own.
 | `text/` | the checker's built-in tables; assembly of earlier stages, whose lemmas the proof carries over where a function stayed the same |
 | `checker/asm/`, `checker/start/` | the assembly: the checker, most of its files with one function each, and the start of the process |
 | `checker/bin/` | the binary |
-| `kraken/` | the instruction semantics: a copy of a public commit of Kraken, unchanged, in a folder named after the commit |
+| `lakefile.toml`, `lake-manifest.json` | the pinned versions of Kraken (instruction semantics) and con-leche (reference checker) |
 | `checker/build-start.sh`, `checker/maker/` | the script that assembles and links the binary again |
 | `check.sh`, `check.conf`, `VERIFY.md`, `tools/check-planted/` | the check, and the test of `check.sh` itself |
 | `LICENSE` | the licence of this work: the Apache License, Version 2.0 |
@@ -267,6 +267,6 @@ Doppio stands on the work of others. The proof of the checker is in part derived
 [con-ron](https://github.com/leanprover/con-ron), con-leche in Rust with its own proofs (both Apache License 2.0): in
 many places it restates their definitions and proofs, changed, for terms that lie in the program's memory. A few files
 hold text of [con-agua](https://github.com/leanprover/con-agua) (Apache License 2.0). con-leche's tables of built-in
-definitions are part of the assembly. con-leche itself, which Lake fetches, and the copy of Kraken (MIT) in `kraken/`
-are as their authors publish them; a few of our files hold parts of Kraken's text, some of it changed.
+definitions are part of the assembly. Lake fetches the original con-leche and Kraken libraries. Eight Doppio files
+incorporate parts of Kraken’s MIT-licensed source.
 `THIRD-PARTY-NOTICES.md` names every project and the files, as far as we found them.

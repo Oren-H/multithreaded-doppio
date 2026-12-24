@@ -59,8 +59,8 @@ repository. Sentences that no program can show are not in the table: who made th
 | In Lean, the theorem and the definition `Doppio.Soundness` (`Doppio/Headline/Statement.lean`): | the text below is that of the tree | `page.lean-text` `page.paths` |
 | The part with `∃ p, Entry` says that for every command line (no zero byte inside an argument, fewer than 2^32 arguments and bytes) there is a state that fits our description of how Linux starts the program; so the rest is not an empty statement. | the clause with Entry: a state for every command line | `page.lean-text` `page.statement-files-as-read` `later.reader-checked` |
 | "Every run" (`Eventually`) means every answer that Linux may give, a short read or an error at any point, and every value that the processor leaves undefined. | Eventually: every answer of Linux, every undefined value | `page.statement-files-as-read` `page.lean-text` `others.kraken-tree` |
-| All of the proof is Lean source: this repository, with a copy of Kraken (below) in `kraken/`, and con-leche, which Lake fetches at a fixed commit. | all of the proof is Lean source: this tree, Kraken's copy, con-leche at a fixed commit | `later.reader-checked` `page.kraken-folder` `page.con-leche-fetched` `others.con-leche-commit` `others.kraken-commit` |
-| Kraken and con-leche are as their authors publish them. | Kraken and con-leche are unchanged | `others.kraken-tree` `others.con-leche-unchanged` |
+| The proof is written in Lean. Lake fetches Kraken and con-leche at the upstream commits pinned in `lake-manifest.json`. | this tree and the two pinned upstream dependencies contain the proof sources | `later.reader-checked` `page.kraken-folder` `page.con-leche-fetched` `others.con-leche-commit` `others.kraken-commit` |
+| Lake fetches the original con-leche and Kraken libraries. | the fetched libraries match their upstream commits | `others.kraken-tree` `others.con-leche-unchanged` |
 | The proof uses the axioms `propext`, `Quot.sound` and `Classical.choice` and no other. | the three axioms and no other | `later.reader-checked` |
 | Not the proof: | a heading in words | none |
 | Lean checked it. | Lean checked the proof | `later.reader-checked` |
@@ -159,7 +159,7 @@ repository. Sentences that no program can show are not in the table: who made th
 | `text/` / the checker's built-in tables; assembly of earlier stages, whose lemmas the proof carries over where a function stayed the same | what lies there; earlier stages whose lemmas are carried over | `page.paths` `page.layout` `page.earlier-stages` |
 | `checker/asm/`, `checker/start/` / the assembly: the checker, most of its files with one function each, and the start of the process | what lies there; most files with one function | `page.paths` `page.layout` `page.one-function-files` |
 | `checker/bin/` / the binary | the binary | `page.paths` `page.sha-is-binary` |
-| `kraken/` / the instruction semantics: a copy of a public commit of Kraken, unchanged, in a folder named after the commit | a copy of a public commit of Kraken, unchanged, the folder named after it | `page.kraken-folder` `others.kraken-tree` `others.kraken-commit` `others.kraken-model-of-x86` |
+| `lakefile.toml`, `lake-manifest.json` / the pinned versions of Kraken (instruction semantics) and con-leche (reference checker) | both upstream packages are fixed by commit | `page.kraken-folder` `others.kraken-tree` `others.kraken-commit` `others.kraken-model-of-x86` |
 | `checker/build-start.sh`, `checker/maker/` / the script that assembles and links the binary again | the script makes the binary again | `page.paths` `page.made-again` |
 | `check.sh`, `check.conf`, `VERIFY.md`, `tools/check-planted/` / the check, and the test of `check.sh` itself | the check and its test | `page.paths` `later.check-planted` |
 | `LICENSE` / the licence of this work: the Apache License, Version 2.0 | the file LICENSE holds the licence of this work, the Apache License, Version 2.0 | `page.licence` `page.layout` `page.paths` |
@@ -167,7 +167,7 @@ repository. Sentences that no program can show are not in the table: who made th
 | Doppio is licensed under the Apache License, Version 2.0; the file `LICENSE` holds its text. | the licence of this work is the Apache License, Version 2.0; its text is the file LICENSE | `page.licence` |
 | Doppio stands on the work of others. | a heading in words | none |
 | The proof of the checker is in part derived from the proofs of con-leche and of [con-ron](https://github.com/leanprover/con-ron), con-leche in Rust with its own proofs (both Apache License 2.0): in many places it restates their definitions and proofs, changed, for terms that lie in the program's memory. | in part derived from con-leche's and con-ron's proofs; Apache License 2.0; con-ron is con-leche in Rust with proofs | `others.notices-names-every-file` `others.licences` `others.con-ron-in-rust` `others.derived-in-part` |
-| A few files hold text of [con-agua](https://github.com/leanprover/con-agua) (Apache License 2.0). con-leche's tables of built-in definitions are part of the assembly. con-leche itself, which Lake fetches, and the copy of Kraken (MIT) in `kraken/` are as their authors publish them; a few of our files hold parts of Kraken's text, some of it changed. | con-agua's text, con-leche's tables in the assembly, Kraken's text in our files; both unchanged | `others.notices-names-every-file` `others.licences` `others.con-leche-tables-in-assembly` `others.kraken-text-in-ours` `others.kraken-tree` `others.con-leche-unchanged` `others.derived-in-part` |
+| A few files hold text of [con-agua](https://github.com/leanprover/con-agua) (Apache License 2.0). con-leche's tables of built-in definitions are part of the assembly. Lake fetches the original con-leche and Kraken libraries. Eight Doppio files incorporate parts of Kraken’s MIT-licensed source. | con-agua's text, con-leche's tables in the assembly, Kraken's text in our files, and the original upstream libraries | `others.notices-names-every-file` `others.licences` `others.con-leche-tables-in-assembly` `others.kraken-text-in-ours` `others.kraken-tree` `others.con-leche-unchanged` `others.derived-in-part` |
 | `THIRD-PARTY-NOTICES.md` names every project and the files, as far as we found them. | THIRD-PARTY-NOTICES.md names every project and file | `others.notices-names-every-file` `page.paths` |
 
 ## The rows
@@ -191,7 +191,7 @@ repository. Sentences that no program can show are not in the table: who made th
 | `page.earlier-stages` | text/ holds assembly of earlier stages that proof files import | 2 or more sets imported |
 | `page.start-in-assembly` | checker/asm/ and checker/start/ hold assembly, and no source of another language makes a part of the binary | 0 others |
 | `page.made-again` | checker/build-start.sh makes the binary again from checker/asm/ and checker/start/, twice, with no compiler | the same file, byte for byte |
-| `page.kraken-folder` | one copy of Kraken, in a folder named after the commit that check.conf names | 1 folder |
+| `page.kraken-folder` | Lake resolves Kraken to the upstream checkout in the package directory | 1 Git dependency |
 | `page.con-leche-fetched` | con-leche is no part of the tree: Lake fetches it from its public address at a fixed commit | 1 package, git, the commit of check.conf |
 | `page.start-page-names-n` | checker/start/README.md names the values of N, the usual one among them; it is the start code's own | the same number |
 | `page.verify-says-each-step` | VERIFY.md has a row for every step of check.sh, and says what is needed | the steps of check.sh |
@@ -285,8 +285,8 @@ repository. Sentences that no program can show are not in the table: who made th
 | `limits.all-kinds` | one file beyond each kind of limit, and what happens there | 2, 1, 3 or no answer, as it says |
 | `others.con-leche-commit` | the commit of con-leche: Lake's two files, check.conf and the notices name one and the same, and it is on a branch of the public repository | one commit |
 | `others.con-leche-unchanged` | Lake fetches con-leche as it is: no patch, no override, no module of con-leche and no copy of one in the tree | none |
-| `others.kraken-commit` | the folder in kraken/ is named after the commit that the notices name, and is the one that Lake and check.conf use | one commit |
-| `others.kraken-tree` | git's tree id, worked out from the files in kraken/, is that of Kraken's commit | the same id |
+| `others.kraken-commit` | Lake’s manifest, check.conf and the notices identify the same Kraken commit | one commit |
+| `others.kraken-tree` | check.sh checks the Kraken checkout’s HEAD and working tree | pinned HEAD, clean sources |
 | `others.kraken-model-of-x86` | Kraken is a Lean model of x86-64 | Kraken's own words, and its Lean files |
 | `others.lean-program-with-proof` | con-leche is a proof checker in Lean with a Lean proof that what it accepts has a model, and so no contradiction | its program and its two theorems |
 | `others.conclusion-word-for-word` | line 2 of the theorem is the conclusion of con-leche's main theorem | the same words |

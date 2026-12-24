@@ -15,7 +15,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 2
 read -r -a lake <<< "${LAKE:-lake}"
-py=${PYTHON:-python3} cases=${1:-100} seed=${2:-1} k=$(sed -n 's/^path = "\(kraken\/[^"]*\)"$/\1/p' lakefile.toml)
+py=${PYTHON:-python3} cases=${1:-100} seed=${2:-1}
 out=${3:-$(mktemp -d "${TMPDIR:-/tmp}/doppio-forms.XXXXXX")}
 mkdir -p "$out/lines" "$out/tmp" && out=$(realpath "$out") || exit 2
 export PYTHONDONTWRITEBYTECODE=1
@@ -28,7 +28,9 @@ fail=0
 if [ "${FORMS:-}" = write ]; then cp "$out/FORMS.tsv" checker/forms/FORMS.tsv; fi
 cmp "$out/FORMS.tsv" checker/forms/FORMS.tsv || { echo "forms: FORMS.tsv is not the list of the forms of checker/bin/doppio"; fail=1; }
 "${lake[@]}" build @Kraken/krakenrunner_x64 Doppio.Bytes.Walk > "$out/build.log" 2>&1 || { tail -n 5 "$out/build.log"; stop "the build"; }
-TMPDIR=$out/tmp "$py" checker/forms/processor_test.py "$k" "$out/FORMS.tsv" --cases "$cases" --seed "$seed" \
+kraken_source=$("${lake[@]}" query +Kraken:lean) || stop "locating the Kraken package"
+kraken_root=$(dirname -- "$kraken_source")
+TMPDIR=$out/tmp "$py" checker/forms/processor_test.py "$kraken_root" "$out/FORMS.tsv" --cases "$cases" --seed "$seed" \
   --controls "$cases" --jobs "${JOBS:-$(nproc)}" --out "$out/processor.tsv" || fail=1
 "$py" checker/forms/decoder_lines.py "$out/FORMS.tsv" "$cases" "$seed" "$out/lines" || stop "decoder_lines.py"
 "${lake[@]}" env env FORMS_LINES="$out/lines" lean checker/forms/DecoderTest.lean > "$out/decoder.txt" 2>&1 || fail=1

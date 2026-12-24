@@ -13,7 +13,8 @@ relaxedAutoImplicit = false
 # The instruction semantics.
 [[require]]
 name = "Kraken"
-path = "kraken/f354d1e3"
+git = "https://github.com/AeneasVerif/kraken"
+rev = "f354d1e3462ad3c6d4c8a66fa336ea7d6ed831e0"
 
 # The specification: con-leche, whose plain checking function, parser and definition of a model the theorem names.
 [[require]]

@@ -1,31 +1,26 @@
-{
- "version": "1.3.0",
+{"version": "1.3.0",
  "packagesDir": ".lake/packages",
- "packages": [
-  {
-   "url": "https://github.com/leanprover/con-leche",
+ "packages":
+ [{"url": "https://github.com/leanprover/con-leche",
    "type": "git",
    "subDir": null,
    "scope": "",
    "rev": "e3f386afa3429c9cae6e8f1280710eb23a120683",
-   "name": "\u00abcon-leche\u00bb",
+   "name": "«con-leche»",
    "manifestFile": "lake-manifest.json",
    "inputRev": "e3f386afa3429c9cae6e8f1280710eb23a120683",
    "inherited": false,
-   "configFile": "lakefile.toml"
-  },
-  {
-   "type": "path",
+   "configFile": "lakefile.toml"},
+  {"url": "https://github.com/AeneasVerif/kraken",
+   "type": "git",
+   "subDir": null,
    "scope": "",
+   "rev": "f354d1e3462ad3c6d4c8a66fa336ea7d6ed831e0",
    "name": "Kraken",
    "manifestFile": "lake-manifest.json",
+   "inputRev": "f354d1e3462ad3c6d4c8a66fa336ea7d6ed831e0",
    "inherited": false,
-   "dir": "kraken/f354d1e3",
-   "copy": false,
-   "configFile": "lakefile.toml"
-  }
- ],
+   "configFile": "lakefile.toml"}],
  "name": "doppio",
  "lakeDir": ".lake",
- "fixedToolchain": false
-}
+ "fixedToolchain": false}

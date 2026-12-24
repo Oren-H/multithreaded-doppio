@@ -7,7 +7,7 @@ theory, and none of them proves `False`. The names you will meet:
 
 - **con-leche**, a proof checker written in Lean. It has two parts here: the statement is written with its definitions
   (what a file says, what a model is), and its program is the second checker of our proof.
-- **Kraken**, a Lean model of x86-64: what an instruction does. A copy is in `kraken/`.
+- **Kraken**, the Lean model that defines what x86-64 instructions do. Lake fetches it from the upstream commit pinned in `check.conf`.
 - **The export**: the theorem with everything it rests on, down to Lean's own library, in one file for proof checkers.
 - **`check.conf`**: what the check expects: the statement, the SHA-256 of the program, the versions of con-leche and
   Kraken. The check fails if it finds something else.
@@ -82,7 +82,7 @@ behind one.)
 | Step | What runs | What it shows |
 |---|---|---|
 | 1 binary | `sha256sum` | the program on your disk is the one that `check.conf` names; step 7 runs the copy that was hashed |
-| 2 build | `lake build`, from nothing | Lean accepts every proof and warns of no `sorry`; con-leche is at the commit, and Kraken's folder has the SHA-256, that `check.conf` gives |
+| 2 build | `lake build`, from nothing | Lean accepts every proof and warns of no `sorry`; the Kraken and con-leche checkouts are clean and at the commits pinned in `check.conf` |
 | 3 statement | `lean`, on short files that the script writes | the statement is the one of `check.conf`, with the SHA-256 of the program on your disk in it. Lean reads it in a file that can see only the files listed under "What it leaves to you", con-leche and Kraken, so nothing else in this repository can change what it means. The theorem rests on the three standard axioms and no other |
 | 4 export | `leanexport`, which comes with Lean | the export is made, with the theorem and all that it rests on; the script finds the same three axioms in it and no other |
 | 5 con-leche | con-leche, built from its commit | a second checker, with checking code of its own, accepts every declaration of the export; the script compares the number of declarations that it names with the number in the export. (Like Lean's kernel it runs on Lean's runtime.) |
@@ -204,10 +204,9 @@ It must end with the line `con-leche: theorem Doppio.sound justified by the solu
 file. (Without `_root_` Lean reads the statement inside the namespace `Doppio`, where a constant of the proof's files
 could take the place of one that is meant.)
 
-The copy of Kraken can be compared with its source; the folder under `kraken/` is named after the commit. `git status`
-shows that no file of the copy was changed on your disk; then `git rev-parse HEAD:kraken/<commit>` in this repository,
-and `git rev-parse '<commit>^{tree}'` in a clone of `https://github.com/AeneasVerif/kraken`, print the same number. It
-is git's number for the content of all files, another one than the SHA-256 of step 2.
+To inspect the instruction semantics after the build, run `lake query +Kraken.X64.Semantics:lean` from the repository
+root. Step 2 checks the dependency URL and commit in `lake-manifest.json` against `check.conf`, then checks the
+revision and working tree of `.lake/packages/Kraken`.
 
 ## The binary
 
