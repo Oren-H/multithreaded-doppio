@@ -1,7 +1,5 @@
 # Doppio: con-leche in neurocompiled x86-64 assembly
 
-by Daejun Park, Soonho Kong, Leo de Moura, and Marc Brooker
-
 Doppio is a program that checks Lean proofs, and its own machine code comes with a Lean proof: **when Doppio says yes
 to a file, the theorems and definitions in it have a model in every set theory, and none of them proves `False`.**
 
